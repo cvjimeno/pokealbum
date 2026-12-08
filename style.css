@@ -365,3 +365,14 @@ body[data-cols="2"]{--dc:2}body[data-cols="3"]{--dc:3}body[data-cols="4"]{--dc:4
 .pic.mon .no{left:auto;right:6px;top:6px;bottom:auto;background:none!important;color:var(--mute)!important;padding:0;font-size:10.5px}
 .pic.mon .pk{background:var(--card)}
 .own.mon .pk{border-color:var(--gold)}
+
+/* búsqueda/filtro: resultados seguidos, sin hojas */
+#wrap.narrow .sheets{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px 10px;padding:14px 12px;background:var(--pocket);border-radius:18px}
+#wrap.narrow .sheet,#wrap.narrow .sheet .grid{display:contents}
+#wrap.narrow .sheet::before,#wrap.narrow .pgno,#wrap.narrow .pocket.blank{display:none}
+
+.ver{justify-self:start;border:0;background:none;padding:2px;font:500 12px Inter,sans-serif;color:rgba(255,255,255,.55);cursor:pointer;text-align:left}
+.ver.new{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:99px;background:var(--gold);color:#1d1a1a;font-weight:700;font-size:13px}
+.ver.new b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font:800 13px/1 Rubik,sans-serif}
+.hasupd .mbar .iconbtn:first-child{position:relative}
+.hasupd .mbar .iconbtn:first-child::after{content:"!";position:absolute;top:6px;right:4px;width:16px;height:16px;border-radius:50%;background:var(--gold);color:#1d1a1a;font:800 11px/16px Rubik,sans-serif;text-align:center}

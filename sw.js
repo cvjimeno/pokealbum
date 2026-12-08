@@ -1,6 +1,6 @@
 // Caché: la app funciona sin conexión; las ilustraciones se guardan al verlas.
-const V = "pa-v17";
-const SHELL = ["./", "index.html", "style.css?v=16", "app.js?v=16", "config.js", "manifest.webmanifest", "sets/index.json", "icons/icon-192.png"];
+const V = "pa-v19";
+const SHELL = ["./", "index.html", "style.css?v=18", "app.js?v=18", "config.js", "manifest.webmanifest", "sets/index.json", "icons/icon-192.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL))); self.skipWaiting() });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k))))); self.clients.claim() });
 self.addEventListener("fetch", e => {

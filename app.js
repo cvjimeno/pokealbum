@@ -35,7 +35,7 @@ function toast(msg, undo = true) { $("#tmsg").textContent = msg; $("#undo").hidd
 
 async function loadSet(code) {
   if (setData[code]) return setData[code];
-  const s = await (await fetch(`sets/${code}.json`)).json();
+  const s = await (await fetch(`sets/${code}.json`, { cache: "no-cache" })).json();
   s.byId = Object.fromEntries(s.cards.map(c => [c.id, c]));
   return setData[code] = s;
 }
@@ -43,9 +43,26 @@ const cardOf = ref => { const [code, id] = ref.split(":"); return setData[code]?
 const imgUrl = (code, c, big) => { if (!c?.img) return ""; const v = big ? (c.big || c.img) : c.img; return /^https?:/.test(v) ? v : `cards/${code}/${big ? "big" : "thumb"}/${v}.webp` };
 
 /* ---------- arranque ---------- */
+/* ---------- versión: avisa si hay una nueva publicada ---------- */
+const APP_VERSION = 18;
+let newVer = 0;
+async function checkVersion() {
+  try {
+    const { v } = await (await fetch("version.json", { cache: "no-store" })).json();
+    if (v > APP_VERSION) { newVer = v; $("#ver").classList.add("new"); $("#ver").innerHTML = `<b>!</b> Actualizar a la versión ${v}`; document.body.classList.add("hasupd") }
+  } catch { }
+}
+$("#ver").onclick = async () => {
+  if (!newVer) return checkVersion();
+  $("#ver").textContent = "Actualizando…";
+  try { const r = await navigator.serviceWorker?.getRegistration(); await r?.update() } catch { }
+  location.reload();
+};
 async function boot() {
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => { });
-  sets = await (await fetch("sets/index.json")).json();
+  $("#ver").textContent = "Versión " + APP_VERSION; checkVersion(); setInterval(checkVersion, 5 * 60e3);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) checkVersion() });
+  sets = await (await fetch("sets/index.json", { cache: "no-cache" })).json();
   if (SUPABASE_URL && SUPABASE_KEY) {
     const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
     sb = createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -434,14 +451,17 @@ function stats() {
     const mm = document.querySelector(`[data-m="${s.k}"]`); if (mm) mm.style.width = (h / cs.length * 100) + "%";
   }
 }
+const norm = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/#0*/g, "#");
 function filter() {
   if (!cur) return;
-  const q = view.q.trim().toLowerCase(), paged = $("#wrap").classList.contains("paged"); let any = false;
+  const q = view.q.trim().toLowerCase(), narrowing = cur.kind === "set" && !editing && (!!q || view.f !== "all");
+  $("#wrap").classList.toggle("narrow", narrowing);
+  const paged = $("#wrap").classList.contains("paged") && !narrowing; let any = false;
   $$("#pages .sec").forEach(sec => {
     let vis = 0; const okS = cur.kind !== "set" || view.sec === "all" || view.sec === sec.dataset.s;
     sec.querySelectorAll(".pocket[data-ref]").forEach(el => {
       const c = cardOf(el.dataset.ref), n = countOf(el.dataset.ref);
-      const ok = !c || ((view.f === "all" || (view.f === "have" ? n > 0 : n === 0)) && (!q || (c.nm + " " + c.no + " " + (c.sub || "") + " " + c.rar).toLowerCase().includes(q)));
+      const ok = !c || ((view.f === "all" || (view.f === "have" ? n > 0 : n === 0)) && (!q || norm(c.nm + " " + c.no + " " + (c.sub || "") + " " + c.rar).includes(norm(q))));
       el.classList.toggle(paged || editing ? "dim" : "hide", !ok); el.classList.remove(paged || editing ? "hide" : "dim");
       if (ok) vis++;
     });
@@ -575,7 +595,7 @@ let dex = null, dexCat = "all", dexShown = 200;
 const ART = id => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
 const pad = n => "#" + String(n).padStart(4, "0");
 const typePills = ts => ts.map(t => `<span class="type t-${t}">${esc(dex.types[t] || t)}</span>`).join("");
-async function loadDex() { dex ??= await (await fetch("sets/pokedex.json")).json(); dex.byN ??= Object.fromEntries(dex.species.map(s => [s.n, s])); return dex }
+async function loadDex() { dex ??= await (await fetch("sets/pokedex.json", { cache: "no-cache" })).json(); dex.byN ??= Object.fromEntries(dex.species.map(s => [s.n, s])); return dex }
 async function loadAllSets() { await Promise.all(sets.map(s => loadSet(s.code))) }
 function ownedDex() { // especies de las que tengo alguna carta
   const own = new Set();
@@ -601,7 +621,9 @@ function dexList() {
   let list = mech ? Object.entries(mech).map(([n, e]) => ({ ...dex.byN[n], img: dex.byN[n]?.n, sp: dex.byN[n], card: e })).filter(x => x.sp)
            : isForm ? dex.forms.filter(f => f.k === dexCat).map(f => ({ ...f, img: f.id, sp: dex.byN[f.n] }))
                     : dex.species.filter(s => dexCat === "all" || "g" + s.g === dexCat).map(s => ({ ...s, img: s.n, sp: s }));
-  if (q) list = list.filter(x => String(x.n) === q || x.es.toLowerCase().includes(q) || (x.sp.en || "").toLowerCase().includes(q) || (x.sp.ja || "").includes(q));
+  if (q && !mech && !isForm) list = list.concat(dex.forms.filter(f => dexCat === "all" || "g" + dex.byN[f.n]?.g === dexCat).map(f => ({ ...f, img: f.id, sp: dex.byN[f.n] }))).sort((a, b) => a.n - b.n);
+  const nq = norm(q);
+  if (q) list = list.filter(x => String(x.n) === q || norm(x.es).includes(nq) || norm(x.sp.en || "").includes(nq) || (x.sp.ja || "").includes(q));
   if (ty) list = list.filter(x => x.t.includes(ty));
   if (mine) list = list.filter(x => mine.has(x.n));
   return list;
@@ -675,7 +697,7 @@ async function loadWishes() {
 async function showWish() {
   await useOwner(myId()); cur = null; show("wish");
   setHead("Lista de deseos", "Pedir sets", "Marca con ★ los sets que te gustaría tener en la app. Los más pedidos se añaden antes.");
-  catalog ??= await (await fetch("sets/catalog.json")).json();
+  catalog ??= await (await fetch("sets/catalog.json", { cache: "no-cache" })).json();
   await loadWishes(); renderWish();
 }
 function renderWish() {
