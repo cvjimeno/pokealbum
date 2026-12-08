@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <div class="app" id="app">
@@ -68,7 +68,6 @@
     <header class="mbar">
       <button class="iconbtn" id="menu" aria-label="Abrir menú" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
       <b id="mtitle">PokeAlbum</b>
-      <button class="iconbtn colsbtn" id="colsBtn" aria-label="Cambiar número de columnas" title="Columnas"><span id="colsN">2</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h5v16H3zM9.5 4h5v16h-5zM16 4h5v16h-5z" fill="currentColor" opacity=".9"/></svg></button>
     </header>
 
     <!-- Cabecera de la vista -->
@@ -124,6 +123,16 @@
           <div class="tools">
             <input id="dexQ" type="search" placeholder="Busca por nombre o número (p. ej. 537)…" aria-label="Buscar Pokémon">
             <select id="dexType" aria-label="Tipo"><option value="">Todos los tipos</option></select>
+            <label class="binder">Cuadrícula
+              <select id="dexCols" aria-label="Columnas de la Pokédex">
+                <option value="0">Automática</option>
+                <option value="2">2 columnas</option>
+                <option value="3">3 columnas</option>
+                <option value="4">4 columnas</option>
+                <option value="5">5 columnas</option>
+                <option value="6">6 columnas</option>
+              </select>
+            </label>
             <label class="check small"><input type="checkbox" id="dexMine"> Solo los que tengo</label>
           </div>
           <div class="row" id="dexCats" role="group" aria-label="Región o forma"></div>
@@ -282,6 +291,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=10"></script>
+<script type="module" src="app.js?v=11"></script>
 </body>
 </html>

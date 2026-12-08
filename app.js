@@ -122,8 +122,8 @@ $("#logout").addEventListener("click", async e => { e.preventDefault(); if (sb) 
 { const g = LS.get("pa-navg", {}); $$(".navg").forEach(d => { if (g[d.dataset.g] === false) d.open = false; d.addEventListener("toggle", () => { const x = LS.get("pa-navg", {}); x[d.dataset.g] = d.open; LS.set("pa-navg", x) }) }) }
 $("#newAlbumSide").addEventListener("click", e => e.preventDefault(), true);
 $("#viewing").onchange = e => { LS.set("pa-viewing", e.target.value === myId() ? "" : e.target.value); route() };
-{ const apply = () => { const c = LS.get("pa-cols", 2); document.body.dataset.cols = c; $("#colsN").textContent = c }; apply();
-  $("#colsBtn").onclick = () => { const c = LS.get("pa-cols", 2); LS.set("pa-cols", c >= 4 ? 2 : c + 1); apply() } }
+{ const apply = () => { const c = String(LS.get("pa-dexcols", 0)); if (c === "0") delete document.body.dataset.cols; else document.body.dataset.cols = c; $("#dexCols").value = c }; apply();
+  $("#dexCols").onchange = e => { LS.set("pa-dexcols", +e.target.value); apply() } }
 $("#menu").onclick = () => { const o = document.body.classList.toggle("open"); $("#menu").setAttribute("aria-expanded", o) };
 $("#scrim").onclick = () => { document.body.classList.remove("open"); $("#menu").setAttribute("aria-expanded", "false") };
 function renderNav() {
