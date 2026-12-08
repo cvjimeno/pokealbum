@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <div class="app" id="app">
@@ -71,14 +71,14 @@
       <section id="login" class="panel" hidden>
         <div class="logincard">
           <h2>Entrar</h2>
-          <p class="muted">Escribe tu email y te mandamos un enlace y un código. Abre el enlace o escribe aquí el código. Sin contraseñas, y la sesión queda guardada en este dispositivo.</p>
-          <form id="loginForm" class="form">
-            <input id="email" type="email" required autocomplete="email" placeholder="tu@email.com" aria-label="Email">
-            <button class="btn main" type="submit">Enviar enlace</button>
-          </form>
-          <form id="codeForm" class="form" hidden>
-            <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Código del email" aria-label="Código del email">
-            <button class="btn main" type="submit">Entrar</button>
+          <p class="muted">Entra con tu email y contraseña. Si aún no tienes contraseña, pide un enlace por email, ábrelo y ponla en «Compartir y ajustes».</p>
+          <form id="loginForm" class="form stack">
+            <input id="email" type="email" required autocomplete="username" placeholder="tu@email.com" aria-label="Email">
+            <input id="pass" type="password" autocomplete="current-password" placeholder="Contraseña" aria-label="Contraseña">
+            <div class="formrow">
+              <button class="btn main" type="submit" value="pass">Entrar</button>
+              <button class="btn" type="submit" value="link" formnovalidate>Enviarme un enlace</button>
+            </div>
           </form>
           <p id="loginMsg" class="muted"></p>
         </div>
@@ -108,6 +108,15 @@
             <button class="btn main" type="submit">Compartir</button>
           </form>
           <ul id="myShares" class="sharelist"></ul>
+        </div>
+        <div class="card" id="passCard">
+          <h2>Contraseña</h2>
+          <p class="muted small">Con contraseña puedes entrar desde cualquier navegador o desde la app del móvil sin esperar al email.</p>
+          <form id="passForm" class="form">
+            <input type="email" autocomplete="username" id="passUser" hidden>
+            <input id="newPass" type="password" required minlength="6" autocomplete="new-password" placeholder="Nueva contraseña (mín. 6)" aria-label="Nueva contraseña">
+            <button class="btn" type="submit">Guardar contraseña</button>
+          </form>
         </div>
         <div class="card">
           <h2>Mi nombre</h2>
@@ -210,6 +219,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=5"></script>
+<script type="module" src="app.js?v=6"></script>
 </body>
 </html>

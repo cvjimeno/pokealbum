@@ -78,14 +78,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .view{max-width:1400px;width:100%;margin:0 auto;padding:0 clamp(16px,4vw,44px) 80px}
 
 /* ---------- botones y formularios ---------- */
-.btn{min-height:42px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;white-space:nowrap}
 .btn:hover{border-color:var(--mute)}
 .btn.main{background:var(--gold);color:#1d1a1a;border:0;font-weight:700}
 .btn.main:hover{filter:brightness(1.05)}
 .btn.danger{color:#c62f3a;border-color:currentColor;background:transparent}
 .form{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-input[type=email],input[type=text],input[type=search],input:not([type]),select{min-height:44px;font-size:16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px}
+input[type=email],input[type=password],input[type=text],input[type=search],input:not([type]),select{min-height:44px;font-size:16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px}
 .form input{flex:1 1 220px}
+.form.stack{flex-direction:column}.form.stack input{flex:none}
+.formrow{display:flex;gap:8px;flex-wrap:wrap}.formrow .btn{flex:1 1 auto;min-height:46px}
 .check{display:flex;align-items:center;gap:8px;font-size:15px;min-height:44px}
 .check input{width:20px;height:20px;flex:none;accent-color:var(--red)}
 .card,.logincard{background:var(--card);border-radius:20px;padding:22px;box-shadow:var(--shadow);margin-bottom:18px}

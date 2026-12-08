@@ -90,26 +90,23 @@ async function route() {
 
 /* ---------- login ---------- */
 function showLogin() {
-  show("login"); if (!$("#email").value) $("#email").value = LS.get("pa-email", ""); setHead("", "PokeAlbum", "Tus colecciones Pokémon, carta a carta."); setSync("Sin sesión");
+  show("login"); if (!$("#email").value) $("#email").value = LS.get("pa-email", ""); if (!$("#email").value) $("#email").value = LS.get("pa-email", ""); setHead("", "PokeAlbum", "Tus colecciones Pokémon, carta a carta."); setSync("Sin sesión");
   $("#navAlbums").innerHTML = $("#navSets").innerHTML = "";
 }
 $("#loginForm").addEventListener("submit", async e => {
   e.preventDefault();
-  const email = $("#email").value.trim();
-  $("#loginMsg").textContent = "Enviando…";
-  const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true } });
-  if (error) { $("#loginMsg").textContent = "No se pudo enviar: " + error.message; return }
+  const email = $("#email").value.trim(), pass = $("#pass").value;
+  if (!email) return;
   LS.set("pa-email", email);
-  $("#codeForm").hidden = false; $("#code").focus();
-  $("#loginMsg").textContent = "¡Enviado! Abre el enlace del email o escribe aquí el código que trae.";
-});
-$("#codeForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  const email = $("#email").value.trim() || LS.get("pa-email", ""), token = $("#code").value.replace(/\s/g, "");
-  if (!email || !token) return;
-  $("#loginMsg").textContent = "Comprobando…";
-  const { error } = await sb.auth.verifyOtp({ email, token, type: "email" });
-  $("#loginMsg").textContent = error ? "Código no válido o caducado. Pide otro." : "";
+  if (e.submitter?.value === "link" || !pass) {
+    $("#loginMsg").textContent = "Enviando…";
+    const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true } });
+    $("#loginMsg").textContent = error ? "No se pudo enviar: " + error.message : "¡Enviado! Abre el enlace en este mismo navegador. Después pon una contraseña en «Compartir y ajustes».";
+    return;
+  }
+  $("#loginMsg").textContent = "Entrando…";
+  const { error } = await sb.auth.signInWithPassword({ email, password: pass });
+  $("#loginMsg").textContent = error ? (/invalid/i.test(error.message) ? "Email o contraseña incorrectos. Si aún no tienes contraseña, pide un enlace." : "No se pudo entrar: " + error.message) : "";
 });
 $("#logout").addEventListener("click", async e => { e.preventDefault(); if (sb) await sb.auth.signOut(); location.hash = "" });
 
@@ -263,7 +260,7 @@ async function showShare() {
   await useOwner(myId()); cur = null; show("share");
   setHead("Ajustes", "Compartir y ajustes", "Decide quién puede ver o marcar tu colección.");
   const on = !!(sb && user);
-  $("#shareForm").closest(".card").hidden = !on; $("#nameForm").closest(".card").hidden = !on; $("#localNote").hidden = on;
+  $("#shareForm").closest(".card").hidden = !on; $("#nameForm").closest(".card").hidden = !on; $("#passCard").hidden = !on; if (on) $("#passUser").value = user.email; $("#localNote").hidden = on;
   if (!on) return;
   renderShares();
   const { data: me } = await sb.from("profiles").select("name").eq("id", user.id).maybeSingle();
@@ -283,6 +280,12 @@ $("#shareForm").addEventListener("submit", async e => {
 $("#myShares").addEventListener("click", async e => {
   const b = e.target.closest("[data-unshare]"); if (!b) return;
   await sb.from("shares").delete().match({ owner_id: user.id, viewer_email: b.dataset.unshare }); renderShares();
+});
+$("#passForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const { error } = await sb.auth.updateUser({ password: $("#newPass").value });
+  toast(error ? "No se pudo guardar: " + error.message : "Contraseña guardada. Ya puedes entrar con ella en cualquier sitio.", false);
+  if (!error) $("#newPass").value = "";
 });
 $("#nameForm").addEventListener("submit", async e => {
   e.preventDefault();
