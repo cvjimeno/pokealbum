@@ -44,7 +44,7 @@ const imgUrl = (code, c, big) => { if (!c?.img) return ""; const v = big ? (c.bi
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.6.0", APP_BUILD = 22;
+const APP_VERSION = "1.6.1", APP_BUILD = 23;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -339,7 +339,7 @@ function pocketHTML(ref, slot) {
   const [code] = ref.split(":"), c = cardOf(ref);
   if (!c) return `<div class="pocket gone" data-slot="${slot}" data-ref="${esc(ref)}"><button class="pk"><span class="nm">Carta no encontrada</span><span class="sub">${esc(ref)}</span></button><button class="rm" aria-label="Quitar del álbum">×</button></div>`;
   const k = COL[c.t] || COL.C, u = imgUrl(code, c);
-  return `<div class="pocket ${RK[c.rar] || ""}${u ? " pic" : ""}${c.art ? " mon" : ""}" data-ref="${esc(ref)}" data-slot="${slot}" style="--c1:${k[0]};--c2:${k[1]};--tx:${k[2]};--len:${Math.max(11, [...c.nm].length)}"><button class="pk" aria-label="${esc(c.nm + " " + c.no + (c.sub ? " " + c.sub : ""))}">${u ? `<img class="art" src="${esc(u)}" alt="" loading="lazy" decoding="async">` : ""}<span class="no">${esc(c.no)}</span><span><span class="nm">${esc(c.nm)}</span>${c.sub ? `<br><span class="sub">${esc(c.sub)}</span>` : ""}</span><span class="rar">${esc(c.rar)}</span></button><span class="ct hide"></span><button class="minus" aria-label="Quitar una">−</button><button class="zoom" aria-label="Ver ${esc(c.nm)} en grande"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button><button class="rm" aria-label="Quitar del álbum">×</button></div>`;
+  return `<div class="pocket ${RK[c.rar] || ""}${u ? " pic" : ""}${c.art ? " mon" : ""}" data-ref="${esc(ref)}" data-slot="${slot}" style="--c1:${k[0]};--c2:${k[1]};--tx:${k[2]};--len:${Math.max(11, [...c.nm].length)}"><button class="pk" aria-label="${esc(c.nm + " " + c.no + (c.sub ? " " + c.sub : ""))}">${u ? `<img class="art" data-src="${esc(u)}" alt="" decoding="async">` : ""}<span class="no">${esc(c.no)}</span><span><span class="nm">${esc(c.nm)}</span>${c.sub ? `<br><span class="sub">${esc(c.sub)}</span>` : ""}</span><span class="rar">${esc(c.rar)}</span></button><span class="ct hide"></span><button class="minus" aria-label="Quitar una">−</button><button class="zoom" aria-label="Ver ${esc(c.nm)} en grande"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button><button class="rm" aria-label="Quitar del álbum">×</button></div>`;
 }
 function sheetsHTML(slots, cols, rows, startSlot = 0, extraPage = false, pageNo = 1) {
   const per = cols * rows, n = Math.max(1, Math.ceil(slots.length / per) + (extraPage ? 1 : 0));
@@ -411,9 +411,7 @@ function renderAlbum() {
     $("#secs").innerHTML = activeSecs(s).length > 1 || opt.length ? `<label class="binder">Ver <select id="secSel" aria-label="Qué ver">${secOpts}</select></label>` : "";
     $("#secs").hidden = !$("#secs").innerHTML;
     if ($("#secSel")) $("#secSel").value = view.sec;
-    $("#extras").hidden = !opt.length;
-    const lvl = FORMLV.findIndex(l => l.ks.length === onX.length && l.ks.every(k => onX.includes(k)));
-    $("#extras").innerHTML = opt.length ? `<label class="binder">Formas <select id="extSel" aria-label="Qué formas entran en el álbum">${FORMLV.map((l, i) => `<option value="${i}"${i === lvl ? " selected" : ""}>${l.n}</option>`).join("")}${lvl < 0 ? `<option value="-1" selected>Personalizado</option>` : ""}</select></label><small class="muted">${onX.length ? "En «Todos» las formas van al final, tras la Gen 9, y cuentan en el total. Regionales = Alola, Galar, Hisui y Paldea." : "Solo los 1025 Pokémon. Elige «Regionales» para añadir Alola, Galar, Hisui y Paldea."}</small>` : "";
+    $("#extras").hidden = true; $("#extras").innerHTML = "";
     const run = isDex ? [{ k: "all", n: "", note: "", all: true }] : activeSecs(s);
     for (const x of run) {
       const on = new Set(activeSecs(s).map(y => y.k)), xk = view.sec.startsWith("x:") ? view.sec.slice(2) : null;
@@ -432,10 +430,17 @@ function renderAlbum() {
     if (!a.slots.some(Boolean) && !editing) html += `<p class="empty">Este álbum está vacío.${canEdit ? " Pulsa «Organizar» para añadir cartas." : ""}</p>`;
   }
   $("#pages").innerHTML = html;
+  $("#pages").style.setProperty("--ncols", bs ? bs.cols : "");
   $$("#pages [data-ref]").forEach(el => paintEl(el));
+  lazyImgs($("#pages"));
   stats(); filter();
   fitNames();
 }
+// solo se cargan (y decodifican) las imágenes cerca de la pantalla; las lejanas se sueltan para no agotar la memoria en iPhone
+const imgIO = "IntersectionObserver" in window ? new IntersectionObserver(es => {
+  for (const e of es) { const i = e.target; if (e.isIntersecting) { if (i.getAttribute("src") !== i.dataset.src) i.src = i.dataset.src } else if (i.hasAttribute("src")) i.removeAttribute("src") }
+}, { rootMargin: "1200px 0px" }) : null;
+function lazyImgs(root) { root.querySelectorAll("img.art[data-src]").forEach(i => imgIO ? imgIO.observe(i) : (i.src = i.dataset.src)) }
 // ancho real de un bolsillo → tamaño de letra para que el nombre quepa en una línea
 function fitNames() { requestAnimationFrame(() => { const el = [...document.querySelectorAll("#pages .pocket.mon")].find(e => e.offsetWidth); if (el) $("#pages").style.setProperty("--pw", el.offsetWidth - 8) }) }
 addEventListener("resize", () => { if (cur?.kind === "set") fitNames() });
@@ -454,11 +459,13 @@ function paintRef(ref, fresh) { $$(`main [data-ref="${CSS.escape(ref)}"]`).forEa
 let extras = LS.get("pa-extras", {});
 const secOn = (s, x) => !x.opt || (extras[s.code] || []).includes(x.k);
 const activeSecs = s => s.sections.filter(x => secOn(s, x));
-const cardOn = (s, c) => !c.x || (extras[s.code] || []).includes(c.x);
+const cardOn = (s, c) => !c.x || s.kind === "dex" || (extras[s.code] || []).includes(c.x);
 function curRefs() { return cur.kind === "set" ? (() => { const on = new Set(activeSecs(cur.set).map(x => x.k)); return cur.set.cards.filter(c => on.has(c.sec) && cardOn(cur.set, c)) })().map(c => cur.code + ":" + c.id) : [...new Set(cur.album.slots.filter(Boolean))] }
 function stats() {
   if (!cur) return;
-  const refs = curRefs(), tot = refs.length, own = refs.filter(r => countOf(r) > 0).length;
+  const all = curRefs(), isDex = cur.kind === "set" && cur.set.kind === "dex";
+  const refs = isDex ? all.filter(r => !cardOf(r)?.x) : all, tot = refs.length, own = refs.filter(r => countOf(r) > 0).length;
+  if (isDex) { const fx = all.filter(r => cardOf(r)?.x), fo = fx.filter(r => countOf(r) > 0).length; $("#subtitle").textContent = `Pokédex ${own}/${tot} · Formas ${fo}/${fx.length}` }
   $("#pct").textContent = tot ? Math.round(own / tot * 100) + "%" : "–"; $("#frac").textContent = own + "/" + tot;
   $("#arc").style.strokeDashoffset = 314.2 * (1 - (tot ? own / tot : 0));
   if (cur.kind === "set") for (const s of activeSecs(cur.set)) {
@@ -500,6 +507,7 @@ function change(ref, n, label) {
 }
 $("#undo").onclick = () => { if (!last || last.owner !== owner) return; const { ref, prev } = last; last = null; const [code, id] = ref.split(":"), m = setCounts(code); if (prev) m[id] = prev; else delete m[id]; paintRef(ref); stats(); saveCounts(); push(code, id); filter(); $("#toast").classList.remove("on") };
 
+let lastScroll = 0; addEventListener("scroll", () => { lastScroll = performance.now() }, { passive: true, capture: true });
 function onPocketClick(e) {
   if (lpFired) { lpFired = false; e.preventDefault(); e.stopPropagation(); return }
   const el = e.target.closest(".pocket"); if (!el || el.classList.contains("blank")) return;
@@ -516,6 +524,7 @@ function onPocketClick(e) {
   if (!ref) { if (canEdit && cur.kind === "album") openPicker(slot); return }
   const c = cardOf(ref); if (!c) return;
   const n = countOf(ref);
+  if (performance.now() - lastScroll < 300) return; // un toque para frenar el scroll no marca ni desmarca
   if (e.target.closest(".minus")) return change(ref, n - 1, `${c.nm}: quedan ${n - 1}`);
   if (view.rep) change(ref, n + 1, n ? `${c.nm} repetida (×${n + 1})` : `¡${c.nm} ${c.no} al álbum!`);
   else change(ref, n ? 0 : 1, n ? `${c.nm} quitada` : `¡${c.nm} ${c.no} al álbum!`);
@@ -534,8 +543,6 @@ for (const root of [$("#pages"), $("#dexCards")]) {
   for (const ev of ["pointerup", "pointercancel", "pointerleave"]) root.addEventListener(ev, () => { clearTimeout(lpT); lpT = null });
   root.addEventListener("contextmenu", e => { const el = e.target.closest(".pocket[data-ref]"); if (!el || editing) return; e.preventDefault(); if (!lpFired) { lpFired = true; lbOpen(el.dataset.ref) } });
 }
-const FORMLV = [{ n: "Ninguna", ks: [] }, { n: "Regionales", ks: ["alola", "galar", "hisui", "paldea"] }, { n: "Regionales + Mega", ks: ["alola", "galar", "hisui", "paldea", "mega"] }, { n: "Todas (+ Gigamax)", ks: ["alola", "galar", "hisui", "paldea", "mega", "gmax"] }];
-$("#extras").addEventListener("change", e => { if (e.target.id !== "extSel" || cur?.kind !== "set") return; const l = FORMLV[+e.target.value]; if (!l) return; extras[cur.code] = l.ks; LS.set("pa-extras", extras); const n = cur.set.cards.filter(c => c.x && l.ks.includes(c.x)).length; toast(n ? `${n} formas añadidas al final del álbum` : "Solo los 1025 Pokémon", false); renderAlbum() });
 $("#secs").addEventListener("change", e => { if (e.target.id !== "secSel") return; view.sec = e.target.value; saveView(); cur?.set?.kind === "dex" ? renderAlbum() : filter(); $("#pages").scrollIntoView({ block: "start" }) });
 $$("[data-f]").forEach(b => b.onclick = () => { view.f = b.dataset.f; saveView(); filter() });
 $("#rep").onclick = () => { view.rep = !view.rep; saveView(); filter() };
@@ -716,6 +723,7 @@ async function showMon(n) {
   $("#monNoCards").hidden = !!refs.length;
   $("#dexCards").innerHTML = refs.map(r => pocketHTML(r, -1).replace('<span class="ct', `<span class="from">${esc(setData[r.split(":")[0]].name)}</span><span class="ct`)).join("");
   $$("#dexCards [data-ref]").forEach(el => paintEl(el));
+  lazyImgs($("#dexCards"));
 }
 
 $("#monMech").addEventListener("click", e => { const a = e.target.closest(".mechcard"); if (!a) return; e.preventDefault(); const col = a.dataset.col; cvOpen(a.dataset.img, a.dataset.big, esc(a.dataset.cap), col ? `#/s/${col}` : location.hash, col ? `Ver colección ${a.dataset.colname} ›` : "Cerrar") });
@@ -765,12 +773,12 @@ $("#wishTiles").addEventListener("click", async e => {
 /* ---------- vista en grande ---------- */
 function lbRender() {
   const ref = lbRef, [code] = ref.split(":"), c = cardOf(ref), n = countOf(ref), k = COL[c.t] || COL.C, box = $("#lbimg");
-  box.style.cssText = `--c1:${k[0]};--c2:${k[1]};--tx:${k[2]}`; box.classList.toggle("miss", !n);
+  box.style.cssText = `--c1:${k[0]};--c2:${k[1]};--tx:${k[2]}`; box.classList.toggle("miss", !n); box.classList.toggle("art", !!c.art);
   box.classList.toggle("holo", !!c.img && !["C", "U", "—"].includes(c.rar)); box.classList.toggle("rainbow", ["SAR", "SIR", "FUR", "HR", "Secreta"].includes(c.rar));
   const src = imgUrl(code, c, true);
-  if (src) { if (box.dataset.src !== src) { box.innerHTML = `<img src="${esc(src)}" alt=""><i class="shine"></i><i class="glare"></i>`; box.dataset.src = src } }
+  if (src) { if (box.dataset.src !== src) { const th = imgUrl(code, c); box.innerHTML = `<img src="${esc(src)}" alt=""${th && th !== src ? ` style="background-image:url('${esc(th)}')"` : ""}><i class="shine"></i><i class="glare"></i>`; box.dataset.src = src } }
   else { box.dataset.src = ""; box.innerHTML = `<div class="txt">${esc(c.nm)}<small>${esc(c.no + (c.sub ? " · " + c.sub : "") + " · " + c.rar)}</small><small>Sin ilustración todavía</small></div>` }
-  $("#lbcap").innerHTML = `${esc(c.nm)}<span>${esc((setData[code]?.name || "") + " · " + c.no + (c.sub ? " · " + c.sub : "") + " · " + c.rar)}${n > 1 ? " · ×" + n : ""}</span>`;
+  $("#lbcap").innerHTML = `${esc(c.nm)}<span>${esc((setData[code]?.name || "") + " · " + c.no + (c.sub ? " · " + c.sub : "") + (c.art ? "" : " · " + c.rar))}${n > 1 ? " · ×" + n : ""}</span>`;
   const t = $("#lbtog"); t.textContent = n ? "✓ La tengo" : "¡La tengo!"; t.classList.toggle("on", n > 0);
   $("#lbminus").disabled = !n || !canEdit; $("#lbplus").disabled = $("#lbtog").disabled = !canEdit;
   const a = $("#lblink"); if (c.jp) { a.href = "https://www.pokemon-card.com/card-search/details.php/card/" + c.jp; a.hidden = false } else a.hidden = true;
@@ -779,8 +787,9 @@ function closeModals() { if (!$("#lb").hidden) lbClose(true); if (!$("#cv").hidd
 function modalPush() { if (!history.state?.modal) history.pushState({ modal: 1 }, "") }
 function modalBack() { if (history.state?.modal) history.back() }
 window.addEventListener("popstate", () => { if (!$("#lb").hidden) lbClose(true); if (!$("#cv").hidden) cvClose(true) });
+let lbAt = 0;
 function lbOpen(ref) {
-  modalPush();
+  modalPush(); lbAt = Date.now();
   lbList = [...new Set($$("main section:not([hidden]) .pocket[data-ref]:not(.hide)").filter(el => !el.closest(".sec.hide") && cardOf(el.dataset.ref)).map(el => el.dataset.ref))];
   lbRef = ref; lbRender(); $("#lb").hidden = false; document.body.style.overflow = "hidden"; $("#lbtog").focus();
 }
@@ -796,6 +805,8 @@ function cvClose(fromPop) { if (fromPop !== true) return modalBack(), cvClose(tr
 $("#cvx").onclick = () => cvClose();
 $("#cv").addEventListener("click", e => { if (e.target.id === "cv") cvClose() });
 $("#cvgo").addEventListener("click", () => { $("#cv").hidden = true; document.body.style.overflow = "" });
+// al soltar el dedo tras la pulsación larga, el «click» cae sobre el visor recién abierto: no debe cerrarlo
+$("#lb").addEventListener("click", e => { if (lpFired && Date.now() - lbAt < 900) { lpFired = false; e.preventDefault(); e.stopPropagation() } }, true);
 $("#lb").addEventListener("click", e => { if (e.target.id === "lb") lbClose() });
 $("#lbprev").onclick = () => lbStep(-1); $("#lbnext").onclick = () => lbStep(1);
 $("#lbtog").onclick = () => { const c = cardOf(lbRef), n = countOf(lbRef); change(lbRef, n ? 0 : 1, n ? `${c.nm} quitada` : `¡${c.nm} ${c.no} al álbum!`) };
