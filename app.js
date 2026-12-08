@@ -44,7 +44,7 @@ const imgUrl = (code, c, big) => { if (!c?.img) return ""; const v = big ? (c.bi
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.5.0", APP_BUILD = 20;
+const APP_VERSION = "1.5.1", APP_BUILD = 21;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -407,17 +407,20 @@ function renderAlbum() {
     const isDex = s.kind === "dex";
     if (view.sec.startsWith("x:") && !opt.some(x => "x:" + x.k === view.sec)) view.sec = "all";
     const secOpts = `<option value="all">${isDex ? "Todos los Pokémon" : "Todo el set"}</option>` + activeSecs(s).map(x => `<option value="${x.k}">${esc(x.n)}</option>`).join("")
-      + (opt.length ? `<optgroup label="Solo formas">` + opt.map(x => `<option value="x:${x.k}">${esc(x.k === "mega" || x.k === "gmax" ? x.n : "Formas de " + x.n)}</option>`).join("") + `</optgroup>` : "");
+      + (opt.length ? `<optgroup label="Formas">` + opt.map(x => `<option value="x:${x.k}">${esc(x.k === "mega" || x.k === "gmax" ? x.n : "Formas de " + x.n)}</option>`).join("") + `</optgroup>` : "");
     $("#secs").innerHTML = activeSecs(s).length > 1 || opt.length ? `<label class="binder">Ver <select id="secSel" aria-label="Qué ver">${secOpts}</select></label>` : "";
     $("#secs").hidden = !$("#secs").innerHTML;
     if ($("#secSel")) $("#secSel").value = view.sec;
     $("#extras").hidden = !opt.length;
     const lvl = FORMLV.findIndex(l => l.ks.length === onX.length && l.ks.every(k => onX.includes(k)));
-    $("#extras").innerHTML = opt.length ? `<label class="binder">Formas <select id="extSel" aria-label="Qué formas entran en el álbum">${FORMLV.map((l, i) => `<option value="${i}"${i === lvl ? " selected" : ""}>${l.n}</option>`).join("")}${lvl < 0 ? `<option value="-1" selected>Personalizado</option>` : ""}</select></label><small class="muted">${onX.length ? "Las formas salen detrás de su Pokémon y cuentan en el total. Regionales = Alola, Galar, Hisui y Paldea." : "Solo los 1025 Pokémon. Elige «Regionales» para añadir Alola, Galar, Hisui y Paldea."}</small>` : "";
+    $("#extras").innerHTML = opt.length ? `<label class="binder">Formas <select id="extSel" aria-label="Qué formas entran en el álbum">${FORMLV.map((l, i) => `<option value="${i}"${i === lvl ? " selected" : ""}>${l.n}</option>`).join("")}${lvl < 0 ? `<option value="-1" selected>Personalizado</option>` : ""}</select></label><small class="muted">${onX.length ? "En «Todos» las formas van al final, tras la Gen 9, y cuentan en el total. Regionales = Alola, Galar, Hisui y Paldea." : "Solo los 1025 Pokémon. Elige «Regionales» para añadir Alola, Galar, Hisui y Paldea."}</small>` : "";
     const run = isDex ? [{ k: "all", n: "", note: "", all: true }] : activeSecs(s);
     for (const x of run) {
       const on = new Set(activeSecs(s).map(y => y.k)), xk = view.sec.startsWith("x:") ? view.sec.slice(2) : null;
-      const refs = s.cards.filter(c => isDex ? (xk ? c.x === xk : (view.sec === "all" || c.sec === view.sec) && cardOn(s, c)) : (x.all ? on.has(c.sec) : c.sec === x.k) && cardOn(s, c)).map(c => s.code + ":" + c.id);
+      const xo = Object.fromEntries(opt.map((y, i) => [y.k, i + 1]));
+      let cs = s.cards.filter(c => isDex ? (xk ? c.x === xk : view.sec === "all" ? cardOn(s, c) : c.sec === view.sec && !c.x) : (x.all ? on.has(c.sec) : c.sec === x.k) && cardOn(s, c));
+      if (isDex && view.sec === "all") cs = cs.map((c, i) => [c, i]).sort((a, b) => (xo[a[0].x] || 0) - (xo[b[0].x] || 0) || a[1] - b[1]).map(([c]) => c);
+      const refs = cs.map(c => s.code + ":" + c.id);
       let body;
       if (bs) { const r = sheetsHTML(refs, bs.cols, bs.rows, 0, false, page); body = r.html; page += r.pages }
       else body = `<div class="grid flow">${refs.map(r => pocketHTML(r, -1)).join("")}</div>`;
@@ -513,7 +516,7 @@ function onPocketClick(e) {
 $("#pages").addEventListener("click", onPocketClick);
 $("#dexCards").addEventListener("click", onPocketClick);
 const FORMLV = [{ n: "Ninguna", ks: [] }, { n: "Regionales", ks: ["alola", "galar", "hisui", "paldea"] }, { n: "Regionales + Mega", ks: ["alola", "galar", "hisui", "paldea", "mega"] }, { n: "Todas (+ Gigamax)", ks: ["alola", "galar", "hisui", "paldea", "mega", "gmax"] }];
-$("#extras").addEventListener("change", e => { if (e.target.id !== "extSel" || cur?.kind !== "set") return; const l = FORMLV[+e.target.value]; if (!l) return; extras[cur.code] = l.ks; LS.set("pa-extras", extras); const n = cur.set.cards.filter(c => c.x && l.ks.includes(c.x)).length; toast(n ? `${n} formas añadidas detrás de su Pokémon` : "Solo los 1025 Pokémon", false); renderAlbum() });
+$("#extras").addEventListener("change", e => { if (e.target.id !== "extSel" || cur?.kind !== "set") return; const l = FORMLV[+e.target.value]; if (!l) return; extras[cur.code] = l.ks; LS.set("pa-extras", extras); const n = cur.set.cards.filter(c => c.x && l.ks.includes(c.x)).length; toast(n ? `${n} formas añadidas al final del álbum` : "Solo los 1025 Pokémon", false); renderAlbum() });
 $("#secs").addEventListener("change", e => { if (e.target.id !== "secSel") return; view.sec = e.target.value; saveView(); cur?.set?.kind === "dex" ? renderAlbum() : filter(); $("#pages").scrollIntoView({ block: "start" }) });
 $$("[data-f]").forEach(b => b.onclick = () => { view.f = b.dataset.f; saveView(); filter() });
 $("#rep").onclick = () => { view.rep = !view.rep; saveView(); filter() };
