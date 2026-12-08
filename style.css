@@ -376,3 +376,11 @@ body[data-cols="2"]{--dc:2}body[data-cols="3"]{--dc:3}body[data-cols="4"]{--dc:4
 .ver.new b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font:800 13px/1 Rubik,sans-serif}
 .hasupd .mbar .iconbtn:first-child{position:relative}
 .hasupd .mbar .iconbtn:first-child::after{content:"!";position:absolute;top:6px;right:4px;width:16px;height:16px;border-radius:50%;background:var(--gold);color:#1d1a1a;font:800 11px/16px Rubik,sans-serif;text-align:center}
+
+#secs .binder,#dexCats{font-size:14px}
+#secs select,#dexCats select,#extras select{min-height:40px;font-size:14px;padding:0 10px;color:var(--ink);max-width:100%}
+#secs .binder,#extras .binder{flex:1 1 auto;min-width:0}
+#secs .binder select,#extras .binder select{flex:1;min-width:0}
+#dexCats select{flex:1 1 220px}
+#extras small{flex-basis:100%;font-size:12.5px;margin-top:-4px}
+@media (max-width:599px){#secs .binder,#extras .binder{font-size:13px}}
