@@ -44,7 +44,7 @@ const imgUrl = (code, c, big) => { if (!c?.img) return ""; const v = big ? (c.bi
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = 18;
+const APP_VERSION = 19;
 let newVer = 0;
 async function checkVersion() {
   try {
