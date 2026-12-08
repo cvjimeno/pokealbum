@@ -79,8 +79,11 @@ function setHead(kicker, title, sub) {
 let navDepth = -1;
 function backTarget() { const h = location.hash; return h.startsWith("#/dex/") ? "#/dex" : "#/" }
 $("#back").onclick = () => { if (navDepth > 0) history.back(); else location.hash = backTarget() };
+let linkNav = false;
+document.addEventListener("click", e => { const a = e.target.closest('a[href^="#/"]'); if (a && !e.defaultPrevented) linkNav = true });
 async function route() {
   navDepth++; closeModals();
+  if (linkNav) { linkNav = false; requestAnimationFrame(() => window.scrollTo(0, 0)) }
   $("#back").hidden = !/^#\/(dex\/|s\/|a\/|u\/)/.test(location.hash);
   if (sb && !user) return showLogin();
   let h = location.hash.replace(/^#\/?/, "");
@@ -576,7 +579,7 @@ async function showDex() {
   const gens = [...new Set(dex.species.map(s => s.g))];
   const chip = ([k, l]) => `<button class="chip" data-dc="${esc(k)}" aria-pressed="${dexCat === k}">${esc(l)}</button>`;
   $("#dexCats").innerHTML = [["all", "Todos"], ...gens.map(g => ["g" + g, "Gen " + g]), ...dex.cats.map(c => [c.k, c.n])].map(chip).join("");
-  $("#dexMechs").innerHTML = `<span class="rowlbl">En cartas</span>` + dex.mechs.map(m => chip(["m:" + m.k, m.n])).join("");
+  if (dexCat.startsWith("m:")) dexCat = "all";
   dexShown = 200; renderDex();
   if ($("#dexMine").checked) { await loadAllSets(); renderDex() }
 }
@@ -609,7 +612,6 @@ $("#dexGrid").addEventListener("click", e => {
   const n = a.dataset.cv, m = dexCat.slice(2), c = dex.mech[m][n], sp = dex.byN[n];
   cvOpen(c[1], c[2], `${esc(c[3])}<span>${esc(c[4])} · ${c[0]} ${c[0] === 1 ? "carta" : "cartas"} ${esc(dex.mechs.find(x => x.k === m)?.n || m)} de ${esc(sp.es)}</span>`, `#/dex/${n}`, `Ver ficha de ${sp.es} ›`);
 });
-$("#dexMechs").addEventListener("click", e => { const b = e.target.closest("[data-dc]"); if (!b) return; dexCat = b.dataset.dc; dexShown = 200; renderDex() });
 $("#dexCats").addEventListener("click", e => { const b = e.target.closest("[data-dc]"); if (!b) return; dexCat = b.dataset.dc; dexShown = 200; renderDex() });
 let dexT; $("#dexQ").oninput = () => { clearTimeout(dexT); dexT = setTimeout(() => { dexShown = 200; renderDex() }, 120) };
 $("#dexType").onchange = () => { dexShown = 200; renderDex() };
@@ -633,7 +635,7 @@ async function showMon(n) {
   const forms = dex.forms.filter(f => f.n === n);
   $("#monForms").innerHTML = forms.length ? `<div class="blockh"><h2>Formas</h2></div><div class="evo forms">${forms.map(f => `<div class="evomon"><img src="${ART(f.id)}" alt="" loading="lazy"><b>${esc(f.es)}</b><span class="types">${typePills(f.t)}</span></div>`).join("")}</div>` : "";
   const ms = dex.mechs.filter(m => dex.mech[m.k][n]);
-  $("#monMech").innerHTML = ms.length ? `<div class="blockh"><h2>En cartas especiales</h2></div><div class="mechs">${ms.map(m => { const e = dex.mech[m.k][n]; return `<a class="mechcard" href="${esc(e[2])}" data-big="${esc(e[2])}" data-img="${esc(e[1])}" data-cap="${esc(e[3] + " · " + e[4])}"><img src="${esc(e[1])}" alt="${esc(e[3])}" loading="lazy"><b>${esc(m.n)}</b><small>${e[0]} ${e[0] === 1 ? "carta" : "cartas"} · ${esc(e[4])}</small></a>` }).join("")}</div>` : "";
+  $("#monMech").innerHTML = ms.length ? `<div class="blockh"><h2>En cartas especiales</h2></div><div class="mechs">${ms.map(m => { const e = dex.mech[m.k][n]; return `<a class="mechcard" href="${esc(e[2])}" data-col="${MECHCOL[m.k] || ""}" data-colname="${esc(m.n)}" data-big="${esc(e[2])}" data-img="${esc(e[1])}" data-cap="${esc(e[3] + " · " + e[4])}"><img src="${esc(e[1])}" alt="${esc(e[3])}" loading="lazy"><b>${esc(m.n)}</b><small>${e[0]} ${e[0] === 1 ? "carta" : "cartas"} · ${esc(e[4])}</small></a>` }).join("")}</div>` : "";
   // cartas de este Pokémon en todos los sets
   $("#dexCards").innerHTML = ""; $("#monCardsH").textContent = "Cartas"; $("#monNoCards").hidden = true;
   await loadAllSets();
@@ -647,7 +649,8 @@ async function showMon(n) {
   $$("#dexCards [data-ref]").forEach(el => paintEl(el));
 }
 
-$("#monMech").addEventListener("click", e => { const a = e.target.closest(".mechcard"); if (!a) return; e.preventDefault(); cvOpen(a.dataset.img, a.dataset.big, esc(a.dataset.cap), location.hash, "Cerrar") });
+$("#monMech").addEventListener("click", e => { const a = e.target.closest(".mechcard"); if (!a) return; e.preventDefault(); const col = a.dataset.col; cvOpen(a.dataset.img, a.dataset.big, esc(a.dataset.cap), col ? `#/s/${col}` : location.hash, col ? `Ver colección ${a.dataset.colname} ›` : "Cerrar") });
+const MECHCOL = { BREAK: "break", Radiant: "radiant", "Prism Star": "prism", "Level-Up": "lvx", MEGA: "megacards", "V-UNION": "vunion", VSTAR: "vstar", VMAX: "vmax", V: "v", GX: "gx", EX: "exold", ex: "exnew", "TAG TEAM": "tagteam" };
 /* ---------- pedir sets (lista de deseos) ---------- */
 let catalog = null, wishSeries = "all", wishAll = [], wishLocal = false;
 async function loadWishes() {

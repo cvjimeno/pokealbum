@@ -7,5 +7,17 @@
   {"code": "tagteam", "name": "TAG TEAM", "lang": "EN", "year": "", "count": 130, "cover": "https://images.pokemontcg.io/sm12/222.png", "kind": "special"},
   {"code": "rainbow", "name": "Rainbow Rare", "lang": "EN", "year": "", "count": 324, "cover": "https://images.pokemontcg.io/swsh7/218.png", "kind": "special"},
   {"code": "mcd26", "name": "McDonald's 30º aniv.", "lang": "EN", "year": "", "count": 15, "cover": "https://monsterscollectors.com/wp-content/uploads/2026/11/m26-04.jpg", "kind": "special"},
-  {"code": "mcd21", "name": "McDonald's 25º aniv.", "lang": "EN", "year": "", "count": 25, "cover": "https://images.pokemontcg.io/mcd21/25.png", "kind": "special"}
+  {"code": "mcd21", "name": "McDonald's 25º aniv.", "lang": "EN", "year": "", "count": 25, "cover": "https://images.pokemontcg.io/mcd21/25.png", "kind": "special"},
+  {"code": "break", "name": "BREAK", "lang": "EN", "year": "", "count": 36, "cover": "https://images.scrydex.com/pokemon/me55c-41/small", "kind": "special"},
+  {"code": "radiant", "name": "Radiantes", "lang": "EN", "year": "", "count": 16, "cover": "https://images.pokemontcg.io/swsh12pt5/105.png", "kind": "special"},
+  {"code": "prism", "name": "Prisma ◇", "lang": "EN", "year": "", "count": 27, "cover": "https://images.pokemontcg.io/sm9/158.png", "kind": "special"},
+  {"code": "lvx", "name": "LV.X", "lang": "EN", "year": "", "count": 78, "cover": "https://images.pokemontcg.io/cel25c/145_A.png", "kind": "special"},
+  {"code": "megacards", "name": "Mega (cartas)", "lang": "EN", "year": "", "count": 220, "cover": "https://images.scrydex.com/pokemon/me6-141/small", "kind": "special"},
+  {"code": "vunion", "name": "V-UNIÓN", "lang": "EN", "year": "", "count": 24, "cover": "https://images.pokemontcg.io/swshp/SWSH290.png", "kind": "special"},
+  {"code": "vstar", "name": "VSTAR", "lang": "EN", "year": "", "count": 95, "cover": "https://images.scrydex.com/pokemon/me55c-123/small", "kind": "special"},
+  {"code": "vmax", "name": "VMAX", "lang": "EN", "year": "", "count": 210, "cover": "https://images.scrydex.com/pokemon/me55c-114/small", "kind": "special"},
+  {"code": "v", "name": "V", "lang": "EN", "year": "", "count": 602, "cover": "https://images.scrydex.com/pokemon/me55c-138/small", "kind": "special"},
+  {"code": "gx", "name": "GX", "lang": "EN", "year": "", "count": 604, "cover": "https://images.scrydex.com/pokemon/me55c-33/small", "kind": "special"},
+  {"code": "exold", "name": "EX (antiguas)", "lang": "EN", "year": "", "count": 441, "cover": "https://images.scrydex.com/pokemon/me55c-106m/small", "kind": "special"},
+  {"code": "exnew", "name": "ex (nuevas)", "lang": "EN", "year": "", "count": 989, "cover": "https://images.scrydex.com/pokemon/me6-141/small", "kind": "special"}
 ]
