@@ -384,14 +384,14 @@ function renderAlbum() {
   let html = "";
   if (isSet) {
     const s = cur.set; let page = 1;
-    const opt = s.sections.filter(x => x.opt);
+    const opt = s.extras || [], onX = extras[s.code] || [];
     $("#extras").hidden = !opt.length;
-    $("#extras").innerHTML = opt.length ? `<span class="rowlbl">Extras</span>` + opt.map(x => `<button class="chip rep" data-ext="${x.k}" aria-pressed="${secOn(s, x)}">${esc(x.n.replace(/^Formas de /, ""))}</button>`).join("") : "";
+    $("#extras").innerHTML = opt.length ? `<span class="rowlbl">Añadir formas</span>` + opt.map(x => `<button class="chip rep" data-ext="${x.k}" aria-pressed="${onX.includes(x.k)}">${onX.includes(x.k) ? "✓ " : "+ "}${esc(x.n)}</button>`).join("") : "";
     $("#secs").innerHTML = `<button class="chip" data-sec="all">Todo</button>` + activeSecs(s).map(x => `<button class="chip" data-sec="${x.k}">${esc(x.n)}</button>`).join("");
     const run = s.kind === "dex" && view.sec === "all" ? [{ k: "all", n: "", note: "", all: true }] : activeSecs(s);
     for (const x of run) {
       const on = new Set(activeSecs(s).map(y => y.k));
-      const refs = s.cards.filter(c => x.all ? on.has(c.sec) : c.sec === x.k).map(c => s.code + ":" + c.id);
+      const refs = s.cards.filter(c => (x.all ? on.has(c.sec) : c.sec === x.k) && cardOn(s, c)).map(c => s.code + ":" + c.id);
       let body;
       if (bs) { const r = sheetsHTML(refs, bs.cols, bs.rows, 0, false, page); body = r.html; page += r.pages }
       else body = `<div class="grid flow">${refs.map(r => pocketHTML(r, -1)).join("")}</div>`;
@@ -421,14 +421,15 @@ function paintRef(ref, fresh) { $$(`main [data-ref="${CSS.escape(ref)}"]`).forEa
 let extras = LS.get("pa-extras", {});
 const secOn = (s, x) => !x.opt || (extras[s.code] || []).includes(x.k);
 const activeSecs = s => s.sections.filter(x => secOn(s, x));
-function curRefs() { return cur.kind === "set" ? (() => { const on = new Set(activeSecs(cur.set).map(x => x.k)); return cur.set.cards.filter(c => on.has(c.sec)) })().map(c => cur.code + ":" + c.id) : [...new Set(cur.album.slots.filter(Boolean))] }
+const cardOn = (s, c) => !c.x || (extras[s.code] || []).includes(c.x);
+function curRefs() { return cur.kind === "set" ? (() => { const on = new Set(activeSecs(cur.set).map(x => x.k)); return cur.set.cards.filter(c => on.has(c.sec) && cardOn(cur.set, c)) })().map(c => cur.code + ":" + c.id) : [...new Set(cur.album.slots.filter(Boolean))] }
 function stats() {
   if (!cur) return;
   const refs = curRefs(), tot = refs.length, own = refs.filter(r => countOf(r) > 0).length;
   $("#pct").textContent = tot ? Math.round(own / tot * 100) + "%" : "–"; $("#frac").textContent = own + "/" + tot;
   $("#arc").style.strokeDashoffset = 314.2 * (1 - (tot ? own / tot : 0));
   if (cur.kind === "set") for (const s of activeSecs(cur.set)) {
-    const cs = cur.set.cards.filter(c => c.sec === s.k), m = setCounts(cur.code), h = cs.filter(c => m[c.id] > 0).length, reps = cs.reduce((a, c) => a + Math.max(0, (m[c.id] || 0) - 1), 0);
+    const cs = cur.set.cards.filter(c => c.sec === s.k && cardOn(cur.set, c)), m = setCounts(cur.code), h = cs.filter(c => m[c.id] > 0).length, reps = cs.reduce((a, c) => a + Math.max(0, (m[c.id] || 0) - 1), 0);
     const c = document.querySelector(`[data-c="${s.k}"]`); if (c) c.textContent = h + "/" + cs.length + (reps ? ` · ${reps} repes` : "");
     const mm = document.querySelector(`[data-m="${s.k}"]`); if (mm) mm.style.width = (h / cs.length * 100) + "%";
   }
@@ -482,7 +483,7 @@ function onPocketClick(e) {
 }
 $("#pages").addEventListener("click", onPocketClick);
 $("#dexCards").addEventListener("click", onPocketClick);
-$("#extras").addEventListener("click", e => { const b = e.target.closest("[data-ext]"); if (!b || cur?.kind !== "set") return; const l = new Set(extras[cur.code] || []); l.has(b.dataset.ext) ? l.delete(b.dataset.ext) : l.add(b.dataset.ext); extras[cur.code] = [...l]; LS.set("pa-extras", extras); if (!activeSecs(cur.set).some(x => x.k === view.sec)) view.sec = "all"; renderAlbum() });
+$("#extras").addEventListener("click", e => { const b = e.target.closest("[data-ext]"); if (!b || cur?.kind !== "set") return; const l = new Set(extras[cur.code] || []); const k = b.dataset.ext, add = !l.has(k); add ? l.add(k) : l.delete(k); extras[cur.code] = [...l]; LS.set("pa-extras", extras); const xn = (cur.set.extras || []).find(x => x.k === k)?.n || k, nx = cur.set.cards.filter(c => c.x === k).length; toast(add ? `${xn}: ${nx} formas añadidas detrás de su Pokémon` : `${xn}: quitadas`, false); if (!activeSecs(cur.set).some(x => x.k === view.sec)) view.sec = "all"; renderAlbum() });
 $("#secs").addEventListener("click", e => { const b = e.target.closest("[data-sec]"); if (!b) return; view.sec = b.dataset.sec; saveView(); cur?.set?.kind === "dex" ? renderAlbum() : filter(); $("#pages").scrollIntoView({ block: "start" }) });
 $$("[data-f]").forEach(b => b.onclick = () => { view.f = b.dataset.f; saveView(); filter() });
 $("#rep").onclick = () => { view.rep = !view.rep; saveView(); filter() };
