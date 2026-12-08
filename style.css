@@ -335,27 +335,24 @@ a.btn{text-decoration:none;color:var(--ink)}
 .viewing[hidden]{display:none}
 .viewing select{min-height:38px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.18);color:#fff;font:500 14px Inter,sans-serif;text-transform:none;letter-spacing:0;padding:0 8px}
 .viewing select option{color:#1d1a1a}
-.colsbtn{width:auto;min-width:44px;padding:0 8px;gap:4px;grid-auto-flow:column;font:700 16px/1 Rubik,sans-serif}
-.colsbtn svg{width:20px;height:20px}
-.mbar .colsbtn{margin-left:auto}
 .back{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 12px 0 8px;margin:0 0 8px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
 .back[hidden]{display:none}
 .back:hover{border-color:var(--red);color:var(--red)}
 #cv .lbbar a.main{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;text-decoration:none;opacity:1;font:700 16px Rubik,sans-serif;color:#1d1a1a}
 #cv .lbbar a.main[hidden]{display:none}
-@media (max-width:899px){
-  body[data-cols="2"] :is(.dexgrid,.dexgrid.cards,.grid.flow,.mechs){grid-template-columns:repeat(2,minmax(0,1fr))}
-  body[data-cols="3"] :is(.dexgrid,.dexgrid.cards,.grid.flow,.mechs){grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-  body[data-cols="4"] :is(.dexgrid,.dexgrid.cards,.grid.flow,.mechs){grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-  body[data-cols="3"] .grid.flow,body[data-cols="4"] .grid.flow{padding:10px 8px}
+body[data-cols] :is(.dexgrid,.dexgrid.cards,.mechs){grid-template-columns:repeat(var(--dc),minmax(0,1fr))}
+body[data-cols="2"]{--dc:2}body[data-cols="3"]{--dc:3}body[data-cols="4"]{--dc:4}body[data-cols="5"]{--dc:5}body[data-cols="6"]{--dc:6}
+@media (max-width:699px){
+  body[data-cols="3"] :is(.dexgrid,.mechs){gap:8px}
+  body:is([data-cols="4"],[data-cols="5"],[data-cols="6"]) :is(.dexgrid,.mechs){gap:6px}
   body[data-cols="3"] .mon-tile{padding:8px 6px 10px;border-radius:14px}
-  body[data-cols="4"] .mon-tile{padding:6px 4px 8px;border-radius:12px;gap:2px}
+  body:is([data-cols="4"],[data-cols="5"],[data-cols="6"]) .mon-tile{padding:6px 4px 8px;border-radius:12px;gap:2px}
   body[data-cols="3"] .mon-tile b{font-size:13px}
-  body[data-cols="4"] .mon-tile b{font-size:11px}
-  body[data-cols="4"] .mon-tile .num{font-size:10px;top:4px;left:6px}
-  body[data-cols="4"] .mon-tile .types,body[data-cols="4"] .mon-tile small{display:none}
+  body:is([data-cols="4"],[data-cols="5"],[data-cols="6"]) .mon-tile b{font-size:11px}
+  body:is([data-cols="4"],[data-cols="5"],[data-cols="6"]) .mon-tile .num{font-size:10px;top:4px;left:6px}
+  body:is([data-cols="4"],[data-cols="5"],[data-cols="6"]) :is(.mon-tile .types,.mon-tile small,.mechcard small){display:none}
   body[data-cols="3"] .mon-tile .type{font-size:10px;padding:1px 6px}
-  body[data-cols="3"] .mechcard b,body[data-cols="4"] .mechcard b{font-size:12px}
-  body[data-cols="4"] .mechcard small{display:none}
+  body:not([data-cols="2"])[data-cols] .mechcard b{font-size:12px}
 }
-@media (min-width:900px){.colsbtn{display:none}}
+.dexbar .binder{font-size:14px}
+@media (max-width:599px){.dexbar .binder{font-size:0;gap:0}}
