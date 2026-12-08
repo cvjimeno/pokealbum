@@ -1,0 +1,15 @@
+# Siguiente paso: conectar Supabase
+
+Estado (8 dic 2026): la app está publicada en https://cvjimeno.github.io/pokealbum/ y funciona en modo local (sin cuenta). Falta la base de datos.
+
+## Tareas para Claude (con el conector de Supabase activo)
+1. Listar las organizaciones y proyectos de Supabase de Carlos y comprobar si el plan gratuito permite crear uno más. Si está en el límite, preguntarle si pausar uno viejo o usar un proyecto existente (las tablas `profiles`, `shares` y `collection` no chocan con nada; si ya existen, avisar antes).
+2. Crear el proyecto `pokealbum` (región europea, p. ej. eu-west) y ejecutar `supabase/schema.sql`.
+3. Auth → URL Configuration: Site URL `https://cvjimeno.github.io/pokealbum/` y añadir esa URL a las Redirect URLs. Email (enlace mágico) activado.
+4. Rellenar `config.js` con la URL del proyecto y la **clave publicable** (`sb_publishable_…`), nunca la secreta. Commit y push a `main`.
+5. Cuando Carlos (cvjimeno@gmail.com) haya entrado una vez en la app, importar a su colección (set `m6a`) las cartas que tenía marcadas en el álbum provisional de Claude: 019, 083, 084, 089, 092, 095 (×1 cada una). Volver a leerlas antes del artifact `c2f04f01-6341-4ef6-9c54-ad4698f96822` (colección `cards`) por si ha marcado más.
+6. Probar: login, marcar, compartir con otro email.
+
+## Después
+- Email del hermano para compartirle el álbum.
+- Más colecciones (sets/*.json + imágenes), incluidas coreanas; subir foto propia cuando no haya ilustración oficial.

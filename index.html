@@ -38,11 +38,27 @@
     <p id="loginMsg" class="muted"></p>
   </section>
 
-  <!-- Lista de colecciones -->
+  <!-- Inicio: colecciones, compartidas y compartir -->
   <section id="sets" class="panel" hidden>
-    <h2>Colecciones</h2>
+    <h2>Mi colección</h2>
     <div id="setList" class="setlist"></div>
-    <p class="muted small"><a href="#" id="logout">Cerrar sesión</a></p>
+    <div id="sharedBox" hidden>
+      <h2>Compartidas conmigo</h2>
+      <div id="sharedList" class="setlist"></div>
+    </div>
+    <div id="shareBox" hidden>
+      <h2>Compartir mi colección</h2>
+      <p class="muted small">La otra persona entra en esta misma web con su email y verá tu álbum en "Compartidas conmigo".</p>
+      <form id="shareForm">
+        <input id="shareEmail" type="email" required placeholder="email@ejemplo.com" aria-label="Email con quien compartir">
+        <label class="check"><input type="checkbox" id="shareEdit"> Puede marcar cartas</label>
+        <button class="btn main" type="submit">Compartir</button>
+      </form>
+      <ul id="myShares" class="sharelist"></ul>
+      <h2>Mi nombre</h2>
+      <form id="nameForm"><input id="myName" type="text" maxlength="40" placeholder="Cómo te verán los demás" aria-label="Tu nombre"><button class="btn" type="submit">Guardar</button></form>
+    </div>
+    <p class="muted small"><span id="who"></span> · <a href="#" id="logout">Cerrar sesión</a></p>
   </section>
 
   <!-- Álbum -->
