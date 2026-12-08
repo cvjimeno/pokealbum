@@ -1,132 +1,259 @@
 import { SUPABASE_URL, SUPABASE_KEY } from "./config.js";
 
 const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const COL = { G: ["#7cc35b", "#3d8a3a", "#fff"], R: ["#f38a4a", "#c9302c", "#fff"], W: ["#6bb6f0", "#2a68c2", "#fff"], L: ["#ffe066", "#f2b705", "#2a2205"], P: ["#c58ce0", "#7d3ea8", "#fff"], F: ["#d49565", "#8a4a25", "#fff"], D: ["#5c6a76", "#1f272e", "#fff"], M: ["#c7d0d8", "#77858f", "#1d2328"], N: ["#dcc06a", "#8f6f1a", "#1f1a08"], C: ["#f2ece0", "#c9bfae", "#2b2620"], T: ["#a9d3de", "#4f8a9b", "#10262c"] };
-const RK = { AR: "AR", SAR: "SAR", FUR: "FUR", Classic: "CL", Secreta: "RGB" };
+const RK = { AR: "AR", IR: "AR", SAR: "SAR", SIR: "SAR", FUR: "FUR", HR: "FUR", Classic: "CL", Secreta: "RGB" };
 const LS = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { } } };
+const SIZES = ["2x2", "3x3", "4x3", "4x4"];
+const parseSize = s => { const [c, r] = String(s).split("x").map(Number); return c && r ? { cols: c, rows: r } : null };
 
 /* ---------- estado ---------- */
-let sb = null, user = null, sets = [], set = null, byId = {}, cells = {};
-let owner = "local", ownerName = "", canEdit = true;   // de quién es el álbum abierto
-let counts = {};               // counts[owner][set_code][card_id] = n
-let view = LS.get("pc-view", { sec: "all", f: "all", q: "", rep: false });
+let sb = null, user = null, sets = [];
+const setData = {};                                  // code → set json (+ byId)
+let counts = LS.get("pa-counts", {});                // counts[owner][code][id] = n
+let owner = "local", ownerName = "", canEdit = true; // de quién es lo que se ve
+let myAlbums = [], albumsLocal = false;              // álbumes propios; local = sin tabla en Supabase
+let sharedOwners = [];                               // [{id, name, canEdit}]
+let cur = null;                                      // { kind: "set", code } | { kind: "album", album }
+let editing = false, selSlot = null, pickTarget = null;
+let view = LS.get("pa-view", { sec: "all", f: "all", q: "", rep: false });
+let binders = LS.get("pa-binder", {});
 const busy = {}, pend = {};
-let last = null, tt, lbId = null;
+let last = null, tt, lbRef = null, lbList = [];
 
-const setCounts = code => ((counts[owner] ??= {})[code] ??= {});
+const myId = () => user ? user.id : "local";
+const ownCounts = (o = owner) => (counts[o] ??= {});
+const setCounts = (code, o = owner) => (ownCounts(o)[code] ??= {});
+const countOf = (ref, o = owner) => { const [code, id] = ref.split(":"); return ((counts[o] || {})[code] || {})[id] || 0 };
 const saveCounts = () => LS.set("pa-counts", counts);
+const saveView = () => LS.set("pa-view", view);
 const setSync = t => $("#sync").textContent = t;
 function toast(msg, undo = true) { $("#tmsg").textContent = msg; $("#undo").hidden = !undo; $("#toast").classList.add("on"); clearTimeout(tt); tt = setTimeout(() => $("#toast").classList.remove("on"), 3500) }
+
+async function loadSet(code) {
+  if (setData[code]) return setData[code];
+  const s = await (await fetch(`sets/${code}.json`)).json();
+  s.byId = Object.fromEntries(s.cards.map(c => [c.id, c]));
+  return setData[code] = s;
+}
+const cardOf = ref => { const [code, id] = ref.split(":"); return setData[code]?.byId[id] };
+const imgUrl = (code, c, big) => { if (!c?.img) return ""; const v = big ? (c.big || c.img) : c.img; return /^https?:/.test(v) ? v : `cards/${code}/${big ? "big" : "thumb"}/${v}.webp` };
 
 /* ---------- arranque ---------- */
 async function boot() {
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => { });
   sets = await (await fetch("sets/index.json")).json();
-  counts = LS.get("pa-counts", {});
   if (SUPABASE_URL && SUPABASE_KEY) {
     const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
     sb = createClient(SUPABASE_URL, SUPABASE_KEY);
     const { data } = await sb.auth.getSession();
     user = data.session?.user ?? null;
-    sb.auth.onAuthStateChange((_e, s) => { const was = user?.id; user = s?.user ?? null; if (was !== user?.id) route() });
+    sb.auth.onAuthStateChange((_e, s) => { const was = user?.id; user = s?.user ?? null; if (was !== user?.id) start() });
   }
   window.addEventListener("hashchange", route);
-  route();
+  start();
+}
+async function start() {
+  $("#who").textContent = user ? user.email : (sb ? "" : "Modo local");
+  $("#logout").hidden = !user;
+  if (sb && !user) return showLogin();
+  owner = myId();
+  await Promise.all([pull(myId()), loadMyAlbums(), loadShared()]);
+  renderNav(); route();
+}
+
+function show(id) {
+  for (const s of ["login", "home", "share", "album"]) $("#" + s).hidden = s !== id;
+  $("#ring").hidden = id !== "album"; $("#headact").innerHTML = "";
+  document.body.classList.remove("open"); $("#menu").setAttribute("aria-expanded", "false");
+  renderNav();
+}
+function setHead(kicker, title, sub) {
+  $("#kicker").textContent = kicker || ""; $("#title").textContent = title; $("#subtitle").textContent = sub || "";
+  $("#mtitle").textContent = title; document.title = title === "PokeAlbum" ? title : `${title} · PokeAlbum`;
 }
 
 async function route() {
   if (sb && !user) return showLogin();
-  const [code, who] = location.hash.replace(/^#/, "").split("@");
-  if (code && sets.some(s => s.code === code)) return openSet(code, who);
-  showSets();
+  let h = location.hash.replace(/^#\/?/, "");
+  if (h && !/^(s|a|u|compartir)(\/|$)/.test(h)) { const [code, who] = h.split("@"); if (sets.some(s => s.code === code)) { location.replace(`#/s/${code}${who ? "@" + who : ""}`); return } h = "" }
+  const [kind, arg = ""] = h.split("/");
+  editing = false; selSlot = null;
+  if (kind === "s") { const [code, who] = arg.split("@"); if (sets.some(s => s.code === code)) return openSet(code, who) }
+  if (kind === "a" && arg) return openAlbum(arg);
+  if (kind === "u" && arg) return showHome(arg);
+  if (kind === "compartir") return showShare();
+  showHome(myId());
 }
 
 /* ---------- login ---------- */
 function showLogin() {
-  for (const id of ["sets", "album", "ring", "home"]) $("#" + id).hidden = true;
-  $("#login").hidden = false; $("#title").textContent = "PokeAlbum"; $("#subtitle").textContent = "Tu colección Pokémon, carta a carta."; setSync("Sin sesión");
+  show("login"); setHead("", "PokeAlbum", "Tus colecciones Pokémon, carta a carta."); setSync("Sin sesión");
+  $("#navAlbums").innerHTML = $("#navSets").innerHTML = "";
 }
 $("#loginForm").addEventListener("submit", async e => {
   e.preventDefault();
   const email = $("#email").value.trim();
   $("#loginMsg").textContent = "Enviando…";
   const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true } });
-  $("#loginMsg").textContent = error ? "No se pudo enviar: " + error.message : "¡Listo! Abre el enlace del email desde este mismo móvil.";
+  $("#loginMsg").textContent = error ? "No se pudo enviar: " + error.message : "¡Listo! Abre el enlace del email desde este mismo dispositivo.";
 });
-$("#logout").addEventListener("click", async e => { e.preventDefault(); if (sb) await sb.auth.signOut(); location.hash = ""; });
+$("#logout").addEventListener("click", async e => { e.preventDefault(); if (sb) await sb.auth.signOut(); location.hash = "" });
 
-/* ---------- datos remotos ---------- */
+/* ---------- menú lateral ---------- */
+$("#menu").onclick = () => { const o = document.body.classList.toggle("open"); $("#menu").setAttribute("aria-expanded", o) };
+$("#scrim").onclick = () => { document.body.classList.remove("open"); $("#menu").setAttribute("aria-expanded", "false") };
+function renderNav() {
+  const h = location.hash || "#/", me = myId();
+  const link = (href, label, extra = "", icon = "") => `<a href="${href}"${h === href || h.startsWith(href + "@") ? ' aria-current="page"' : ""}>${icon}<span class="lbl">${esc(label)}</span>${extra}</a>`;
+  $("#navAlbums").innerHTML = myAlbums.map(a => link(`#/a/${a.id}`, a.name, `<small>${a.slots.filter(Boolean).length}</small>`, `<i class="dot alb"></i>`)).join("") || `<p class="navempty">Aún no tienes álbumes</p>`;
+  $("#navSets").innerHTML = sets.map(s => { const h2 = Object.keys((counts[me] || {})[s.code] || {}).length; return link(`#/s/${s.code}`, s.name, `<small>${Math.round(h2 / s.count * 100)}%</small>`, `<img src="${esc(s.cover)}" alt="" loading="lazy">`) }).join("");
+  $("#navShared").innerHTML = sharedOwners.map(o => link(`#/u/${o.id}`, o.name, o.canEdit ? "" : `<small>ver</small>`, `<i class="dot ava">${esc(o.name[0]?.toUpperCase() || "?")}</i>`)).join("");
+  $("#navSharedBox").hidden = !sharedOwners.length;
+  $$("[data-nav]").forEach(a => a.toggleAttribute("aria-current", (a.dataset.nav === "home" && (h === "#/" || h === "#" || h === "")) || (a.dataset.nav === "share" && h === "#/compartir")));
+}
+
+/* ---------- datos remotos: colección ---------- */
 let channel = null, channelOwner = null;
-async function pull() {
-  if (!sb || !user) { setSync("Guardado solo en este móvil"); return }
+async function pull(o = owner) {
+  if (!sb || !user) { setSync("Guardado en este dispositivo"); return }
   setSync("Sincronizando…");
-  const { data, error } = await sb.from("collection").select("set_code,card_id,count").eq("user_id", owner);
-  if (error) { setSync("Sin conexión: guardado en este móvil"); return }
+  const { data, error } = await sb.from("collection").select("set_code,card_id,count").eq("user_id", o);
+  if (error) { setSync("Sin conexión: guardado aquí"); return }
   const remote = {};
   for (const r of data) (remote[r.set_code] ??= {})[r.card_id] = r.count;
   const local = counts.local || {};
-  if (owner === user.id && !data.length && Object.values(local).some(m => Object.keys(m).length)) {
-    counts[owner] = local; delete counts.local;               // primera vez: subir lo marcado sin cuenta
-    for (const [code, m] of Object.entries(local)) for (const id of Object.keys(m)) push(code, id);
-  } else counts[owner] = remote;
+  if (o === user.id && !data.length && Object.values(local).some(m => Object.keys(m).length)) {
+    counts[o] = local; delete counts.local;               // primera vez: subir lo marcado sin cuenta
+    for (const [code, m] of Object.entries(local)) for (const id of Object.keys(m)) push(code, id, o);
+  } else counts[o] = remote;
   saveCounts();
-  setSync(canEdit ? "Sincronizado ✓" : "Solo lectura · sincronizado ✓");
-  if (channelOwner !== owner) {
-    if (channel) sb.removeChannel(channel);
-    channelOwner = owner;
-    channel = sb.channel("col-" + owner).on("postgres_changes", { event: "*", schema: "public", table: "collection", filter: "user_id=eq." + owner }, p => {
-      const r = p.new && p.new.card_id ? p.new : p.old; if (!r?.card_id || (r.user_id && r.user_id !== owner)) return;
-      const k = owner + ":" + r.set_code + ":" + r.card_id; if (busy[k] || pend[k]) return;
-      const n = p.eventType === "DELETE" ? 0 : (p.new.count | 0);
-      const m = setCounts(r.set_code); if ((m[r.card_id] || 0) === n) return;
-      if (n) m[r.card_id] = n; else delete m[r.card_id];
-      saveCounts();
-      if (set?.code === r.set_code && cells[r.card_id]) { paint(r.card_id, n > 0); stats(); if (view.f !== "all") filter() }
-    }).subscribe();
-  }
+  setSync(o === user.id || canEdit ? "Sincronizado ✓" : "Solo lectura ✓");
+  listen(o);
 }
-async function push(code, id) {
-  if (!sb || !user || !canEdit) return;
-  const own = owner, k = own + ":" + code + ":" + id; if (busy[k]) { pend[k] = true; return }
+function listen(o) {
+  if (!sb || channelOwner === o) return;
+  if (channel) sb.removeChannel(channel);
+  channelOwner = o;
+  channel = sb.channel("col-" + o).on("postgres_changes", { event: "*", schema: "public", table: "collection", filter: "user_id=eq." + o }, p => {
+    const r = p.new && p.new.card_id ? p.new : p.old; if (!r?.card_id || (r.user_id && r.user_id !== o)) return;
+    const k = o + ":" + r.set_code + ":" + r.card_id; if (busy[k] || pend[k]) return;
+    const n = p.eventType === "DELETE" ? 0 : (p.new.count | 0);
+    const m = setCounts(r.set_code, o); if ((m[r.card_id] || 0) === n) return;
+    if (n) m[r.card_id] = n; else delete m[r.card_id];
+    saveCounts();
+    if (o === owner) { paintRef(r.set_code + ":" + r.card_id, n > 0); if (cur) stats(); if (view.f !== "all") filter() }
+  }).subscribe();
+}
+async function push(code, id, o = owner) {
+  if (!sb || !user || (o !== user.id && !canEdit)) return;
+  const k = o + ":" + code + ":" + id; if (busy[k]) { pend[k] = true; return }
   busy[k] = true;
   try {
-    const n = ((counts[own] || {})[code] || {})[id] || 0;
-    const q = n > 0 ? sb.from("collection").upsert({ user_id: own, set_code: code, card_id: id, count: n })
-                    : sb.from("collection").delete().match({ user_id: own, set_code: code, card_id: id });
+    const n = ((counts[o] || {})[code] || {})[id] || 0;
+    const q = n > 0 ? sb.from("collection").upsert({ user_id: o, set_code: code, card_id: id, count: n })
+                    : sb.from("collection").delete().match({ user_id: o, set_code: code, card_id: id });
     const { error } = await q; setSync(error ? "No se pudo guardar (" + error.message + ")" : "Sincronizado ✓");
-  } catch { setSync("Sin conexión: guardado en este móvil") }
-  busy[k] = false; if (pend[k]) { pend[k] = false; push(code, id) }
+  } catch { setSync("Sin conexión: guardado aquí") }
+  busy[k] = false; if (pend[k]) { pend[k] = false; push(code, id, o) }
 }
-window.addEventListener("online", () => { if (set) for (const id of Object.keys(setCounts(set.code))) push(set.code, id) });
+window.addEventListener("online", () => { for (const [code, m] of Object.entries(counts[owner] || {})) for (const id of Object.keys(m)) push(code, id) });
+
+/* ---------- datos remotos: álbumes ---------- */
+const localAlbums = () => LS.get("pa-albums", []);
+async function fetchAlbums(o) {
+  if (sb && user) {
+    const { data, error } = await sb.from("albums").select("*").eq("user_id", o).order("created_at");
+    if (!error) return { list: data, local: false };
+    if (o !== user.id) return { list: [], local: false };
+  }
+  return { list: localAlbums(), local: true };
+}
+async function loadMyAlbums() { const r = await fetchAlbums(myId()); myAlbums = r.list; albumsLocal = r.local }
+async function saveAlbum(a, isNew) {
+  const clean = { name: a.name, cols: a.cols, rows: a.rows, slots: trimSlots(a.slots) };
+  if (albumsLocal || a.local || !sb || !user) {
+    const all = localAlbums(); const i = all.findIndex(x => x.id === a.id);
+    if (i >= 0) all[i] = { ...all[i], ...clean }; else all.push({ ...a, ...clean, local: true });
+    LS.set("pa-albums", all); if (a.user_id === myId() || !a.user_id) myAlbums = all; return a;
+  }
+  if (isNew) {
+    const { data, error } = await sb.from("albums").insert(clean).select().single();
+    if (error) throw error; myAlbums.push(data); return data;
+  }
+  const { error } = await sb.from("albums").update(clean).eq("id", a.id);
+  setSync(error ? "No se pudo guardar el álbum" : "Sincronizado ✓");
+  if (error) throw error; return a;
+}
+async function deleteAlbum(a) {
+  if (a.local || albumsLocal || !sb || !user) { LS.set("pa-albums", localAlbums().filter(x => x.id !== a.id)); myAlbums = localAlbums(); return }
+  const { error } = await sb.from("albums").delete().eq("id", a.id); if (error) throw error;
+  myAlbums = myAlbums.filter(x => x.id !== a.id);
+}
+const trimSlots = s => { const a = [...s]; while (a.length && !a[a.length - 1]) a.pop(); return a };
+let saveT = null;
+function saveSoon() { const a = cur?.album; if (!a) return; clearTimeout(saveT); setSync("Guardando…"); saveT = setTimeout(() => saveAlbum(a).then(() => { if (!a.local && !albumsLocal) setSync("Sincronizado ✓"); else setSync("Guardado en este dispositivo"); renderNav() }).catch(e => toast("No se pudo guardar: " + e.message, false)), 600) }
+
+/* ---------- compartidos ---------- */
+async function loadShared() {
+  sharedOwners = [];
+  if (!sb || !user) return;
+  const { data: inc } = await sb.from("shares").select("owner_id,can_edit").eq("viewer_email", user.email.toLowerCase());
+  const others = (inc || []).filter(r => r.owner_id !== user.id); if (!others.length) return;
+  const { data: profs } = await sb.from("profiles").select("id,name,email").in("id", others.map(r => r.owner_id));
+  sharedOwners = others.map(r => { const p = (profs || []).find(x => x.id === r.owner_id); return { id: r.owner_id, name: p?.name || p?.email?.split("@")[0] || "Alguien", canEdit: r.can_edit } });
+}
+async function useOwner(o) {
+  owner = o || myId(); ownerName = ""; canEdit = true;
+  if (user && owner !== user.id) {
+    let so = sharedOwners.find(x => x.id === owner);
+    if (!so) { await loadShared(); so = sharedOwners.find(x => x.id === owner) }
+    canEdit = !!so?.canEdit; ownerName = so?.name || "otra persona";
+  }
+}
 
 /* ---------- inicio ---------- */
-const setCard = (s, m, href, label) => { const h = Object.keys(m || {}).length; return `<a class="setcard" href="${href}"><img src="${esc(s.cover)}" alt="" loading="lazy"><span><b>${esc(label || s.name)}</b><small>${esc(s.lang)} · ${label ? esc(s.name) + " · " : ""}${h}/${s.count} cartas</small><div class="meter"><i style="width:${h / s.count * 100}%"></i></div></span></a>` };
-async function showSets() {
-  for (const id of ["login", "album", "ring", "home"]) $("#" + id).hidden = true;
-  $("#sets").hidden = false; set = null;
-  owner = user ? user.id : "local"; canEdit = true;
-  $("#title").textContent = "PokeAlbum"; $("#subtitle").textContent = "Elige una colección.";
-  const renderMine = () => $("#setList").innerHTML = sets.map(s => setCard(s, (counts[owner] || {})[s.code], "#" + s.code)).join("");
-  renderMine();
-  $("#who").textContent = user ? user.email : "Modo local (sin cuenta)";
-  $("#logout").hidden = !user; $("#shareBox").hidden = !user;
-  if (!user) return;
-  await pull(); renderMine();
-  // compartidas conmigo
-  const { data: inc } = await sb.from("shares").select("owner_id,can_edit").eq("viewer_email", user.email.toLowerCase());
-  const others = (inc || []).filter(r => r.owner_id !== user.id);
-  if (others.length) {
-    const ids = others.map(r => r.owner_id);
-    const [{ data: profs }, { data: cols }] = await Promise.all([
-      sb.from("profiles").select("id,name,email").in("id", ids),
-      sb.from("collection").select("user_id,set_code,card_id").in("user_id", ids)]);
-    const name = id => { const p = (profs || []).find(x => x.id === id); return p?.name || p?.email || "Alguien" };
-    const per = {}; for (const r of cols || []) ((per[r.user_id] ??= {})[r.set_code] ??= {})[r.card_id] = 1;
-    $("#sharedList").innerHTML = others.flatMap(r => sets.map(s => setCard(s, (per[r.owner_id] || {})[s.code], `#${s.code}@${r.owner_id}`, `Álbum de ${name(r.owner_id)}${r.can_edit ? "" : " (ver)"}`))).join("");
-  }
-  $("#sharedBox").hidden = !others.length;
-  // mis comparticiones y mi nombre
+const meter = (h, t) => `<div class="meter"><i style="width:${t ? h / t * 100 : 0}%"></i></div>`;
+function albumTile(a, href) {
+  const refs = a.slots.filter(Boolean), have = refs.filter(r => countOf(r) > 0).length, per = a.cols * a.rows;
+  const prev = Array.from({ length: per }, (_, i) => { const r = a.slots[i], c = r && cardOf(r), u = c ? imgUrl(r.split(":")[0], c) : ""; return `<i${r && countOf(r) ? ' class="on"' : ""}>${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : ""}</i>` }).join("");
+  return `<a class="tile album" href="${href}"><div class="minisheet" style="--c:${a.cols}">${prev}</div><div class="tinfo"><b>${esc(a.name)}</b><small>Carpeta ${a.cols}×${a.rows} · ${refs.length} cartas · ${have} tengo</small>${meter(have, refs.length)}</div></a>`;
+}
+function setTile(s, href) {
+  const h = Object.keys(setCounts(s.code)).length;
+  return `<a class="tile set" href="${href}"><img class="cover" src="${esc(s.cover)}" alt="" loading="lazy"><div class="tinfo"><span class="tag">${esc(s.lang)} · ${esc(s.year || "")}</span><b>${esc(s.name)}</b><small>${h} de ${s.count} cartas</small>${meter(h, s.count)}</div></a>`;
+}
+async function showHome(o) {
+  await useOwner(o); cur = null; show("home");
+  const mine = owner === myId();
+  if (!mine) await pull(owner);
+  const albums = mine ? myAlbums : (await fetchAlbums(owner)).list;
+  await Promise.all([...new Set(albums.flatMap(a => a.slots.filter(Boolean).map(r => r.split(":")[0])))].filter(c => sets.some(s => s.code === c)).map(loadSet));
+  const name = user?.email ? (mine ? "" : ownerName) : "";
+  setHead(mine ? "Tu colección" : "Compartido contigo", mine ? "Hola 👋" : `La colección de ${name}`, mine ? "Elige un set o uno de tus álbumes." : (canEdit ? "Puedes marcar cartas en su colección." : "Solo puedes verla."));
+  const all = ownCounts(), distinct = Object.values(all).reduce((a, m) => a + Object.keys(m).length, 0), copies = Object.values(all).reduce((a, m) => a + Object.values(m).reduce((x, y) => x + y, 0), 0);
+  const total = sets.reduce((a, s) => a + s.count, 0);
+  $("#stats").innerHTML = [[distinct, "cartas distintas"], [copies - distinct, "repetidas"], [albums.length, albums.length === 1 ? "álbum" : "álbumes"], [Math.round(distinct / total * 100) + "%", "de todos los sets"]].map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
+  const sfx = mine ? "" : "@" + owner;
+  $("#albumTiles").innerHTML = albums.map(a => albumTile(a, `#/a/${a.id}`)).join("") + (mine ? `<button class="tile newtile" id="newAlbumTile"><span>+</span>Crear un álbum<small>Tu propia carpeta, con las cartas que quieras</small></button>` : "") || `<p class="muted">Todavía no tiene álbumes.</p>`;
+  $("#newAlbum").hidden = !mine;
+  $("#setTiles").innerHTML = sets.map(s => setTile(s, `#/s/${s.code}${sfx}`)).join("");
+  $("#sharedHome").hidden = !mine || !sharedOwners.length;
+  $("#sharedTiles").innerHTML = sharedOwners.map(o => `<a class="tile person" href="#/u/${o.id}"><i class="dot ava big">${esc(o.name[0]?.toUpperCase() || "?")}</i><div class="tinfo"><b>${esc(o.name)}</b><small>${o.canEdit ? "Puedes ver y marcar" : "Solo ver"}</small></div></a>`).join("");
+  $("#newAlbumTile")?.addEventListener("click", () => openAlbumDlg());
+}
+$("#newAlbum").onclick = () => openAlbumDlg();
+$("#newAlbumSide").onclick = () => openAlbumDlg();
+
+/* ---------- compartir ---------- */
+async function showShare() {
+  await useOwner(myId()); cur = null; show("share");
+  setHead("Ajustes", "Compartir y ajustes", "Decide quién puede ver o marcar tu colección.");
+  const on = !!(sb && user);
+  $("#shareForm").closest(".card").hidden = !on; $("#nameForm").closest(".card").hidden = !on; $("#localNote").hidden = on;
+  if (!on) return;
   renderShares();
   const { data: me } = await sb.from("profiles").select("name").eq("id", user.id).maybeSingle();
   $("#myName").value = me?.name || "";
@@ -152,118 +279,273 @@ $("#nameForm").addEventListener("submit", async e => {
   toast(error ? "No se pudo guardar" : "Nombre guardado", false);
 });
 
-/* ---------- álbum ---------- */
-async function openSet(code, who) {
-  set = await (await fetch(`sets/${code}.json`)).json();
-  owner = user ? (who || user.id) : "local"; canEdit = true; ownerName = "";
-  if (user && owner !== user.id) {
-    const [{ data: sh }, { data: pr }] = await Promise.all([
-      sb.from("shares").select("can_edit").eq("owner_id", owner).eq("viewer_email", user.email.toLowerCase()).maybeSingle(),
-      sb.from("profiles").select("name,email").eq("id", owner).maybeSingle()]);
-    canEdit = !!sh?.can_edit; ownerName = pr?.name || pr?.email || "otra persona";
+/* ---------- vista de álbum (set o personalizado) ---------- */
+function pocketHTML(ref, slot) {
+  if (!ref) return `<div class="pocket empty" data-slot="${slot}"><button class="pk add" aria-label="Añadir carta en este hueco"><span>+</span></button></div>`;
+  const [code] = ref.split(":"), c = cardOf(ref);
+  if (!c) return `<div class="pocket gone" data-slot="${slot}" data-ref="${esc(ref)}"><button class="pk"><span class="nm">Carta no encontrada</span><span class="sub">${esc(ref)}</span></button><button class="rm" aria-label="Quitar del álbum">×</button></div>`;
+  const k = COL[c.t] || COL.C, u = imgUrl(code, c);
+  return `<div class="pocket ${RK[c.rar] || ""}${u ? " pic" : ""}" data-ref="${esc(ref)}" data-slot="${slot}" style="--c1:${k[0]};--c2:${k[1]};--tx:${k[2]}"><button class="pk" aria-label="${esc(c.nm + " " + c.no + (c.sub ? " " + c.sub : ""))}">${u ? `<img class="art" src="${esc(u)}" alt="" loading="lazy" decoding="async">` : ""}<span class="no">${esc(c.no)}</span><span><span class="nm">${esc(c.nm)}</span>${c.sub ? `<br><span class="sub">${esc(c.sub)}</span>` : ""}</span><span class="rar">${esc(c.rar)}</span></button><span class="ct hide"></span><button class="minus" aria-label="Quitar una">−</button><button class="zoom" aria-label="Ver ${esc(c.nm)} en grande"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button><button class="rm" aria-label="Quitar del álbum">×</button></div>`;
+}
+function sheetsHTML(slots, cols, rows, startSlot = 0, extraPage = false, pageNo = 1) {
+  const per = cols * rows, n = Math.max(1, Math.ceil(slots.length / per) + (extraPage ? 1 : 0));
+  let h = "";
+  for (let p = 0; p < n; p++) {
+    let cells = "";
+    for (let i = 0; i < per; i++) { const j = p * per + i; cells += j < slots.length || extraPage || cur.kind === "album" ? pocketHTML(slots[j] || null, startSlot + j) : `<div class="pocket blank"></div>` }
+    h += `<div class="sheet"><div class="grid" style="--cols:${cols}">${cells}</div><span class="pgno">Hoja ${pageNo + p}</span></div>`;
   }
-  byId = Object.fromEntries(set.cards.map(c => [c.id, c]));
-  for (const id of ["login", "sets"]) $("#" + id).hidden = true;
-  for (const id of ["album", "ring", "home"]) $("#" + id).hidden = false;
-  $("#title").textContent = ownerName ? `${set.name} · ${ownerName}` : set.name; $("#subtitle").textContent = set.note || ""; $("#album").classList.toggle("ro", !canEdit); $("#rep").hidden = !canEdit;
-  const base = `cards/${code}`;
-  $("#pages").innerHTML = set.sections.map(s => `<section class="sec" data-s="${s.k}"><h2>${esc(s.n)}<span data-c="${s.k}"></span></h2><p class="note">${esc(s.note || "")}</p><div class="meter"><i data-m="${s.k}"></i></div><div class="grid">${set.cards.filter(c => c.sec === s.k).map(c => {
-    const k = COL[c.t] || COL.C;
-    return `<div class="pocket ${RK[c.rar] || ""}${c.img ? " pic" : ""}" data-id="${esc(c.id)}" style="--c1:${k[0]};--c2:${k[1]};--tx:${k[2]}"><button class="pk" aria-label="${esc(c.nm + " " + c.no + (c.sub ? " " + c.sub : ""))}">${c.img ? `<img class="art" src="${base}/thumb/${esc(c.img)}.webp" alt="" loading="lazy" decoding="async">` : ""}<span class="no">${esc(c.no)}</span><span><span class="nm">${esc(c.nm)}</span>${c.sub ? `<br><span class="sub">${esc(c.sub)}</span>` : ""}</span><span class="rar">${esc(c.rar)}</span></button><span class="ct hide"></span><button class="minus" aria-label="Quitar una">−</button><button class="zoom" aria-label="Ver ${esc(c.nm)} en grande"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button></div>`
-  }).join("")}</div></section>`).join("");
-  $("#secs").innerHTML = `<button class="chip" data-sec="all">Todo</button>` + set.sections.map(s => `<button class="chip" data-sec="${s.k}">${esc(s.n)}</button>`).join("");
-  $("#src").innerHTML = "Ilustraciones de la base de datos oficial japonesa (pokemon-card.com) y de la web oficial del 30 aniversario. Lo que falte se ve con el color de su tipo.";
-  cells = Object.fromEntries([...document.querySelectorAll(".pocket")].map(el => [el.dataset.id, el]));
-  if (!set.sections.some(s => s.k === view.sec)) view.sec = "all";
-  $("#q").value = view.q;
-  set.cards.forEach(c => paint(c.id)); stats(); filter(); scrollTo(0, 0);
-  await pull(); set.cards.forEach(c => paint(c.id)); stats(); filter();
+  return { html: `<div class="sheets">${h}</div>`, pages: n };
 }
-function paint(id, fresh) {
-  const el = cells[id]; if (!el) return; const n = setCounts(set.code)[id] || 0;
+function binderOf() {
+  if (cur.kind === "album") return { cols: cur.album.cols, rows: cur.album.rows };
+  return parseSize(binders[cur.code] ?? "3x3");
+}
+
+async function openSet(code, who) {
+  await useOwner(who);
+  const s = await loadSet(code);
+  cur = { kind: "set", code, set: s }; show("album");
+  await pull(owner);
+  setHead(ownerName ? `Set · de ${ownerName}` : `Set · ${s.lang}${s.released ? " · " + s.released.slice(0, 4) : ""}`, s.name, s.note || "");
+  $("#src").innerHTML = esc(s.src || "Ilustraciones de la base de datos oficial japonesa (pokemon-card.com) y de la web oficial del 30 aniversario.") + " Lo que no tenga ilustración se ve con el color de su tipo.";
+  if (!s.sections.some(x => x.k === view.sec)) view.sec = "all";
+  renderAlbum();
+}
+async function openAlbum(id) {
+  let a = myAlbums.find(x => x.id === id);
+  if (!a && sb && user) { const { data } = await sb.from("albums").select("*").eq("id", id).maybeSingle(); a = data }
+  if (!a) { toast("Ese álbum no existe o no tienes acceso", false); return showHome(myId()) }
+  await useOwner(a.user_id || myId());
+  await Promise.all([...new Set(a.slots.filter(Boolean).map(r => r.split(":")[0]))].filter(c => sets.some(s => s.code === c)).map(loadSet));
+  cur = { kind: "album", album: a }; show("album");
+  if (owner !== myId()) await pull(owner);
+  setHead(ownerName ? `Álbum de ${ownerName}` : "Mi álbum", a.name, `Carpeta ${a.cols}×${a.rows} · ${a.slots.filter(Boolean).length} cartas`);
+  $("#src").textContent = albumsLocal && owner === myId() ? "Este álbum se guarda solo en este dispositivo hasta que se active la tabla de álbumes en Supabase." : "";
+  view.sec = "all";
+  renderAlbum();
+  if (!a.slots.length && canEdit) setEditing(true);
+}
+
+function renderAlbum() {
+  const isSet = cur.kind === "set", bs = binderOf();
+  $("#album").classList.toggle("ro", !canEdit); $("#rep").hidden = !canEdit;
+  $("#secs").hidden = !isSet;
+  $("#binder").value = bs ? `${bs.cols}x${bs.rows}` : "0";
+  $("#binder").querySelector('[value="0"]').hidden = !isSet;
+  $("#binder").disabled = !isSet && !canEdit;
+  $("#wrap").classList.toggle("paged", !!bs); $("#wrap").classList.toggle("editing", editing);
+  $("#editbar").hidden = !editing;
+  // acciones de cabecera
+  const act = [];
+  if (!isSet && canEdit) act.push(`<button class="btn" id="toggleEdit">${editing ? "Terminar" : "✎ Organizar"}</button>`);
+  if (!isSet && owner === myId()) act.push(`<button class="btn" id="albumSettings">Ajustes</button>`);
+  $("#headact").innerHTML = act.join("");
+  $("#toggleEdit")?.addEventListener("click", () => setEditing(!editing));
+  $("#albumSettings")?.addEventListener("click", () => openAlbumDlg(cur.album));
+
+  if (!isSet) $("#subtitle").textContent = albumSub(cur.album);
+  let html = "";
+  if (isSet) {
+    const s = cur.set; let page = 1;
+    $("#secs").innerHTML = `<button class="chip" data-sec="all">Todo</button>` + s.sections.map(x => `<button class="chip" data-sec="${x.k}">${esc(x.n)}</button>`).join("");
+    for (const x of s.sections) {
+      const refs = s.cards.filter(c => c.sec === x.k).map(c => s.code + ":" + c.id);
+      let body;
+      if (bs) { const r = sheetsHTML(refs, bs.cols, bs.rows, 0, false, page); body = r.html; page += r.pages }
+      else body = `<div class="grid flow">${refs.map(r => pocketHTML(r, -1)).join("")}</div>`;
+      html += `<section class="sec" data-s="${x.k}"><h2>${esc(x.n)}<span data-c="${x.k}"></span></h2>${x.note ? `<p class="note">${esc(x.note)}</p>` : ""}<div class="meter"><i data-m="${x.k}"></i></div>${body}</section>`;
+    }
+  } else {
+    const a = cur.album;
+    html = `<section class="sec" data-s="all">${sheetsHTML(a.slots, a.cols, a.rows, 0, editing).html}</section>`;
+    if (!a.slots.some(Boolean) && !editing) html += `<p class="empty">Este álbum está vacío.${canEdit ? " Pulsa «Organizar» para añadir cartas." : ""}</p>`;
+  }
+  $("#pages").innerHTML = html;
+  $$("#pages [data-ref]").forEach(el => paintEl(el));
+  stats(); filter();
+}
+function setEditing(on) { editing = on; selSlot = null; renderAlbum() }
+const albumSub = a => `Carpeta ${a.cols}×${a.rows} · ${a.slots.filter(Boolean).length} cartas`;
+
+function paintEl(el, fresh) {
+  const n = countOf(el.dataset.ref);
   el.classList.toggle("own", n > 0);
-  const ct = el.querySelector(".ct"); ct.textContent = "×" + n; ct.classList.toggle("hide", n < 2);
-  el.querySelector(".pk").setAttribute("aria-pressed", n > 0);
+  const ct = el.querySelector(".ct"); if (ct) { ct.textContent = "×" + n; ct.classList.toggle("hide", n < 2) }
+  el.querySelector(".pk")?.setAttribute("aria-pressed", n > 0);
   if (fresh && n > 0) { el.classList.remove("fresh"); void el.offsetWidth; el.classList.add("fresh") }
-  if (lbId === id) lbRender();
 }
+function paintRef(ref, fresh) { $$(`#pages [data-ref="${CSS.escape(ref)}"]`).forEach(el => paintEl(el, fresh)); if (lbRef === ref) lbRender() }
+
+function curRefs() { return cur.kind === "set" ? cur.set.cards.map(c => cur.code + ":" + c.id) : [...new Set(cur.album.slots.filter(Boolean))] }
 function stats() {
-  const m = setCounts(set.code), tot = set.cards.length, own = set.cards.filter(c => m[c.id] > 0).length;
-  $("#pct").textContent = Math.round(own / tot * 100) + "%"; $("#frac").textContent = own + "/" + tot;
-  $("#arc").style.strokeDashoffset = 326.7 * (1 - own / tot);
-  for (const s of set.sections) {
-    const cs = set.cards.filter(c => c.sec === s.k), h = cs.filter(c => m[c.id] > 0).length, reps = cs.reduce((a, c) => a + Math.max(0, (m[c.id] || 0) - 1), 0);
-    document.querySelector(`[data-c="${s.k}"]`).textContent = h + "/" + cs.length + (reps ? ` · ${reps} repes` : "");
-    document.querySelector(`[data-m="${s.k}"]`).style.width = (h / cs.length * 100) + "%";
+  if (!cur) return;
+  const refs = curRefs(), tot = refs.length, own = refs.filter(r => countOf(r) > 0).length;
+  $("#pct").textContent = tot ? Math.round(own / tot * 100) + "%" : "–"; $("#frac").textContent = own + "/" + tot;
+  $("#arc").style.strokeDashoffset = 314.2 * (1 - (tot ? own / tot : 0));
+  if (cur.kind === "set") for (const s of cur.set.sections) {
+    const cs = cur.set.cards.filter(c => c.sec === s.k), m = setCounts(cur.code), h = cs.filter(c => m[c.id] > 0).length, reps = cs.reduce((a, c) => a + Math.max(0, (m[c.id] || 0) - 1), 0);
+    const c = document.querySelector(`[data-c="${s.k}"]`); if (c) c.textContent = h + "/" + cs.length + (reps ? ` · ${reps} repes` : "");
+    const mm = document.querySelector(`[data-m="${s.k}"]`); if (mm) mm.style.width = (h / cs.length * 100) + "%";
   }
 }
 function filter() {
-  const q = view.q.trim().toLowerCase(), m = setCounts(set.code); let any = false;
-  document.querySelectorAll(".sec").forEach(sec => {
-    let vis = 0; const okS = view.sec === "all" || view.sec === sec.dataset.s;
-    sec.querySelectorAll(".pocket").forEach(el => {
-      const c = byId[el.dataset.id], n = m[c.id] || 0;
-      const ok = okS && (view.f === "all" || (view.f === "have" ? n > 0 : n === 0)) && (!q || (c.nm + " " + c.no + " " + (c.sub || "") + " " + c.rar).toLowerCase().includes(q));
-      el.classList.toggle("hide", !ok); if (ok) vis++;
+  if (!cur) return;
+  const q = view.q.trim().toLowerCase(), paged = $("#wrap").classList.contains("paged"); let any = false;
+  $$("#pages .sec").forEach(sec => {
+    let vis = 0; const okS = cur.kind !== "set" || view.sec === "all" || view.sec === sec.dataset.s;
+    sec.querySelectorAll(".pocket[data-ref]").forEach(el => {
+      const c = cardOf(el.dataset.ref), n = countOf(el.dataset.ref);
+      const ok = !c || ((view.f === "all" || (view.f === "have" ? n > 0 : n === 0)) && (!q || (c.nm + " " + c.no + " " + (c.sub || "") + " " + c.rar).toLowerCase().includes(q)));
+      el.classList.toggle(paged || editing ? "dim" : "hide", !ok); el.classList.remove(paged || editing ? "hide" : "dim");
+      if (ok) vis++;
     });
-    sec.classList.toggle("hide", !vis); if (vis) any = true;
+    const show = okS && (vis || paged || cur.kind === "album");
+    sec.classList.toggle("hide", !show); if (show && vis) any = true;
   });
-  $("#none").hidden = any;
-  document.querySelectorAll("[data-sec]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sec === view.sec));
-  document.querySelectorAll("[data-f]").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === view.f));
-  $("#rep").setAttribute("aria-pressed", view.rep); $("#wrap").classList.toggle("repmode", view.rep);
+  $("#none").hidden = any || cur.kind === "album";
+  $$("[data-sec]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sec === view.sec));
+  $$("[data-f]").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === view.f));
+  $("#rep").setAttribute("aria-pressed", view.rep); $("#wrap").classList.toggle("repmode", view.rep && !editing);
 }
-function change(id, n, label) {
-  if (!canEdit) return toast(`Solo puedes ver el álbum de ${ownerName}`, false);
-  const m = setCounts(set.code), prev = m[id] || 0; n = Math.max(0, Math.min(99, n)); if (n === prev) return;
+function change(ref, n, label) {
+  if (!canEdit) return toast(`Solo puedes ver la colección de ${ownerName}`, false);
+  const [code, id] = ref.split(":"), m = setCounts(code), prev = m[id] || 0; n = Math.max(0, Math.min(99, n)); if (n === prev) return;
   if (n) m[id] = n; else delete m[id];
-  last = { code: set.code, owner, id, prev }; paint(id, n > prev); stats(); saveCounts(); push(set.code, id);
+  last = { ref, owner, prev }; paintRef(ref, n > prev); stats(); saveCounts(); push(code, id);
   if (view.f !== "all") filter();
   toast(label);
 }
-$("#undo").onclick = () => { if (!last || last.code !== set?.code || last.owner !== owner) return; const { id, prev } = last; last = null; const m = setCounts(set.code); if (prev) m[id] = prev; else delete m[id]; paint(id); stats(); saveCounts(); push(set.code, id); filter(); $("#toast").classList.remove("on") };
+$("#undo").onclick = () => { if (!last || last.owner !== owner) return; const { ref, prev } = last; last = null; const [code, id] = ref.split(":"), m = setCounts(code); if (prev) m[id] = prev; else delete m[id]; paintRef(ref); stats(); saveCounts(); push(code, id); filter(); $("#toast").classList.remove("on") };
 
 $("#pages").addEventListener("click", e => {
-  const el = e.target.closest(".pocket"); if (!el) return;
-  const id = el.dataset.id, c = byId[id], n = setCounts(set.code)[id] || 0;
-  if (e.target.closest(".zoom")) return lbOpen(id);
-  if (e.target.closest(".minus")) return change(id, n - 1, `${c.nm}: quedan ${n - 1}`);
-  if (view.rep) change(id, n + 1, n ? `${c.nm} repetida (×${n + 1})` : `¡${c.nm} ${c.no} al álbum!`);
-  else change(id, n ? 0 : 1, n ? `${c.nm} quitada del álbum` : `¡${c.nm} ${c.no} al álbum!`);
+  const el = e.target.closest(".pocket"); if (!el || el.classList.contains("blank")) return;
+  const ref = el.dataset.ref, slot = +el.dataset.slot;
+  if (e.target.closest(".zoom")) return lbOpen(ref);
+  if (editing && cur.kind === "album") {
+    const a = cur.album;
+    if (e.target.closest(".rm")) { a.slots[slot] = null; selSlot = null; saveSoon(); return renderAlbum() }
+    if (selSlot === null) { if (!ref) return openPicker(slot); selSlot = slot; el.classList.add("sel"); return }
+    if (selSlot === slot) { selSlot = null; el.classList.remove("sel"); return }
+    const t = a.slots[selSlot] ?? null; a.slots[selSlot] = a.slots[slot] ?? null; a.slots[slot] = t; selSlot = null; saveSoon(); return renderAlbum();
+  }
+  if (!ref) { if (canEdit && cur.kind === "album") openPicker(slot); return }
+  const c = cardOf(ref); if (!c) return;
+  const n = countOf(ref);
+  if (e.target.closest(".minus")) return change(ref, n - 1, `${c.nm}: quedan ${n - 1}`);
+  if (view.rep) change(ref, n + 1, n ? `${c.nm} repetida (×${n + 1})` : `¡${c.nm} ${c.no} al álbum!`);
+  else change(ref, n ? 0 : 1, n ? `${c.nm} quitada` : `¡${c.nm} ${c.no} al álbum!`);
 });
-const saveView = () => LS.set("pc-view", view);
 $("#secs").addEventListener("click", e => { const b = e.target.closest("[data-sec]"); if (!b) return; view.sec = b.dataset.sec; saveView(); filter(); $("#pages").scrollIntoView({ block: "start" }) });
-document.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { view.f = b.dataset.f; saveView(); filter() });
+$$("[data-f]").forEach(b => b.onclick = () => { view.f = b.dataset.f; saveView(); filter() });
 $("#rep").onclick = () => { view.rep = !view.rep; saveView(); filter() };
 $("#q").oninput = e => { view.q = e.target.value; saveView(); filter() };
+$("#q").value = view.q;
+$("#binder").onchange = e => {
+  const v = e.target.value;
+  if (cur.kind === "set") { binders[cur.code] = v; LS.set("pa-binder", binders) }
+  else { const s = parseSize(v); if (!s || !canEdit) return; Object.assign(cur.album, s); saveSoon(); setHead($("#kicker").textContent, cur.album.name, `Carpeta ${s.cols}×${s.rows} · ${cur.album.slots.filter(Boolean).length} cartas`) }
+  renderAlbum();
+};
 $("#copy").onclick = async () => {
-  const m = setCounts(set.code), miss = set.cards.filter(c => !m[c.id]);
-  const txt = `Me faltan (${miss.length}) – ${set.name}:\n` + miss.map(c => c.no + " " + c.nm + (c.sub ? " " + c.sub : "")).join("\n");
+  const miss = curRefs().filter(r => !countOf(r)).map(cardOf).filter(Boolean);
+  const name = cur.kind === "set" ? cur.set.name : cur.album.name;
+  const txt = `Me faltan (${miss.length}) – ${name}:\n` + miss.map(c => c.no + " " + c.nm + (c.sub ? " " + c.sub : "")).join("\n");
   try { await navigator.clipboard.writeText(txt); toast("Lista de faltas copiada", false) } catch { const o = $("#out"); o.value = txt; o.style.display = "block"; o.select() }
 };
+$("#addCards").onclick = () => openPicker(null);
+$("#editDone").onclick = () => setEditing(false);
+
+/* ---------- crear / editar álbum ---------- */
+let dlgAlbum = null;
+function openAlbumDlg(a = null) {
+  dlgAlbum = a;
+  $("#albumDlgTitle").textContent = a ? "Ajustes del álbum" : "Nuevo álbum";
+  $("#albumOk").textContent = a ? "Guardar" : "Crear";
+  $("#albumName").value = a?.name || "";
+  const size = a ? `${a.cols}x${a.rows}` : "3x3";
+  $$("#sizes input").forEach(i => i.checked = i.value === size);
+  $("#seedWrap").hidden = !!a; $("#albumDel").hidden = !a; $("#albumErr").textContent = "";
+  $("#albumSeed").innerHTML = `<option value="">Un álbum vacío</option><option value="*own">Todas las cartas que tengo</option>` + sets.map(s => `<option value="${s.code}">Todas las de ${esc(s.name)}</option>`).join("");
+  $("#albumDlg").showModal(); $("#albumName").focus();
+}
+$("#albumForm").addEventListener("submit", async e => {
+  if (e.submitter?.value !== "ok") return;
+  e.preventDefault();
+  const name = $("#albumName").value.trim(); if (!name) return;
+  const s = parseSize($$("#sizes input").find(i => i.checked)?.value || "3x3");
+  try {
+    if (dlgAlbum) {
+      Object.assign(dlgAlbum, { name, ...s }); await saveAlbum(dlgAlbum);
+      $("#albumDlg").close(); if (cur?.album === dlgAlbum) { setHead($("#kicker").textContent, name, `Carpeta ${s.cols}×${s.rows} · ${dlgAlbum.slots.filter(Boolean).length} cartas`); renderAlbum() } renderNav();
+      return;
+    }
+    const seed = $("#albumSeed").value; let slots = [];
+    if (seed === "*own") { for (const st of sets) { const m = setCounts(st.code, myId()); if (!Object.keys(m).length) continue; const d = await loadSet(st.code); slots.push(...d.cards.filter(c => m[c.id]).map(c => st.code + ":" + c.id)) } }
+    else if (seed) { const d = await loadSet(seed); slots = d.cards.map(c => seed + ":" + c.id) }
+    const a = await saveAlbum({ id: "l-" + Date.now().toString(36), user_id: myId(), name, ...s, slots }, true);
+    $("#albumDlg").close(); renderNav(); location.hash = `#/a/${a.id}`;
+  } catch (err) { $("#albumErr").textContent = "No se pudo guardar: " + err.message }
+});
+$("#albumDel").onclick = async () => {
+  if (!dlgAlbum || !confirm(`¿Borrar el álbum «${dlgAlbum.name}»? Las cartas marcadas siguen en tu colección.`)) return;
+  try { await deleteAlbum(dlgAlbum); $("#albumDlg").close(); renderNav(); location.hash = "#/" } catch (err) { $("#albumErr").textContent = "No se pudo borrar: " + err.message }
+};
+
+/* ---------- elegir cartas ---------- */
+async function openPicker(slot) {
+  pickTarget = slot;
+  const sel = $("#pickSet");
+  if (!sel.options.length) sel.innerHTML = sets.map(s => `<option value="${s.code}">${esc(s.name)} · ${esc(s.lang)}</option>`).join("");
+  $("#pickQ").value = ""; $("#pickDlg").showModal(); await renderPicker(); $("#pickQ").focus();
+}
+async function renderPicker() {
+  const code = $("#pickSet").value, d = await loadSet(code), q = $("#pickQ").value.trim().toLowerCase(), onlyOwn = $("#pickOwn").checked;
+  const inAlbum = new Set(cur.album.slots.filter(Boolean));
+  const list = d.cards.filter(c => (!q || (c.nm + " " + c.no + " " + (c.sub || "")).toLowerCase().includes(q)) && (!onlyOwn || countOf(code + ":" + c.id)));
+  $("#pickInfo").textContent = pickTarget !== null ? `Se pondrá en el hueco ${pickTarget % (cur.album.cols * cur.album.rows) + 1} de la hoja ${Math.floor(pickTarget / (cur.album.cols * cur.album.rows)) + 1}.` : "Toca las cartas para añadirlas al final del álbum.";
+  $("#pickGrid").innerHTML = list.slice(0, 300).map(c => { const r = code + ":" + c.id, u = imgUrl(code, c), k = COL[c.t] || COL.C; return `<button class="pick${inAlbum.has(r) ? " in" : ""}${countOf(r) ? " have" : ""}" data-r="${esc(r)}" style="--c1:${k[0]};--c2:${k[1]};--tx:${k[2]}">${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : `<span class="ph">${esc(c.nm)}</span>`}<span class="pl">${esc(c.no)} · ${esc(c.nm)}</span></button>` }).join("") || `<p class="muted">Nada coincide.</p>`;
+}
+$("#pickSet").onchange = renderPicker; $("#pickQ").oninput = renderPicker; $("#pickOwn").onchange = renderPicker;
+$("#pickX").onclick = () => $("#pickDlg").close();
+$("#pickDlg").addEventListener("close", () => { if (cur?.kind === "album") renderAlbum() });
+$("#pickGrid").addEventListener("click", e => {
+  const b = e.target.closest("[data-r]"); if (!b) return;
+  const a = cur.album, r = b.dataset.r;
+  let at = pickTarget;
+  if (at === null) at = a.slots.length;
+  a.slots[at] = r; for (let i = 0; i < a.slots.length; i++) a.slots[i] ??= null;
+  pickTarget = null; b.classList.add("in"); saveSoon();
+  const per = a.cols * a.rows; toast(`${cardOf(r)?.nm || "Carta"} → hoja ${Math.floor(at / per) + 1}`, false);
+  $("#pickInfo").textContent = "Toca más cartas para añadirlas al final del álbum.";
+});
 
 /* ---------- vista en grande ---------- */
 function lbRender() {
-  const c = byId[lbId], n = setCounts(set.code)[lbId] || 0, k = COL[c.t] || COL.C, box = $("#lbimg");
+  const ref = lbRef, [code] = ref.split(":"), c = cardOf(ref), n = countOf(ref), k = COL[c.t] || COL.C, box = $("#lbimg");
   box.style.cssText = `--c1:${k[0]};--c2:${k[1]};--tx:${k[2]}`; box.classList.toggle("miss", !n);
-  const src = c.img ? `cards/${set.code}/big/${c.img}.webp` : "";
+  const src = imgUrl(code, c, true);
   if (src) { if (box.dataset.src !== src) { box.innerHTML = `<img src="${esc(src)}" alt="">`; box.dataset.src = src } }
   else { box.dataset.src = ""; box.innerHTML = `<div class="txt">${esc(c.nm)}<small>${esc(c.no + (c.sub ? " · " + c.sub : "") + " · " + c.rar)}</small><small>Sin ilustración todavía</small></div>` }
-  $("#lbcap").innerHTML = `${esc(c.nm)}<span>${esc(c.no + (c.sub ? " · Pikachu " + c.sub : "") + " · " + c.rar)}${n > 1 ? " · ×" + n : ""}</span>`;
-  const t = $("#lbtog"); t.textContent = n ? "✓ La tenemos" : "¡La tengo!"; t.classList.toggle("on", n > 0);
-  $("#lbminus").disabled = !n;
+  $("#lbcap").innerHTML = `${esc(c.nm)}<span>${esc((setData[code]?.name || "") + " · " + c.no + (c.sub ? " · " + c.sub : "") + " · " + c.rar)}${n > 1 ? " · ×" + n : ""}</span>`;
+  const t = $("#lbtog"); t.textContent = n ? "✓ La tengo" : "¡La tengo!"; t.classList.toggle("on", n > 0);
+  $("#lbminus").disabled = !n || !canEdit; $("#lbplus").disabled = $("#lbtog").disabled = !canEdit;
   const a = $("#lblink"); if (c.jp) { a.href = "https://www.pokemon-card.com/card-search/details.php/card/" + c.jp; a.hidden = false } else a.hidden = true;
 }
-function lbOpen(id) { lbId = id; lbRender(); $("#lb").hidden = false; document.body.style.overflow = "hidden"; $("#lbtog").focus() }
-function lbClose() { $("#lb").hidden = true; document.body.style.overflow = ""; cells[lbId]?.querySelector(".zoom").focus(); lbId = null }
-function lbStep(d) { const vis = [...document.querySelectorAll(".pocket:not(.hide)")].filter(el => !el.closest(".sec.hide")).map(el => el.dataset.id); let i = vis.indexOf(lbId); if (i < 0) i = 0; lbId = vis[(i + d + vis.length) % vis.length]; lbRender() }
+function lbOpen(ref) {
+  lbList = [...new Set($$("#pages .pocket[data-ref]:not(.hide)").filter(el => !el.closest(".sec.hide") && cardOf(el.dataset.ref)).map(el => el.dataset.ref))];
+  lbRef = ref; lbRender(); $("#lb").hidden = false; document.body.style.overflow = "hidden"; $("#lbtog").focus();
+}
+function lbClose() { $("#lb").hidden = true; document.body.style.overflow = ""; document.querySelector(`#pages [data-ref="${CSS.escape(lbRef)}"] .zoom`)?.focus(); lbRef = null }
+function lbStep(d) { let i = lbList.indexOf(lbRef); if (i < 0) i = 0; lbRef = lbList[(i + d + lbList.length) % lbList.length]; lbRender() }
 $("#lbx").onclick = lbClose;
 $("#lb").addEventListener("click", e => { if (e.target.id === "lb") lbClose() });
 $("#lbprev").onclick = () => lbStep(-1); $("#lbnext").onclick = () => lbStep(1);
-$("#lbtog").onclick = () => { const c = byId[lbId], n = setCounts(set.code)[lbId] || 0; change(lbId, n ? 0 : 1, n ? `${c.nm} quitada del álbum` : `¡${c.nm} ${c.no} al álbum!`) };
-$("#lbplus").onclick = () => { const c = byId[lbId], n = setCounts(set.code)[lbId] || 0; change(lbId, n + 1, n ? `${c.nm} repetida (×${n + 1})` : `¡${c.nm} ${c.no} al álbum!`) };
-$("#lbminus").onclick = () => { const c = byId[lbId], n = setCounts(set.code)[lbId] || 0; if (n) change(lbId, n - 1, `${c.nm}: quedan ${n - 1}`) };
+$("#lbtog").onclick = () => { const c = cardOf(lbRef), n = countOf(lbRef); change(lbRef, n ? 0 : 1, n ? `${c.nm} quitada` : `¡${c.nm} ${c.no} al álbum!`) };
+$("#lbplus").onclick = () => { const c = cardOf(lbRef), n = countOf(lbRef); change(lbRef, n + 1, n ? `${c.nm} repetida (×${n + 1})` : `¡${c.nm} ${c.no} al álbum!`) };
+$("#lbminus").onclick = () => { const c = cardOf(lbRef), n = countOf(lbRef); if (n) change(lbRef, n - 1, `${c.nm}: quedan ${n - 1}`) };
 document.addEventListener("keydown", e => { if ($("#lb").hidden) return; if (e.key === "Escape") lbClose(); else if (e.key === "ArrowLeft") lbStep(-1); else if (e.key === "ArrowRight") lbStep(1) });
 { let x0 = null; const b = $("#lbimg"); b.addEventListener("touchstart", e => { x0 = e.touches[0].clientX }, { passive: true }); b.addEventListener("touchend", e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 45) lbStep(dx < 0 ? 1 : -1) }) }
 
+document.addEventListener("error", e => { if (e.target.tagName === "IMG") e.target.style.visibility = "hidden" }, true);
 boot();
