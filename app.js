@@ -65,7 +65,7 @@ async function start() {
 }
 
 function show(id) {
-  for (const s of ["login", "home", "share", "album"]) $("#" + s).hidden = s !== id;
+  for (const s of ["login", "home", "share", "album", "wish"]) $("#" + s).hidden = s !== id;
   $("#ring").hidden = id !== "album"; $("#headact").innerHTML = "";
   document.body.classList.remove("open"); $("#menu").setAttribute("aria-expanded", "false");
   renderNav();
@@ -78,13 +78,14 @@ function setHead(kicker, title, sub) {
 async function route() {
   if (sb && !user) return showLogin();
   let h = location.hash.replace(/^#\/?/, "");
-  if (h && !/^(s|a|u|compartir)(\/|$)/.test(h)) { const [code, who] = h.split("@"); if (sets.some(s => s.code === code)) { location.replace(`#/s/${code}${who ? "@" + who : ""}`); return } h = "" }
+  if (h && !/^(s|a|u|compartir|pedir)(\/|$)/.test(h)) { const [code, who] = h.split("@"); if (sets.some(s => s.code === code)) { location.replace(`#/s/${code}${who ? "@" + who : ""}`); return } h = "" }
   const [kind, arg = ""] = h.split("/");
   editing = false; selSlot = null;
   if (kind === "s") { const [code, who] = arg.split("@"); if (sets.some(s => s.code === code)) return openSet(code, who) }
   if (kind === "a" && arg) return openAlbum(arg);
   if (kind === "u" && arg) return showHome(arg);
   if (kind === "compartir") return showShare();
+  if (kind === "pedir") return showWish();
   showHome(myId());
 }
 
@@ -120,7 +121,7 @@ function renderNav() {
   $("#navSets").innerHTML = sets.map(s => { const h2 = Object.keys((counts[me] || {})[s.code] || {}).length; return link(`#/s/${s.code}`, s.name, `<small>${Math.round(h2 / s.count * 100)}%</small>`, `<img src="${esc(s.cover)}" alt="" loading="lazy">`) }).join("");
   $("#navShared").innerHTML = sharedOwners.map(o => link(`#/u/${o.id}`, o.name, o.canEdit ? "" : `<small>ver</small>`, `<i class="dot ava">${esc(o.name[0]?.toUpperCase() || "?")}</i>`)).join("");
   $("#navSharedBox").hidden = !sharedOwners.length;
-  $$("[data-nav]").forEach(a => a.toggleAttribute("aria-current", (a.dataset.nav === "home" && (h === "#/" || h === "#" || h === "")) || (a.dataset.nav === "share" && h === "#/compartir")));
+  $$("[data-nav]").forEach(a => a.toggleAttribute("aria-current", (a.dataset.nav === "home" && (h === "#/" || h === "#" || h === "")) || (a.dataset.nav === "share" && h === "#/compartir") || (a.dataset.nav === "wish" && h === "#/pedir")));
 }
 
 /* ---------- datos remotos: colección ---------- */
@@ -534,12 +535,56 @@ $("#pickGrid").addEventListener("click", e => {
   $("#pickInfo").textContent = "Toca más cartas para añadirlas al final del álbum.";
 });
 
+
+/* ---------- pedir sets (lista de deseos) ---------- */
+let catalog = null, wishSeries = "all", wishAll = [], wishLocal = false;
+async function loadWishes() {
+  wishLocal = false;
+  if (sb && user) {
+    const { data, error } = await sb.from("wishes").select("set_id,user_id");
+    if (!error) { wishAll = data; return }
+  }
+  wishLocal = true; wishAll = LS.get("pa-wishes", []).map(id => ({ set_id: id, user_id: myId() }));
+}
+async function showWish() {
+  await useOwner(myId()); cur = null; show("wish");
+  setHead("Lista de deseos", "Pedir sets", "Marca con ★ los sets que te gustaría tener en la app. Los más pedidos se añaden antes.");
+  catalog ??= await (await fetch("sets/catalog.json")).json();
+  await loadWishes(); renderWish();
+}
+function renderWish() {
+  const series = [...new Set(catalog.map(c => c.series))];
+  $("#wishSeries").innerHTML = [["all", "Todos"], ["want", "★ Los míos"], ...series.map(x => [x, x])].map(([k, l]) => `<button class="chip" data-ws="${esc(k)}" aria-pressed="${wishSeries === k}">${esc(l)}</button>`).join("");
+  const cnt = {}, mine = new Set();
+  for (const w of wishAll) { cnt[w.set_id] = (cnt[w.set_id] || 0) + 1; if (w.user_id === myId()) mine.add(w.set_id) }
+  const list = catalog.filter(c => wishSeries === "all" || (wishSeries === "want" ? mine.has(c.id) : c.series === wishSeries));
+  $("#wishTiles").innerHTML = list.map(c => {
+    const on = mine.has(c.id), n = cnt[c.id] || 0, others = n - (on ? 1 : 0);
+    const who = on ? (others ? `Tú y ${others} más` : "Lo has pedido tú") : (n ? `${n} ${n === 1 ? "persona lo quiere" : "personas lo quieren"}` : "");
+    return `<div class="tile wish${on ? " on" : ""}"><div class="logo"><img src="${esc(c.logo)}" alt="" loading="lazy"></div><div class="tinfo"><span class="tag">${esc(c.series)} · ${esc(c.date.slice(0, 4))}</span><b title="${esc(c.name)}">${esc(c.name)}</b><small>${c.count} cartas${who ? " · " + who : ""}</small></div>${c.have ? `<a class="btn" href="#/s/${esc(c.have)}">Ya está</a>` : `<button class="star" data-wish="${esc(c.id)}" aria-pressed="${on}" aria-label="${on ? "Quitar de" : "Añadir a"} la lista de deseos: ${esc(c.name)}">★</button>`}</div>`;
+  }).join("") || `<p class="muted">Aún no has marcado ningún set.</p>`;
+}
+$("#wishSeries").addEventListener("click", e => { const b = e.target.closest("[data-ws]"); if (!b) return; wishSeries = b.dataset.ws; renderWish() });
+$("#wishTiles").addEventListener("click", async e => {
+  const b = e.target.closest("[data-wish]"); if (!b) return;
+  const id = b.dataset.wish, on = wishAll.some(w => w.set_id === id && w.user_id === myId());
+  if (wishLocal) {
+    const l = new Set(LS.get("pa-wishes", [])); on ? l.delete(id) : l.add(id); LS.set("pa-wishes", [...l]);
+  } else {
+    const { error } = on ? await sb.from("wishes").delete().match({ user_id: user.id, set_id: id }) : await sb.from("wishes").insert({ set_id: id });
+    if (error) return toast("No se pudo guardar: " + error.message, false);
+  }
+  if (on) wishAll = wishAll.filter(w => !(w.set_id === id && w.user_id === myId())); else wishAll.push({ set_id: id, user_id: myId() });
+  toast(on ? "Quitado de tu lista" : "★ Añadido a tu lista de deseos", false); renderWish();
+});
+
 /* ---------- vista en grande ---------- */
 function lbRender() {
   const ref = lbRef, [code] = ref.split(":"), c = cardOf(ref), n = countOf(ref), k = COL[c.t] || COL.C, box = $("#lbimg");
   box.style.cssText = `--c1:${k[0]};--c2:${k[1]};--tx:${k[2]}`; box.classList.toggle("miss", !n);
+  box.classList.toggle("holo", !!c.img && !["C", "U", "—"].includes(c.rar)); box.classList.toggle("rainbow", ["SAR", "SIR", "FUR", "HR", "Secreta"].includes(c.rar));
   const src = imgUrl(code, c, true);
-  if (src) { if (box.dataset.src !== src) { box.innerHTML = `<img src="${esc(src)}" alt="">`; box.dataset.src = src } }
+  if (src) { if (box.dataset.src !== src) { box.innerHTML = `<img src="${esc(src)}" alt=""><i class="shine"></i><i class="glare"></i>`; box.dataset.src = src } }
   else { box.dataset.src = ""; box.innerHTML = `<div class="txt">${esc(c.nm)}<small>${esc(c.no + (c.sub ? " · " + c.sub : "") + " · " + c.rar)}</small><small>Sin ilustración todavía</small></div>` }
   $("#lbcap").innerHTML = `${esc(c.nm)}<span>${esc((setData[code]?.name || "") + " · " + c.no + (c.sub ? " · " + c.sub : "") + " · " + c.rar)}${n > 1 ? " · ×" + n : ""}</span>`;
   const t = $("#lbtog"); t.textContent = n ? "✓ La tengo" : "¡La tengo!"; t.classList.toggle("on", n > 0);
@@ -559,6 +604,11 @@ $("#lbtog").onclick = () => { const c = cardOf(lbRef), n = countOf(lbRef); chang
 $("#lbplus").onclick = () => { const c = cardOf(lbRef), n = countOf(lbRef); change(lbRef, n + 1, n ? `${c.nm} repetida (×${n + 1})` : `¡${c.nm} ${c.no} al álbum!`) };
 $("#lbminus").onclick = () => { const c = cardOf(lbRef), n = countOf(lbRef); if (n) change(lbRef, n - 1, `${c.nm}: quedan ${n - 1}`) };
 document.addEventListener("keydown", e => { if ($("#lb").hidden) return; if (e.key === "Escape") lbClose(); else if (e.key === "ArrowLeft") lbStep(-1); else if (e.key === "ArrowRight") lbStep(1) });
+{ // brillo holo: sigue al dedo o al ratón
+  const b = $("#lbimg"), set = (x, y) => { b.style.setProperty("--mx", (x * 100).toFixed(1) + "%"); b.style.setProperty("--my", (y * 100).toFixed(1) + "%"); b.style.setProperty("--rx", ((0.5 - y) * 14).toFixed(2) + "deg"); b.style.setProperty("--ry", ((x - 0.5) * 18).toFixed(2) + "deg") };
+  b.addEventListener("pointermove", e => { const r = b.getBoundingClientRect(); b.classList.add("live"); set((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height) });
+  b.addEventListener("pointerleave", () => { b.classList.remove("live"); set(.5, .5) });
+}
 { let x0 = null; const b = $("#lbimg"); b.addEventListener("touchstart", e => { x0 = e.touches[0].clientX }, { passive: true }); b.addEventListener("touchend", e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 45) lbStep(dx < 0 ? 1 : -1) }) }
 
 document.addEventListener("error", e => { if (e.target.tagName === "IMG") e.target.style.visibility = "hidden" }, true);
