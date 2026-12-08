@@ -19,5 +19,6 @@
   {"code": "v", "name": "V", "lang": "EN", "year": "", "count": 602, "cover": "https://images.scrydex.com/pokemon/me55c-138/small", "kind": "special"},
   {"code": "gx", "name": "GX", "lang": "EN", "year": "", "count": 604, "cover": "https://images.scrydex.com/pokemon/me55c-33/small", "kind": "special"},
   {"code": "exold", "name": "EX (antiguas)", "lang": "EN", "year": "", "count": 441, "cover": "https://images.scrydex.com/pokemon/me55c-106m/small", "kind": "special"},
-  {"code": "exnew", "name": "ex (nuevas)", "lang": "EN", "year": "", "count": 989, "cover": "https://images.scrydex.com/pokemon/me6-141/small", "kind": "special"}
+  {"code": "exnew", "name": "ex (nuevas)", "lang": "EN", "year": "", "count": 989, "cover": "https://images.scrydex.com/pokemon/me6-141/small", "kind": "special"},
+  {"code": "dexalbum", "name": "Álbum Pokédex", "lang": "", "year": "", "count": 1025, "cover": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png", "kind": "dex"}
 ]

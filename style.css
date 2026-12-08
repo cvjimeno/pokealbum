@@ -356,3 +356,12 @@ body[data-cols="2"]{--dc:2}body[data-cols="3"]{--dc:3}body[data-cols="4"]{--dc:4
 }
 .dexbar .binder{font-size:14px}
 @media (max-width:599px){.dexbar .binder{font-size:0;gap:0}}
+
+/* Álbum Pokédex: ilustración en vez de carta */
+.pocket.mon .art{object-fit:contain;padding:14% 8% 26%;box-sizing:border-box;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--c1) 30%,transparent),transparent 70%)}
+.pocket.mon:not(.own) .art{filter:brightness(0) opacity(.5);opacity:.35}
+.pic.mon .pk>span:not(.no):not(.rar){display:block;position:absolute;left:4px;right:4px;bottom:7px;text-align:center;z-index:2;line-height:1.1}
+.pic.mon .nm{font:700 12.5px/1.15 Rubik,sans-serif;color:var(--ink)}
+.pic.mon .no{left:auto;right:6px;top:6px;bottom:auto;background:none!important;color:var(--mute)!important;padding:0;font-size:10.5px}
+.pic.mon .pk{background:var(--card)}
+.own.mon .pk{border-color:var(--gold)}
