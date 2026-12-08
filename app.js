@@ -24,6 +24,7 @@ const busy = {}, pend = {};
 let last = null, tt, lbRef = null, lbList = [];
 
 const myId = () => user ? user.id : "local";
+const defOwner = () => { const v = LS.get("pa-viewing", ""); return v && sharedOwners.some(o => o.id === v) ? v : myId() };
 const ownCounts = (o = owner) => (counts[o] ??= {});
 const setCounts = (code, o = owner) => (ownCounts(o)[code] ??= {});
 const countOf = (ref, o = owner) => { const [code, id] = ref.split(":"); return ((counts[o] || {})[code] || {})[id] || 0 };
@@ -75,7 +76,12 @@ function setHead(kicker, title, sub) {
   $("#mtitle").textContent = title; document.title = title === "PokeAlbum" ? title : `${title} · PokeAlbum`;
 }
 
+let navDepth = -1;
+function backTarget() { const h = location.hash; return h.startsWith("#/dex/") ? "#/dex" : "#/" }
+$("#back").onclick = () => { if (navDepth > 0) history.back(); else location.hash = backTarget() };
 async function route() {
+  navDepth++; closeModals();
+  $("#back").hidden = !/^#\/(dex\/|s\/|a\/|u\/)/.test(location.hash);
   if (sb && !user) return showLogin();
   let h = location.hash.replace(/^#\/?/, "");
   if (h && !/^(s|a|u|compartir|pedir|dex)(\/|$)/.test(h)) { const [code, who] = h.split("@"); if (sets.some(s => s.code === code)) { location.replace(`#/s/${code}${who ? "@" + who : ""}`); return } h = "" }
@@ -87,7 +93,7 @@ async function route() {
   if (kind === "compartir") return showShare();
   if (kind === "pedir") return showWish();
   if (kind === "dex") return arg ? showMon(+arg) : showDex();
-  showHome(myId());
+  showHome(defOwner());
 }
 
 /* ---------- login ---------- */
@@ -113,10 +119,15 @@ $("#loginForm").addEventListener("submit", async e => {
 $("#logout").addEventListener("click", async e => { e.preventDefault(); if (sb) await sb.auth.signOut(); location.hash = "" });
 
 /* ---------- menú lateral ---------- */
+{ const g = LS.get("pa-navg", {}); $$(".navg").forEach(d => { if (g[d.dataset.g] === false) d.open = false; d.addEventListener("toggle", () => { const x = LS.get("pa-navg", {}); x[d.dataset.g] = d.open; LS.set("pa-navg", x) }) }) }
+$("#newAlbumSide").addEventListener("click", e => e.preventDefault(), true);
+$("#viewing").onchange = e => { LS.set("pa-viewing", e.target.value === myId() ? "" : e.target.value); route() };
+{ const apply = () => { const c = LS.get("pa-cols", 2); document.body.dataset.cols = c; $("#colsN").textContent = c }; apply();
+  $("#colsBtn").onclick = () => { const c = LS.get("pa-cols", 2); LS.set("pa-cols", c >= 4 ? 2 : c + 1); apply() } }
 $("#menu").onclick = () => { const o = document.body.classList.toggle("open"); $("#menu").setAttribute("aria-expanded", o) };
 $("#scrim").onclick = () => { document.body.classList.remove("open"); $("#menu").setAttribute("aria-expanded", "false") };
 function renderNav() {
-  const h = location.hash || "#/", me = myId();
+  const h = location.hash || "#/", me = defOwner();
   const link = (href, label, extra = "", icon = "") => `<a href="${href}"${h === href || h.startsWith(href + "@") ? ' aria-current="page"' : ""}>${icon}<span class="lbl">${esc(label)}</span>${extra}</a>`;
   $("#navAlbums").innerHTML = myAlbums.map(a => link(`#/a/${a.id}`, a.name, `<small>${a.slots.filter(Boolean).length}</small>`, `<i class="dot alb"></i>`)).join("") || `<p class="navempty">Aún no tienes álbumes</p>`;
   const navSet = s => { const h2 = Object.keys((counts[me] || {})[s.code] || {}).length; return link(`#/s/${s.code}`, s.name, `<small>${Math.round(h2 / s.count * 100)}%</small>`, `<img src="${esc(s.cover)}" alt="" loading="lazy">`) };
@@ -124,6 +135,8 @@ function renderNav() {
   $("#navSets").innerHTML = sets.filter(s => s.kind !== "special").map(s => { const h2 = Object.keys((counts[me] || {})[s.code] || {}).length; return link(`#/s/${s.code}`, s.name, `<small>${Math.round(h2 / s.count * 100)}%</small>`, `<img src="${esc(s.cover)}" alt="" loading="lazy">`) }).join("");
   $("#navShared").innerHTML = sharedOwners.map(o => link(`#/u/${o.id}`, o.name, o.canEdit ? "" : `<small>ver</small>`, `<i class="dot ava">${esc(o.name[0]?.toUpperCase() || "?")}</i>`)).join("");
   $("#navSharedBox").hidden = !sharedOwners.length;
+  $("#viewingBox").hidden = !sharedOwners.length;
+  const v = defOwner(); $("#viewing").innerHTML = `<option value="${esc(myId())}">Mía</option>` + sharedOwners.map(o => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join(""); $("#viewing").value = v;
   $$("[data-nav]").forEach(a => a.toggleAttribute("aria-current", (a.dataset.nav === "home" && (h === "#/" || h === "#" || h === "")) || (a.dataset.nav === "share" && h === "#/compartir") || (a.dataset.nav === "wish" && h === "#/pedir") || (a.dataset.nav === "dex" && h.startsWith("#/dex"))));
 }
 
@@ -322,7 +335,7 @@ function binderOf() {
 }
 
 async function openSet(code, who) {
-  await useOwner(who);
+  await useOwner(who || defOwner());
   const s = await loadSet(code);
   cur = { kind: "set", code, set: s }; show("album");
   await pull(owner);
@@ -552,11 +565,11 @@ async function loadDex() { dex ??= await (await fetch("sets/pokedex.json")).json
 async function loadAllSets() { await Promise.all(sets.map(s => loadSet(s.code))) }
 function ownedDex() { // especies de las que tengo alguna carta
   const own = new Set();
-  for (const st of sets) { const d = setData[st.code], m = (counts[myId()] || {})[st.code]; if (!d || !m) continue; for (const id of Object.keys(m)) for (const n of d.byId[id]?.dex || []) own.add(n) }
+  for (const st of sets) { const d = setData[st.code], m = (counts[owner] || {})[st.code]; if (!d || !m) continue; for (const id of Object.keys(m)) for (const n of d.byId[id]?.dex || []) own.add(n) }
   return own;
 }
 async function showDex() {
-  await useOwner(myId()); cur = null; show("dex");
+  await useOwner(defOwner()); if (owner !== myId()) await pull(owner); cur = null; show("dex");
   setHead("Pokédex nacional", "Pokédex", "Los 1025 Pokémon y sus formas regionales, megaevoluciones y Gigamax. Toca uno para ver sus evoluciones y tus cartas.");
   await loadDex();
   if (!$("#dexType").options[1]) $("#dexType").innerHTML += Object.entries(dex.types).filter(([k]) => k !== "stellar").map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("");
@@ -585,12 +598,17 @@ function renderDex() {
   $("#dexInfo").textContent = list.length === 1 ? "1 Pokémon" : `${list.length} Pokémon`;
   $("#dexGrid").classList.toggle("cards", dexCat.startsWith("m:"));
   $("#dexGrid").innerHTML = list.slice(0, dexShown).map(x => x.card
-      ? `<a class="mon-tile cardt" href="#/dex/${x.n}" style="--tc:var(--type-${x.t[0]})"><span class="num">${pad(x.n)}</span><img src="${esc(x.card[1])}" alt="${esc(x.card[3])}" loading="lazy" decoding="async"><b>${esc(x.es)}</b><small>${x.card[0]} ${x.card[0] === 1 ? "carta" : "cartas"}</small></a>`
+      ? `<a class="mon-tile cardt" href="#/dex/${x.n}" data-cv="${x.n}" style="--tc:var(--type-${x.t[0]})"><span class="num">${pad(x.n)}</span><img src="${esc(x.card[1])}" alt="${esc(x.card[3])}" loading="lazy" decoding="async"><b>${esc(x.es)}</b><small>${x.card[0]} ${x.card[0] === 1 ? "carta" : "cartas"}</small></a>`
       : `<a class="mon-tile" href="#/dex/${x.n}" style="--tc:var(--type-${x.t[0]})"><span class="num">${pad(x.n)}</span><img src="${ART(x.img)}" alt="" loading="lazy" decoding="async"><b>${esc(x.es)}</b><span class="types">${typePills(x.t)}</span></a>`).join("")
     + (list.length > dexShown ? `<button class="btn more" id="dexMore">Ver más (${list.length - dexShown})</button>` : "")
     || `<p class="muted">Ningún Pokémon coincide.</p>`;
   $("#dexMore")?.addEventListener("click", () => { dexShown += 300; renderDex() });
 }
+$("#dexGrid").addEventListener("click", e => {
+  const a = e.target.closest("[data-cv]"); if (!a) return; e.preventDefault();
+  const n = a.dataset.cv, m = dexCat.slice(2), c = dex.mech[m][n], sp = dex.byN[n];
+  cvOpen(c[1], c[2], `${esc(c[3])}<span>${esc(c[4])} · ${c[0]} ${c[0] === 1 ? "carta" : "cartas"} ${esc(dex.mechs.find(x => x.k === m)?.n || m)} de ${esc(sp.es)}</span>`, `#/dex/${n}`, `Ver ficha de ${sp.es} ›`);
+});
 $("#dexMechs").addEventListener("click", e => { const b = e.target.closest("[data-dc]"); if (!b) return; dexCat = b.dataset.dc; dexShown = 200; renderDex() });
 $("#dexCats").addEventListener("click", e => { const b = e.target.closest("[data-dc]"); if (!b) return; dexCat = b.dataset.dc; dexShown = 200; renderDex() });
 let dexT; $("#dexQ").oninput = () => { clearTimeout(dexT); dexT = setTimeout(() => { dexShown = 200; renderDex() }, 120) };
@@ -598,7 +616,7 @@ $("#dexType").onchange = () => { dexShown = 200; renderDex() };
 $("#dexMine").onchange = async () => { if ($("#dexMine").checked) await loadAllSets(); dexShown = 200; renderDex() };
 
 async function showMon(n) {
-  await useOwner(myId()); cur = null; await loadDex();
+  await useOwner(defOwner()); if (owner !== myId()) await pull(owner); cur = null; await loadDex();
   const s = dex.byN[n]; if (!s) return showDex();
   show("mon"); renderNav();
   setHead(`${pad(n)} · Generación ${s.g}${s.leg ? " · Legendario" : s.myth ? " · Singular" : ""}`, s.es, s.gen || "");
@@ -615,7 +633,7 @@ async function showMon(n) {
   const forms = dex.forms.filter(f => f.n === n);
   $("#monForms").innerHTML = forms.length ? `<div class="blockh"><h2>Formas</h2></div><div class="evo forms">${forms.map(f => `<div class="evomon"><img src="${ART(f.id)}" alt="" loading="lazy"><b>${esc(f.es)}</b><span class="types">${typePills(f.t)}</span></div>`).join("")}</div>` : "";
   const ms = dex.mechs.filter(m => dex.mech[m.k][n]);
-  $("#monMech").innerHTML = ms.length ? `<div class="blockh"><h2>En cartas especiales</h2></div><div class="mechs">${ms.map(m => { const e = dex.mech[m.k][n]; return `<a class="mechcard" href="${esc(e[2])}" target="_blank" rel="noopener"><img src="${esc(e[1])}" alt="${esc(e[3])}" loading="lazy"><b>${esc(m.n)}</b><small>${e[0]} ${e[0] === 1 ? "carta" : "cartas"} · ${esc(e[4])}</small></a>` }).join("")}</div>` : "";
+  $("#monMech").innerHTML = ms.length ? `<div class="blockh"><h2>En cartas especiales</h2></div><div class="mechs">${ms.map(m => { const e = dex.mech[m.k][n]; return `<a class="mechcard" href="${esc(e[2])}" data-big="${esc(e[2])}" data-img="${esc(e[1])}" data-cap="${esc(e[3] + " · " + e[4])}"><img src="${esc(e[1])}" alt="${esc(e[3])}" loading="lazy"><b>${esc(m.n)}</b><small>${e[0]} ${e[0] === 1 ? "carta" : "cartas"} · ${esc(e[4])}</small></a>` }).join("")}</div>` : "";
   // cartas de este Pokémon en todos los sets
   $("#dexCards").innerHTML = ""; $("#monCardsH").textContent = "Cartas"; $("#monNoCards").hidden = true;
   await loadAllSets();
@@ -629,6 +647,7 @@ async function showMon(n) {
   $$("#dexCards [data-ref]").forEach(el => paintEl(el));
 }
 
+$("#monMech").addEventListener("click", e => { const a = e.target.closest(".mechcard"); if (!a) return; e.preventDefault(); cvOpen(a.dataset.img, a.dataset.big, esc(a.dataset.cap), location.hash, "Cerrar") });
 /* ---------- pedir sets (lista de deseos) ---------- */
 let catalog = null, wishSeries = "all", wishAll = [], wishLocal = false;
 async function loadWishes() {
@@ -684,19 +703,33 @@ function lbRender() {
   $("#lbminus").disabled = !n || !canEdit; $("#lbplus").disabled = $("#lbtog").disabled = !canEdit;
   const a = $("#lblink"); if (c.jp) { a.href = "https://www.pokemon-card.com/card-search/details.php/card/" + c.jp; a.hidden = false } else a.hidden = true;
 }
+function closeModals() { if (!$("#lb").hidden) lbClose(true); if (!$("#cv").hidden) cvClose(true) }
+function modalPush() { if (!history.state?.modal) history.pushState({ modal: 1 }, "") }
+function modalBack() { if (history.state?.modal) history.back() }
+window.addEventListener("popstate", () => { if (!$("#lb").hidden) lbClose(true); if (!$("#cv").hidden) cvClose(true) });
 function lbOpen(ref) {
+  modalPush();
   lbList = [...new Set($$("main section:not([hidden]) .pocket[data-ref]:not(.hide)").filter(el => !el.closest(".sec.hide") && cardOf(el.dataset.ref)).map(el => el.dataset.ref))];
   lbRef = ref; lbRender(); $("#lb").hidden = false; document.body.style.overflow = "hidden"; $("#lbtog").focus();
 }
-function lbClose() { $("#lb").hidden = true; document.body.style.overflow = ""; document.querySelector(`main section:not([hidden]) [data-ref="${CSS.escape(lbRef)}"] .zoom`)?.focus(); lbRef = null }
+function lbClose(fromPop) { if (fromPop !== true) return modalBack(), lbClose(true); $("#lb").hidden = true; document.body.style.overflow = ""; document.querySelector(`main section:not([hidden]) [data-ref="${CSS.escape(lbRef)}"] .zoom`)?.focus(); lbRef = null }
 function lbStep(d) { let i = lbList.indexOf(lbRef); if (i < 0) i = 0; lbRef = lbList[(i + d + lbList.length) % lbList.length]; lbRender() }
-$("#lbx").onclick = lbClose;
+$("#lbx").onclick = () => lbClose();
+/* carta suelta (Pokédex → En cartas) */
+function cvOpen(img, big, cap, href, label) {
+  modalPush(); $("#cvimg").innerHTML = `<img src="${esc(big || img)}" alt=""><i class="shine"></i><i class="glare"></i>`; $("#cvcap").innerHTML = cap;
+  $("#cvgo").href = href; $("#cvgo").textContent = label; $("#cv").hidden = false; document.body.style.overflow = "hidden"; $("#cvx").focus();
+}
+function cvClose(fromPop) { if (fromPop !== true) return modalBack(), cvClose(true); $("#cv").hidden = true; document.body.style.overflow = "" }
+$("#cvx").onclick = () => cvClose();
+$("#cv").addEventListener("click", e => { if (e.target.id === "cv") cvClose() });
+$("#cvgo").addEventListener("click", () => { $("#cv").hidden = true; document.body.style.overflow = "" });
 $("#lb").addEventListener("click", e => { if (e.target.id === "lb") lbClose() });
 $("#lbprev").onclick = () => lbStep(-1); $("#lbnext").onclick = () => lbStep(1);
 $("#lbtog").onclick = () => { const c = cardOf(lbRef), n = countOf(lbRef); change(lbRef, n ? 0 : 1, n ? `${c.nm} quitada` : `¡${c.nm} ${c.no} al álbum!`) };
 $("#lbplus").onclick = () => { const c = cardOf(lbRef), n = countOf(lbRef); change(lbRef, n + 1, n ? `${c.nm} repetida (×${n + 1})` : `¡${c.nm} ${c.no} al álbum!`) };
 $("#lbminus").onclick = () => { const c = cardOf(lbRef), n = countOf(lbRef); if (n) change(lbRef, n - 1, `${c.nm}: quedan ${n - 1}`) };
-document.addEventListener("keydown", e => { if ($("#lb").hidden) return; if (e.key === "Escape") lbClose(); else if (e.key === "ArrowLeft") lbStep(-1); else if (e.key === "ArrowRight") lbStep(1) });
+document.addEventListener("keydown", e => { if (!$("#cv").hidden && e.key === "Escape") return cvClose(); if ($("#lb").hidden) return; if (e.key === "Escape") lbClose(); else if (e.key === "ArrowLeft") lbStep(-1); else if (e.key === "ArrowRight") lbStep(1) });
 { // brillo holo: sigue al dedo o al ratón
   const b = $("#lbimg"), set = (x, y) => { b.style.setProperty("--mx", (x * 100).toFixed(1) + "%"); b.style.setProperty("--my", (y * 100).toFixed(1) + "%"); b.style.setProperty("--rx", ((0.5 - y) * 14).toFixed(2) + "deg"); b.style.setProperty("--ry", ((x - 0.5) * 18).toFixed(2) + "deg") };
   b.addEventListener("pointermove", e => { const r = b.getBoundingClientRect(); b.classList.add("live"); set((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height) });

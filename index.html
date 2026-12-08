@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <div class="app" id="app">
@@ -28,24 +28,35 @@
 
       <a href="#/dex" data-nav="dex"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm7 5a4 4 0 0 0-3.9 3H5v2h3.1a4 4 0 0 0 7.8 0H19v-2h-3.1A4 4 0 0 0 12 8zm0 2.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z"/></svg>Pokédex</a>
 
-      <div class="navh"><span>Mis álbumes</span><button class="navadd" id="newAlbumSide" aria-label="Nuevo álbum" title="Nuevo álbum">+</button></div>
-      <div id="navAlbums" class="navlist"></div>
+      <details class="navg" data-g="albums" open>
+        <summary class="navh"><span>Mis álbumes</span><button class="navadd" id="newAlbumSide" aria-label="Nuevo álbum" title="Nuevo álbum">+</button></summary>
+        <div id="navAlbums" class="navlist"></div>
+      </details>
 
-      <div class="navh"><span>Sets</span></div>
-      <div id="navSets" class="navlist"></div>
+      <details class="navg" data-g="sets" open>
+        <summary class="navh"><span>Sets</span></summary>
+        <div id="navSets" class="navlist"></div>
+      </details>
 
-      <div class="navh"><span>Colecciones especiales</span></div>
-      <div id="navSpecial" class="navlist"></div>
+      <details class="navg" data-g="special" open>
+        <summary class="navh"><span>Colecciones especiales</span></summary>
+        <div id="navSpecial" class="navlist"></div>
+      </details>
 
       <div id="navSharedBox" hidden>
-        <div class="navh"><span>Compartidos conmigo</span></div>
-        <div id="navShared" class="navlist"></div>
+        <details class="navg" data-g="shared" open>
+          <summary class="navh"><span>Compartidos conmigo</span></summary>
+          <div id="navShared" class="navlist"></div>
+        </details>
       </div>
 
       <a href="#/pedir" data-nav="wish" class="navbottom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Pedir sets</a>
       <a href="#/compartir" data-nav="share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" fill="none" stroke="currentColor" stroke-width="2"/></svg>Compartir y ajustes</a>
     </nav>
     <div class="me">
+      <label class="viewing" id="viewingBox" hidden>Ver la colección de
+        <select id="viewing" aria-label="Colección que ves"></select>
+      </label>
       <span id="sync" class="pill">Cargando…</span>
       <div class="who"><span id="who"></span><a href="#" id="logout">Salir</a></div>
     </div>
@@ -57,11 +68,13 @@
     <header class="mbar">
       <button class="iconbtn" id="menu" aria-label="Abrir menú" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
       <b id="mtitle">PokeAlbum</b>
+      <button class="iconbtn colsbtn" id="colsBtn" aria-label="Cambiar número de columnas" title="Columnas"><span id="colsN">2</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h5v16H3zM9.5 4h5v16h-5zM16 4h5v16h-5z" fill="currentColor" opacity=".9"/></svg></button>
     </header>
 
     <!-- Cabecera de la vista -->
     <header class="head" id="head">
       <div class="headtxt">
+        <button class="back" id="back" hidden>‹ Volver</button>
         <p class="kicker" id="kicker"></p>
         <h1 id="title">PokeAlbum</h1>
         <p id="subtitle"></p>
@@ -261,8 +274,14 @@
   </div>
   <a id="lblink" href="#" target="_blank" rel="noopener">Ver en la web oficial</a>
 </div>
+<div class="lb" id="cv" hidden role="dialog" aria-modal="true" aria-label="Carta">
+  <button class="lbx" id="cvx" aria-label="Cerrar">×</button>
+  <div class="lbimg holo" id="cvimg"></div>
+  <div class="lbcap" id="cvcap"></div>
+  <div class="lbbar"><a class="main" id="cvgo" href="#">Ver ficha</a></div>
+</div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=9"></script>
+<script type="module" src="app.js?v=10"></script>
 </body>
 </html>
