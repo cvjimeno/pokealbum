@@ -44,7 +44,7 @@ const imgUrl = (code, c, big) => { if (!c?.img) return ""; const v = big ? (c.bi
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.6.1", APP_BUILD = 23;
+const APP_VERSION = "1.6.2", APP_BUILD = 24;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -167,7 +167,13 @@ let channel = null, channelOwner = null;
 async function pull(o = owner) {
   if (!sb || !user) { setSync("Guardado en este dispositivo"); return }
   setSync("Sincronizando…");
-  const { data, error } = await sb.from("collection").select("set_code,card_id,count").eq("user_id", o);
+  // Supabase devuelve como mucho 1000 filas por consulta: se piden por páginas para no perder marcas
+  const data = []; let error = null;
+  for (let from = 0; ; from += 1000) {
+    const r = await sb.from("collection").select("set_code,card_id,count").eq("user_id", o).order("set_code").order("card_id").range(from, from + 999);
+    if (r.error) { error = r.error; break }
+    data.push(...r.data); if (r.data.length < 1000) break;
+  }
   if (error) { setSync("Sin conexión: guardado aquí"); return }
   const remote = {};
   for (const r of data) (remote[r.set_code] ??= {})[r.card_id] = r.count;
