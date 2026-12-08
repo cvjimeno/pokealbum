@@ -561,14 +561,18 @@ async function showDex() {
   await loadDex();
   if (!$("#dexType").options[1]) $("#dexType").innerHTML += Object.entries(dex.types).filter(([k]) => k !== "stellar").map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("");
   const gens = [...new Set(dex.species.map(s => s.g))];
-  $("#dexCats").innerHTML = [["all", "Todos"], ...gens.map(g => ["g" + g, "Gen " + g]), ...dex.cats.map(c => [c.k, c.n])].map(([k, l]) => `<button class="chip" data-dc="${k}" aria-pressed="${dexCat === k}">${esc(l)}</button>`).join("");
+  const chip = ([k, l]) => `<button class="chip" data-dc="${esc(k)}" aria-pressed="${dexCat === k}">${esc(l)}</button>`;
+  $("#dexCats").innerHTML = [["all", "Todos"], ...gens.map(g => ["g" + g, "Gen " + g]), ...dex.cats.map(c => [c.k, c.n])].map(chip).join("");
+  $("#dexMechs").innerHTML = `<span class="rowlbl">En cartas</span>` + dex.mechs.map(m => chip(["m:" + m.k, m.n])).join("");
   dexShown = 200; renderDex();
   if ($("#dexMine").checked) { await loadAllSets(); renderDex() }
 }
 function dexList() {
   const q = $("#dexQ").value.trim().toLowerCase().replace(/^#0*/, ""), ty = $("#dexType").value, mine = $("#dexMine").checked ? ownedDex() : null;
   const isForm = dex.cats.some(c => c.k === dexCat);
-  let list = isForm ? dex.forms.filter(f => f.k === dexCat).map(f => ({ ...f, img: f.id, sp: dex.byN[f.n] }))
+  const mech = dexCat.startsWith("m:") ? dex.mech[dexCat.slice(2)] : null;
+  let list = mech ? Object.entries(mech).map(([n, e]) => ({ ...dex.byN[n], img: dex.byN[n]?.n, sp: dex.byN[n], card: e })).filter(x => x.sp)
+           : isForm ? dex.forms.filter(f => f.k === dexCat).map(f => ({ ...f, img: f.id, sp: dex.byN[f.n] }))
                     : dex.species.filter(s => dexCat === "all" || "g" + s.g === dexCat).map(s => ({ ...s, img: s.n, sp: s }));
   if (q) list = list.filter(x => String(x.n) === q || x.es.toLowerCase().includes(q) || (x.sp.en || "").toLowerCase().includes(q) || (x.sp.ja || "").includes(q));
   if (ty) list = list.filter(x => x.t.includes(ty));
@@ -579,11 +583,15 @@ function renderDex() {
   $$("[data-dc]").forEach(b => b.setAttribute("aria-pressed", b.dataset.dc === dexCat));
   const list = dexList();
   $("#dexInfo").textContent = list.length === 1 ? "1 Pokémon" : `${list.length} Pokémon`;
-  $("#dexGrid").innerHTML = list.slice(0, dexShown).map(x => `<a class="mon-tile" href="#/dex/${x.n}" style="--tc:var(--type-${x.t[0]})"><span class="num">${pad(x.n)}</span><img src="${ART(x.img)}" alt="" loading="lazy" decoding="async"><b>${esc(x.es)}</b><span class="types">${typePills(x.t)}</span></a>`).join("")
+  $("#dexGrid").classList.toggle("cards", dexCat.startsWith("m:"));
+  $("#dexGrid").innerHTML = list.slice(0, dexShown).map(x => x.card
+      ? `<a class="mon-tile cardt" href="#/dex/${x.n}" style="--tc:var(--type-${x.t[0]})"><span class="num">${pad(x.n)}</span><img src="${esc(x.card[1])}" alt="${esc(x.card[3])}" loading="lazy" decoding="async"><b>${esc(x.es)}</b><small>${x.card[0]} ${x.card[0] === 1 ? "carta" : "cartas"}</small></a>`
+      : `<a class="mon-tile" href="#/dex/${x.n}" style="--tc:var(--type-${x.t[0]})"><span class="num">${pad(x.n)}</span><img src="${ART(x.img)}" alt="" loading="lazy" decoding="async"><b>${esc(x.es)}</b><span class="types">${typePills(x.t)}</span></a>`).join("")
     + (list.length > dexShown ? `<button class="btn more" id="dexMore">Ver más (${list.length - dexShown})</button>` : "")
     || `<p class="muted">Ningún Pokémon coincide.</p>`;
   $("#dexMore")?.addEventListener("click", () => { dexShown += 300; renderDex() });
 }
+$("#dexMechs").addEventListener("click", e => { const b = e.target.closest("[data-dc]"); if (!b) return; dexCat = b.dataset.dc; dexShown = 200; renderDex() });
 $("#dexCats").addEventListener("click", e => { const b = e.target.closest("[data-dc]"); if (!b) return; dexCat = b.dataset.dc; dexShown = 200; renderDex() });
 let dexT; $("#dexQ").oninput = () => { clearTimeout(dexT); dexT = setTimeout(() => { dexShown = 200; renderDex() }, 120) };
 $("#dexType").onchange = () => { dexShown = 200; renderDex() };
@@ -606,6 +614,8 @@ async function showMon(n) {
   $("#monEvo").innerHTML = chain.length > 1 ? `<div class="blockh"><h2>Evoluciones</h2></div><div class="evo">${stages.map(st => `<div class="evostage">${st.map(x => `<a class="evomon${x.n === n ? " cur" : ""}" href="#/dex/${x.n}"><img src="${ART(x.n)}" alt="" loading="lazy"><b>${esc(x.es)}</b><small>${pad(x.n)}</small></a>`).join("")}</div>`).join('<span class="arrow" aria-hidden="true">›</span>')}</div>` : "";
   const forms = dex.forms.filter(f => f.n === n);
   $("#monForms").innerHTML = forms.length ? `<div class="blockh"><h2>Formas</h2></div><div class="evo forms">${forms.map(f => `<div class="evomon"><img src="${ART(f.id)}" alt="" loading="lazy"><b>${esc(f.es)}</b><span class="types">${typePills(f.t)}</span></div>`).join("")}</div>` : "";
+  const ms = dex.mechs.filter(m => dex.mech[m.k][n]);
+  $("#monMech").innerHTML = ms.length ? `<div class="blockh"><h2>En cartas especiales</h2></div><div class="mechs">${ms.map(m => { const e = dex.mech[m.k][n]; return `<a class="mechcard" href="${esc(e[2])}" target="_blank" rel="noopener"><img src="${esc(e[1])}" alt="${esc(e[3])}" loading="lazy"><b>${esc(m.n)}</b><small>${e[0]} ${e[0] === 1 ? "carta" : "cartas"} · ${esc(e[4])}</small></a>` }).join("")}</div>` : "";
   // cartas de este Pokémon en todos los sets
   $("#dexCards").innerHTML = ""; $("#monCardsH").textContent = "Cartas"; $("#monNoCards").hidden = true;
   await loadAllSets();

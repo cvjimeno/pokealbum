@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <div class="app" id="app">
@@ -114,6 +114,7 @@
             <label class="check small"><input type="checkbox" id="dexMine"> Solo los que tengo</label>
           </div>
           <div class="row" id="dexCats" role="group" aria-label="Región o forma"></div>
+          <div class="row" id="dexMechs" role="group" aria-label="Tipo de carta"></div>
         </div>
         <p class="muted small" id="dexInfo"></p>
         <div class="dexgrid" id="dexGrid"></div>
@@ -127,6 +128,7 @@
         </div>
         <div id="monEvo"></div>
         <div id="monForms"></div>
+        <div id="monMech"></div>
         <div class="blockh"><h2 id="monCardsH">Cartas</h2></div>
         <div class="grid flow" id="dexCards"></div>
         <p class="muted" id="monNoCards" hidden>Todavía no hay cartas de este Pokémon en los sets de la app.</p>
@@ -261,6 +263,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=8"></script>
+<script type="module" src="app.js?v=9"></script>
 </body>
 </html>
