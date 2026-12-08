@@ -13,3 +13,9 @@ Estado (8 dic 2026): app publicada en https://cvjimeno.github.io/pokealbum/ y co
 ## Después
 - Email del hermano para compartirle el álbum.
 - Más colecciones (sets/*.json + imágenes), incluidas coreanas; subir foto propia cuando no haya ilustración oficial.
+
+## Regla: nada de límites de 1000 filas
+Supabase (PostgREST) devuelve como mucho 1000 filas por consulta. En `app.js`:
+- Toda lectura de una lista va por `selectAll(() => sb.from(...).select(...).order(...))`, que pide páginas de 1000. Ordena siempre por una clave única para que las páginas no se solapen.
+- Toda escritura masiva va por `upsertAll(owner, {set: {id: n}})`, que manda lotes de 500.
+- Solo las lecturas de una fila (`.single()` / `.maybeSingle()`) pueden ir sin paginar.
