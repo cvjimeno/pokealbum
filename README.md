@@ -9,7 +9,7 @@ App: https://cvjimeno.github.io/pokealbum/
 - **Colecciones**: cada set es un `sets/<código>.json` con sus cartas e imágenes en `cards/<código>/thumb` y `cards/<código>/big`.
 
 ## Puesta en marcha
-1. En Supabase, ejecuta `supabase/schema.sql` y después `supabase/02_albums.sql` (álbumes personalizados).
+1. En Supabase, ejecuta `supabase/schema.sql` , después `supabase/02_albums.sql` (álbumes personalizados) y `supabase/03_seguridad.sql`.
 2. Rellena `config.js` con la URL del proyecto y la **clave publicable** (nunca la secreta).
 3. En Supabase → Authentication → URL Configuration, pon la URL de GitHub Pages como Site URL.
 4. Activa GitHub Pages (Settings → Pages → rama `main`, carpeta raíz).
