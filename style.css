@@ -280,3 +280,37 @@ p.empty{padding:40px 10px;text-align:center;color:var(--mute)}
 .lbbar button{display:inline-flex;align-items:center;justify-content:center}
 a.btn{text-decoration:none;color:var(--ink)}
 .tile.wish b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:16.5px}
+
+/* ---------- Pokédex ---------- */
+:root{--type-normal:#a8a77a;--type-fire:#ee8130;--type-water:#6390f0;--type-electric:#e9c21c;--type-grass:#7ac74c;--type-ice:#7ecfca;--type-fighting:#c22e28;--type-poison:#a33ea1;--type-ground:#d6b45a;--type-flying:#a98ff3;--type-psychic:#f95587;--type-bug:#a6b91a;--type-rock:#b6a136;--type-ghost:#735797;--type-dragon:#6f35fc;--type-dark:#705746;--type-steel:#8f8fae;--type-fairy:#d685ad;--type-stellar:#40b5a5}
+.type{display:inline-block;padding:2px 8px;border-radius:99px;font:600 11.5px/1.5 Inter,sans-serif;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.25);background:var(--type-normal)}
+.t-fire{background:var(--type-fire)}.t-water{background:var(--type-water)}.t-electric{background:var(--type-electric)}.t-grass{background:var(--type-grass)}.t-ice{background:var(--type-ice)}.t-fighting{background:var(--type-fighting)}.t-poison{background:var(--type-poison)}.t-ground{background:var(--type-ground)}.t-flying{background:var(--type-flying)}.t-psychic{background:var(--type-psychic)}.t-bug{background:var(--type-bug)}.t-rock{background:var(--type-rock)}.t-ghost{background:var(--type-ghost)}.t-dragon{background:var(--type-dragon)}.t-dark{background:var(--type-dark)}.t-steel{background:var(--type-steel)}.t-fairy{background:var(--type-fairy)}.t-stellar{background:var(--type-stellar)}
+.types{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.types.big{justify-content:flex-start}.types.big .type{font-size:14px;padding:4px 14px}
+.dexbar .tools select{min-height:40px;font-size:14px}
+#dexInfo{margin:10px 0}
+.dexgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.mon-tile{position:relative;display:grid;justify-items:center;gap:4px;padding:12px 10px 14px;border-radius:18px;background:var(--card);box-shadow:var(--shadow);text-decoration:none;color:inherit;overflow:hidden;transition:transform .15s,box-shadow .15s}
+.mon-tile::before{content:"";position:absolute;inset:0 0 45%;background:radial-gradient(circle at 50% 70%,color-mix(in srgb,var(--tc) 35%,transparent),transparent 70%);pointer-events:none}
+.mon-tile:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(40,20,20,.06),0 12px 30px rgba(40,20,20,.14)}
+.mon-tile img{width:100%;max-width:130px;aspect-ratio:1;object-fit:contain;position:relative;filter:drop-shadow(0 4px 6px rgba(0,0,0,.15))}
+.mon-tile b{font:700 15px/1.2 Rubik,sans-serif;text-align:center}
+.mon-tile .num{position:absolute;top:8px;left:10px;font:700 12px Rubik,sans-serif;color:var(--mute);z-index:1}
+.more{grid-column:1/-1;justify-self:center;margin-top:10px}
+.mon{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:28px;align-items:center;background:var(--card);border-radius:24px;padding:24px;box-shadow:var(--shadow)}
+@media (max-width:699px){.mon{grid-template-columns:1fr}}
+.monart{position:relative;border-radius:20px;background:radial-gradient(circle at 50% 55%,color-mix(in srgb,var(--tc) 40%,transparent),color-mix(in srgb,var(--tc) 8%,transparent) 70%);aspect-ratio:1;display:grid;place-items:center}
+.monart img{width:88%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 10px 16px rgba(0,0,0,.25))}
+.moninfo dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:18px 0}
+.moninfo dt{color:var(--mute);font-size:14px}.moninfo dd{margin:0;font-weight:600}
+.monnav{display:flex;gap:8px;flex-wrap:wrap}
+.evo{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.evostage{display:flex;flex-direction:column;gap:10px}
+.evo .arrow{font:700 30px Rubik,sans-serif;color:var(--mute)}
+.evomon{display:grid;justify-items:center;gap:2px;padding:10px 14px;border-radius:16px;background:var(--card);box-shadow:var(--shadow);text-decoration:none;color:inherit;min-width:130px}
+.evomon img{width:96px;aspect-ratio:1;object-fit:contain}
+.evomon b{font:700 14px Rubik,sans-serif;text-align:center}.evomon small{color:var(--mute);font-size:12px}
+.evomon.cur{outline:3px solid var(--gold)}
+.forms .evomon{min-width:150px}
+#dexCards .pocket{margin-bottom:22px}
+.from{position:absolute;left:0;right:0;bottom:-20px;font-size:11.5px;color:var(--mute);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

@@ -65,7 +65,7 @@ async function start() {
 }
 
 function show(id) {
-  for (const s of ["login", "home", "share", "album", "wish"]) $("#" + s).hidden = s !== id;
+  for (const s of ["login", "home", "share", "album", "wish", "dex", "mon"]) $("#" + s).hidden = s !== id;
   $("#ring").hidden = id !== "album"; $("#headact").innerHTML = "";
   document.body.classList.remove("open"); $("#menu").setAttribute("aria-expanded", "false");
   renderNav();
@@ -78,7 +78,7 @@ function setHead(kicker, title, sub) {
 async function route() {
   if (sb && !user) return showLogin();
   let h = location.hash.replace(/^#\/?/, "");
-  if (h && !/^(s|a|u|compartir|pedir)(\/|$)/.test(h)) { const [code, who] = h.split("@"); if (sets.some(s => s.code === code)) { location.replace(`#/s/${code}${who ? "@" + who : ""}`); return } h = "" }
+  if (h && !/^(s|a|u|compartir|pedir|dex)(\/|$)/.test(h)) { const [code, who] = h.split("@"); if (sets.some(s => s.code === code)) { location.replace(`#/s/${code}${who ? "@" + who : ""}`); return } h = "" }
   const [kind, arg = ""] = h.split("/");
   editing = false; selSlot = null;
   if (kind === "s") { const [code, who] = arg.split("@"); if (sets.some(s => s.code === code)) return openSet(code, who) }
@@ -86,13 +86,14 @@ async function route() {
   if (kind === "u" && arg) return showHome(arg);
   if (kind === "compartir") return showShare();
   if (kind === "pedir") return showWish();
+  if (kind === "dex") return arg ? showMon(+arg) : showDex();
   showHome(myId());
 }
 
 /* ---------- login ---------- */
 function showLogin() {
   show("login"); if (!$("#email").value) $("#email").value = LS.get("pa-email", ""); if (!$("#email").value) $("#email").value = LS.get("pa-email", ""); setHead("", "PokeAlbum", "Tus colecciones Pokémon, carta a carta."); setSync("Sin sesión");
-  $("#navAlbums").innerHTML = $("#navSets").innerHTML = "";
+  $("#navAlbums").innerHTML = $("#navSets").innerHTML = $("#navSpecial").innerHTML = "";
 }
 $("#loginForm").addEventListener("submit", async e => {
   e.preventDefault();
@@ -118,10 +119,12 @@ function renderNav() {
   const h = location.hash || "#/", me = myId();
   const link = (href, label, extra = "", icon = "") => `<a href="${href}"${h === href || h.startsWith(href + "@") ? ' aria-current="page"' : ""}>${icon}<span class="lbl">${esc(label)}</span>${extra}</a>`;
   $("#navAlbums").innerHTML = myAlbums.map(a => link(`#/a/${a.id}`, a.name, `<small>${a.slots.filter(Boolean).length}</small>`, `<i class="dot alb"></i>`)).join("") || `<p class="navempty">Aún no tienes álbumes</p>`;
-  $("#navSets").innerHTML = sets.map(s => { const h2 = Object.keys((counts[me] || {})[s.code] || {}).length; return link(`#/s/${s.code}`, s.name, `<small>${Math.round(h2 / s.count * 100)}%</small>`, `<img src="${esc(s.cover)}" alt="" loading="lazy">`) }).join("");
+  const navSet = s => { const h2 = Object.keys((counts[me] || {})[s.code] || {}).length; return link(`#/s/${s.code}`, s.name, `<small>${Math.round(h2 / s.count * 100)}%</small>`, `<img src="${esc(s.cover)}" alt="" loading="lazy">`) };
+  $("#navSpecial").innerHTML = sets.filter(s => s.kind === "special").map(navSet).join("");
+  $("#navSets").innerHTML = sets.filter(s => s.kind !== "special").map(s => { const h2 = Object.keys((counts[me] || {})[s.code] || {}).length; return link(`#/s/${s.code}`, s.name, `<small>${Math.round(h2 / s.count * 100)}%</small>`, `<img src="${esc(s.cover)}" alt="" loading="lazy">`) }).join("");
   $("#navShared").innerHTML = sharedOwners.map(o => link(`#/u/${o.id}`, o.name, o.canEdit ? "" : `<small>ver</small>`, `<i class="dot ava">${esc(o.name[0]?.toUpperCase() || "?")}</i>`)).join("");
   $("#navSharedBox").hidden = !sharedOwners.length;
-  $$("[data-nav]").forEach(a => a.toggleAttribute("aria-current", (a.dataset.nav === "home" && (h === "#/" || h === "#" || h === "")) || (a.dataset.nav === "share" && h === "#/compartir") || (a.dataset.nav === "wish" && h === "#/pedir")));
+  $$("[data-nav]").forEach(a => a.toggleAttribute("aria-current", (a.dataset.nav === "home" && (h === "#/" || h === "#" || h === "")) || (a.dataset.nav === "share" && h === "#/compartir") || (a.dataset.nav === "wish" && h === "#/pedir") || (a.dataset.nav === "dex" && h.startsWith("#/dex"))));
 }
 
 /* ---------- datos remotos: colección ---------- */
@@ -232,7 +235,7 @@ function albumTile(a, href) {
 }
 function setTile(s, href) {
   const h = Object.keys(setCounts(s.code)).length;
-  return `<a class="tile set" href="${href}"><img class="cover" src="${esc(s.cover)}" alt="" loading="lazy"><div class="tinfo"><span class="tag">${esc(s.lang)} · ${esc(s.year || "")}</span><b>${esc(s.name)}</b><small>${h} de ${s.count} cartas</small>${meter(h, s.count)}</div></a>`;
+  return `<a class="tile set" href="${href}"><img class="cover" src="${esc(s.cover)}" alt="" loading="lazy"><div class="tinfo"><span class="tag">${s.kind === "special" ? "Especial" : esc(s.lang) + " · " + esc(s.year || "")}</span><b>${esc(s.name)}</b><small>${h} de ${s.count} cartas</small>${meter(h, s.count)}</div></a>`;
 }
 async function showHome(o) {
   await useOwner(o); cur = null; show("home");
@@ -248,7 +251,8 @@ async function showHome(o) {
   const sfx = mine ? "" : "@" + owner;
   $("#albumTiles").innerHTML = albums.map(a => albumTile(a, `#/a/${a.id}`)).join("") + (mine ? `<button class="tile newtile" id="newAlbumTile"><span>+</span>Crear un álbum<small>Tu propia carpeta, con las cartas que quieras</small></button>` : "") || `<p class="muted">Todavía no tiene álbumes.</p>`;
   $("#newAlbum").hidden = !mine;
-  $("#setTiles").innerHTML = sets.map(s => setTile(s, `#/s/${s.code}${sfx}`)).join("");
+  $("#setTiles").innerHTML = sets.filter(s => s.kind !== "special").map(s => setTile(s, `#/s/${s.code}${sfx}`)).join("");
+  $("#specialTiles").innerHTML = sets.filter(s => s.kind === "special").map(s => setTile(s, `#/s/${s.code}${sfx}`)).join("");
   $("#sharedHome").hidden = !mine || !sharedOwners.length;
   $("#sharedTiles").innerHTML = sharedOwners.map(o => `<a class="tile person" href="#/u/${o.id}"><i class="dot ava big">${esc(o.name[0]?.toUpperCase() || "?")}</i><div class="tinfo"><b>${esc(o.name)}</b><small>${o.canEdit ? "Puedes ver y marcar" : "Solo ver"}</small></div></a>`).join("");
   $("#newAlbumTile")?.addEventListener("click", () => openAlbumDlg());
@@ -322,7 +326,7 @@ async function openSet(code, who) {
   const s = await loadSet(code);
   cur = { kind: "set", code, set: s }; show("album");
   await pull(owner);
-  setHead(ownerName ? `Set · de ${ownerName}` : `Set · ${s.lang}${s.released ? " · " + s.released.slice(0, 4) : ""}`, s.name, s.note || "");
+  setHead(ownerName ? `Set · de ${ownerName}` : s.kind === "special" ? "Colección especial" : `Set · ${s.lang}${s.released ? " · " + s.released.slice(0, 4) : ""}`, s.name, s.note || "");
   $("#src").innerHTML = esc(s.src || "Ilustraciones de la base de datos oficial japonesa (pokemon-card.com) y de la web oficial del 30 aniversario.") + " Lo que no tenga ilustración se ve con el color de su tipo.";
   if (!s.sections.some(x => x.k === view.sec)) view.sec = "all";
   renderAlbum();
@@ -390,7 +394,7 @@ function paintEl(el, fresh) {
   el.querySelector(".pk")?.setAttribute("aria-pressed", n > 0);
   if (fresh && n > 0) { el.classList.remove("fresh"); void el.offsetWidth; el.classList.add("fresh") }
 }
-function paintRef(ref, fresh) { $$(`#pages [data-ref="${CSS.escape(ref)}"]`).forEach(el => paintEl(el, fresh)); if (lbRef === ref) lbRender() }
+function paintRef(ref, fresh) { $$(`main [data-ref="${CSS.escape(ref)}"]`).forEach(el => paintEl(el, fresh)); if (lbRef === ref) lbRender() }
 
 function curRefs() { return cur.kind === "set" ? cur.set.cards.map(c => cur.code + ":" + c.id) : [...new Set(cur.album.slots.filter(Boolean))] }
 function stats() {
@@ -433,7 +437,7 @@ function change(ref, n, label) {
 }
 $("#undo").onclick = () => { if (!last || last.owner !== owner) return; const { ref, prev } = last; last = null; const [code, id] = ref.split(":"), m = setCounts(code); if (prev) m[id] = prev; else delete m[id]; paintRef(ref); stats(); saveCounts(); push(code, id); filter(); $("#toast").classList.remove("on") };
 
-$("#pages").addEventListener("click", e => {
+function onPocketClick(e) {
   const el = e.target.closest(".pocket"); if (!el || el.classList.contains("blank")) return;
   const ref = el.dataset.ref, slot = +el.dataset.slot;
   if (e.target.closest(".zoom")) return lbOpen(ref);
@@ -450,7 +454,9 @@ $("#pages").addEventListener("click", e => {
   if (e.target.closest(".minus")) return change(ref, n - 1, `${c.nm}: quedan ${n - 1}`);
   if (view.rep) change(ref, n + 1, n ? `${c.nm} repetida (×${n + 1})` : `¡${c.nm} ${c.no} al álbum!`);
   else change(ref, n ? 0 : 1, n ? `${c.nm} quitada` : `¡${c.nm} ${c.no} al álbum!`);
-});
+}
+$("#pages").addEventListener("click", onPocketClick);
+$("#dexCards").addEventListener("click", onPocketClick);
 $("#secs").addEventListener("click", e => { const b = e.target.closest("[data-sec]"); if (!b) return; view.sec = b.dataset.sec; saveView(); filter(); $("#pages").scrollIntoView({ block: "start" }) });
 $$("[data-f]").forEach(b => b.onclick = () => { view.f = b.dataset.f; saveView(); filter() });
 $("#rep").onclick = () => { view.rep = !view.rep; saveView(); filter() };
@@ -536,6 +542,83 @@ $("#pickGrid").addEventListener("click", e => {
 });
 
 
+
+/* ---------- Pokédex ---------- */
+let dex = null, dexCat = "all", dexShown = 200;
+const ART = id => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
+const pad = n => "#" + String(n).padStart(4, "0");
+const typePills = ts => ts.map(t => `<span class="type t-${t}">${esc(dex.types[t] || t)}</span>`).join("");
+async function loadDex() { dex ??= await (await fetch("sets/pokedex.json")).json(); dex.byN ??= Object.fromEntries(dex.species.map(s => [s.n, s])); return dex }
+async function loadAllSets() { await Promise.all(sets.map(s => loadSet(s.code))) }
+function ownedDex() { // especies de las que tengo alguna carta
+  const own = new Set();
+  for (const st of sets) { const d = setData[st.code], m = (counts[myId()] || {})[st.code]; if (!d || !m) continue; for (const id of Object.keys(m)) for (const n of d.byId[id]?.dex || []) own.add(n) }
+  return own;
+}
+async function showDex() {
+  await useOwner(myId()); cur = null; show("dex");
+  setHead("Pokédex nacional", "Pokédex", "Los 1025 Pokémon y sus formas regionales, megaevoluciones y Gigamax. Toca uno para ver sus evoluciones y tus cartas.");
+  await loadDex();
+  if (!$("#dexType").options[1]) $("#dexType").innerHTML += Object.entries(dex.types).filter(([k]) => k !== "stellar").map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("");
+  const gens = [...new Set(dex.species.map(s => s.g))];
+  $("#dexCats").innerHTML = [["all", "Todos"], ...gens.map(g => ["g" + g, "Gen " + g]), ...dex.cats.map(c => [c.k, c.n])].map(([k, l]) => `<button class="chip" data-dc="${k}" aria-pressed="${dexCat === k}">${esc(l)}</button>`).join("");
+  dexShown = 200; renderDex();
+  if ($("#dexMine").checked) { await loadAllSets(); renderDex() }
+}
+function dexList() {
+  const q = $("#dexQ").value.trim().toLowerCase().replace(/^#0*/, ""), ty = $("#dexType").value, mine = $("#dexMine").checked ? ownedDex() : null;
+  const isForm = dex.cats.some(c => c.k === dexCat);
+  let list = isForm ? dex.forms.filter(f => f.k === dexCat).map(f => ({ ...f, img: f.id, sp: dex.byN[f.n] }))
+                    : dex.species.filter(s => dexCat === "all" || "g" + s.g === dexCat).map(s => ({ ...s, img: s.n, sp: s }));
+  if (q) list = list.filter(x => String(x.n) === q || x.es.toLowerCase().includes(q) || (x.sp.en || "").toLowerCase().includes(q) || (x.sp.ja || "").includes(q));
+  if (ty) list = list.filter(x => x.t.includes(ty));
+  if (mine) list = list.filter(x => mine.has(x.n));
+  return list;
+}
+function renderDex() {
+  $$("[data-dc]").forEach(b => b.setAttribute("aria-pressed", b.dataset.dc === dexCat));
+  const list = dexList();
+  $("#dexInfo").textContent = list.length === 1 ? "1 Pokémon" : `${list.length} Pokémon`;
+  $("#dexGrid").innerHTML = list.slice(0, dexShown).map(x => `<a class="mon-tile" href="#/dex/${x.n}" style="--tc:var(--type-${x.t[0]})"><span class="num">${pad(x.n)}</span><img src="${ART(x.img)}" alt="" loading="lazy" decoding="async"><b>${esc(x.es)}</b><span class="types">${typePills(x.t)}</span></a>`).join("")
+    + (list.length > dexShown ? `<button class="btn more" id="dexMore">Ver más (${list.length - dexShown})</button>` : "")
+    || `<p class="muted">Ningún Pokémon coincide.</p>`;
+  $("#dexMore")?.addEventListener("click", () => { dexShown += 300; renderDex() });
+}
+$("#dexCats").addEventListener("click", e => { const b = e.target.closest("[data-dc]"); if (!b) return; dexCat = b.dataset.dc; dexShown = 200; renderDex() });
+let dexT; $("#dexQ").oninput = () => { clearTimeout(dexT); dexT = setTimeout(() => { dexShown = 200; renderDex() }, 120) };
+$("#dexType").onchange = () => { dexShown = 200; renderDex() };
+$("#dexMine").onchange = async () => { if ($("#dexMine").checked) await loadAllSets(); dexShown = 200; renderDex() };
+
+async function showMon(n) {
+  await useOwner(myId()); cur = null; await loadDex();
+  const s = dex.byN[n]; if (!s) return showDex();
+  show("mon"); renderNav();
+  setHead(`${pad(n)} · Generación ${s.g}${s.leg ? " · Legendario" : s.myth ? " · Singular" : ""}`, s.es, s.gen || "");
+  $("#monArt").innerHTML = `<img src="${ART(n)}" alt="${esc(s.es)}">`;
+  $("#monArt").style.setProperty("--tc", `var(--type-${s.t[0]})`);
+  const prev = dex.byN[n - 1], next = dex.byN[n + 1];
+  $("#monInfo").innerHTML = `<div class="types big">${typePills(s.t)}</div>
+    <dl><dt>Inglés</dt><dd>${esc(s.en)}</dd><dt>Japonés</dt><dd>${esc(s.ja)}</dd></dl>
+    <div class="monnav">${prev ? `<a class="btn" href="#/dex/${prev.n}">‹ ${pad(prev.n)} ${esc(prev.es)}</a>` : ""}${next ? `<a class="btn" href="#/dex/${next.n}">${pad(next.n)} ${esc(next.es)} ›</a>` : ""}</div>`;
+  // evoluciones: toda la cadena, por etapas
+  const chain = dex.species.filter(x => x.c === s.c), stage = x => x.from ? 1 + stage(dex.byN[x.from]) : 0;
+  const stages = []; for (const x of chain) (stages[stage(x)] ??= []).push(x);
+  $("#monEvo").innerHTML = chain.length > 1 ? `<div class="blockh"><h2>Evoluciones</h2></div><div class="evo">${stages.map(st => `<div class="evostage">${st.map(x => `<a class="evomon${x.n === n ? " cur" : ""}" href="#/dex/${x.n}"><img src="${ART(x.n)}" alt="" loading="lazy"><b>${esc(x.es)}</b><small>${pad(x.n)}</small></a>`).join("")}</div>`).join('<span class="arrow" aria-hidden="true">›</span>')}</div>` : "";
+  const forms = dex.forms.filter(f => f.n === n);
+  $("#monForms").innerHTML = forms.length ? `<div class="blockh"><h2>Formas</h2></div><div class="evo forms">${forms.map(f => `<div class="evomon"><img src="${ART(f.id)}" alt="" loading="lazy"><b>${esc(f.es)}</b><span class="types">${typePills(f.t)}</span></div>`).join("")}</div>` : "";
+  // cartas de este Pokémon en todos los sets
+  $("#dexCards").innerHTML = ""; $("#monCardsH").textContent = "Cartas"; $("#monNoCards").hidden = true;
+  await loadAllSets();
+  const refs = [];
+  for (const st of sets) for (const c of setData[st.code].cards) if ((c.dex || []).includes(n)) refs.push(st.code + ":" + c.id);
+  refs.sort((a, b) => (countOf(b) > 0) - (countOf(a) > 0));
+  const have = refs.filter(r => countOf(r) > 0).length;
+  $("#monCardsH").textContent = refs.length ? `Cartas · tienes ${have} de ${refs.length}` : "Cartas";
+  $("#monNoCards").hidden = !!refs.length;
+  $("#dexCards").innerHTML = refs.map(r => pocketHTML(r, -1).replace('<span class="ct', `<span class="from">${esc(setData[r.split(":")[0]].name)}</span><span class="ct`)).join("");
+  $$("#dexCards [data-ref]").forEach(el => paintEl(el));
+}
+
 /* ---------- pedir sets (lista de deseos) ---------- */
 let catalog = null, wishSeries = "all", wishAll = [], wishLocal = false;
 async function loadWishes() {
@@ -592,10 +675,10 @@ function lbRender() {
   const a = $("#lblink"); if (c.jp) { a.href = "https://www.pokemon-card.com/card-search/details.php/card/" + c.jp; a.hidden = false } else a.hidden = true;
 }
 function lbOpen(ref) {
-  lbList = [...new Set($$("#pages .pocket[data-ref]:not(.hide)").filter(el => !el.closest(".sec.hide") && cardOf(el.dataset.ref)).map(el => el.dataset.ref))];
+  lbList = [...new Set($$("main section:not([hidden]) .pocket[data-ref]:not(.hide)").filter(el => !el.closest(".sec.hide") && cardOf(el.dataset.ref)).map(el => el.dataset.ref))];
   lbRef = ref; lbRender(); $("#lb").hidden = false; document.body.style.overflow = "hidden"; $("#lbtog").focus();
 }
-function lbClose() { $("#lb").hidden = true; document.body.style.overflow = ""; document.querySelector(`#pages [data-ref="${CSS.escape(lbRef)}"] .zoom`)?.focus(); lbRef = null }
+function lbClose() { $("#lb").hidden = true; document.body.style.overflow = ""; document.querySelector(`main section:not([hidden]) [data-ref="${CSS.escape(lbRef)}"] .zoom`)?.focus(); lbRef = null }
 function lbStep(d) { let i = lbList.indexOf(lbRef); if (i < 0) i = 0; lbRef = lbList[(i + d + lbList.length) % lbList.length]; lbRender() }
 $("#lbx").onclick = lbClose;
 $("#lb").addEventListener("click", e => { if (e.target.id === "lb") lbClose() });

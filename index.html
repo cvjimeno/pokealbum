@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <div class="app" id="app">
@@ -26,11 +26,16 @@
     <nav class="nav">
       <a href="#/" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</a>
 
+      <a href="#/dex" data-nav="dex"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm7 5a4 4 0 0 0-3.9 3H5v2h3.1a4 4 0 0 0 7.8 0H19v-2h-3.1A4 4 0 0 0 12 8zm0 2.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z"/></svg>Pokédex</a>
+
       <div class="navh"><span>Mis álbumes</span><button class="navadd" id="newAlbumSide" aria-label="Nuevo álbum" title="Nuevo álbum">+</button></div>
       <div id="navAlbums" class="navlist"></div>
 
       <div class="navh"><span>Sets</span></div>
       <div id="navSets" class="navlist"></div>
+
+      <div class="navh"><span>Colecciones especiales</span></div>
+      <div id="navSpecial" class="navlist"></div>
 
       <div id="navSharedBox" hidden>
         <div class="navh"><span>Compartidos conmigo</span></div>
@@ -92,10 +97,39 @@
         <div class="tiles" id="albumTiles"></div>
         <div class="blockh"><h2>Sets</h2></div>
         <div class="tiles sets" id="setTiles"></div>
+        <div class="blockh"><h2>Colecciones especiales</h2></div>
+        <div class="tiles sets" id="specialTiles"></div>
         <div id="sharedHome" hidden>
           <div class="blockh"><h2>Compartidos conmigo</h2></div>
           <div class="tiles" id="sharedTiles"></div>
         </div>
+      </section>
+
+      <!-- Pokédex -->
+      <section id="dex" hidden>
+        <div class="bar dexbar">
+          <div class="tools">
+            <input id="dexQ" type="search" placeholder="Busca por nombre o número (p. ej. 537)…" aria-label="Buscar Pokémon">
+            <select id="dexType" aria-label="Tipo"><option value="">Todos los tipos</option></select>
+            <label class="check small"><input type="checkbox" id="dexMine"> Solo los que tengo</label>
+          </div>
+          <div class="row" id="dexCats" role="group" aria-label="Región o forma"></div>
+        </div>
+        <p class="muted small" id="dexInfo"></p>
+        <div class="dexgrid" id="dexGrid"></div>
+      </section>
+
+      <!-- Ficha de un Pokémon -->
+      <section id="mon" hidden>
+        <div class="mon">
+          <div class="monart" id="monArt"></div>
+          <div class="moninfo" id="monInfo"></div>
+        </div>
+        <div id="monEvo"></div>
+        <div id="monForms"></div>
+        <div class="blockh"><h2 id="monCardsH">Cartas</h2></div>
+        <div class="grid flow" id="dexCards"></div>
+        <p class="muted" id="monNoCards" hidden>Todavía no hay cartas de este Pokémon en los sets de la app.</p>
       </section>
 
       <!-- Pedir sets -->
@@ -227,6 +261,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=7"></script>
+<script type="module" src="app.js?v=8"></script>
 </body>
 </html>
