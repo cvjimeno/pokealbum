@@ -1,6 +1,6 @@
 # Siguiente paso: conectar Supabase
 
-Estado (8 dic 2026): la app está publicada en https://cvjimeno.github.io/pokealbum/ y funciona en modo local (sin cuenta). Falta la base de datos.
+Estado (8 dic 2026): app publicada en https://cvjimeno.github.io/pokealbum/ y conectada al proyecto de Supabase `pokealbum` (ref muozomurzaoyfwrqklfu, eu-west-1). Pasos 1-4 hechos.
 
 ## Tareas para Claude (con el conector de Supabase activo)
 1. Listar las organizaciones y proyectos de Supabase de Carlos y comprobar si el plan gratuito permite crear uno más. Si está en el límite, preguntarle si pausar uno viejo o usar un proyecto existente (las tablas `profiles`, `shares` y `collection` no chocan con nada; si ya existen, avisar antes).
