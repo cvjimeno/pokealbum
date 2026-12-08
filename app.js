@@ -44,7 +44,7 @@ const imgUrl = (code, c, big) => { if (!c?.img) return ""; const v = big ? (c.bi
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.6.2", APP_BUILD = 24;
+const APP_VERSION = "1.6.3", APP_BUILD = 25;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -163,24 +163,34 @@ function renderNav() {
 }
 
 /* ---------- datos remotos: colección ---------- */
+// REGLA: Supabase devuelve como mucho 1000 filas por consulta. Toda lectura de listas pasa por
+// selectAll (páginas de 1000 con orden estable) y toda escritura masiva por upsertAll (lotes de 500).
+const PAGE = 1000;
+async function selectAll(build) {
+  const out = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await build().range(from, from + PAGE - 1);
+    if (error) return { data: null, error };
+    out.push(...data); if (data.length < PAGE) return { data: out, error: null };
+  }
+}
+async function upsertAll(o, m) { // m = { set_code: { card_id: n } }, solo n > 0
+  const rows = []; for (const [code, ids] of Object.entries(m)) for (const [id, n] of Object.entries(ids)) if (n > 0) rows.push({ user_id: o, set_code: code, card_id: id, count: n });
+  for (let i = 0; i < rows.length; i += 500) { const { error } = await sb.from("collection").upsert(rows.slice(i, i + 500)); if (error) { setSync("No se pudo guardar (" + error.message + ")"); return } }
+  setSync("Sincronizado ✓");
+}
 let channel = null, channelOwner = null;
 async function pull(o = owner) {
   if (!sb || !user) { setSync("Guardado en este dispositivo"); return }
   setSync("Sincronizando…");
-  // Supabase devuelve como mucho 1000 filas por consulta: se piden por páginas para no perder marcas
-  const data = []; let error = null;
-  for (let from = 0; ; from += 1000) {
-    const r = await sb.from("collection").select("set_code,card_id,count").eq("user_id", o).order("set_code").order("card_id").range(from, from + 999);
-    if (r.error) { error = r.error; break }
-    data.push(...r.data); if (r.data.length < 1000) break;
-  }
+  const { data, error } = await selectAll(() => sb.from("collection").select("set_code,card_id,count").eq("user_id", o).order("set_code").order("card_id"));
   if (error) { setSync("Sin conexión: guardado aquí"); return }
   const remote = {};
   for (const r of data) (remote[r.set_code] ??= {})[r.card_id] = r.count;
   const local = counts.local || {};
   if (o === user.id && !data.length && Object.values(local).some(m => Object.keys(m).length)) {
     counts[o] = local; delete counts.local;               // primera vez: subir lo marcado sin cuenta
-    for (const [code, m] of Object.entries(local)) for (const id of Object.keys(m)) push(code, id, o);
+    upsertAll(o, local);
   } else counts[o] = remote;
   saveCounts();
   setSync(o === user.id || canEdit ? "Sincronizado ✓" : "Solo lectura ✓");
@@ -212,13 +222,13 @@ async function push(code, id, o = owner) {
   } catch { setSync("Sin conexión: guardado aquí") }
   busy[k] = false; if (pend[k]) { pend[k] = false; push(code, id, o) }
 }
-window.addEventListener("online", () => { for (const [code, m] of Object.entries(counts[owner] || {})) for (const id of Object.keys(m)) push(code, id) });
+window.addEventListener("online", () => { if (sb && user && (owner === user.id || canEdit)) upsertAll(owner, counts[owner] || {}) });
 
 /* ---------- datos remotos: álbumes ---------- */
 const localAlbums = () => LS.get("pa-albums", []);
 async function fetchAlbums(o) {
   if (sb && user) {
-    const { data, error } = await sb.from("albums").select("*").eq("user_id", o).order("created_at");
+    const { data, error } = await selectAll(() => sb.from("albums").select("*").eq("user_id", o).order("created_at").order("id"));
     if (!error) return { list: data, local: false };
     if (o !== user.id) return { list: [], local: false };
   }
@@ -253,9 +263,9 @@ function saveSoon() { const a = cur?.album; if (!a) return; clearTimeout(saveT);
 async function loadShared() {
   sharedOwners = [];
   if (!sb || !user) return;
-  const { data: inc } = await sb.from("shares").select("owner_id,can_edit").eq("viewer_email", user.email.toLowerCase());
+  const { data: inc } = await selectAll(() => sb.from("shares").select("owner_id,can_edit").eq("viewer_email", user.email.toLowerCase()).order("owner_id"));
   const others = (inc || []).filter(r => r.owner_id !== user.id); if (!others.length) return;
-  const { data: profs } = await sb.from("profiles").select("id,name,email").in("id", others.map(r => r.owner_id));
+  const { data: profs } = await selectAll(() => sb.from("profiles").select("id,name,email").in("id", others.map(r => r.owner_id)).order("id"));
   sharedOwners = others.map(r => { const p = (profs || []).find(x => x.id === r.owner_id); return { id: r.owner_id, name: p?.name || p?.email?.split("@")[0] || "Alguien", canEdit: r.can_edit } });
 }
 async function useOwner(o) {
@@ -313,7 +323,7 @@ async function showShare() {
   $("#myName").value = me?.name || "";
 }
 async function renderShares() {
-  const { data } = await sb.from("shares").select("viewer_email,can_edit").eq("owner_id", user.id).order("created_at");
+  const { data } = await selectAll(() => sb.from("shares").select("viewer_email,can_edit").eq("owner_id", user.id).order("created_at").order("viewer_email"));
   $("#myShares").innerHTML = (data || []).map(r => `<li><span>${esc(r.viewer_email)} · ${r.can_edit ? "puede marcar" : "solo ver"}</span><button class="btn" data-unshare="${esc(r.viewer_email)}">Quitar</button></li>`).join("");
 }
 $("#shareForm").addEventListener("submit", async e => {
@@ -739,7 +749,7 @@ let catalog = null, wishSeries = "all", wishAll = [], wishLocal = false;
 async function loadWishes() {
   wishLocal = false;
   if (sb && user) {
-    const { data, error } = await sb.from("wishes").select("set_id,user_id");
+    const { data, error } = await selectAll(() => sb.from("wishes").select("set_id,user_id").order("set_id").order("user_id"));
     if (!error) { wishAll = data; return }
   }
   wishLocal = true; wishAll = LS.get("pa-wishes", []).map(id => ({ set_id: id, user_id: myId() }));
