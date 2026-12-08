@@ -6,6 +6,7 @@ App: https://cvjimeno.github.io/pokealbum/
 
 - **App**: HTML + JS sin compilación, publicada con GitHub Pages.
 - **Datos**: Supabase. Login con enlace mágico; tablas `profiles`, `shares` y `collection` con reglas RLS (cada uno ve lo suyo y lo que le han compartido).
+- **Pokédex**: `sets/pokedex.json` (1025 especies + formas regionales, mega y Gigamax, de PokeAPI). Cada carta lleva `dex` con sus números de Pokédex para enlazarla.
 - **Colecciones**: cada set es un `sets/<código>.json` con sus cartas e imágenes en `cards/<código>/thumb` y `cards/<código>/big`.
 
 ## Puesta en marcha
