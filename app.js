@@ -44,7 +44,7 @@ const imgUrl = (code, c, big) => { if (!c?.img) return ""; const v = big ? (c.bi
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.5.1", APP_BUILD = 21;
+const APP_VERSION = "1.6.0", APP_BUILD = 22;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -339,7 +339,7 @@ function pocketHTML(ref, slot) {
   const [code] = ref.split(":"), c = cardOf(ref);
   if (!c) return `<div class="pocket gone" data-slot="${slot}" data-ref="${esc(ref)}"><button class="pk"><span class="nm">Carta no encontrada</span><span class="sub">${esc(ref)}</span></button><button class="rm" aria-label="Quitar del álbum">×</button></div>`;
   const k = COL[c.t] || COL.C, u = imgUrl(code, c);
-  return `<div class="pocket ${RK[c.rar] || ""}${u ? " pic" : ""}${c.art ? " mon" : ""}" data-ref="${esc(ref)}" data-slot="${slot}" style="--c1:${k[0]};--c2:${k[1]};--tx:${k[2]}"><button class="pk" aria-label="${esc(c.nm + " " + c.no + (c.sub ? " " + c.sub : ""))}">${u ? `<img class="art" src="${esc(u)}" alt="" loading="lazy" decoding="async">` : ""}<span class="no">${esc(c.no)}</span><span><span class="nm">${esc(c.nm)}</span>${c.sub ? `<br><span class="sub">${esc(c.sub)}</span>` : ""}</span><span class="rar">${esc(c.rar)}</span></button><span class="ct hide"></span><button class="minus" aria-label="Quitar una">−</button><button class="zoom" aria-label="Ver ${esc(c.nm)} en grande"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button><button class="rm" aria-label="Quitar del álbum">×</button></div>`;
+  return `<div class="pocket ${RK[c.rar] || ""}${u ? " pic" : ""}${c.art ? " mon" : ""}" data-ref="${esc(ref)}" data-slot="${slot}" style="--c1:${k[0]};--c2:${k[1]};--tx:${k[2]};--len:${Math.max(11, [...c.nm].length)}"><button class="pk" aria-label="${esc(c.nm + " " + c.no + (c.sub ? " " + c.sub : ""))}">${u ? `<img class="art" src="${esc(u)}" alt="" loading="lazy" decoding="async">` : ""}<span class="no">${esc(c.no)}</span><span><span class="nm">${esc(c.nm)}</span>${c.sub ? `<br><span class="sub">${esc(c.sub)}</span>` : ""}</span><span class="rar">${esc(c.rar)}</span></button><span class="ct hide"></span><button class="minus" aria-label="Quitar una">−</button><button class="zoom" aria-label="Ver ${esc(c.nm)} en grande"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button><button class="rm" aria-label="Quitar del álbum">×</button></div>`;
 }
 function sheetsHTML(slots, cols, rows, startSlot = 0, extraPage = false, pageNo = 1) {
   const per = cols * rows, n = Math.max(1, Math.ceil(slots.length / per) + (extraPage ? 1 : 0));
@@ -434,7 +434,11 @@ function renderAlbum() {
   $("#pages").innerHTML = html;
   $$("#pages [data-ref]").forEach(el => paintEl(el));
   stats(); filter();
+  fitNames();
 }
+// ancho real de un bolsillo → tamaño de letra para que el nombre quepa en una línea
+function fitNames() { requestAnimationFrame(() => { const el = [...document.querySelectorAll("#pages .pocket.mon")].find(e => e.offsetWidth); if (el) $("#pages").style.setProperty("--pw", el.offsetWidth - 8) }) }
+addEventListener("resize", () => { if (cur?.kind === "set") fitNames() });
 function setEditing(on) { editing = on; selSlot = null; renderAlbum() }
 const albumSub = a => `Carpeta ${a.cols}×${a.rows} · ${a.slots.filter(Boolean).length} cartas`;
 
@@ -481,6 +485,7 @@ function filter() {
     sec.classList.toggle("hide", !show); if (show && vis) any = true;
   });
   $("#none").hidden = any || cur.kind === "album";
+  fitNames();
   $$("[data-sec]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sec === view.sec));
   $$("[data-f]").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === view.f));
   $("#rep").setAttribute("aria-pressed", view.rep); $("#wrap").classList.toggle("repmode", view.rep && !editing);
@@ -496,7 +501,9 @@ function change(ref, n, label) {
 $("#undo").onclick = () => { if (!last || last.owner !== owner) return; const { ref, prev } = last; last = null; const [code, id] = ref.split(":"), m = setCounts(code); if (prev) m[id] = prev; else delete m[id]; paintRef(ref); stats(); saveCounts(); push(code, id); filter(); $("#toast").classList.remove("on") };
 
 function onPocketClick(e) {
+  if (lpFired) { lpFired = false; e.preventDefault(); e.stopPropagation(); return }
   const el = e.target.closest(".pocket"); if (!el || el.classList.contains("blank")) return;
+  if (!LS.get("pa-hint-lp", false) && el.dataset.ref && !e.target.closest(".zoom")) { LS.set("pa-hint-lp", true); setTimeout(() => toast("Consejo: mantén pulsada una carta para verla en grande", false), 3600) }
   const ref = el.dataset.ref, slot = +el.dataset.slot;
   if (e.target.closest(".zoom")) return lbOpen(ref);
   if (editing && cur.kind === "album") {
@@ -513,8 +520,20 @@ function onPocketClick(e) {
   if (view.rep) change(ref, n + 1, n ? `${c.nm} repetida (×${n + 1})` : `¡${c.nm} ${c.no} al álbum!`);
   else change(ref, n ? 0 : 1, n ? `${c.nm} quitada` : `¡${c.nm} ${c.no} al álbum!`);
 }
-$("#pages").addEventListener("click", onPocketClick);
-$("#dexCards").addEventListener("click", onPocketClick);
+$("#pages").addEventListener("click", onPocketClick, true);
+$("#dexCards").addEventListener("click", onPocketClick, true);
+// Mantener pulsado (o clic derecho) = ver en grande. Un toque = marcar/desmarcar.
+let lpT = null, lpFired = false, lpX = 0, lpY = 0;
+for (const root of [$("#pages"), $("#dexCards")]) {
+  root.addEventListener("pointerdown", e => {
+    const el = e.target.closest(".pocket[data-ref]"); lpFired = false; if (!el || e.button > 0 || editing) return;
+    lpX = e.clientX; lpY = e.clientY; clearTimeout(lpT);
+    lpT = setTimeout(() => { lpFired = true; el.classList.add("lp"); setTimeout(() => el.classList.remove("lp"), 250); navigator.vibrate?.(15); lbOpen(el.dataset.ref) }, 450);
+  });
+  root.addEventListener("pointermove", e => { if (lpT && Math.hypot(e.clientX - lpX, e.clientY - lpY) > 10) { clearTimeout(lpT); lpT = null } });
+  for (const ev of ["pointerup", "pointercancel", "pointerleave"]) root.addEventListener(ev, () => { clearTimeout(lpT); lpT = null });
+  root.addEventListener("contextmenu", e => { const el = e.target.closest(".pocket[data-ref]"); if (!el || editing) return; e.preventDefault(); if (!lpFired) { lpFired = true; lbOpen(el.dataset.ref) } });
+}
 const FORMLV = [{ n: "Ninguna", ks: [] }, { n: "Regionales", ks: ["alola", "galar", "hisui", "paldea"] }, { n: "Regionales + Mega", ks: ["alola", "galar", "hisui", "paldea", "mega"] }, { n: "Todas (+ Gigamax)", ks: ["alola", "galar", "hisui", "paldea", "mega", "gmax"] }];
 $("#extras").addEventListener("change", e => { if (e.target.id !== "extSel" || cur?.kind !== "set") return; const l = FORMLV[+e.target.value]; if (!l) return; extras[cur.code] = l.ks; LS.set("pa-extras", extras); const n = cur.set.cards.filter(c => c.x && l.ks.includes(c.x)).length; toast(n ? `${n} formas añadidas al final del álbum` : "Solo los 1025 Pokémon", false); renderAlbum() });
 $("#secs").addEventListener("change", e => { if (e.target.id !== "secSel") return; view.sec = e.target.value; saveView(); cur?.set?.kind === "dex" ? renderAlbum() : filter(); $("#pages").scrollIntoView({ block: "start" }) });
@@ -606,6 +625,8 @@ $("#pickGrid").addEventListener("click", e => {
 /* ---------- Pokédex ---------- */
 let dex = null, dexCat = "all", dexShown = 200;
 const ART = id => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
+const THUMB = id => `cards/dexalbum/thumb/${id > 10000 ? "f" + id : id}.webp`; // miniatura ligera (200px)
+document.addEventListener("error", e => { const i = e.target; if (i.tagName === "IMG" && i.dataset.full && i.src !== i.dataset.full) i.src = i.dataset.full }, true);
 const pad = n => "#" + String(n).padStart(4, "0");
 const typePills = ts => ts.map(t => `<span class="type t-${t}">${esc(dex.types[t] || t)}</span>`).join("");
 async function loadDex() { dex ??= await (await fetch("sets/pokedex.json", { cache: "no-cache" })).json(); dex.byN ??= Object.fromEntries(dex.species.map(s => [s.n, s])); return dex }
@@ -649,7 +670,7 @@ function renderDex() {
   $("#dexGrid").classList.toggle("cards", dexCat.startsWith("m:"));
   $("#dexGrid").innerHTML = list.slice(0, dexShown).map(x => x.card
       ? `<a class="mon-tile cardt" href="#/dex/${x.n}" data-cv="${x.n}" style="--tc:var(--type-${x.t[0]})"><span class="num">${pad(x.n)}</span><img src="${esc(x.card[1])}" alt="${esc(x.card[3])}" loading="lazy" decoding="async"><b>${esc(x.es)}</b><small>${x.card[0]} ${x.card[0] === 1 ? "carta" : "cartas"}</small></a>`
-      : `<a class="mon-tile" href="#/dex/${x.n}" style="--tc:var(--type-${x.t[0]})"><span class="num">${pad(x.n)}</span><img src="${ART(x.img)}" alt="" loading="lazy" decoding="async"><b>${esc(x.es)}</b><span class="types">${typePills(x.t)}</span></a>`).join("")
+      : `<a class="mon-tile" href="#/dex/${x.n}" style="--tc:var(--type-${x.t[0]})"><span class="num">${pad(x.n)}</span><img src="${THUMB(x.img)}" data-full="${ART(x.img)}" alt="" loading="lazy" decoding="async"><b>${esc(x.es)}</b><span class="types">${typePills(x.t)}</span></a>`).join("")
     + (list.length > dexShown ? `<button class="btn more" id="dexMore">Ver más (${list.length - dexShown})</button>` : "")
     || `<p class="muted">Ningún Pokémon coincide.</p>`;
   $("#dexMore")?.addEventListener("click", () => { dexShown += 300; renderDex() });
@@ -679,9 +700,9 @@ async function showMon(n) {
   // evoluciones: toda la cadena, por etapas
   const chain = dex.species.filter(x => x.c === s.c), stage = x => x.from ? 1 + stage(dex.byN[x.from]) : 0;
   const stages = []; for (const x of chain) (stages[stage(x)] ??= []).push(x);
-  $("#monEvo").innerHTML = chain.length > 1 ? `<div class="blockh"><h2>Evoluciones</h2></div><div class="evo">${stages.map(st => `<div class="evostage">${st.map(x => `<a class="evomon${x.n === n ? " cur" : ""}" href="#/dex/${x.n}"><img src="${ART(x.n)}" alt="" loading="lazy"><b>${esc(x.es)}</b><small>${pad(x.n)}</small></a>`).join("")}</div>`).join('<span class="arrow" aria-hidden="true">›</span>')}</div>` : "";
+  $("#monEvo").innerHTML = chain.length > 1 ? `<div class="blockh"><h2>Evoluciones</h2></div><div class="evo">${stages.map(st => `<div class="evostage">${st.map(x => `<a class="evomon${x.n === n ? " cur" : ""}" href="#/dex/${x.n}"><img src="${THUMB(x.n)}" data-full="${ART(x.n)}" alt="" loading="lazy"><b>${esc(x.es)}</b><small>${pad(x.n)}</small></a>`).join("")}</div>`).join('<span class="arrow" aria-hidden="true">›</span>')}</div>` : "";
   const forms = dex.forms.filter(f => f.n === n);
-  $("#monForms").innerHTML = forms.length ? `<div class="blockh"><h2>Formas</h2></div><div class="evo forms">${forms.map(f => `<div class="evomon"><img src="${ART(f.id)}" alt="" loading="lazy"><b>${esc(f.es)}</b><span class="types">${typePills(f.t)}</span></div>`).join("")}</div>` : "";
+  $("#monForms").innerHTML = forms.length ? `<div class="blockh"><h2>Formas</h2></div><div class="evo forms">${forms.map(f => `<div class="evomon"><img src="${THUMB(f.id)}" data-full="${ART(f.id)}" alt="" loading="lazy"><b>${esc(f.es)}</b><span class="types">${typePills(f.t)}</span></div>`).join("")}</div>` : "";
   const ms = dex.mechs.filter(m => dex.mech[m.k][n]);
   $("#monMech").innerHTML = ms.length ? `<div class="blockh"><h2>En cartas especiales</h2></div><div class="mechs">${ms.map(m => { const e = dex.mech[m.k][n]; return `<a class="mechcard" href="${esc(e[2])}" data-col="${MECHCOL[m.k] || ""}" data-colname="${esc(m.n)}" data-big="${esc(e[2])}" data-img="${esc(e[1])}" data-cap="${esc(e[3] + " · " + e[4])}"><img src="${esc(e[1])}" alt="${esc(e[3])}" loading="lazy"><b>${esc(m.n)}</b><small>${e[0]} ${e[0] === 1 ? "carta" : "cartas"} · ${esc(e[4])}</small></a>` }).join("")}</div>` : "";
   // cartas de este Pokémon en todos los sets

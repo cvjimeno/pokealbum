@@ -384,3 +384,18 @@ body[data-cols="2"]{--dc:2}body[data-cols="3"]{--dc:3}body[data-cols="4"]{--dc:4
 #dexCats select{flex:1 1 220px}
 #extras small{flex-basis:100%;font-size:12.5px;margin-top:-4px}
 @media (max-width:599px){#secs .binder,#extras .binder{font-size:13px}}
+
+/* toque = marcar, mantener = ver en grande; la lupa solo con ratón */
+.pocket .pk{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.pocket .art{-webkit-touch-callout:none;pointer-events:none}
+.zoom{display:none}
+@media (hover:hover) and (pointer:fine){.zoom{display:grid}}
+.pocket.lp .pk{transform:scale(.94);transition:transform .15s}
+/* nombres en una línea, encogiendo la letra para que quepan */
+.pic.mon .pk>span:not(.no):not(.rar){white-space:nowrap;overflow:hidden}
+.pic.mon .nm{font-size:min(13px,calc(var(--pw,90) * 1.62px / var(--len)));letter-spacing:-.01em;white-space:nowrap}
+.pic.mon .no{font-size:min(10.5px,calc(var(--pw,90) * .13px))}
+/* modo oscuro: siluetas visibles */
+@media (prefers-color-scheme:dark){.pocket.mon:not(.own) .art{filter:brightness(0) invert(1);opacity:.16}}
+/* rendimiento: no pintar hojas fuera de pantalla */
+.sheets .sheet{content-visibility:auto;contain-intrinsic-size:auto 520px}
