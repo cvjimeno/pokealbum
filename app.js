@@ -388,12 +388,14 @@ function renderAlbum() {
     $("#extras").hidden = !opt.length;
     $("#extras").innerHTML = opt.length ? `<span class="rowlbl">Extras</span>` + opt.map(x => `<button class="chip rep" data-ext="${x.k}" aria-pressed="${secOn(s, x)}">${esc(x.n.replace(/^Formas de /, ""))}</button>`).join("") : "";
     $("#secs").innerHTML = `<button class="chip" data-sec="all">Todo</button>` + activeSecs(s).map(x => `<button class="chip" data-sec="${x.k}">${esc(x.n)}</button>`).join("");
-    for (const x of activeSecs(s)) {
-      const refs = s.cards.filter(c => c.sec === x.k).map(c => s.code + ":" + c.id);
+    const run = s.kind === "dex" && view.sec === "all" ? [{ k: "all", n: "", note: "", all: true }] : activeSecs(s);
+    for (const x of run) {
+      const on = new Set(activeSecs(s).map(y => y.k));
+      const refs = s.cards.filter(c => x.all ? on.has(c.sec) : c.sec === x.k).map(c => s.code + ":" + c.id);
       let body;
       if (bs) { const r = sheetsHTML(refs, bs.cols, bs.rows, 0, false, page); body = r.html; page += r.pages }
       else body = `<div class="grid flow">${refs.map(r => pocketHTML(r, -1)).join("")}</div>`;
-      html += `<section class="sec" data-s="${x.k}"><h2>${esc(x.n)}<span data-c="${x.k}"></span></h2>${x.note ? `<p class="note">${esc(x.note)}</p>` : ""}<div class="meter"><i data-m="${x.k}"></i></div>${body}</section>`;
+      html += x.all ? `<section class="sec" data-s="all">${body}</section>` : `<section class="sec" data-s="${x.k}"><h2>${esc(x.n)}<span data-c="${x.k}"></span></h2>${x.note ? `<p class="note">${esc(x.note)}</p>` : ""}<div class="meter"><i data-m="${x.k}"></i></div>${body}</section>`;
     }
   } else {
     const a = cur.album;
@@ -481,7 +483,7 @@ function onPocketClick(e) {
 $("#pages").addEventListener("click", onPocketClick);
 $("#dexCards").addEventListener("click", onPocketClick);
 $("#extras").addEventListener("click", e => { const b = e.target.closest("[data-ext]"); if (!b || cur?.kind !== "set") return; const l = new Set(extras[cur.code] || []); l.has(b.dataset.ext) ? l.delete(b.dataset.ext) : l.add(b.dataset.ext); extras[cur.code] = [...l]; LS.set("pa-extras", extras); if (!activeSecs(cur.set).some(x => x.k === view.sec)) view.sec = "all"; renderAlbum() });
-$("#secs").addEventListener("click", e => { const b = e.target.closest("[data-sec]"); if (!b) return; view.sec = b.dataset.sec; saveView(); filter(); $("#pages").scrollIntoView({ block: "start" }) });
+$("#secs").addEventListener("click", e => { const b = e.target.closest("[data-sec]"); if (!b) return; view.sec = b.dataset.sec; saveView(); cur?.set?.kind === "dex" ? renderAlbum() : filter(); $("#pages").scrollIntoView({ block: "start" }) });
 $$("[data-f]").forEach(b => b.onclick = () => { view.f = b.dataset.f; saveView(); filter() });
 $("#rep").onclick = () => { view.rep = !view.rep; saveView(); filter() };
 $("#q").oninput = e => { view.q = e.target.value; saveView(); filter() };
