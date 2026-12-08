@@ -344,7 +344,7 @@ async function openSet(code, who) {
   await pull(owner);
   setHead(ownerName ? `Set · de ${ownerName}` : s.kind === "dex" ? "Tu lista de Pokémon" : s.kind === "special" ? "Colección especial" : `Set · ${s.lang}${s.released ? " · " + s.released.slice(0, 4) : ""}`, s.name, s.note || "");
   $("#src").innerHTML = esc(s.src || "Ilustraciones de la base de datos oficial japonesa (pokemon-card.com) y de la web oficial del 30 aniversario.") + " Lo que no tenga ilustración se ve con el color de su tipo.";
-  if (!s.sections.some(x => x.k === view.sec)) view.sec = "all";
+  if (!activeSecs(s).some(x => x.k === view.sec)) view.sec = "all";
   renderAlbum();
 }
 async function openAlbum(id) {
@@ -366,6 +366,7 @@ function renderAlbum() {
   const isSet = cur.kind === "set", bs = binderOf();
   $("#album").classList.toggle("ro", !canEdit); $("#rep").hidden = !canEdit;
   $("#secs").hidden = !isSet;
+  if (!isSet) $("#extras").hidden = true;
   $("#binder").value = bs ? `${bs.cols}x${bs.rows}` : "0";
   $("#binder").querySelector('[value="0"]').hidden = !isSet;
   $("#binder").disabled = !isSet && !canEdit;
@@ -383,8 +384,11 @@ function renderAlbum() {
   let html = "";
   if (isSet) {
     const s = cur.set; let page = 1;
-    $("#secs").innerHTML = `<button class="chip" data-sec="all">Todo</button>` + s.sections.map(x => `<button class="chip" data-sec="${x.k}">${esc(x.n)}</button>`).join("");
-    for (const x of s.sections) {
+    const opt = s.sections.filter(x => x.opt);
+    $("#extras").hidden = !opt.length;
+    $("#extras").innerHTML = opt.length ? `<span class="rowlbl">Extras</span>` + opt.map(x => `<button class="chip rep" data-ext="${x.k}" aria-pressed="${secOn(s, x)}">${esc(x.n.replace(/^Formas de /, ""))}</button>`).join("") : "";
+    $("#secs").innerHTML = `<button class="chip" data-sec="all">Todo</button>` + activeSecs(s).map(x => `<button class="chip" data-sec="${x.k}">${esc(x.n)}</button>`).join("");
+    for (const x of activeSecs(s)) {
       const refs = s.cards.filter(c => c.sec === x.k).map(c => s.code + ":" + c.id);
       let body;
       if (bs) { const r = sheetsHTML(refs, bs.cols, bs.rows, 0, false, page); body = r.html; page += r.pages }
@@ -412,13 +416,16 @@ function paintEl(el, fresh) {
 }
 function paintRef(ref, fresh) { $$(`main [data-ref="${CSS.escape(ref)}"]`).forEach(el => paintEl(el, fresh)); if (lbRef === ref) lbRender() }
 
-function curRefs() { return cur.kind === "set" ? cur.set.cards.map(c => cur.code + ":" + c.id) : [...new Set(cur.album.slots.filter(Boolean))] }
+let extras = LS.get("pa-extras", {});
+const secOn = (s, x) => !x.opt || (extras[s.code] || []).includes(x.k);
+const activeSecs = s => s.sections.filter(x => secOn(s, x));
+function curRefs() { return cur.kind === "set" ? (() => { const on = new Set(activeSecs(cur.set).map(x => x.k)); return cur.set.cards.filter(c => on.has(c.sec)) })().map(c => cur.code + ":" + c.id) : [...new Set(cur.album.slots.filter(Boolean))] }
 function stats() {
   if (!cur) return;
   const refs = curRefs(), tot = refs.length, own = refs.filter(r => countOf(r) > 0).length;
   $("#pct").textContent = tot ? Math.round(own / tot * 100) + "%" : "–"; $("#frac").textContent = own + "/" + tot;
   $("#arc").style.strokeDashoffset = 314.2 * (1 - (tot ? own / tot : 0));
-  if (cur.kind === "set") for (const s of cur.set.sections) {
+  if (cur.kind === "set") for (const s of activeSecs(cur.set)) {
     const cs = cur.set.cards.filter(c => c.sec === s.k), m = setCounts(cur.code), h = cs.filter(c => m[c.id] > 0).length, reps = cs.reduce((a, c) => a + Math.max(0, (m[c.id] || 0) - 1), 0);
     const c = document.querySelector(`[data-c="${s.k}"]`); if (c) c.textContent = h + "/" + cs.length + (reps ? ` · ${reps} repes` : "");
     const mm = document.querySelector(`[data-m="${s.k}"]`); if (mm) mm.style.width = (h / cs.length * 100) + "%";
@@ -473,6 +480,7 @@ function onPocketClick(e) {
 }
 $("#pages").addEventListener("click", onPocketClick);
 $("#dexCards").addEventListener("click", onPocketClick);
+$("#extras").addEventListener("click", e => { const b = e.target.closest("[data-ext]"); if (!b || cur?.kind !== "set") return; const l = new Set(extras[cur.code] || []); l.has(b.dataset.ext) ? l.delete(b.dataset.ext) : l.add(b.dataset.ext); extras[cur.code] = [...l]; LS.set("pa-extras", extras); if (!activeSecs(cur.set).some(x => x.k === view.sec)) view.sec = "all"; renderAlbum() });
 $("#secs").addEventListener("click", e => { const b = e.target.closest("[data-sec]"); if (!b) return; view.sec = b.dataset.sec; saveView(); filter(); $("#pages").scrollIntoView({ block: "start" }) });
 $$("[data-f]").forEach(b => b.onclick = () => { view.f = b.dataset.f; saveView(); filter() });
 $("#rep").onclick = () => { view.rep = !view.rep; saveView(); filter() };
