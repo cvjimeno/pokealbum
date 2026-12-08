@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <div class="app" id="app">
@@ -37,7 +37,8 @@
         <div id="navShared" class="navlist"></div>
       </div>
 
-      <a href="#/compartir" data-nav="share" class="navbottom"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" fill="none" stroke="currentColor" stroke-width="2"/></svg>Compartir y ajustes</a>
+      <a href="#/pedir" data-nav="wish" class="navbottom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Pedir sets</a>
+      <a href="#/compartir" data-nav="share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" fill="none" stroke="currentColor" stroke-width="2"/></svg>Compartir y ajustes</a>
     </nav>
     <div class="me">
       <span id="sync" class="pill">Cargando…</span>
@@ -95,6 +96,13 @@
           <div class="blockh"><h2>Compartidos conmigo</h2></div>
           <div class="tiles" id="sharedTiles"></div>
         </div>
+      </section>
+
+      <!-- Pedir sets -->
+      <section id="wish" hidden>
+        <div class="row wishf" id="wishSeries" role="group" aria-label="Serie"></div>
+        <div class="tiles wishes" id="wishTiles"></div>
+        <p class="src">Lista de sets de pokemontcg.io (ediciones en inglés desde 2020). Las versiones japonesas suelen salir unos meses antes con otro nombre.</p>
       </section>
 
       <!-- Compartir y ajustes -->
@@ -219,6 +227,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=6"></script>
+<script type="module" src="app.js?v=7"></script>
 </body>
 </html>

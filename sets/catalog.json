@@ -1,0 +1,398 @@
+[
+{
+"id": "me6",
+"name": "Delta Reign",
+"series": "Megaevolución",
+"date": "2026-11-06",
+"count": 141,
+"logo": "https://images.scrydex.com/pokemon/me6-logo/logo"
+},
+{
+"id": "me55",
+"name": "30th Celebration",
+"series": "Megaevolución",
+"date": "2026-09-16",
+"count": 161,
+"logo": "https://images.scrydex.com/pokemon/me55-logo/logo",
+"have": "m6a"
+},
+{
+"id": "me55c",
+"name": "30th Celebration: Classic Collection",
+"series": "Megaevolución",
+"date": "2026-09-16",
+"count": 30,
+"logo": "https://images.scrydex.com/pokemon/me55c-logo/logo",
+"have": "m6a"
+},
+{
+"id": "me5",
+"name": "Pitch Black",
+"series": "Megaevolución",
+"date": "2026-07-17",
+"count": 120,
+"logo": "https://images.scrydex.com/pokemon/me5-logo/logo"
+},
+{
+"id": "me4",
+"name": "Chaos Rising",
+"series": "Megaevolución",
+"date": "2026-05-22",
+"count": 122,
+"logo": "https://images.scrydex.com/pokemon/me4-logo/logo"
+},
+{
+"id": "me3",
+"name": "Perfect Order",
+"series": "Megaevolución",
+"date": "2026-03-27",
+"count": 124,
+"logo": "https://images.scrydex.com/pokemon/me3-logo/logo"
+},
+{
+"id": "me2pt5",
+"name": "Ascended Heroes",
+"series": "Megaevolución",
+"date": "2026-01-30",
+"count": 295,
+"logo": "https://images.scrydex.com/pokemon/me2pt5-logo/logo"
+},
+{
+"id": "me2",
+"name": "Phantasmal Flames",
+"series": "Megaevolución",
+"date": "2025-11-14",
+"count": 130,
+"logo": "https://images.pokemontcg.io/me2/logo.png"
+},
+{
+"id": "me1",
+"name": "Mega Evolution",
+"series": "Megaevolución",
+"date": "2025-09-26",
+"count": 188,
+"logo": "https://images.pokemontcg.io/me1/logo.png"
+},
+{
+"id": "zsv10pt5",
+"name": "Black Bolt",
+"series": "Escarlata y Púrpura",
+"date": "2025-07-18",
+"count": 172,
+"logo": "https://images.pokemontcg.io/zsv10pt5/logo.png"
+},
+{
+"id": "rsv10pt5",
+"name": "White Flare",
+"series": "Escarlata y Púrpura",
+"date": "2025-07-18",
+"count": 173,
+"logo": "https://images.pokemontcg.io/rsv10pt5/logo.png"
+},
+{
+"id": "sv10",
+"name": "Destined Rivals",
+"series": "Escarlata y Púrpura",
+"date": "2025-05-30",
+"count": 244,
+"logo": "https://images.pokemontcg.io/sv10/logo.png"
+},
+{
+"id": "sv9",
+"name": "Journey Together",
+"series": "Escarlata y Púrpura",
+"date": "2025-03-28",
+"count": 190,
+"logo": "https://images.pokemontcg.io/sv9/logo.png"
+},
+{
+"id": "sv8pt5",
+"name": "Prismatic Evolutions",
+"series": "Escarlata y Púrpura",
+"date": "2025-01-17",
+"count": 180,
+"logo": "https://images.pokemontcg.io/sv8pt5/logo.png",
+"have": "sv8pt5"
+},
+{
+"id": "sv8",
+"name": "Surging Sparks",
+"series": "Escarlata y Púrpura",
+"date": "2024-11-08",
+"count": 252,
+"logo": "https://images.pokemontcg.io/sv8/logo.png"
+},
+{
+"id": "sv7",
+"name": "Stellar Crown",
+"series": "Escarlata y Púrpura",
+"date": "2024-09-13",
+"count": 175,
+"logo": "https://images.pokemontcg.io/sv7/logo.png"
+},
+{
+"id": "sv6pt5",
+"name": "Shrouded Fable",
+"series": "Escarlata y Púrpura",
+"date": "2024-08-02",
+"count": 99,
+"logo": "https://images.pokemontcg.io/sv6pt5/logo.png"
+},
+{
+"id": "sv6",
+"name": "Twilight Masquerade",
+"series": "Escarlata y Púrpura",
+"date": "2024-05-24",
+"count": 226,
+"logo": "https://images.pokemontcg.io/sv6/logo.png"
+},
+{
+"id": "sv5",
+"name": "Temporal Forces",
+"series": "Escarlata y Púrpura",
+"date": "2024-03-22",
+"count": 218,
+"logo": "https://images.pokemontcg.io/sv5/logo.png"
+},
+{
+"id": "sv4pt5",
+"name": "Paldean Fates",
+"series": "Escarlata y Púrpura",
+"date": "2024-01-26",
+"count": 245,
+"logo": "https://images.pokemontcg.io/sv4pt5/logo.png"
+},
+{
+"id": "sv4",
+"name": "Paradox Rift",
+"series": "Escarlata y Púrpura",
+"date": "2023-11-03",
+"count": 266,
+"logo": "https://images.pokemontcg.io/sv4/logo.png"
+},
+{
+"id": "sv3pt5",
+"name": "151",
+"series": "Escarlata y Púrpura",
+"date": "2023-09-22",
+"count": 207,
+"logo": "https://images.pokemontcg.io/sv3pt5/logo.png",
+"have": "sv3pt5"
+},
+{
+"id": "sv3",
+"name": "Obsidian Flames",
+"series": "Escarlata y Púrpura",
+"date": "2023-08-11",
+"count": 230,
+"logo": "https://images.pokemontcg.io/sv3/logo.png"
+},
+{
+"id": "sv2",
+"name": "Paldea Evolved",
+"series": "Escarlata y Púrpura",
+"date": "2023-06-09",
+"count": 279,
+"logo": "https://images.pokemontcg.io/sv2/logo.png"
+},
+{
+"id": "sv1",
+"name": "Scarlet & Violet",
+"series": "Escarlata y Púrpura",
+"date": "2023-03-31",
+"count": 258,
+"logo": "https://images.pokemontcg.io/sv1/logo.png"
+},
+{
+"id": "swsh12pt5",
+"name": "Crown Zenith",
+"series": "Espada y Escudo",
+"date": "2023-01-20",
+"count": 160,
+"logo": "https://images.pokemontcg.io/swsh12pt5/logo.png"
+},
+{
+"id": "swsh12pt5gg",
+"name": "Crown Zenith Galarian Gallery",
+"series": "Espada y Escudo",
+"date": "2023-01-20",
+"count": 70,
+"logo": "https://images.pokemontcg.io/swsh12pt5gg/logo.png"
+},
+{
+"id": "swsh12",
+"name": "Silver Tempest",
+"series": "Espada y Escudo",
+"date": "2022-11-11",
+"count": 215,
+"logo": "https://images.pokemontcg.io/swsh12/logo.png"
+},
+{
+"id": "swsh12tg",
+"name": "Silver Tempest Trainer Gallery",
+"series": "Espada y Escudo",
+"date": "2022-11-11",
+"count": 30,
+"logo": "https://images.pokemontcg.io/swsh12tg/logo.png"
+},
+{
+"id": "swsh11",
+"name": "Lost Origin",
+"series": "Espada y Escudo",
+"date": "2022-09-09",
+"count": 217,
+"logo": "https://images.pokemontcg.io/swsh11/logo.png"
+},
+{
+"id": "swsh11tg",
+"name": "Lost Origin Trainer Gallery",
+"series": "Espada y Escudo",
+"date": "2022-09-09",
+"count": 30,
+"logo": "https://images.pokemontcg.io/swsh11tg/logo.png"
+},
+{
+"id": "pgo",
+"name": "Pokémon GO",
+"series": "Espada y Escudo",
+"date": "2022-07-01",
+"count": 88,
+"logo": "https://images.pokemontcg.io/pgo/logo.png"
+},
+{
+"id": "swsh10",
+"name": "Astral Radiance",
+"series": "Espada y Escudo",
+"date": "2022-05-27",
+"count": 216,
+"logo": "https://images.pokemontcg.io/swsh10/logo.png"
+},
+{
+"id": "swsh10tg",
+"name": "Astral Radiance Trainer Gallery",
+"series": "Espada y Escudo",
+"date": "2022-05-27",
+"count": 30,
+"logo": "https://images.pokemontcg.io/swsh10tg/logo.png"
+},
+{
+"id": "swsh9",
+"name": "Brilliant Stars",
+"series": "Espada y Escudo",
+"date": "2022-02-25",
+"count": 186,
+"logo": "https://images.pokemontcg.io/swsh9/logo.png"
+},
+{
+"id": "swsh9tg",
+"name": "Brilliant Stars Trainer Gallery",
+"series": "Espada y Escudo",
+"date": "2022-02-25",
+"count": 30,
+"logo": "https://images.pokemontcg.io/swsh9tg/logo.png"
+},
+{
+"id": "swsh8",
+"name": "Fusion Strike",
+"series": "Espada y Escudo",
+"date": "2021-11-12",
+"count": 284,
+"logo": "https://images.pokemontcg.io/swsh8/logo.png"
+},
+{
+"id": "cel25",
+"name": "Celebrations",
+"series": "Espada y Escudo",
+"date": "2021-10-08",
+"count": 25,
+"logo": "https://images.pokemontcg.io/cel25/logo.png"
+},
+{
+"id": "cel25c",
+"name": "Celebrations: Classic Collection",
+"series": "Espada y Escudo",
+"date": "2021-10-08",
+"count": 25,
+"logo": "https://images.pokemontcg.io/cel25c/logo.png"
+},
+{
+"id": "swsh7",
+"name": "Evolving Skies",
+"series": "Espada y Escudo",
+"date": "2021-08-27",
+"count": 237,
+"logo": "https://images.pokemontcg.io/swsh7/logo.png"
+},
+{
+"id": "swsh6",
+"name": "Chilling Reign",
+"series": "Espada y Escudo",
+"date": "2021-06-18",
+"count": 233,
+"logo": "https://images.pokemontcg.io/swsh6/logo.png"
+},
+{
+"id": "swsh5",
+"name": "Battle Styles",
+"series": "Espada y Escudo",
+"date": "2021-03-19",
+"count": 183,
+"logo": "https://images.pokemontcg.io/swsh5/logo.png"
+},
+{
+"id": "swsh45",
+"name": "Shining Fates",
+"series": "Espada y Escudo",
+"date": "2021-02-19",
+"count": 73,
+"logo": "https://images.pokemontcg.io/swsh45/logo.png"
+},
+{
+"id": "swsh45sv",
+"name": "Shining Fates Shiny Vault",
+"series": "Espada y Escudo",
+"date": "2021-02-19",
+"count": 122,
+"logo": "https://images.pokemontcg.io/swsh45sv/logo.png"
+},
+{
+"id": "swsh4",
+"name": "Vivid Voltage",
+"series": "Espada y Escudo",
+"date": "2020-11-13",
+"count": 203,
+"logo": "https://images.pokemontcg.io/swsh4/logo.png"
+},
+{
+"id": "swsh35",
+"name": "Champion's Path",
+"series": "Espada y Escudo",
+"date": "2020-09-25",
+"count": 80,
+"logo": "https://images.pokemontcg.io/swsh35/logo.png"
+},
+{
+"id": "swsh3",
+"name": "Darkness Ablaze",
+"series": "Espada y Escudo",
+"date": "2020-08-14",
+"count": 201,
+"logo": "https://images.pokemontcg.io/swsh3/logo.png"
+},
+{
+"id": "swsh2",
+"name": "Rebel Clash",
+"series": "Espada y Escudo",
+"date": "2020-05-01",
+"count": 209,
+"logo": "https://images.pokemontcg.io/swsh2/logo.png"
+},
+{
+"id": "swsh1",
+"name": "Sword & Shield",
+"series": "Espada y Escudo",
+"date": "2020-02-07",
+"count": 216,
+"logo": "https://images.pokemontcg.io/swsh1/logo.png"
+}
+]
