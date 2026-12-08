@@ -44,12 +44,14 @@ const imgUrl = (code, c, big) => { if (!c?.img) return ""; const v = big ? (c.bi
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = 19;
+const APP_VERSION = "1.5.0", APP_BUILD = 20;
+const semver = v => String(v).split(".").map(Number);
+const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
 async function checkVersion() {
   try {
-    const { v } = await (await fetch("version.json", { cache: "no-store" })).json();
-    if (v > APP_VERSION) { newVer = v; $("#ver").classList.add("new"); $("#ver").innerHTML = `<b>!</b> Actualizar a la versión ${v}`; document.body.classList.add("hasupd") }
+    const { version: v } = await (await fetch("version.json", { cache: "no-store" })).json();
+    if (v && newer(v, APP_VERSION)) { newVer = v; $("#ver").classList.add("new"); $("#ver").innerHTML = `<b>!</b> Actualizar a la versión ${v}`; document.body.classList.add("hasupd") }
   } catch { }
 }
 $("#ver").onclick = async () => {
@@ -402,13 +404,20 @@ function renderAlbum() {
   if (isSet) {
     const s = cur.set; let page = 1;
     const opt = s.extras || [], onX = extras[s.code] || [];
+    const isDex = s.kind === "dex";
+    if (view.sec.startsWith("x:") && !opt.some(x => "x:" + x.k === view.sec)) view.sec = "all";
+    const secOpts = `<option value="all">${isDex ? "Todos los Pokémon" : "Todo el set"}</option>` + activeSecs(s).map(x => `<option value="${x.k}">${esc(x.n)}</option>`).join("")
+      + (opt.length ? `<optgroup label="Solo formas">` + opt.map(x => `<option value="x:${x.k}">${esc(x.k === "mega" || x.k === "gmax" ? x.n : "Formas de " + x.n)}</option>`).join("") + `</optgroup>` : "");
+    $("#secs").innerHTML = activeSecs(s).length > 1 || opt.length ? `<label class="binder">Ver <select id="secSel" aria-label="Qué ver">${secOpts}</select></label>` : "";
+    $("#secs").hidden = !$("#secs").innerHTML;
+    if ($("#secSel")) $("#secSel").value = view.sec;
     $("#extras").hidden = !opt.length;
-    $("#extras").innerHTML = opt.length ? `<span class="rowlbl">Añadir formas</span>` + opt.map(x => `<button class="chip rep" data-ext="${x.k}" aria-pressed="${onX.includes(x.k)}">${onX.includes(x.k) ? "✓ " : "+ "}${esc(x.n)}</button>`).join("") : "";
-    $("#secs").innerHTML = `<button class="chip" data-sec="all">Todo</button>` + activeSecs(s).map(x => `<button class="chip" data-sec="${x.k}">${esc(x.n)}</button>`).join("");
-    const run = s.kind === "dex" && view.sec === "all" ? [{ k: "all", n: "", note: "", all: true }] : activeSecs(s);
+    const lvl = FORMLV.findIndex(l => l.ks.length === onX.length && l.ks.every(k => onX.includes(k)));
+    $("#extras").innerHTML = opt.length ? `<label class="binder">Formas <select id="extSel" aria-label="Qué formas entran en el álbum">${FORMLV.map((l, i) => `<option value="${i}"${i === lvl ? " selected" : ""}>${l.n}</option>`).join("")}${lvl < 0 ? `<option value="-1" selected>Personalizado</option>` : ""}</select></label><small class="muted">${onX.length ? "Las formas salen detrás de su Pokémon y cuentan en el total. Regionales = Alola, Galar, Hisui y Paldea." : "Solo los 1025 Pokémon. Elige «Regionales» para añadir Alola, Galar, Hisui y Paldea."}</small>` : "";
+    const run = isDex ? [{ k: "all", n: "", note: "", all: true }] : activeSecs(s);
     for (const x of run) {
-      const on = new Set(activeSecs(s).map(y => y.k));
-      const refs = s.cards.filter(c => (x.all ? on.has(c.sec) : c.sec === x.k) && cardOn(s, c)).map(c => s.code + ":" + c.id);
+      const on = new Set(activeSecs(s).map(y => y.k)), xk = view.sec.startsWith("x:") ? view.sec.slice(2) : null;
+      const refs = s.cards.filter(c => isDex ? (xk ? c.x === xk : (view.sec === "all" || c.sec === view.sec) && cardOn(s, c)) : (x.all ? on.has(c.sec) : c.sec === x.k) && cardOn(s, c)).map(c => s.code + ":" + c.id);
       let body;
       if (bs) { const r = sheetsHTML(refs, bs.cols, bs.rows, 0, false, page); body = r.html; page += r.pages }
       else body = `<div class="grid flow">${refs.map(r => pocketHTML(r, -1)).join("")}</div>`;
@@ -458,7 +467,7 @@ function filter() {
   $("#wrap").classList.toggle("narrow", narrowing);
   const paged = $("#wrap").classList.contains("paged") && !narrowing; let any = false;
   $$("#pages .sec").forEach(sec => {
-    let vis = 0; const okS = cur.kind !== "set" || view.sec === "all" || view.sec === sec.dataset.s;
+    let vis = 0; const okS = cur.kind !== "set" || view.sec === "all" || view.sec === sec.dataset.s || sec.dataset.s === "all";
     sec.querySelectorAll(".pocket[data-ref]").forEach(el => {
       const c = cardOf(el.dataset.ref), n = countOf(el.dataset.ref);
       const ok = !c || ((view.f === "all" || (view.f === "have" ? n > 0 : n === 0)) && (!q || norm(c.nm + " " + c.no + " " + (c.sub || "") + " " + c.rar).includes(norm(q))));
@@ -503,8 +512,9 @@ function onPocketClick(e) {
 }
 $("#pages").addEventListener("click", onPocketClick);
 $("#dexCards").addEventListener("click", onPocketClick);
-$("#extras").addEventListener("click", e => { const b = e.target.closest("[data-ext]"); if (!b || cur?.kind !== "set") return; const l = new Set(extras[cur.code] || []); const k = b.dataset.ext, add = !l.has(k); add ? l.add(k) : l.delete(k); extras[cur.code] = [...l]; LS.set("pa-extras", extras); const xn = (cur.set.extras || []).find(x => x.k === k)?.n || k, nx = cur.set.cards.filter(c => c.x === k).length; toast(add ? `${xn}: ${nx} formas añadidas detrás de su Pokémon` : `${xn}: quitadas`, false); if (!activeSecs(cur.set).some(x => x.k === view.sec)) view.sec = "all"; renderAlbum() });
-$("#secs").addEventListener("click", e => { const b = e.target.closest("[data-sec]"); if (!b) return; view.sec = b.dataset.sec; saveView(); cur?.set?.kind === "dex" ? renderAlbum() : filter(); $("#pages").scrollIntoView({ block: "start" }) });
+const FORMLV = [{ n: "Ninguna", ks: [] }, { n: "Regionales", ks: ["alola", "galar", "hisui", "paldea"] }, { n: "Regionales + Mega", ks: ["alola", "galar", "hisui", "paldea", "mega"] }, { n: "Todas (+ Gigamax)", ks: ["alola", "galar", "hisui", "paldea", "mega", "gmax"] }];
+$("#extras").addEventListener("change", e => { if (e.target.id !== "extSel" || cur?.kind !== "set") return; const l = FORMLV[+e.target.value]; if (!l) return; extras[cur.code] = l.ks; LS.set("pa-extras", extras); const n = cur.set.cards.filter(c => c.x && l.ks.includes(c.x)).length; toast(n ? `${n} formas añadidas detrás de su Pokémon` : "Solo los 1025 Pokémon", false); renderAlbum() });
+$("#secs").addEventListener("change", e => { if (e.target.id !== "secSel") return; view.sec = e.target.value; saveView(); cur?.set?.kind === "dex" ? renderAlbum() : filter(); $("#pages").scrollIntoView({ block: "start" }) });
 $$("[data-f]").forEach(b => b.onclick = () => { view.f = b.dataset.f; saveView(); filter() });
 $("#rep").onclick = () => { view.rep = !view.rep; saveView(); filter() };
 $("#q").oninput = e => { view.q = e.target.value; saveView(); filter() };
@@ -608,8 +618,9 @@ async function showDex() {
   await loadDex();
   if (!$("#dexType").options[1]) $("#dexType").innerHTML += Object.entries(dex.types).filter(([k]) => k !== "stellar").map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("");
   const gens = [...new Set(dex.species.map(s => s.g))];
-  const chip = ([k, l]) => `<button class="chip" data-dc="${esc(k)}" aria-pressed="${dexCat === k}">${esc(l)}</button>`;
-  $("#dexCats").innerHTML = [["all", "Todos"], ...gens.map(g => ["g" + g, "Gen " + g]), ...dex.cats.map(c => [c.k, c.n])].map(chip).join("");
+  const o = ([k, l]) => `<option value="${esc(k)}">${esc(l)}</option>`;
+  $("#dexCats").innerHTML = `<select id="dexCatSel" aria-label="Generación o forma">${[["all", "Todas las generaciones"], ...gens.map(g => ["g" + g, "Gen " + g + " · " + (REGION[g] || "")])].map(o).join("")}<optgroup label="Formas">${dex.cats.map(c => [c.k, c.n]).map(o).join("")}</optgroup></select>`;
+  $("#dexCatSel").value = dexCat;
   if (dexCat.startsWith("m:")) dexCat = "all";
   dexShown = 200; renderDex();
   if ($("#dexMine").checked) { await loadAllSets(); renderDex() }
@@ -645,7 +656,8 @@ $("#dexGrid").addEventListener("click", e => {
   const n = a.dataset.cv, m = dexCat.slice(2), c = dex.mech[m][n], sp = dex.byN[n];
   cvOpen(c[1], c[2], `${esc(c[3])}<span>${esc(c[4])} · ${c[0]} ${c[0] === 1 ? "carta" : "cartas"} ${esc(dex.mechs.find(x => x.k === m)?.n || m)} de ${esc(sp.es)}</span>`, `#/dex/${n}`, `Ver ficha de ${sp.es} ›`);
 });
-$("#dexCats").addEventListener("click", e => { const b = e.target.closest("[data-dc]"); if (!b) return; dexCat = b.dataset.dc; dexShown = 200; renderDex() });
+const REGION = { 1: "Kanto", 2: "Johto", 3: "Hoenn", 4: "Sinnoh", 5: "Teselia", 6: "Kalos", 7: "Alola", 8: "Galar", 9: "Paldea" };
+$("#dexCats").addEventListener("change", e => { if (e.target.id !== "dexCatSel") return; dexCat = e.target.value; dexShown = 200; renderDex() });
 let dexT; $("#dexQ").oninput = () => { clearTimeout(dexT); dexT = setTimeout(() => { dexShown = 200; renderDex() }, 120) };
 $("#dexType").onchange = () => { dexShown = 200; renderDex() };
 $("#dexMine").onchange = async () => { if ($("#dexMine").checked) await loadAllSets(); dexShown = 200; renderDex() };
