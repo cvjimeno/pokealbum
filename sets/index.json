@@ -6,5 +6,6 @@
   {"code": "amazing", "name": "Amazing Rare", "lang": "EN", "year": "", "count": 9, "cover": "https://images.pokemontcg.io/swsh4/138.png", "kind": "special"},
   {"code": "tagteam", "name": "TAG TEAM", "lang": "EN", "year": "", "count": 130, "cover": "https://images.pokemontcg.io/sm12/222.png", "kind": "special"},
   {"code": "rainbow", "name": "Rainbow Rare", "lang": "EN", "year": "", "count": 324, "cover": "https://images.pokemontcg.io/swsh7/218.png", "kind": "special"},
+  {"code": "mcd26", "name": "McDonald's 30º aniv.", "lang": "EN", "year": "", "count": 15, "cover": "https://monsterscollectors.com/wp-content/uploads/2026/11/m26-04.jpg", "kind": "special"},
   {"code": "mcd21", "name": "McDonald's 25º aniv.", "lang": "EN", "year": "", "count": 25, "cover": "https://images.pokemontcg.io/mcd21/25.png", "kind": "special"}
 ]

@@ -314,3 +314,12 @@ a.btn{text-decoration:none;color:var(--ink)}
 .forms .evomon{min-width:150px}
 #dexCards .pocket{margin-bottom:22px}
 .from{position:absolute;left:0;right:0;bottom:-20px;font-size:11.5px;color:var(--mute);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rowlbl{flex:none;align-self:center;font-size:13px;font-weight:600;color:var(--mute);padding-right:2px}
+.dexgrid.cards{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.mon-tile.cardt img{max-width:150px;aspect-ratio:63/88;object-fit:cover;border-radius:8px;filter:none;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.mon-tile small{color:var(--mute);font-size:12.5px}
+.mechs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.mechcard{display:grid;gap:4px;text-decoration:none;color:inherit;text-align:center}
+.mechcard img{width:100%;aspect-ratio:63/88;object-fit:cover;border-radius:9px;box-shadow:0 4px 12px rgba(0,0,0,.2);transition:transform .15s}
+.mechcard:hover img{transform:translateY(-3px) rotate(-1deg)}
+.mechcard b{font:700 15px Rubik,sans-serif}.mechcard small{color:var(--mute);font-size:12px}
