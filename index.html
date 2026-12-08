@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PokeAlbum</title>
+<meta name="description" content="Álbum compartido de colecciones Pokémon TCG: marca las cartas que tenéis y llevad la cuenta de las repes.">
+<meta name="theme-color" content="#b3192e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <a href="#" class="home" id="home" hidden>‹ Colecciones</a>
+    <h1 id="title">PokeAlbum</h1>
+    <p id="subtitle">Nuestras cartas, carta a carta.</p>
+    <span id="sync" class="pill">Cargando…</span>
+  </div>
+  <div class="ring" id="ring" hidden aria-label="Progreso"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="12"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="#f3c449" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><b><span id="pct">0</span><small id="frac"></small></b></div>
+</header>
+
+<main class="book">
+  <!-- Inicio de sesión -->
+  <section id="login" class="panel" hidden>
+    <h2>Entrar</h2>
+    <p>Escribe tu email y te mandamos un enlace para entrar. Solo funciona con los emails que están en la lista de la colección.</p>
+    <form id="loginForm">
+      <input id="email" type="email" required autocomplete="email" placeholder="tu@email.com" aria-label="Email">
+      <button class="btn main" type="submit">Enviar enlace</button>
+    </form>
+    <p id="loginMsg" class="muted"></p>
+  </section>
+
+  <!-- Lista de colecciones -->
+  <section id="sets" class="panel" hidden>
+    <h2>Colecciones</h2>
+    <div id="setList" class="setlist"></div>
+    <p class="muted small"><a href="#" id="logout">Cerrar sesión</a></p>
+  </section>
+
+  <!-- Álbum -->
+  <section id="album" hidden>
+    <div class="bar">
+      <div class="row" id="secs" role="group" aria-label="Secciones"></div>
+      <div class="tools">
+        <input id="q" type="search" placeholder="Buscar por nombre o número…" aria-label="Buscar">
+        <div class="row" role="group" aria-label="Filtro">
+          <button class="chip" data-f="all" aria-pressed="true">Todas</button>
+          <button class="chip" data-f="have" aria-pressed="false">Tengo</button>
+          <button class="chip" data-f="miss" aria-pressed="false">Me faltan</button>
+          <button class="chip rep" id="rep" aria-pressed="false">Modo repes</button>
+        </div>
+        <button class="btn" id="copy">Copiar faltas</button>
+      </div>
+    </div>
+    <div class="wrap" id="wrap">
+      <textarea id="out" readonly aria-label="Lista de faltas"></textarea>
+      <div id="pages"></div>
+      <p class="empty" id="none" hidden>Ninguna carta coincide con este filtro.</p>
+      <p class="src" id="src"></p>
+    </div>
+  </section>
+</main>
+
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Carta en grande">
+  <button class="lbx" id="lbx" aria-label="Cerrar">×</button>
+  <div class="lbimg" id="lbimg"></div>
+  <div class="lbcap" id="lbcap"></div>
+  <div class="lbbar">
+    <button id="lbprev" aria-label="Carta anterior">‹</button>
+    <button id="lbminus" aria-label="Quitar una">−</button>
+    <button class="main" id="lbtog"></button>
+    <button id="lbplus" aria-label="Añadir repetida">+</button>
+    <button id="lbnext" aria-label="Carta siguiente">›</button>
+  </div>
+  <a id="lblink" href="#" target="_blank" rel="noopener">Ver en la web oficial</a>
+</div>
+<div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
