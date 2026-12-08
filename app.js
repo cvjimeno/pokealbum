@@ -90,7 +90,7 @@ async function route() {
 
 /* ---------- login ---------- */
 function showLogin() {
-  show("login"); setHead("", "PokeAlbum", "Tus colecciones Pokémon, carta a carta."); setSync("Sin sesión");
+  show("login"); if (!$("#email").value) $("#email").value = LS.get("pa-email", ""); setHead("", "PokeAlbum", "Tus colecciones Pokémon, carta a carta."); setSync("Sin sesión");
   $("#navAlbums").innerHTML = $("#navSets").innerHTML = "";
 }
 $("#loginForm").addEventListener("submit", async e => {
@@ -98,7 +98,18 @@ $("#loginForm").addEventListener("submit", async e => {
   const email = $("#email").value.trim();
   $("#loginMsg").textContent = "Enviando…";
   const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true } });
-  $("#loginMsg").textContent = error ? "No se pudo enviar: " + error.message : "¡Listo! Abre el enlace del email desde este mismo dispositivo.";
+  if (error) { $("#loginMsg").textContent = "No se pudo enviar: " + error.message; return }
+  LS.set("pa-email", email);
+  $("#codeForm").hidden = false; $("#code").focus();
+  $("#loginMsg").textContent = "¡Enviado! Abre el enlace del email o escribe aquí el código que trae.";
+});
+$("#codeForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const email = $("#email").value.trim() || LS.get("pa-email", ""), token = $("#code").value.replace(/\s/g, "");
+  if (!email || !token) return;
+  $("#loginMsg").textContent = "Comprobando…";
+  const { error } = await sb.auth.verifyOtp({ email, token, type: "email" });
+  $("#loginMsg").textContent = error ? "Código no válido o caducado. Pide otro." : "";
 });
 $("#logout").addEventListener("click", async e => { e.preventDefault(); if (sb) await sb.auth.signOut(); location.hash = "" });
 
