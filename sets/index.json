@@ -1,9 +1,6 @@
 [
-  {
-    "code": "m6a",
-    "name": "30th Celebration",
-    "lang": "JP",
-    "count": 176,
-    "cover": "cards/m6a/thumb/137.webp"
-  }
+  { "code": "m6a", "name": "30th Celebration", "lang": "JP", "year": 2026, "count": 176, "cover": "cards/m6a/thumb/137.webp" },
+  { "code": "sv8pt5", "name": "Prismatic Evolutions", "lang": "EN", "year": 2025, "count": 180, "cover": "https://images.pokemontcg.io/sv8pt5/161.png" },
+  { "code": "sv3pt5", "name": "151", "lang": "EN", "year": 2023, "count": 207, "cover": "https://images.pokemontcg.io/sv3pt5/199.png" },
+  { "code": "base1", "name": "Base Set", "lang": "EN", "year": 1999, "count": 102, "cover": "https://images.pokemontcg.io/base1/4.png" }
 ]
