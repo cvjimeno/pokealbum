@@ -1,4 +1,9 @@
-# Siguiente paso: conectar Supabase
+# Notas de trabajo
+
+## Estado (13 dic 2026, 1.7.0)
+La web pública (GitHub Pages, publicada con `.github/workflows/pages.yml`) va **sin servidor**: modo local para todos. `config.js` está vacío en el repo y no debe llevar la URL ni la clave del Supabase de Carlos. Carlos y su hermano conectan su servidor desde «Compartir y ajustes → Servidor» (se guarda en su navegador). El Supabase `pokealbum` es privado: `supabase/05_privado.sql` (lista `members` + registros cerrados).
+
+## Histórico: conectar Supabase
 
 Estado (8 dic 2026): app publicada en https://cvjimeno.github.io/pokealbum/ y conectada al proyecto de Supabase `pokealbum` (ref muozomurzaoyfwrqklfu, eu-west-1). Pasos 1-4 hechos.
 

@@ -1,26 +1,55 @@
-# PokeAlbum
+# PokéAlbum
 
-Álbum de colecciones de cartas Pokémon TCG: cada carta es un hueco de la carpeta, se toca para marcarla y se cuentan las repes. Funciona como app en el móvil (PWA). Cada persona entra con su email y tiene su propia colección, que puede compartir con otros (solo ver, o ver y marcar).
+Álbum de colecciones de cartas Pokémon TCG: cada carta es un hueco de la carpeta, se toca para marcarla y se cuentan las repes. Incluye una Pokédex nacional (1025 Pokémon y sus formas) y un «Álbum Pokédex» para marcar qué Pokémon tienes en alguna carta. Funciona en el móvil como app (PWA) y sin conexión.
 
-App: https://cvjimeno.github.io/pokealbum/
+![Un set en hojas de carpeta 3×3](docs/img/set.webp)
 
-- **App**: HTML + JS sin compilación, publicada con GitHub Pages.
-- **Datos**: Supabase. Login con enlace mágico; tablas `profiles`, `shares` y `collection` con reglas RLS (cada uno ve lo suyo y lo que le han compartido).
-- **Pokédex**: `sets/pokedex.json` (1025 especies + formas regionales, mega y Gigamax, de PokeAPI). Cada carta lleva `dex` con sus números de Pokédex para enlazarla.
-- **Colecciones**: cada set es un `sets/<código>.json` con sus cartas e imágenes en `cards/<código>/thumb` y `cards/<código>/big`.
+## Pruébalo
 
-## Puesta en marcha
-1. En Supabase, ejecuta `supabase/schema.sql` , después `supabase/02_albums.sql` (álbumes personalizados) y `supabase/03_seguridad.sql`.
-2. Rellena `config.js` con la URL del proyecto y la **clave publicable** (nunca la secreta).
-3. En Supabase → Authentication → URL Configuration, pon la URL de GitHub Pages como Site URL.
-4. Activa GitHub Pages (Settings → Pages → rama `main`, carpeta raíz).
+👉 **https://cvjimeno.github.io/pokealbum/**
 
-## Álbumes personalizados
-Además de los sets, cada persona puede crear sus propias carpetas (2×2, 3×3, 4×3 o 4×4 bolsillos por hoja) con cartas de cualquier set, y reordenarlas. Se guardan en la tabla `albums`; si la tabla no existe todavía, la app los guarda en el dispositivo.
+La web pública funciona en **modo local**: no hay cuentas ni servidor, lo que marques se guarda en tu navegador y nadie más lo ve. En el móvil, «Añadir a pantalla de inicio» para tenerla como app.
 
-## Añadir una colección
-1. Crea `sets/<código>.json` (mismo formato que `sets/m6a.json`) y añádela a `sets/index.json`.
-2. Copia las imágenes en `cards/<código>/…` o pon en `img`/`big` la URL completa de la imagen. Para sets ingleses se puede generar el JSON desde [pokemon-tcg-data](https://github.com/PokemonTCG/pokemon-tcg-data).
-   Formato local: imágenes en `cards/<código>/thumb/<id>.webp` (≈200 px) y `cards/<código>/big/<id>.webp` (≈400 px).
+| Inicio | Álbum Pokédex por temas | En el móvil |
+|---|---|---|
+| ![Inicio](docs/img/inicio.webp) | ![Álbum Pokédex filtrado por iniciales](docs/img/album-pokedex-iniciales.webp) | ![Álbum Pokédex en el móvil](docs/img/movil-album.webp) |
+
+- **Sets y colecciones especiales** (Amazing, TAG TEAM, Rainbow, BREAK, VMAX…), en carpetas de 2×2 a 4×4 bolsillos, con modo repes y «Copiar faltas».
+- **Tus propios álbumes**: carpetas con las cartas que quieras, reordenables.
+- **Pokédex** con filtros por generación, tipo y **tema**: iniciales, legendarios, singulares (míticos), pseudolegendarios, ultraentes, paradoja, fósiles, bebés y Eevee con sus evoluciones. Tema y generación se combinan (p. ej. legendarios de la Gen 4).
+
+![Pokédex: legendarios de la Gen 4](docs/img/pokedex-legendarios.webp)
+
+> Al ser modo local, si borras los datos del navegador se borra tu colección, y no se sincroniza entre dispositivos. Para eso, monta tu propio servidor 👇
+
+## Móntalo tú
+
+Con tu propio proyecto gratuito de [Supabase](https://supabase.com) tienes cuentas, sincronización entre dispositivos y la opción de compartir tu colección (solo ver, o ver y marcar) con quien tú invites. Nadie más puede crearse cuenta en tu servidor.
+
+1. **Crea un proyecto en Supabase** y, en el editor SQL, ejecuta en orden los archivos de [`supabase/`](supabase/): `schema.sql`, `02_albums.sql`, `03_seguridad.sql`, `04_wishes.sql` y `05_privado.sql`.
+2. **Invita a tu gente** (también a ti): en el editor SQL,
+   ```sql
+   insert into public.members (email) values ('tu@email.com'), ('tu-amigo@email.com') on conflict do nothing;
+   ```
+   Solo esos emails pueden crear cuenta y ver o tocar datos. Para quitar a alguien, bórralo de `members`.
+3. **Cierra los registros**: Authentication → Sign In / Providers → desactiva *Allow new users to sign up* (la lista de miembros ya lo impide, esto es una segunda cerradura). Para el primer acceso de cada invitado, créale la cuenta en Authentication → Users → *Add user*, o vuelve a activarlo un momento mientras entra.
+4. **URL de la app**: Authentication → URL Configuration → pon como *Site URL* (y en *Redirect URLs*) la dirección donde vayas a usar la app.
+5. **Conecta la app** con la URL del proyecto y la **clave publicable** (`sb_publishable_…`, en Project Settings → API Keys). Nunca la secreta. Dos formas:
+   - **Sin publicar nada**: abre la web pública (o tu copia) → «Compartir y ajustes» → **Servidor** → Conectar. Se guarda solo en ese navegador. Desde ahí, «Copiar enlace para otro dispositivo» te da un enlace que conecta otro móvil de un toque; pásaselo a tus invitados.
+   - **Tu propia copia en GitHub Pages**: haz un fork, en Settings → Pages elige *GitHub Actions* como origen y, en Settings → Secrets and variables → Actions → **Variables**, crea `SUPABASE_URL` y `SUPABASE_KEY`. El workflow [`pages.yml`](.github/workflows/pages.yml) los mete en `config.js` al publicar. Sin esas variables, tu copia sale en modo local.
+
+![Ajustes: conectar un servidor](docs/img/ajustes-servidor.webp)
+
+### Cómo se protege
+- Las reglas RLS hacen que cada uno vea solo lo suyo y lo que le han compartido, y que solo marque en colecciones ajenas si le dieron permiso.
+- `05_privado.sql` exige además estar en la lista `members` para todo, y un trigger impide crear cuentas con emails fuera de ella.
+- La clave publicable puede ir en el navegador: sin cuenta invitada no sirve de nada. La secreta no debe salir nunca del panel de Supabase.
+
+## Para desarrollar
+- HTML + JS sin compilación: sirve la carpeta con cualquier servidor estático (`python3 -m http.server`).
+- **Colecciones**: cada set es `sets/<código>.json` (mismo formato que `sets/m6a.json`), listado en `sets/index.json`, con imágenes en `cards/<código>/thumb/<id>.webp` (≈200 px) y `cards/<código>/big/<id>.webp` (≈400 px), o URLs completas en `img`/`big`. Los sets en inglés se pueden generar desde [pokemon-tcg-data](https://github.com/PokemonTCG/pokemon-tcg-data).
+- **Pokédex**: `sets/pokedex.json` (de PokeAPI). Cada carta lleva `dex` con sus números de Pokédex.
+- Supabase devuelve como mucho 1000 filas por consulta: las listas se leen con `selectAll()` y las escrituras masivas van con `upsertAll()` (ver [docs/SIGUIENTE.md](docs/SIGUIENTE.md)).
+- Al publicar una versión, sube a la vez `APP_VERSION`/`APP_BUILD` en `app.js`, `version.json`, los `?v=` de `index.html` y `sw.js`, y `const V` de `sw.js`.
 
 Las ilustraciones son propiedad de The Pokémon Company / Nintendo / Creatures / GAME FREAK; este es un proyecto personal sin ánimo de lucro.
