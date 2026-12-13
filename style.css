@@ -461,3 +461,22 @@ body[data-cols="2"]{--dc:2}body[data-cols="3"]{--dc:3}body[data-cols="4"]{--dc:4
 .lblinks button{background:none;border:0;color:#fff;opacity:.7;font-size:13px;text-decoration:underline;padding:0}
 #setsGrid .tile .tinfo{padding-right:64px}
 @media (max-width:599px){#cardf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#cardf .binder{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px;font-size:13px}#cardf select{width:100%;min-width:0}#cardf #csv{min-height:38px}}
+/* 1.10.1: ordenar la tabla de Sets por columnas */
+.thsort{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;font:inherit;text-transform:inherit;letter-spacing:inherit;color:inherit}
+.thsort i{font-style:normal;font-size:10px;opacity:.45}
+.thsort.on{color:var(--ink)}.thsort.on i{opacity:1;color:var(--red)}
+.thsort:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:4px}
+.settable th.n .thsort{justify-content:flex-end}
+/* 1.11: ilustradores */
+.ilgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.iltile{align-items:center}
+.ilthumbs{display:flex;flex:none;width:92px;height:72px;position:relative}
+.ilthumbs img{position:absolute;width:48px;aspect-ratio:63/88;object-fit:cover;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.25);background:var(--pocket)}
+.ilthumbs img:nth-child(1){left:0;top:4px;transform:rotate(-8deg)}
+.ilthumbs img:nth-child(2){left:22px;top:0;z-index:1}
+.ilthumbs img:nth-child(3){left:44px;top:4px;transform:rotate(8deg);z-index:2}
+#artists .setsbar input{min-height:40px;flex:1 1 260px;font-size:15px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+#ilSets .sec h2 a{color:inherit;text-decoration:none}#ilSets .sec h2 a:hover{text-decoration:underline}
+#ilSets .sec{margin-bottom:22px}
+.lbil{display:block;margin-top:4px;font:600 14px Inter,sans-serif;color:var(--gold)!important;opacity:1!important;text-decoration:none}
+.ilflat .pocket{margin-bottom:22px}

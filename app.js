@@ -21,9 +21,10 @@ let cur = null;                                      // { kind: "set", code } | 
 let editing = false, selSlot = null, pickTarget = null;
 let view = LS.get("pa-view", { sec: "all", f: "all", q: "", rep: false });
 let binders = LS.get("pa-binder", {});
-let cf = { rar: "", t: "", o: LS.get("pa-cardord", "no") }; // filtros dentro de un set: rareza, tipo y orden
+let cf = { rar: "", t: "", il: "", o: LS.get("pa-cardord", "no") }; // filtros dentro de un set: rareza, tipo y orden
 const TYPES = { G: "Planta", R: "Fuego", W: "Agua", L: "Rayo", P: "Psíquico", F: "Lucha", D: "Oscuro", M: "Metálico", N: "Dragón", C: "Incoloro", T: "Entrenador / Energía" };
-const cfOk = c => (!cf.rar || c.rar === cf.rar) && (!cf.t || c.t === cf.t);
+const cfOk = c => (!cf.rar || c.rar === cf.rar) && (!cf.t || c.t === cf.t) && (!cf.il || ilKey(c.il) === cf.il);
+const ilKey = a => (a || "").toLowerCase().replace(/\s+/g, " ").trim();
 const busy = {}, pend = {};
 let last = null, tt, lbRef = null, lbList = [];
 
@@ -79,7 +80,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.10.1", APP_BUILD = 32;
+const APP_VERSION = "1.11.0", APP_BUILD = 33;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -120,7 +121,7 @@ async function start() {
 }
 
 function show(id) {
-  for (const s of ["login", "home", "sets", "share", "album", "wish", "dex", "mon"]) $("#" + s).hidden = s !== id;
+  for (const s of ["login", "home", "sets", "artists", "artist", "share", "album", "wish", "dex", "mon"]) $("#" + s).hidden = s !== id;
   $("#ring").hidden = id !== "album"; $("#headact").innerHTML = "";
   document.body.classList.remove("open"); $("#menu").setAttribute("aria-expanded", "false");
   renderNav();
@@ -131,7 +132,7 @@ function setHead(kicker, title, sub) {
 }
 
 let navDepth = -1;
-function backTarget() { const h = location.hash; return h.startsWith("#/dex/") ? "#/dex" : "#/" }
+function backTarget() { const h = location.hash; return h.startsWith("#/dex/") ? "#/dex" : h.startsWith("#/il/") ? "#/ilustradores" : "#/" }
 $("#back").onclick = () => { if (navDepth > 0) history.back(); else location.hash = backTarget() };
 let linkNav = false;
 document.addEventListener("click", e => { const a = e.target.closest('a[href^="#/"]'); if (a && !e.defaultPrevented) linkNav = true });
@@ -139,16 +140,18 @@ async function route() {
   if (/^#\/?conectar\?/.test(location.hash)) { takeConnectLink(); return location.reload() }
   navDepth++; closeModals(); trackView();
   if (linkNav) { linkNav = false; requestAnimationFrame(() => window.scrollTo(0, 0)) }
-  $("#back").hidden = !/^#\/(dex\/|s\/|a\/|u\/)/.test(location.hash);
+  $("#back").hidden = !/^#\/(dex\/|s\/|a\/|u\/|il\/)/.test(location.hash);
   if (sb && !user) return showLogin();
   let h = location.hash.replace(/^#\/?/, "");
-  if (h && !/^(s|a|u|sets|compartir|pedir|dex)(\/|$)/.test(h)) { const [code, who] = h.split("@"); if (sets.some(s => s.code === code)) { location.replace(`#/s/${code}${who ? "@" + who : ""}`); return } h = "" }
+  if (h && !/^(s|a|u|sets|compartir|pedir|dex|ilustradores|il)(\/|$)/.test(h)) { const [code, who] = h.split("@"); if (sets.some(s => s.code === code)) { location.replace(`#/s/${code}${who ? "@" + who : ""}`); return } h = "" }
   const [kind, arg = ""] = h.split("/");
   editing = false; selSlot = null;
   if (kind === "s") { const [code, who] = arg.split("@"); if (sets.some(s => s.code === code)) return openSet(code, who) }
   if (kind === "a" && arg) return openAlbum(arg);
   if (kind === "u" && arg) return showHome(arg);
   if (kind === "sets") return showSets();
+  if (kind === "ilustradores") return showArtists();
+  if (kind === "il" && arg) return showArtist(decodeURIComponent(arg));
   if (kind === "compartir") return showShare();
   if (kind === "pedir") return showWish();
   if (kind === "dex") return arg ? showMon(+arg) : showDex();
@@ -196,7 +199,7 @@ function renderNav() {
   $("#navSharedBox").hidden = !sharedOwners.length;
   $("#viewingBox").hidden = !sharedOwners.length;
   const v = defOwner(); $("#viewing").innerHTML = `<option value="${esc(myId())}">Mía</option>` + sharedOwners.map(o => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join(""); $("#viewing").value = v;
-  $$("[data-nav]").forEach(a => a.toggleAttribute("aria-current", (a.dataset.nav === "home" && (h === "#/" || h === "#" || h === "")) || (a.dataset.nav === "sets" && h === "#/sets") || (a.dataset.nav === "share" && h === "#/compartir") || (a.dataset.nav === "wish" && h === "#/pedir") || (a.dataset.nav === "dex" && h.startsWith("#/dex")) || (a.dataset.nav === "dexalbum" && h.startsWith("#/s/dexalbum"))));
+  $$("[data-nav]").forEach(a => a.toggleAttribute("aria-current", (a.dataset.nav === "home" && (h === "#/" || h === "#" || h === "")) || (a.dataset.nav === "sets" && h === "#/sets") || (a.dataset.nav === "artists" && /^#\/il/.test(h)) || (a.dataset.nav === "share" && h === "#/compartir") || (a.dataset.nav === "wish" && h === "#/pedir") || (a.dataset.nav === "dex" && h.startsWith("#/dex")) || (a.dataset.nav === "dexalbum" && h.startsWith("#/s/dexalbum"))));
 }
 
 /* ---------- datos remotos: colección ---------- */
@@ -323,21 +326,20 @@ async function showSets() {
   const opts = (id, first, vals) => { const el = $(id); el.innerHTML = `<option value="">${first}</option>` + vals.map(x => `<option>${esc(x)}</option>`).join("") };
   opts("#fYear", "Todos", [...new Set(base.map(s => s.year))].sort((x, y) => y - x));
   opts("#fSerie", "Todas", [...new Set(base.map(s => s.series).filter(Boolean))]);
-  $("#fHidden").checked = !!v.hid; $("#fLang").value = v.lang || ""; $("#fYear").value = v.year || ""; $("#fSerie").value = v.serie || ""; $("#fSort").value = v.sort || "date"; $("#fView").value = v.view || "grid";
+  $("#fHidden").checked = !!v.hid; $("#fLang").value = v.lang || ""; $("#fYear").value = v.year || ""; $("#fSerie").value = v.serie || ""; $("#fSort").innerHTML = SORTS.map(([k, n, a, d]) => `<option value="${k}:${a ? "asc" : "desc"}">${n} ${a ? "↑ " + a : "↓ " + d}</option><option value="${k}:${a ? "desc" : "asc"}">${n} ${a ? "↓ " + d : "↑ " + a}</option>`).join(""); $("#fSort").value = normSort(v.sort); $("#fView").value = v.view || "grid";
   renderSets();
 }
 function renderSets() {
   const v = { lang: $("#fLang").value, year: $("#fYear").value, serie: $("#fSerie").value, sort: $("#fSort").value, view: $("#fView").value, hid: $("#fHidden").checked };
   LS.set("pa-setsview", v);
-  const prog = s => Object.keys(setCounts(s.code)).length / s.count, r = s => s.released || "";
-  const cmp = { date: (a, b) => r(b).localeCompare(r(a)), dateasc: (a, b) => r(a).localeCompare(r(b)), name: (a, b) => a.name.localeCompare(b.name), code: (a, b) => a.code.localeCompare(b.code), prog: (a, b) => prog(b) - prog(a), count: (a, b) => b.count - a.count }[v.sort];
+  const [sk, sd] = normSort(v.sort).split(":"), cmp = (a, b) => (sd === "desc" ? -1 : 1) * (SORTKEY[sk](a, b) || SORTKEY.date(b, a) * (sd === "desc" ? -1 : 1));
   const fav = favSets(), hid = hiddenSets();
   const pass = sets.filter(s => !s.kind && (!v.lang || s.lang === v.lang) && (!v.year || String(s.year) === v.year) && (!v.serie || s.series === v.serie));
   const list = pass.filter(s => v.hid || !hid.includes(s.code)).sort((a, b) => fav.includes(b.code) - fav.includes(a.code) || cmp(a, b)), nh = pass.length - list.length;
   $("#setsInfo").textContent = `${list.length} ${list.length === 1 ? "set" : "sets"} · ${list.reduce((n, s) => n + s.count, 0)} cartas` + (nh ? ` · ${nh} ${nh === 1 ? "oculto" : "ocultos"}` : "");
   const tb = v.view === "table"; $("#setsGrid").hidden = tb; $("#setsTable").hidden = !tb;
   if (tb) {
-    $("#setsTable").innerHTML = `<table><thead><tr><th></th><th>Set</th><th>Código</th><th>Serie</th><th>Fecha</th><th class="n">Cartas</th><th>Progreso</th></tr></thead><tbody>` + list.map(s => {
+    $("#setsTable").innerHTML = `<table><thead><tr><th></th>${[["name", "Set"], ["code", "Código"], ["serie", "Serie"], ["date", "Fecha"], ["count", "Cartas", "n"], ["prog", "Progreso"]].map(([k, n, c]) => `<th${c ? ` class="${c}"` : ""} aria-sort="${sk === k ? (sd === "asc" ? "ascending" : "descending") : "none"}"><button type="button" class="thsort${sk === k ? " on" : ""}" data-sort="${k}">${n}<i aria-hidden="true">${sk === k ? (sd === "asc" ? "▲" : "▼") : "↕"}</i></button></th>`).join("")}</tr></thead><tbody>` + list.map(s => {
       const h = Object.keys(setCounts(s.code)).length, pc = Math.round(h / s.count * 100);
       return `<tr class="${hid.includes(s.code) ? "hidd" : ""}" onclick="location.hash='#/s/${s.code}'"><td><img src="${esc(s.cover)}" alt="" loading="lazy"></td><td><a href="#/s/${s.code}"><b>${flag(s.lang)} ${esc(s.name)}</b></a>${pinBtns(s.code, fav, hid)}</td><td>${esc(s.code.toUpperCase())}</td><td>${esc(s.series || "")}</td><td>${esc(s.released || s.year)}</td><td class="n">${s.count}</td><td class="pg"><span>${h}/${s.count} · ${pc}%</span>${meter(h, s.count)}</td></tr>`;
     }).join("") + `</tbody></table>`;
@@ -349,6 +351,17 @@ function renderSets() {
   }).join("") || `<p class="muted">Ningún set con esos filtros.</p>`;
 }
 $("#sets").addEventListener("change", renderSets);
+// orden: clave + sentido; cada columna de la tabla ordena al tocar su encabezado (otra vez = al revés)
+const SORTS = [["date", "Fecha", "antiguos primero", "nuevos primero"], ["name", "Nombre", "A-Z", "Z-A"], ["code", "Código", "A-Z", "Z-A"], ["serie", "Serie", "A-Z", "Z-A"], ["count", "Nº de cartas", "menos primero", "más primero"], ["prog", "% completado", "menos primero", "más primero"]];
+const FIRST = { date: "desc", name: "asc", code: "asc", serie: "asc", count: "desc", prog: "desc" };
+const normSort = v => /^\w+:(asc|desc)$/.test(v || "") && FIRST[v.split(":")[0]] ? v : ({ dateasc: "date:asc", name: "name:asc", code: "code:asc", prog: "prog:desc", count: "count:desc" })[v] || "date:desc";
+const setProg = s => Object.keys(setCounts(s.code)).length / s.count;
+const SORTKEY = { date: (a, b) => (a.released || "").localeCompare(b.released || ""), name: (a, b) => a.name.localeCompare(b.name, "es"), code: (a, b) => a.code.localeCompare(b.code, "es", { numeric: true }), serie: (a, b) => (a.series || "").localeCompare(b.series || "", "es"), count: (a, b) => a.count - b.count, prog: (a, b) => setProg(a) - setProg(b) };
+$("#setsTable").addEventListener("click", e => {
+  const b = e.target.closest("[data-sort]"); if (!b) return;
+  const [k, d] = normSort($("#fSort").value).split(":"), n = b.dataset.sort;
+  $("#fSort").value = n + ":" + (k === n ? (d === "asc" ? "desc" : "asc") : FIRST[n]); renderSets();
+});
 const favSets = () => LS.get("pa-setfav", []), hiddenSets = () => LS.get("pa-sethide", []);
 const pinBtns = (code, fav, hid) => `<span class="pins"><button type="button" class="pin${fav.includes(code) ? " on" : ""}" data-fav="${code}" aria-pressed="${fav.includes(code)}" title="${fav.includes(code) ? "Quitar de arriba" : "Fijar arriba"}">${fav.includes(code) ? "★" : "☆"}</button><button type="button" class="pin${hid.includes(code) ? " on" : ""}" data-hide="${code}" aria-pressed="${hid.includes(code)}" title="${hid.includes(code) ? "Volver a mostrar" : "Ocultar este set"}">⊘</button></span>`;
 $("#sets").addEventListener("click", e => {
@@ -359,6 +372,79 @@ $("#sets").addEventListener("click", e => {
   const nm = sets.find(x => x.code === code)?.name || code;
   toast(b.dataset.fav ? (on ? `${nm} fijado arriba` : `${nm} ya no está fijado`) : (on ? `${nm} oculto. Márcalo en «Ver ocultos» para recuperarlo` : `${nm} vuelve a verse`), false);
 }, true);
+
+/* ---------- ilustradores ---------- */
+let artists = null; // clave → { n: nombre más usado, refs: ["set:id", …] }
+async function loadArtists() {
+  if (artists) return artists;
+  await loadAllSets();
+  // las colecciones especiales repiten cartas de sets que ya están en la app: no se cuentan dos veces
+  const regular = new Set(sets.filter(s => !s.kind).map(s => s.code)), A = {}, spell = {};
+  for (const st of sets) {
+    if (st.kind === "dex") continue;
+    for (const c of setData[st.code].cards) {
+      if (!c.il || (st.kind === "special" && regular.has(c.id.split("-")[0]))) continue;
+      const k = ilKey(c.il); (A[k] ??= { n: c.il, refs: [] }).refs.push(st.code + ":" + c.id);
+      const sp = (spell[k] ??= {}); sp[c.il] = (sp[c.il] || 0) + 1;
+    }
+  }
+  for (const k in A) A[k].n = Object.entries(spell[k]).sort((a, b) => b[1] - a[1])[0][0];
+  return artists = A;
+}
+const setOf = r => sets.find(s => s.code === r.split(":")[0]);
+const RARE = ["SIR", "SAR", "MHR", "MUR", "HR", "IR", "AR", "UR", "SR", "Rainbow"];
+function showcase(refs) { // las cartas más vistosas primero, para la miniatura
+  return [...refs].sort((a, b) => { const x = RARE.indexOf(cardOf(a)?.rar), y = RARE.indexOf(cardOf(b)?.rar); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y) });
+}
+async function showArtists() {
+  await useOwner(defOwner()); if (owner !== myId()) await pull(owner); cur = null; show("artists"); renderNav();
+  setHead("Explorar", "Ilustradores", "Elige un ilustrador para ver todas sus cartas, set por set.");
+  $("#ilInfo").textContent = "Cargando cartas…"; $("#ilGrid").innerHTML = "";
+  const v = LS.get("pa-ilview", {}); $("#ilLang").value = v.lang || ""; $("#ilSort").value = v.sort || "n"; $("#ilQ").value = v.q || "";
+  await loadArtists(); renderArtists();
+}
+function renderArtists() {
+  const v = { lang: $("#ilLang").value, sort: $("#ilSort").value, q: $("#ilQ").value }; LS.set("pa-ilview", v);
+  const q = norm(v.q.trim());
+  let list = Object.entries(artists).map(([k, a]) => { const refs = v.lang ? a.refs.filter(r => setOf(r)?.lang === v.lang) : a.refs; return { k, n: a.n, refs, have: refs.filter(r => countOf(r) > 0).length } })
+    .filter(a => a.refs.length && (!q || norm(a.n).includes(q)));
+  list.sort({ n: (a, b) => b.refs.length - a.refs.length, az: (a, b) => a.n.localeCompare(b.n, "es"), have: (a, b) => b.have - a.have || b.refs.length - a.refs.length }[v.sort]);
+  $("#ilInfo").textContent = `${list.length} ${list.length === 1 ? "ilustrador" : "ilustradores"}`;
+  $("#ilGrid").innerHTML = list.map(a => {
+    const thumbs = showcase(a.refs).slice(0, 3).map(r => { const c = cardOf(r), u = imgUrl(r.split(":")[0], c); return u ? `<img data-src="${esc(u)}" alt="" class="art">` : "" }).join("");
+    return `<a class="tile iltile" href="#/il/${encodeURIComponent(a.k)}"><div class="ilthumbs">${thumbs}</div><div class="tinfo"><b>${esc(a.n)}</b><small>${a.refs.length} ${a.refs.length === 1 ? "carta" : "cartas"} · tienes ${a.have}</small>${meter(a.have, a.refs.length)}</div></a>`;
+  }).join("") || `<p class="muted">Ningún ilustrador con ese nombre.</p>`;
+  lazyImgs($("#ilGrid"));
+}
+$("#artists").addEventListener("input", e => { if (e.target.id === "ilQ") renderArtists() });
+$("#artists").addEventListener("change", renderArtists);
+let curArtist = null;
+async function showArtist(k) {
+  await useOwner(defOwner()); if (owner !== myId()) await pull(owner); cur = null; show("artist"); renderNav();
+  setHead("Ilustrador", "…", ""); $("#ilSets").innerHTML = `<p class="muted">Cargando cartas…</p>`;
+  await loadArtists(); const a = artists[ilKey(k)];
+  if (!a) { setHead("Ilustrador", k, ""); $("#ilSets").innerHTML = `<p class="muted">No hay cartas de este ilustrador en la app.</p>`; return }
+  curArtist = ilKey(k); const v = LS.get("pa-ilview", {}); $("#aLang").value = v.alang || ""; $("#aShow").value = v.show || "all"; $("#aGroup").value = v.group || "flat";
+  renderArtist();
+}
+function renderArtist() {
+  const a = artists[curArtist]; if (!a) return;
+  const v = { ...LS.get("pa-ilview", {}), alang: $("#aLang").value, show: $("#aShow").value, group: $("#aGroup").value }; LS.set("pa-ilview", v);
+  const refs = a.refs.filter(r => (!v.alang || setOf(r)?.lang === v.alang) && (v.show === "all" || (v.show === "have" ? countOf(r) > 0 : !countOf(r))));
+  const all = a.refs.filter(r => !v.alang || setOf(r)?.lang === v.alang), have = all.filter(r => countOf(r) > 0).length;
+  const nsets = new Set(all.map(r => r.split(":")[0])).size;
+  setHead("Ilustrador", a.n, `${all.length} ${all.length === 1 ? "carta" : "cartas"} en ${nsets} ${nsets === 1 ? "set" : "sets"} · tienes ${have}`);
+  const by = {}; for (const r of refs) (by[r.split(":")[0]] ??= []).push(r);
+  const order = Object.keys(by).sort((x, y) => { const X = sets.find(s => s.code === x), Y = sets.find(s => s.code === y); return (!!X.kind - !!Y.kind) || (Y.released || "").localeCompare(X.released || "") });
+  const from = r => { const st = setOf(r); return `<span class="from">${st.kind ? "" : flag(st.lang) + " "}${esc(st.name)}</span>` };
+  if (v.group === "flat") $("#ilSets").innerHTML = refs.length ? `<div class="grid flow ilflat">${order.flatMap(code => by[code]).map(r => pocketHTML(r, -1).replace('<span class="ct', from(r) + '<span class="ct')).join("")}</div>` : `<p class="muted">Ninguna carta con ese filtro.</p>`;
+  else $("#ilSets").innerHTML = order.map(code => {
+    const st = sets.find(s => s.code === code), rs = by[code], h = rs.filter(r => countOf(r) > 0).length;
+    return `<section class="sec"><h2><a href="#/s/${code}">${st.kind ? "" : flag(st.lang) + " "}${esc(st.name)}</a><span>${h}/${rs.length}</span></h2><p class="note">${esc(st.kind === "special" ? "Colección especial" : [st.series, st.released].filter(Boolean).join(" · "))}</p><div class="grid flow">${rs.map(r => pocketHTML(r, -1)).join("")}</div></section>`;
+  }).join("") || `<p class="muted">Ninguna carta con ese filtro.</p>`;
+  $$("#ilSets [data-ref]").forEach(el => paintEl(el)); lazyImgs($("#ilSets"));
+}
+$("#artist").addEventListener("change", renderArtist);
 
 /* ---------- inicio ---------- */
 const meter = (h, t) => `<div class="meter"><i style="width:${t ? h / t * 100 : 0}%"></i></div>`;
@@ -502,7 +588,7 @@ function binderOf() {
 async function openSet(code, who) {
   await useOwner(who || defOwner());
   const s = await loadSet(code);
-  if (cur?.code !== code) { cf.rar = ""; cf.t = "" }
+  if (cur?.code !== code) { cf.rar = ""; cf.t = ""; cf.il = "" }
   cur = { kind: "set", code, set: s }; show("album");
   await pull(owner);
   setHead(ownerName ? `Set · de ${ownerName}` : s.kind === "dex" ? "Tu lista de Pokémon" : s.kind === "special" ? "Colección especial" : `Set · ${flag(s.lang)} ${s.lang}${s.released ? " · " + s.released.slice(0, 4) : ""}`, s.name, s.note || "");
@@ -565,6 +651,9 @@ function renderAlbum() {
     $("#fRar").innerHTML = `<option value="">Todas</option>` + rars.map(r => `<option value="${esc(r)}">${esc(r)} (${freq[r]})</option>`).join(""); $("#fRar").value = cf.rar; $("#fRar").parentElement.hidden = rars.length < 2;
     $("#fT").innerHTML = `<option value="">Todos</option>` + ts.map(t => `<option value="${t}">${TYPES[t]}</option>`).join(""); $("#fT").value = cf.t; $("#fT").parentElement.hidden = ts.length < 2;
     $("#fOrd").value = cf.o;
+    const ils = {}; for (const c of s.cards) if (c.il) { const k = ilKey(c.il); (ils[k] ??= { n: c.il, c: 0 }).c++ }
+    const ilk = Object.keys(ils).sort((a, b) => ils[b].c - ils[a].c || a.localeCompare(b)); if (!ils[cf.il]) cf.il = "";
+    $("#fIl").innerHTML = `<option value="">Todos</option>` + ilk.map(k => `<option value="${esc(k)}">${esc(ils[k].n)} (${ils[k].c})</option>`).join(""); $("#fIl").value = cf.il; $("#fIl").parentElement.hidden = ilk.length < 2;
     const ordFn = { nm: (a, b) => a.nm.localeCompare(b.nm, "es"), rar: (a, b) => freq[b.rar] - freq[a.rar], rard: (a, b) => freq[a.rar] - freq[b.rar] }[cf.o];
     const run = isDex ? [{ k: "all", n: "", note: "", all: true }] : activeSecs(s);
     for (const x of run) {
@@ -633,14 +722,14 @@ function stats() {
 const norm = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/#0*/g, "#");
 function filter() {
   if (!cur) return;
-  const q = view.q.trim().toLowerCase(), narrowing = cur.kind === "set" && !editing && (!!q || view.f !== "all" || !!cf.rar || !!cf.t);
+  const q = view.q.trim().toLowerCase(), narrowing = cur.kind === "set" && !editing && (!!q || view.f !== "all" || !!cf.rar || !!cf.t || !!cf.il);
   $("#wrap").classList.toggle("narrow", narrowing);
   const paged = $("#wrap").classList.contains("paged") && !narrowing; let any = false;
   $$("#pages .sec").forEach(sec => {
     let vis = 0; const okS = cur.kind !== "set" || view.sec === "all" || view.sec === sec.dataset.s || sec.dataset.s === "all";
     sec.querySelectorAll(".pocket[data-ref]").forEach(el => {
       const c = cardOf(el.dataset.ref), n = countOf(el.dataset.ref);
-      const ok = !c || ((cur.kind !== "set" || cfOk(c)) && (view.f === "all" || (view.f === "have" ? n > 0 : n === 0)) && (!q || norm(c.nm + " " + c.no + " " + (c.sub || "") + " " + c.rar).includes(norm(q))));
+      const ok = !c || ((cur.kind !== "set" || cfOk(c)) && (view.f === "all" || (view.f === "have" ? n > 0 : n === 0)) && (!q || norm(c.nm + " " + c.no + " " + (c.sub || "") + " " + c.rar + " " + (c.il || "")).includes(norm(q))));
       el.classList.toggle(paged || editing ? "dim" : "hide", !ok); el.classList.remove(paged || editing ? "hide" : "dim");
       if (ok) vis++;
     });
@@ -688,9 +777,10 @@ function onPocketClick(e) {
 }
 $("#pages").addEventListener("click", onPocketClick, true);
 $("#dexCards").addEventListener("click", onPocketClick, true);
+$("#ilSets").addEventListener("click", onPocketClick, true);
 // Mantener pulsado (o clic derecho) = ver en grande. Un toque = marcar/desmarcar.
 let lpT = null, lpFired = false, lpX = 0, lpY = 0;
-for (const root of [$("#pages"), $("#dexCards")]) {
+for (const root of [$("#pages"), $("#dexCards"), $("#ilSets")]) {
   root.addEventListener("pointerdown", e => {
     const el = e.target.closest(".pocket[data-ref]"); lpFired = false; if (!el || e.button > 0 || editing) return;
     lpX = e.clientX; lpY = e.clientY; clearTimeout(lpT);
@@ -712,10 +802,10 @@ $("#binder").onchange = e => {
   renderAlbum();
 };
 const missing = () => curRefs().filter(r => !countOf(r)).map(cardOf).filter(c => c && (cur.kind !== "set" || cfOk(c)));
-$("#cardf").addEventListener("change", e => { cf.rar = $("#fRar").value; cf.t = $("#fT").value; if (e.target.id === "fOrd") { cf.o = $("#fOrd").value; LS.set("pa-cardord", cf.o); renderAlbum() } else filter() });
+$("#cardf").addEventListener("change", e => { cf.rar = $("#fRar").value; cf.t = $("#fT").value; cf.il = $("#fIl").value; if (e.target.id === "fOrd") { cf.o = $("#fOrd").value; LS.set("pa-cardord", cf.o); renderAlbum() } else filter() });
 $("#csv").onclick = () => {
   const name = cur.kind === "set" ? cur.set.name : cur.album.name, q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const rows = [["Número", "Nombre", "Detalle", "Rareza", "Tipo"], ...missing().map(c => [c.no, c.nm, c.sub || "", c.rar, TYPES[c.t] || ""])];
+  const rows = [["Número", "Nombre", "Detalle", "Rareza", "Tipo", "Ilustrador"], ...missing().map(c => [c.no, c.nm, c.sub || "", c.rar, TYPES[c.t] || "", c.il || ""])];
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + rows.map(r => r.map(q).join(";")).join("\r\n")], { type: "text/csv" }));
   a.download = `faltan-${(cur.code || name).replace(/[^\w-]+/g, "-")}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 };
@@ -964,7 +1054,7 @@ function lbRender() {
   const src = imgUrl(code, c, true);
   if (src) { if (box.dataset.src !== src) { const th = imgUrl(code, c); box.innerHTML = `<img src="${esc(src)}" alt=""${th && th !== src ? ` style="background-image:url('${esc(th)}')"` : ""}><i class="shine"></i><i class="glare"></i>`; box.dataset.src = src } }
   else { box.dataset.src = ""; box.innerHTML = `<div class="txt">${esc(c.nm)}<small>${esc(c.no + (c.sub ? " · " + c.sub : "") + " · " + c.rar)}</small><small>Sin ilustración todavía</small></div>` }
-  $("#lbcap").innerHTML = `${esc(c.nm)}<span>${esc((setData[code]?.name || "") + " · " + c.no + (c.sub ? " · " + c.sub : "") + (c.art ? "" : " · " + c.rar))}${n > 1 ? " · ×" + n : ""}</span>`;
+  $("#lbcap").innerHTML = `${esc(c.nm)}<span>${esc((setData[code]?.name || "") + " · " + c.no + (c.sub ? " · " + c.sub : "") + (c.art ? "" : " · " + c.rar))}${n > 1 ? " · ×" + n : ""}</span>${c.il ? `<a class="lbil" href="#/il/${encodeURIComponent(ilKey(c.il))}">🖌 ${esc(c.il)}</a>` : ""}`;
   const t = $("#lbtog"); t.textContent = n ? "✓ La tengo" : "¡La tengo!"; t.classList.toggle("on", n > 0);
   $("#lbminus").disabled = !n || !canEdit; $("#lbplus").disabled = $("#lbtog").disabled = !canEdit;
   const st = setData[code], en = st?.lang === "EN";

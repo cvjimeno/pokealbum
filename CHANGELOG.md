@@ -1,0 +1,49 @@
+# Cambios
+
+Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
+
+## 1.11.0 · 13 dic 2026
+- **Ilustradores**: nueva sección en el menú. Busca un ilustrador (Jerky, Shinji Kanda…), ordénalos por nº de cartas, nombre o las que más tienes, y abre su ficha con todas sus cartas de todos los sets, juntas o agrupadas por set, filtrando por idioma y por las que tienes o te faltan.
+- Cada carta lleva su ilustrador: sale en el visor (con enlace a su ficha), se puede buscar por él y hay un desplegable «Ilustrador» dentro de cada set. El CSV de faltas incluye la columna.
+- **Sets**: en la vista de tabla, toca el encabezado de cualquier columna para ordenar; otra vez, al revés. El desplegable «Ordenar» tiene ahora todos los órdenes en los dos sentidos.
+- Este CHANGELOG.
+
+## 1.10.1 · 13 dic 2026
+- Arreglado el choque de códigos entre los sets ingleses y japoneses sv9 y sv10: los japoneses pasan a sv9jp y sv10jp.
+
+## 1.10.0 · 13 dic 2026
+- **Inicio** con panel: progreso por idioma, los 3 sets más cerca de completarse y las últimas cartas marcadas.
+- Dentro de un set: desplegables Rareza, Tipo y Orden. «Copiar faltas» y el nuevo «⬇ CSV» respetan los filtros.
+- Visor: «Buscar en Cardmarket» (sets en inglés) y «Copiar nombre».
+- Sets: ☆ para fijar arriba y ⊘ para ocultar, con «Ver ocultos».
+
+## 1.9.1 · 13 dic 2026
+- Vista de tabla en la página de Sets y 15 sets coreanos 🇰🇷.
+
+## 1.9.0 · 13 dic 2026
+- Página de Sets con filtros (idioma, año, serie) y orden; la barra lateral solo enlaza a ella.
+
+## 1.8.1 · 13 dic 2026
+- Sets japoneses sin imágenes rotas.
+
+## 1.8.0 · 13 dic 2026
+- Sets en inglés y japonés de los dos últimos años, con bandera y filtro de idioma.
+
+## 1.7.0 · 13 dic 2026
+- La web pública funciona en modo local (sin servidor); el Supabase propio pasa a ser privado y se conecta desde «Compartir y ajustes».
+- Desplegable «Tema» en la Pokédex y el Álbum Pokédex. README nuevo.
+
+## 1.6.0 – 1.6.3 · 9 dic 2026
+- Álbum Pokédex: tocar marca y mantener pulsado amplía; miniaturas ligeras.
+- Visor que encaja en iPhone y scroll rápido sin cuelgues.
+- Ninguna consulta a Supabase se corta en 1000 filas.
+
+## 1.5.0 – 1.5.1 · 8 dic 2026
+- Desplegables en vez de filas de pastillas. Formas del Álbum Pokédex al final, agrupadas por región.
+
+## Antes de 1.5 · 8 dic 2026
+- Primera versión: álbum del 30th Celebration (M6a) con Supabase, cuentas y álbumes compartidos.
+- Rediseño con barra lateral, álbumes personalizados y más sets; login con contraseña.
+- Secretas del 30 aniversario, «Pedir sets» y brillo holo.
+- Pokédex nacional, colecciones especiales (Amazing, TAG TEAM, arcoíris, McDonald's, tipos de carta…) y Álbum Pokédex con formas, megas y Gigamax.
+- Aviso de nueva versión en el menú.
