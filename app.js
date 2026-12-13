@@ -1,4 +1,5 @@
 import * as CFG from "./config.js";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=36";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
 const $ = s => document.querySelector(s);
@@ -84,7 +85,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.12.0", APP_BUILD = 35;
+const APP_VERSION = "1.13.0", APP_BUILD = 36;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -101,6 +102,9 @@ $("#ver").onclick = async () => {
   location.reload();
 };
 async function boot() {
+  startI18n();
+  $("#uiLang").value = UI; $("#uiLang").onchange = e => setUI(e.target.value);
+  $("#uiQuick").textContent = UI === "en" ? "🇪🇸 Español" : "🇬🇧 English"; $("#uiQuick").onclick = () => setUI(UI === "en" ? "es" : "en");
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => { });
   $("#ver").textContent = "Versión " + APP_VERSION; checkVersion(); setInterval(checkVersion, 5 * 60e3);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) checkVersion() });
@@ -561,7 +565,7 @@ $("#srvForm").addEventListener("submit", e => {
   if (!validServer(url, key)) return toast("Revisa la URL (https://…supabase.co) y la clave publicable (sb_publishable_…)", false);
   LS.set("pa-server", { url, key }); location.hash = "#/"; location.reload();
 });
-$("#srvCopy").onclick = async () => { try { await navigator.clipboard.writeText(connectLink()); toast("Enlace copiado. Ábrelo en el otro móvil o navegador y entra con tu cuenta.", false) } catch { prompt("Copia este enlace:", connectLink()) } };
+$("#srvCopy").onclick = async () => { try { await navigator.clipboard.writeText(connectLink()); toast("Enlace copiado. Ábrelo en el otro móvil o navegador y entra con tu cuenta.", false) } catch { prompt(tr("Copia este enlace:"), connectLink()) } };
 $("#srvOff").onclick = () => disconnect();
 async function renderShares() {
   const { data } = await selectAll(() => sb.from("shares").select("viewer_email,can_edit").eq("owner_id", user.id).order("created_at").order("viewer_email"));
@@ -878,7 +882,7 @@ $("#albumForm").addEventListener("submit", async e => {
   } catch (err) { $("#albumErr").textContent = "No se pudo guardar: " + err.message }
 });
 $("#albumDel").onclick = async () => {
-  if (!dlgAlbum || !confirm(`¿Borrar el álbum «${dlgAlbum.name}»? Las cartas marcadas siguen en tu colección.`)) return;
+  if (!dlgAlbum || !confirm(tr(`¿Borrar el álbum «${dlgAlbum.name}»? Las cartas marcadas siguen en tu colección.`))) return;
   try { await deleteAlbum(dlgAlbum); $("#albumDlg").close(); renderNav(); location.hash = "#/" } catch (err) { $("#albumErr").textContent = "No se pudo borrar: " + err.message }
 };
 
@@ -1001,7 +1005,7 @@ async function showMon(n) {
   await useOwner(defOwner()); if (owner !== myId()) await pull(owner); cur = null; await loadDex();
   const s = dex.byN[n]; if (!s) return showDex();
   show("mon"); renderNav();
-  setHead(`${pad(n)} · Generación ${s.g}${s.leg ? " · Legendario" : s.myth ? " · Singular" : ""}`, s.es, s.gen || "");
+  setHead(`${pad(n)} · Generación ${s.g}${s.leg ? " · Legendario" : s.myth ? " · Singular" : ""}`, s.es, UI === "en" ? "" : s.gen || "");
   $("#monArt").innerHTML = `<img src="${ART(n)}" alt="${esc(s.es)}">`;
   $("#monArt").style.setProperty("--tc", `var(--type-${s.t[0]})`);
   const prev = dex.byN[n - 1], next = dex.byN[n + 1];
@@ -1102,7 +1106,7 @@ function lbOpen(ref) {
 function lbClose(fromPop) { if (fromPop !== true) return modalBack(), lbClose(true); $("#lb").hidden = true; document.body.style.overflow = ""; document.querySelector(`main section:not([hidden]) [data-ref="${CSS.escape(lbRef)}"] .zoom`)?.focus(); lbRef = null }
 function lbStep(d) { let i = lbList.indexOf(lbRef); if (i < 0) i = 0; lbRef = lbList[(i + d + lbList.length) % lbList.length]; lbRender() }
 $("#lbx").onclick = () => lbClose();
-$("#lbcopy").onclick = async () => { const c = cardOf(lbRef), t = `${c.nm} ${c.no}${setData[lbRef.split(":")[0]]?.name ? " " + setData[lbRef.split(":")[0]].name : ""}`; try { await navigator.clipboard.writeText(t); toast("Nombre copiado: " + t, false) } catch { prompt("Copia el nombre:", t) } };
+$("#lbcopy").onclick = async () => { const c = cardOf(lbRef), t = `${c.nm} ${c.no}${setData[lbRef.split(":")[0]]?.name ? " " + setData[lbRef.split(":")[0]].name : ""}`; try { await navigator.clipboard.writeText(t); toast("Nombre copiado: " + t, false) } catch { prompt(tr("Copia el nombre:"), t) } };
 /* carta suelta (Pokédex → En cartas) */
 function cvOpen(img, big, cap, href, label) {
   modalPush(); $("#cvimg").innerHTML = `<img src="${esc(big || img)}" alt=""><i class="shine"></i><i class="glare"></i>`; $("#cvcap").innerHTML = cap;

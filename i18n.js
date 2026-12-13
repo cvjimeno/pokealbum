@@ -1,0 +1,219 @@
+// Idioma de la interfaz: español (base) o inglés.
+// La app está escrita en español; en inglés, este módulo traduce los textos que aparecen en pantalla
+// (texto, placeholder, aria-label, title) con un diccionario de frases exactas y unas pocas reglas para
+// las frases con números. Un MutationObserver traduce lo que la app pinta después.
+// Para añadir textos nuevos: pon la frase exacta en EN o una regla en RULES.
+const KEY = "pa-ui";
+const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) } catch { return null } })();
+export const UI = saved === "en" || saved === "es" ? saved : (/^es\b/i.test(navigator.language || "es") ? "es" : "en");
+export const setUI = l => { localStorage.setItem(KEY, JSON.stringify(l)); location.reload() };
+
+const EN = {
+  // navegación y general
+  "Navegación": "Navigation", "Inicio": "Home", "Álbum Pokédex": "Pokédex Album", "Ilustradores": "Illustrators", "Mis álbumes": "My albums",
+  "Nuevo álbum": "New album", "+ Nuevo álbum": "+ New album", "Colecciones especiales": "Special collections", "Compartidos conmigo": "Shared with me",
+  "Pedir sets": "Request sets", "Compartir y ajustes": "Sharing & settings", "Ver la colección de": "Viewing the collection of",
+  "Colección que ves": "Collection you are viewing", "Cargando…": "Loading…", "Versión de la app": "App version", "Salir": "Sign out",
+  "Abrir menú": "Open menu", "‹ Volver": "‹ Back", "Progreso": "Progress", "Aún no tienes álbumes": "You have no albums yet", "Mía": "Mine",
+  "Tus colecciones Pokémon, carta a carta.": "Your Pokémon collections, card by card.", "Sin sesión": "Not signed in", "Modo local": "Local mode",
+  "Actualizando…": "Updating…", "Cerrar": "Close", "Cancelar": "Cancel", "Crear": "Create", "Guardar": "Save", "Hecho": "Done", "Deshacer": "Undo",
+  "Quitar": "Remove", "Ajustes": "Settings", "Terminar": "Finish", "✎ Organizar": "✎ Arrange", "Explorar": "Explore", "Colección": "Collection",
+  "Colección especial": "Special collection", "Especial": "Special", "Alguien": "Someone", "otra persona": "someone else",
+  // login
+  "Entrar": "Sign in", "Entrando…": "Signing in…", "Email": "Email", "Contraseña": "Password", "Enviarme un enlace": "Email me a link", "Enviando…": "Sending…",
+  "Entra con tu email y contraseña. Si aún no tienes contraseña, pide un enlace por email, ábrelo y ponla en «Compartir y ajustes».": "Sign in with your email and password. If you don't have a password yet, ask for a link by email, open it and set one in «Sharing & settings».",
+  "¿No tienes cuenta en este servidor?": "No account on this server?", "Usar la app en modo local": "Use the app in local mode", ": tus cartas se guardan en este navegador.": ": your cards are saved in this browser.",
+  "Este email no está invitado en este servidor.": "This email is not invited to this server.",
+  "¡Enviado! Abre el enlace en este mismo navegador. Después pon una contraseña en «Compartir y ajustes».": "Sent! Open the link in this same browser. Then set a password in «Sharing & settings».",
+  "Email o contraseña incorrectos. Si aún no tienes contraseña, pide un enlace.": "Wrong email or password. If you don't have a password yet, ask for a link.",
+  // sincronización
+  "Sincronizado ✓": "Synced ✓", "Sincronizando…": "Syncing…", "Sin conexión: guardado aquí": "Offline: saved here", "Solo lectura ✓": "Read only ✓",
+  "Guardado en este dispositivo": "Saved on this device", "Guardando…": "Saving…", "No se pudo guardar el álbum": "Couldn't save the album", "No se pudo guardar": "Couldn't save",
+  // inicio
+  "Tu colección": "Your collection", "Hola 👋": "Hi 👋", "Compartido contigo": "Shared with you", "Elige un set o uno de tus álbumes.": "Pick a set or one of your albums.",
+  "Puedes marcar cartas en su colección.": "You can mark cards in their collection.", "Solo puedes verla.": "You can only view it.",
+  "cartas distintas": "different cards", "repetidas": "duplicates", "álbum": "album", "álbumes": "albums", "de todos los sets": "of all sets",
+  "Crear un álbum": "Create an album", "Tu propia carpeta, con las cartas que quieras": "Your own binder, with any cards you like", "Todavía no tiene álbumes.": "No albums yet.",
+  "Progreso por idioma": "Progress by language", "Casi completos": "Almost complete", "Últimas cartas marcadas": "Latest cards marked",
+  "Todavía no has marcado ninguna carta.": "You haven't marked any cards yet.", "Marca cartas en algún set y aquí verás los que tienes más cerca de completar.": "Mark cards in a set and you'll see here the ones closest to complete.",
+  "Idioma de los sets": "Set language", "🌐 Todos los idiomas": "🌐 All languages", "🌐 Todos": "🌐 All", "🇬🇧 Inglés": "🇬🇧 English", "🇯🇵 Japonés": "🇯🇵 Japanese", "🇰🇷 Coreano": "🇰🇷 Korean",
+  "Inglés": "English", "Japonés": "Japanese", "Coreano": "Korean", "No hay sets en ese idioma.": "No sets in that language.",
+  // pokédex
+  "Busca por nombre o número (p. ej. 537)…": "Search by name or number (e.g. 537)…", "Buscar Pokémon": "Search Pokémon", "Tipo": "Type", "Todos los tipos": "All types",
+  "Cuadrícula": "Grid", "Columnas de la Pokédex": "Pokédex columns", "Automática": "Automatic", "2 columnas": "2 columns", "3 columnas": "3 columns", "4 columnas": "4 columns",
+  "5 columnas": "5 columns", "6 columnas": "6 columns", "Solo los que tengo": "Only the ones I have", "Cartas": "Cards", "Carta": "Card", "carta": "card", "cartas": "cards",
+  "Todavía no hay cartas de este Pokémon en los sets de la app.": "There are no cards of this Pokémon in the app's sets yet.", "Pokédex nacional": "National Pokédex",
+  "Los 1025 Pokémon y sus formas regionales, megaevoluciones y Gigamax. Toca uno para ver sus evoluciones y tus cartas.": "All 1025 Pokémon with their regional forms, Mega Evolutions and Gigantamax. Tap one to see its evolutions and your cards.",
+  "1 Pokémon": "1 Pokémon", "Ningún Pokémon coincide.": "No Pokémon match.", "En cartas especiales": "On special cards", "Evoluciones": "Evolutions", "Formas": "Forms",
+  "Todas las generaciones": "All generations", "Todos los temas": "All themes", "Tema": "Theme", "Generación o forma": "Generation or form", "Tu lista de Pokémon": "Your Pokémon list",
+  "Iniciales": "Starters", "Legendarios": "Legendaries", "Singulares (míticos)": "Mythicals", "Pseudolegendarios": "Pseudo-legendaries", "Ultraentes": "Ultra Beasts",
+  "Pokémon paradoja": "Paradox Pokémon", "Fósiles": "Fossils", "Bebés": "Babies", "Eevee y sus evoluciones": "Eevee and its evolutions", "Teselia": "Unova",
+  "Megaevoluciones": "Mega Evolutions", "Gigamax": "Gigantamax", "EX (antiguas)": "EX (old)", "ex (nuevas)": "ex (new)", "Mega (cartas)": "Mega (cards)",
+  "Radiantes": "Radiant", "Prisma ◇": "Prism Star ◇", "V-UNIÓN": "V-UNION", "Todos los Pokémon": "All Pokémon",
+  // tipos (Pokédex y cartas)
+  "Normal": "Normal", "Fuego": "Fire", "Agua": "Water", "Planta": "Grass", "Eléctrico": "Electric", "Hielo": "Ice", "Lucha": "Fighting", "Veneno": "Poison", "Tierra": "Ground",
+  "Volador": "Flying", "Psíquico": "Psychic", "Bicho": "Bug", "Roca": "Rock", "Fantasma": "Ghost", "Dragón": "Dragon", "Siniestro": "Dark", "Acero": "Steel", "Hada": "Fairy",
+  "Astral": "Stellar", "Rayo": "Lightning", "Oscuro": "Darkness", "Metálico": "Metal", "Incoloro": "Colorless", "Entrenador / Energía": "Trainer / Energy",
+  // sets
+  "Idioma": "Language", "Año": "Year", "Serie": "Series", "Vista": "View", "▦ Cuadrícula": "▦ Grid", "☰ Tabla": "☰ Table", "Ver ocultos": "Show hidden", "Ordenar": "Sort",
+  "Toca ☆ para fijar un set arriba y ⊘ para ocultarlo.": "Tap ☆ to pin a set to the top and ⊘ to hide it.", "Todos los sets de la app, con filtros y orden.": "All the sets in the app, with filters and sorting.",
+  "Todos": "All", "Todas": "All", "Ningún set con esos filtros.": "No sets match those filters.", "Set": "Set", "Código": "Code", "Fecha": "Date", "Nombre": "Name", "Nº de cartas": "No. of cards",
+  "% completado": "% complete", "Fijar arriba": "Pin to top", "Quitar de arriba": "Unpin", "Ocultar este set": "Hide this set", "Volver a mostrar": "Show again",
+  "Escarlata y Púrpura": "Scarlet & Violet", "Megaevolución": "Mega Evolution", "Espada y Escudo": "Sword & Shield", "Sol y Luna": "Sun & Moon",
+  // ilustradores
+  "Busca un ilustrador (p. ej. Jerky, Shinji Kanda)…": "Search an illustrator (e.g. Jerky, Shinji Kanda)…", "Buscar ilustrador": "Search illustrator", "Más cartas": "Most cards",
+  "Nombre (A-Z)": "Name (A-Z)", "Las que más tengo": "Most owned", "Todas juntas": "All together", "Por set": "By set", "Mostrar": "Show", "Las que tengo": "The ones I have",
+  "Las que me faltan": "The ones I'm missing", "Elige un ilustrador para ver todas sus cartas, set por set.": "Pick an illustrator to see all their cards, set by set.",
+  "Cargando cartas…": "Loading cards…", "Ningún ilustrador con ese nombre.": "No illustrator with that name.", "No hay cartas de este ilustrador en la app.": "There are no cards by this illustrator in the app.",
+  "Ninguna carta con ese filtro.": "No cards match that filter.", "Ilustrador": "Illustrator",
+  // pedir sets
+  "Lista de sets de pokemontcg.io (ediciones en inglés desde 2020). Las versiones japonesas suelen salir unos meses antes con otro nombre.": "Set list from pokemontcg.io (English releases since 2020). Japanese versions usually come out a few months earlier under another name.",
+  "Lista de deseos": "Wishlist", "Marca con ★ los sets que te gustaría tener en la app. Los más pedidos se añaden antes.": "Star ★ the sets you'd like in the app. The most requested ones are added first.",
+  "★ Los míos": "★ Mine", "Lo has pedido tú": "You requested it", "Aún no has marcado ningún set.": "You haven't starred any set yet.", "Quitado de tu lista": "Removed from your list",
+  "★ Añadido a tu lista de deseos": "★ Added to your wishlist",
+  // compartir y ajustes
+  "Ajustes": "Settings", "Compartir mi colección": "Share my collection", "La otra persona entra en esta misma web con su email y verá tus sets y álbumes en \"Compartidos conmigo\".": "The other person signs in to this same site with their email and will see your sets and albums under \"Shared with me\".",
+  "email@ejemplo.com": "email@example.com", "Email con quien compartir": "Email to share with", "Puede marcar cartas": "Can mark cards", "Compartir": "Share",
+  "Con contraseña puedes entrar desde cualquier navegador o desde la app del móvil sin esperar al email.": "With a password you can sign in from any browser or the phone app without waiting for the email.",
+  "Nueva contraseña (mín. 6)": "New password (min. 6)", "Nueva contraseña": "New password", "Guardar contraseña": "Save password", "Mi nombre": "My name",
+  "Cómo te verán los demás": "How others will see you", "Tu nombre": "Your name", "Servidor": "Server",
+  "Sin servidor, todo se guarda en este navegador y nadie más lo ve. Si tienes tu propio Supabase (mira «Móntalo tú» en el README), conéctalo para sincronizar entre dispositivos y compartir con quien tú invites.": "Without a server, everything is saved in this browser and nobody else sees it. If you have your own Supabase (see «Set it up yourself» in the README), connect it to sync across devices and share with whoever you invite.",
+  "URL del proyecto de Supabase": "Supabase project URL", "Clave publicable (sb_publishable_…)": "Publishable key (sb_publishable_…)", "Clave publicable": "Publishable key", "Conectar": "Connect",
+  "Conectado a": "Connected to", ". La conexión se guarda solo en este navegador.": ". The connection is saved only in this browser.", "Copiar enlace para otro dispositivo": "Copy link for another device",
+  "Desconectar (modo local)": "Disconnect (local mode)", "Decide quién puede ver o marcar tu colección.": "Choose who can see or mark your collection.",
+  "Modo local: tus cartas se guardan solo en este navegador.": "Local mode: your cards are saved only in this browser.",
+  "Esa es la clave secreta: no la pongas nunca en la app. Usa la publicable (sb_publishable_…).": "That's the secret key: never put it in the app. Use the publishable one (sb_publishable_…).",
+  "Revisa la URL (https://…supabase.co) y la clave publicable (sb_publishable_…)": "Check the URL (https://…supabase.co) and the publishable key (sb_publishable_…)",
+  "Enlace copiado. Ábrelo en el otro móvil o navegador y entra con tu cuenta.": "Link copied. Open it on the other phone or browser and sign in with your account.",
+  "Contraseña guardada. Ya puedes entrar con ella en cualquier sitio.": "Password saved. You can now sign in with it anywhere.", "Nombre guardado": "Name saved",
+  "Idioma de la app": "App language", "La app se recarga al cambiarlo. Los nombres de las cartas siguen en el idioma de cada set.": "The app reloads when you change it. Card names stay in each set's language.",
+  // vista de set / álbum
+  "Buscar por nombre o número…": "Search by name or number…", "Buscar": "Search", "Filtro": "Filter", "Tengo": "Have", "Me faltan": "Missing",
+  "Cada toque suma una copia": "Each tap adds a copy", "Modo repes": "Duplicates mode", "Carpeta": "Binder", "Tamaño de carpeta": "Binder size", "Sin páginas": "No pages",
+  "2×2 · 4 bolsillos": "2×2 · 4 pockets", "3×3 · 9 bolsillos": "3×3 · 9 pockets", "4×3 · 12 bolsillos": "4×3 · 12 pockets", "4×4 · 16 bolsillos": "4×4 · 16 pockets",
+  "Copiar faltas": "Copy missing", "Rareza": "Rarity", "Orden": "Order", "Número": "Number", "Rareza (comunes primero)": "Rarity (common first)", "Rareza (raras primero)": "Rarity (rare first)",
+  "Descargar las que faltan en una hoja de cálculo": "Download the missing ones as a spreadsheet", "Ver": "Show", "Todo el set": "Whole set", "Qué ver": "What to show",
+  "Toca un hueco vacío para añadir una carta. Toca dos cartas para cambiarlas de sitio.": "Tap an empty pocket to add a card. Tap two cards to swap them.",
+  "+ Añadir cartas": "+ Add cards", "Añadir cartas": "Add cards", "Lista de faltas": "Missing list", "Ninguna carta coincide con este filtro.": "No cards match this filter.",
+  "Lista de faltas copiada": "Missing list copied", "Carta no encontrada": "Card not found", "Quitar del álbum": "Remove from album", "Añadir carta en este hueco": "Add a card in this pocket",
+  "Quitar una": "Remove one", "Consejo: mantén pulsada una carta para verla en grande": "Tip: press and hold a card to see it large", "Nada coincide.": "Nothing matches.",
+  "Pokémon": "Pokémon", "Entrenadores": "Trainers", "Energías": "Energy", "Secretas": "Secret rares", "Set principal": "Main set", "Los 30 Pikachu": "The 30 Pikachu",
+  "Energías básicas": "Basic Energy", "Mew RGB secretos": "Secret RGB Mew", "Secretas AR · SAR · FUR": "Secret AR · SAR · FUR",
+  "Lo que no tenga ilustración se ve con el color de su tipo.": "Cards without artwork are shown in their type colour.",
+  "Ilustraciones de la base de datos oficial japonesa (pokemon-card.com) y de la web oficial del 30 aniversario.": "Artwork from the official Japanese database (pokemon-card.com) and the official 30th anniversary site.",
+  "Datos e ilustraciones de pokemontcg.io.": "Data and artwork from pokemontcg.io.", "Ilustraciones oficiales vía PokeAPI.": "Official artwork via PokeAPI.",
+  "Imágenes de monsterscollectors.com.": "Images from monsterscollectors.com.",
+  // álbumes
+  "Ese álbum no existe o no tienes acceso": "That album doesn't exist or you don't have access", "Mi álbum": "My album",
+  "Este álbum se guarda solo en este dispositivo hasta que se active la tabla de álbumes en Supabase.": "This album is saved only on this device until the albums table is enabled in Supabase.",
+  "Ajustes del álbum": "Album settings", "Un álbum vacío": "An empty album", "Todas las cartas que tengo": "All the cards I have", "Borrar álbum": "Delete album",
+  "Mis favoritas, Pikachus, Para cambiar…": "My favourites, Pikachus, For trade…", "Tamaño de la carpeta": "Binder size", "4 por hoja": "4 per page", "9 por hoja": "9 per page",
+  "12 por hoja": "12 per page", "16 por hoja": "16 per page", "Empezar con": "Start with", "Buscar carta…": "Search card…", "Buscar carta": "Search card",
+  "Solo las que tengo": "Only the ones I have", "Toca las cartas para añadirlas al final del álbum.": "Tap cards to add them to the end of the album.",
+  "Toca más cartas para añadirlas al final del álbum.": "Tap more cards to add them to the end of the album.",
+  // visor
+  "Carta en grande": "Large card", "Carta anterior": "Previous card", "Añadir repetida": "Add duplicate", "Carta siguiente": "Next card", "Ver en la web oficial": "View on the official site",
+  "Buscar en Cardmarket": "Search on Cardmarket", "Copiar nombre": "Copy name", "Ver ficha": "View details", "Sin ilustración todavía": "No artwork yet", "✓ La tengo": "✓ I have it", "¡La tengo!": "I have it!",
+  // ficha de un Pokémon
+  "Generación": "Generation", "Legendario": "Legendary", "Singular": "Mythical",
+  // colecciones especiales (notas)
+  "Las 9 Amazing Rare de Espada y Escudo, con su fondo de arcoíris que se sale del marco.": "The 9 Amazing Rares from Sword & Shield, with their rainbow background bursting out of the frame.",
+  "Todas las cartas TAG TEAM de Sol y Luna, con sus versiones full art, alternativas y arcoíris.": "All the TAG TEAM cards from Sun & Moon, with their full art, alternate and rainbow versions.",
+  "Las cartas arcoíris (Rainbow Rare) de Sol y Luna y Espada y Escudo.": "The Rainbow Rare cards from Sun & Moon and Sword & Shield.",
+  "Las cartas Prisma Estrella de Sol y Luna.": "The Prism Star cards from Sun & Moon.", "Las V-UNIÓN: cuatro cartas que juntas forman un Pokémon.": "V-UNION: four cards that together form one Pokémon.",
+  "Las cartas V de Espada y Escudo.": "The V cards from Sword & Shield.", "Las VMAX de Espada y Escudo, incluidas las Gigamax.": "The VMAX cards from Sword & Shield, including Gigantamax.",
+  "Las VSTAR de Espada y Escudo.": "The VSTAR cards from Sword & Shield.", "Las cartas GX de Sol y Luna.": "The GX cards from Sun & Moon.",
+  "Las EX de Rubí y Zafiro, Blanco y Negro y XY.": "The EX cards from Ruby & Sapphire, Black & White and XY.", "Las ex de Escarlata y Púrpura y Megaevolución.": "The ex cards from Scarlet & Violet and Mega Evolution.",
+  "Las LV.X de Diamante y Perla y Platino.": "The LV.X cards from Diamond & Pearl and Platinum.", "Las cartas de Megaevolución, de XY y de Megaevolución.": "Mega Evolution cards, from XY and Mega Evolution.",
+  "Happy Meal de 2026: 15 cartas, 8 de ellas con holo confeti.": "2026 Happy Meal: 15 cards, 8 of them with confetti holo.", "Las holo confeti son 002–006, 008 y 012.": "The confetti holos are 002–006, 008 and 012.",
+  "Una energía holo por sobre.": "One holo Energy per pack.", "Reportadas, fuera de la numeración oficial.": "Reported, outside the official numbering.",
+  "Copia este enlace:": "Copy this link:", "Copia el nombre:": "Copy the name:", "Ya está": "Already in", "Energía": "Energy", "Formas de Alola": "Alolan forms",
+  "Formas de Galar": "Galarian forms", "Formas de Hisui": "Hisuian forms", "Formas de Paldea": "Paldean forms",
+  "001–103 (sin los Pikachu). Las ex son RR.": "001–103 (without the Pikachu). The ex are RR.",
+  "017–046: uno en cada sobre, cada uno de un ilustrador distinto. El 01/30 es de Ken Sugimori.": "017–046: one per pack, each by a different illustrator. 01/30 is by Ken Sugimori.",
+  "104–123 AR, 124–133 SAR y las dos Futuristic Rare de YOSHIROTTEN.": "104–123 AR, 124–133 SAR and the two Futuristic Rares by YOSHIROTTEN.",
+  "30 reimpresiones de 30 años de historia del TCG (136–165).": "30 reprints from 30 years of TCG history (136–165).",
+  "Quitar de la lista de deseos": "Remove from wishlist", "Generación o forma": "Generation or form",
+  "Por ilustración": "By artwork", "Misma ilustración": "Same artwork",
+};
+// frases con números o nombres
+const RULES = [
+  [/^Actualizar a la versión (.+)$/, "Update to version $1"], [/^Versión (.+)$/, "Version $1"],
+  [/^(\d+) de (\d+) cartas$/, "$1 of $2 cards"], [/^(\d+) (sets?) · (\d+) cartas(.*)$/, (m, a, b, c, d) => `${a} ${b} · ${c} cards${tr(d)}`],
+  [/^ · (\d+) ocultos?$/, " · $1 hidden"], [/^(.+) fijado arriba$/, "$1 pinned to top"], [/^(.+) ya no está fijado$/, "$1 unpinned"],
+  [/^(.+) oculto\. Márcalo en «Ver ocultos» para recuperarlo$/, "$1 hidden. Tick «Show hidden» to get it back"], [/^(.+) vuelve a verse$/, "$1 is visible again"],
+  [/^(\d+) ilustraci(ón|ones) · (.+)$/, (m, n, x, r) => `${n} artwork${n === "1" ? "" : "s"} · ${tr(r)}`],
+  [/^(\d+) ilustrador(es)?$/, (m, n, p) => `${n} illustrator${p ? "s" : ""}`], [/^(\d+) cartas? · tienes (\d+)$/, (m, n, h) => `${n} card${n === "1" ? "" : "s"} · you have ${h}`],
+  [/^(\d+) cartas? en (\d+) sets? · tienes (\d+)$/, (m, n, s, h) => `${n} card${n === "1" ? "" : "s"} in ${s} set${s === "1" ? "" : "s"} · you have ${h}`],
+  [/^Carpeta (\d+)×(\d+) · (\d+) cartas · (\d+) tengo$/, "Binder $1×$2 · $3 cards · $4 owned"], [/^Carpeta (\d+)×(\d+) · (\d+) cartas$/, "Binder $1×$2 · $3 cards"],
+  [/^Carpeta (\d+)×(\d+)$/, "Binder $1×$2"], [/^La colección de (.+)$/, "$1's collection"], [/^Set · de (.+)$/, "Set · $1's"], [/^Álbum de (.+)$/, "$1's album"],
+  [/^Faltan (\d+)$/, "$1 missing"], [/^(\d+) \/ (\d+)$/, "$1 / $2"], [/^Hoja (\d+)$/, "Page $1"], [/^(.+) → hoja (\d+)$/, "$1 → page $2"],
+  [/^Compartido con (.+)$/, "Shared with $1"], [/^Solo puedes ver la colección de (.+)$/, "You can only view $1's collection"],
+  [/^¡(.+) al álbum!$/, "$1 added!"], [/^(.+) repetida \(×(\d+)\)$/, "$1 duplicate (×$2)"], [/^(.+) quitada$/, "$1 removed"], [/^(.+): quedan (\d+)$/, "$1: $2 left"],
+  [/^Me faltan \((\d+)\)/, "Missing ($1)"], [/^Nombre copiado: (.+)$/, "Name copied: $1"], [/^Cartas · tienes (\d+) de (\d+)$/, "Cards · you have $1 of $2"],
+  [/^(\d+) repes$/, "$1 duplicates"], [/^· (\d+) repes$/, "· $1 duplicates"], [/^(\d+) Pokémon$/, "$1 Pokémon"], [/^Ver más \((\d+)\)$/, "Show more ($1)"],
+  [/^Ver ficha de (.+) ›$/, "View $1 ›"], [/^Ver colección (.+) ›$/, "View $1 collection ›"], [/^Todas las de (.+)$/, "All of $1"], [/^Tú y (\d+) más$/, "You and $1 more"],
+  [/^Ver (.+) en grande$/, "View $1 large"], [/^Gen (\d+) · Teselia$/, "Gen $1 · Unova"],
+  [/^Set (inglés|japonés|coreano)( [^·]+)? · (\d+) cartas numeradas(.*)$/, (m, l, c, n, rest) => `${{ inglés: "English", japonés: "Japanese", coreano: "Korean" }[l]} set${c || ""} · ${n} numbered cards${rest.replace(/ \+ (\d+) secretas/, " + $1 secret").replace(/ \+ (\d+) energías/, " + $1 Energy")}`],
+  [/^Por encima del (\d+): ilustraciones especiales(, doradas|, shiny)? y demás\.$/, (m, n, x) => `Above ${n}: special illustrations${x ? (x.includes("shiny") ? ", shinies" : ", golds") : ""} and more.`],
+  [/^Cartas (de|del) (.+)$/, (m, d, x) => `Cards from ${x}`], [/^(.+) · Generación (\d+)(.*)$/, (m, a, g, r) => `${a} · Generation ${g}${r.replace("Legendario", "Legendary").replace("Singular", "Mythical")}`],
+  [/^Este álbum está vacío\.(.*)$/, (m, r) => "This album is empty." + (r ? " Tap «Arrange» to add cards." : "")],
+  [/^¿Borrar el álbum «(.+)»\? Las cartas marcadas siguen en tu colección\.$/, "Delete the album «$1»? Marked cards stay in your collection."],
+  [/^Se pondrá en el hueco (\d+) de la hoja (\d+)\.$/, "It will go in pocket $1 of page $2."],
+  [/^(\d+) cartas?( · .+)?$/, (m, n, r) => `${n} card${n === "1" ? "" : "s"}${r || ""}`],
+  [/^(Quitar de|Añadir a) la lista de deseos: (.+)$/, (m, a, n) => `${a === "Quitar de" ? "Remove from" : "Add to"} wishlist: ${n}`],
+  [/^(Fecha|Nombre|Código|Serie|Nº de cartas|% completado) ([↑↓]) (.+)$/, (m, a, d, b) => `${EN[a]} ${d} ${{ "antiguos primero": "oldest first", "nuevos primero": "newest first", "menos primero": "fewest first", "más primero": "most first" }[b] || b}`],
+  [/^(.+) \((\d+)\)$/, (m, a, n) => { const t = tr(a); return t === a ? m : `${t} (${n})` }],
+];
+// trozos que se cambian dentro de cualquier frase (después de lo anterior)
+const ADJ = { Alola: "Alolan", Galar: "Galarian", Hisui: "Hisuian", Paldea: "Paldean" };
+const ENERGY = { Planta: "Grass", Fuego: "Fire", Agua: "Water", Rayo: "Lightning", Psíquica: "Psychic", Lucha: "Fighting", Oscura: "Darkness", Metálica: "Metal" };
+const MON = { "Código Cero": "Type: Null", "Colmilargo": "Great Tusk", "Colagrito": "Scream Tail", "Furioseta": "Brute Bonnet", "Melenaleteo": "Flutter Mane", "Reptalada": "Slither Wing", "Pelarena": "Sandy Shocks", "Ferrodada": "Iron Treads", "Ferrosaco": "Iron Bundle", "Ferropalmas": "Iron Hands", "Ferrocuello": "Iron Jugulis", "Ferropolilla": "Iron Moth", "Ferropúas": "Iron Thorns", "Bramaluna": "Roaring Moon", "Ferropaladín": "Iron Valiant", "Ondulagua": "Walking Wake", "Ferroverdor": "Iron Leaves", "Flamariete": "Gouging Fire", "Electrofuria": "Raging Bolt", "Ferromole": "Iron Boulder", "Ferrotesta": "Iron Crown" };
+const SUBS = [
+  [/((?:Mr\. )?[A-ZÀ-Ý][\w’'.é-]*) de (Alola|Galar|Hisui|Paldea)\b/g, (m, n, r) => `${ADJ[r]} ${n}`],
+  [/(Kyogre|Groudon) Primigenio/g, "Primal $1"], [/\(Modo Daruma\)/g, "(Zen Mode)"], [/\(Combatiente\)/g, "(Combat Breed)"], [/\(Ardiente\)/g, "(Blaze Breed)"],
+  [/\(Acuático\)/g, "(Aqua Breed)"], [/\(Lánguida\)/g, "(Droopy)"], [/Energía (Planta|Fuego|Agua|Rayo|Psíquica|Lucha|Oscura|Metálica)/g, (m, t) => `${ENERGY[t]} Energy`],
+  [new RegExp(Object.keys(MON).join("|"), "g"), m => MON[m]], [/Escarlata y Púrpura/g, "Scarlet & Violet"], [/Megaevolución/g, "Mega Evolution"],
+  [/(\S+) de (Erika|Misty|Brock|Sabrina|Blaine|Koga|Giovanni|Iono|Ethan|Cynthia|Arven|Steven|Marnie|Hop|Lillie)\b/g, "$2's $1"],
+  [/\bFormas (\d+)\/(\d+)/g, "Forms $1/$2"], [/ cartas\b/g, " cards"], [/\b(\d+) repes\b/g, "$1 duplicates"], [/\bEnergía\b$/g, "Energy"],
+];
+export function tr(s) {
+  if (UI === "es" || !s) return s;
+  const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s), core = m[2];
+  if (!core || !/[A-Za-zÁÉÍÓÚáéíóúñ¿¡]/.test(core)) return s;
+  let out = EN[core];
+  if (out === undefined) for (const [re, to] of RULES) if (re.test(core)) { out = core.replace(re, to); break }
+  if (out === undefined && /[.!?] /.test(core)) { // varias frases: se traducen una a una
+    const parts = core.split(/(?<=[.!?]) /), t = parts.map(p => EN[p] ?? p);
+    if (t.some((x, i) => x !== parts[i])) out = t.join(" ");
+  }
+  if (out === undefined) { let x = core; for (const [re, to] of SUBS) x = x.replace(re, to); if (x !== core) out = x }
+  return out === undefined ? s : m[1] + out + m[3];
+}
+const ATTRS = ["placeholder", "aria-label", "title"];
+function walk(root) {
+  if (root.nodeType === 3) { const t = tr(root.nodeValue); if (t !== root.nodeValue) root.nodeValue = t; return }
+  if (root.nodeType !== 1 && root.nodeType !== 9 && root.nodeType !== 11) return;
+  if (root.nodeType === 1) {
+    if (root.tagName === "SCRIPT" || root.tagName === "STYLE" || root.tagName === "TEXTAREA") return;
+    for (const a of ATTRS) if (root.hasAttribute(a)) { const v = root.getAttribute(a), t = tr(v); if (t !== v) root.setAttribute(a, t) }
+    if (root.tagName === "OPTGROUP" && root.label) root.label = tr(root.label);
+  }
+  const it = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+  for (let n = it.nextNode(); n; n = it.nextNode()) {
+    if (n.nodeType === 3) { if (n.parentNode?.tagName === "TEXTAREA") continue; const t = tr(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t }
+    else { for (const a of ATTRS) if (n.hasAttribute(a)) { const v = n.getAttribute(a), t = tr(v); if (t !== v) n.setAttribute(a, t) } if (n.tagName === "OPTGROUP" && n.label) n.label = tr(n.label) }
+  }
+}
+export function startI18n() {
+  document.documentElement.lang = UI;
+  if (UI === "es") return;
+  walk(document.body); document.title = tr(document.title);
+  new MutationObserver(ms => {
+    for (const m of ms) {
+      if (m.type === "characterData") walk(m.target);
+      else if (m.type === "attributes") walk(m.target);
+      else for (const n of m.addedNodes) walk(n);
+    }
+  }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+}
