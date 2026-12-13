@@ -352,7 +352,7 @@ function albumTile(a, href) {
   const prev = Array.from({ length: per }, (_, i) => { const r = a.slots[i], c = r && cardOf(r), u = c ? imgUrl(r.split(":")[0], c) : ""; return `<i${r && countOf(r) ? ' class="on"' : ""}>${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : ""}</i>` }).join("");
   return `<a class="tile album" href="${href}"><div class="minisheet" style="--c:${a.cols}">${prev}</div><div class="tinfo"><b>${esc(a.name)}</b><small>Carpeta ${a.cols}×${a.rows} · ${refs.length} cartas · ${have} tengo</small>${meter(have, refs.length)}</div></a>`;
 }
-const LANGS = { EN: ["🇬🇧", "Inglés"], JP: ["🇯🇵", "Japonés"] };
+const LANGS = { EN: ["🇬🇧", "Inglés"], JP: ["🇯🇵", "Japonés"], KR: ["🇰🇷", "Coreano"] };
 const flag = l => LANGS[l]?.[0] || "";
 function setTile(s, href) {
   const h = Object.keys(setCounts(s.code)).length;
