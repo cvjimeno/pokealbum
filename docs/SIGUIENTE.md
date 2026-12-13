@@ -9,6 +9,9 @@ Cada set lleva `lang` ("EN"/"JP") en `sets/index.json`; la web muestra la bander
 ## Página de Sets (1.9.0)
 La barra lateral ya no lista los sets: un enlace «Sets» (#/sets) abre una página con filtros en desplegables (idioma, año, serie) y orden (fecha, nombre, código, % completado, nº de cartas); el filtro se guarda en `pa-setsview`. `sets/index.json` lleva ahora `released` y `series` en cada set normal.
 
+## Regla: textos en inglés (1.13.0)
+La app se escribe en español; `i18n.js` traduce al inglés lo que se pinta (texto, placeholder, aria-label, title) con un diccionario `EN` de frases exactas, `RULES` para frases con números y `SUBS` para trozos. Al añadir un texto nuevo en la interfaz, añade su traducción a `EN` (o una regla). Idioma en `pa-ui` ("es"/"en"); `prompt`/`confirm` pasan por `tr()`.
+
 ## Regla: CHANGELOG
 Cada publicación añade su entrada arriba en `CHANGELOG.md` (versión · fecha y lista de cambios en lenguaje de usuario), en el mismo PR que sube la versión.
 
