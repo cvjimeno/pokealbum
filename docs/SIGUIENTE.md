@@ -6,6 +6,9 @@ La web pública (GitHub Pages, publicada con `.github/workflows/pages.yml`) va *
 ## Idiomas (1.8.0)
 Cada set lleva `lang` ("EN"/"JP") en `sets/index.json`; la web muestra la bandera (🇬🇧/🇯🇵) y hay un desplegable «Idioma» en Inicio (guardado en `pa-lang`) que filtra también el menú lateral. Sets EN de dic 2024 a nov 2026 desde pokemon-tcg-data (`mkseten.py`) y JP desde tcgdex/cards-database (`mkjp.py`, sin imágenes: la ruta assets.tcgdex.net/ja/... no funcionó). Los scripts están en la carpeta de scripts del proyecto, no en el repo.
 
+## Página de Sets (1.9.0)
+La barra lateral ya no lista los sets: un enlace «Sets» (#/sets) abre una página con filtros en desplegables (idioma, año, serie) y orden (fecha, nombre, código, % completado, nº de cartas); el filtro se guarda en `pa-setsview`. `sets/index.json` lleva ahora `released` y `series` en cada set normal.
+
 ## Histórico: conectar Supabase
 
 Estado (8 dic 2026): app publicada en https://cvjimeno.github.io/pokealbum/ y conectada al proyecto de Supabase `pokealbum` (ref muozomurzaoyfwrqklfu, eu-west-1). Pasos 1-4 hechos.

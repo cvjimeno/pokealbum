@@ -76,7 +76,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.8.1", APP_BUILD = 28;
+const APP_VERSION = "1.9.0", APP_BUILD = 29;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -117,7 +117,7 @@ async function start() {
 }
 
 function show(id) {
-  for (const s of ["login", "home", "share", "album", "wish", "dex", "mon"]) $("#" + s).hidden = s !== id;
+  for (const s of ["login", "home", "sets", "share", "album", "wish", "dex", "mon"]) $("#" + s).hidden = s !== id;
   $("#ring").hidden = id !== "album"; $("#headact").innerHTML = "";
   document.body.classList.remove("open"); $("#menu").setAttribute("aria-expanded", "false");
   renderNav();
@@ -139,12 +139,13 @@ async function route() {
   $("#back").hidden = !/^#\/(dex\/|s\/|a\/|u\/)/.test(location.hash);
   if (sb && !user) return showLogin();
   let h = location.hash.replace(/^#\/?/, "");
-  if (h && !/^(s|a|u|compartir|pedir|dex)(\/|$)/.test(h)) { const [code, who] = h.split("@"); if (sets.some(s => s.code === code)) { location.replace(`#/s/${code}${who ? "@" + who : ""}`); return } h = "" }
+  if (h && !/^(s|a|u|sets|compartir|pedir|dex)(\/|$)/.test(h)) { const [code, who] = h.split("@"); if (sets.some(s => s.code === code)) { location.replace(`#/s/${code}${who ? "@" + who : ""}`); return } h = "" }
   const [kind, arg = ""] = h.split("/");
   editing = false; selSlot = null;
   if (kind === "s") { const [code, who] = arg.split("@"); if (sets.some(s => s.code === code)) return openSet(code, who) }
   if (kind === "a" && arg) return openAlbum(arg);
   if (kind === "u" && arg) return showHome(arg);
+  if (kind === "sets") return showSets();
   if (kind === "compartir") return showShare();
   if (kind === "pedir") return showWish();
   if (kind === "dex") return arg ? showMon(+arg) : showDex();
@@ -154,7 +155,7 @@ async function route() {
 /* ---------- login ---------- */
 function showLogin() {
   show("login"); if (!$("#email").value) $("#email").value = LS.get("pa-email", ""); if (!$("#email").value) $("#email").value = LS.get("pa-email", ""); setHead("", "PokeAlbum", "Tus colecciones Pokémon, carta a carta."); setSync("Sin sesión");
-  $("#navAlbums").innerHTML = $("#navSets").innerHTML = $("#navSpecial").innerHTML = "";
+  $("#navAlbums").innerHTML = $("#navSpecial").innerHTML = "";
 }
 $("#loginForm").addEventListener("submit", async e => {
   e.preventDefault();
@@ -188,13 +189,11 @@ function renderNav() {
   $("#navAlbums").innerHTML = myAlbums.map(a => link(`#/a/${a.id}`, a.name, `<small>${a.slots.filter(Boolean).length}</small>`, `<i class="dot alb"></i>`)).join("") || `<p class="navempty">Aún no tienes álbumes</p>`;
   const navSet = s => { const h2 = Object.keys((counts[me] || {})[s.code] || {}).length; return link(`#/s/${s.code}`, s.name, `<small>${Math.round(h2 / s.count * 100)}%</small>`, `<img src="${esc(s.cover)}" alt="" loading="lazy">`) };
   $("#navSpecial").innerHTML = sets.filter(s => s.kind === "special").map(navSet).join("");
-  const lg = LS.get("pa-lang", "");
-  $("#navSets").innerHTML = sets.filter(s => !s.kind && (!lg || s.lang === lg)).map(s => { const h2 = Object.keys((counts[me] || {})[s.code] || {}).length; return link(`#/s/${s.code}`, flag(s.lang) + " " + s.name, `<small>${Math.round(h2 / s.count * 100)}%</small>`, `<img src="${esc(s.cover)}" alt="" loading="lazy">`) }).join("");
   $("#navShared").innerHTML = sharedOwners.map(o => link(`#/u/${o.id}`, o.name, o.canEdit ? "" : `<small>ver</small>`, `<i class="dot ava">${esc(o.name[0]?.toUpperCase() || "?")}</i>`)).join("");
   $("#navSharedBox").hidden = !sharedOwners.length;
   $("#viewingBox").hidden = !sharedOwners.length;
   const v = defOwner(); $("#viewing").innerHTML = `<option value="${esc(myId())}">Mía</option>` + sharedOwners.map(o => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join(""); $("#viewing").value = v;
-  $$("[data-nav]").forEach(a => a.toggleAttribute("aria-current", (a.dataset.nav === "home" && (h === "#/" || h === "#" || h === "")) || (a.dataset.nav === "share" && h === "#/compartir") || (a.dataset.nav === "wish" && h === "#/pedir") || (a.dataset.nav === "dex" && h.startsWith("#/dex")) || (a.dataset.nav === "dexalbum" && h.startsWith("#/s/dexalbum"))));
+  $$("[data-nav]").forEach(a => a.toggleAttribute("aria-current", (a.dataset.nav === "home" && (h === "#/" || h === "#" || h === "")) || (a.dataset.nav === "sets" && h === "#/sets") || (a.dataset.nav === "share" && h === "#/compartir") || (a.dataset.nav === "wish" && h === "#/pedir") || (a.dataset.nav === "dex" && h.startsWith("#/dex")) || (a.dataset.nav === "dexalbum" && h.startsWith("#/s/dexalbum"))));
 }
 
 /* ---------- datos remotos: colección ---------- */
@@ -311,6 +310,32 @@ async function useOwner(o) {
     canEdit = !!so?.canEdit; ownerName = so?.name || "otra persona";
   }
 }
+
+/* ---------- página de sets ---------- */
+async function showSets() {
+  await useOwner(myId()); cur = null; show("sets");
+  setHead("Colección", "Sets", "Todos los sets de la app, con filtros y orden.");
+  await Promise.all(sets.filter(s => !s.kind).map(s => loadSet(s.code)));
+  const base = sets.filter(s => !s.kind), v = LS.get("pa-setsview", {});
+  const opts = (id, first, vals) => { const el = $(id); el.innerHTML = `<option value="">${first}</option>` + vals.map(x => `<option>${esc(x)}</option>`).join("") };
+  opts("#fYear", "Todos", [...new Set(base.map(s => s.year))].sort((x, y) => y - x));
+  opts("#fSerie", "Todas", [...new Set(base.map(s => s.series).filter(Boolean))]);
+  $("#fLang").value = v.lang || ""; $("#fYear").value = v.year || ""; $("#fSerie").value = v.serie || ""; $("#fSort").value = v.sort || "date";
+  renderSets();
+}
+function renderSets() {
+  const v = { lang: $("#fLang").value, year: $("#fYear").value, serie: $("#fSerie").value, sort: $("#fSort").value };
+  LS.set("pa-setsview", v);
+  const prog = s => Object.keys(setCounts(s.code)).length / s.count, r = s => s.released || "";
+  const cmp = { date: (a, b) => r(b).localeCompare(r(a)), dateasc: (a, b) => r(a).localeCompare(r(b)), name: (a, b) => a.name.localeCompare(b.name), code: (a, b) => a.code.localeCompare(b.code), prog: (a, b) => prog(b) - prog(a), count: (a, b) => b.count - a.count }[v.sort];
+  const list = sets.filter(s => !s.kind && (!v.lang || s.lang === v.lang) && (!v.year || String(s.year) === v.year) && (!v.serie || s.series === v.serie)).sort(cmp);
+  $("#setsInfo").textContent = `${list.length} ${list.length === 1 ? "set" : "sets"} · ${list.reduce((n, s) => n + s.count, 0)} cartas`;
+  $("#setsGrid").innerHTML = list.map(s => {
+    const h = Object.keys(setCounts(s.code)).length;
+    return `<a class="tile set" href="#/s/${s.code}"><img class="cover" src="${esc(s.cover)}" alt="" loading="lazy"><div class="tinfo"><span class="tag">${flag(s.lang)} ${esc(s.lang)} · ${esc(s.code.toUpperCase())}</span><b>${esc(s.name)}</b><small>${esc(s.series || "")} · ${esc(s.released || s.year)}</small><small>${h} de ${s.count} cartas</small>${meter(h, s.count)}</div></a>`;
+  }).join("") || `<p class="muted">Ningún set con esos filtros.</p>`;
+}
+$("#sets").addEventListener("change", renderSets);
 
 /* ---------- inicio ---------- */
 const meter = (h, t) => `<div class="meter"><i style="width:${t ? h / t * 100 : 0}%"></i></div>`;
