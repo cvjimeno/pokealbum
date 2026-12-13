@@ -2,6 +2,11 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.11.1 · 13 dic 2026
+- Ilustradores: cada nombre sale una sola vez (se juntan variantes como «aky CG Works» y «akyCG Works») y las cartas a cuatro manos («Shinji Higuchi + Noriko Takaya») cuentan para los dos.
+- La sección Ilustradores cubre de momento solo sets en inglés y japonés.
+- Ilustrador de las energías del 30th Celebration japonés y menos erratas en los nombres de los sets en inglés (se toman de TCGdex, como los japoneses).
+
 ## 1.11.0 · 13 dic 2026
 - **Ilustradores**: nueva sección en el menú. Busca un ilustrador (Jerky, Shinji Kanda…), ordénalos por nº de cartas, nombre o las que más tienes, y abre su ficha con todas sus cartas de todos los sets, juntas o agrupadas por set, filtrando por idioma y por las que tienes o te faltan.
 - Cada carta lleva su ilustrador: sale en el visor (con enlace a su ficha), se puede buscar por él y hay un desplegable «Ilustrador» dentro de cada set. El CSV de faltas incluye la columna.

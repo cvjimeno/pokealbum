@@ -23,8 +23,12 @@ let view = LS.get("pa-view", { sec: "all", f: "all", q: "", rep: false });
 let binders = LS.get("pa-binder", {});
 let cf = { rar: "", t: "", il: "", o: LS.get("pa-cardord", "no") }; // filtros dentro de un set: rareza, tipo y orden
 const TYPES = { G: "Planta", R: "Fuego", W: "Agua", L: "Rayo", P: "Psíquico", F: "Lucha", D: "Oscuro", M: "Metálico", N: "Dragón", C: "Incoloro", T: "Entrenador / Energía" };
-const cfOk = c => (!cf.rar || c.rar === cf.rar) && (!cf.t || c.t === cf.t) && (!cf.il || ilKey(c.il) === cf.il);
-const ilKey = a => (a || "").toLowerCase().replace(/\s+/g, " ").trim();
+const cfOk = c => (!cf.rar || c.rar === cf.rar) && (!cf.t || c.t === cf.t) && (!cf.il || ilsOf(c).some(a => ilKey(a) === cf.il));
+// clave de un ilustrador: sin mayúsculas, acentos, espacios ni puntuación («aky CG Works» = «akyCG Works»)
+const ilKey = a => (a || "").toLowerCase().normalize("NFKD").replace(/[^\p{L}\p{N}]/gu, "");
+// una carta puede ser de varios: «Shinji Higuchi + Noriko Takaya» cuenta para los dos
+const ilsOf = c => c.il ? c.il.split(/\s*(?:\+|&|、|\/)\s*/).map(x => x.trim()).filter(Boolean) : [];
+const IL_LANGS = ["EN", "JP"]; // la sección Ilustradores cubre de momento los sets en inglés y japonés
 const busy = {}, pend = {};
 let last = null, tt, lbRef = null, lbList = [];
 
@@ -80,7 +84,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.11.0", APP_BUILD = 33;
+const APP_VERSION = "1.11.1", APP_BUILD = 34;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -381,11 +385,13 @@ async function loadArtists() {
   // las colecciones especiales repiten cartas de sets que ya están en la app: no se cuentan dos veces
   const regular = new Set(sets.filter(s => !s.kind).map(s => s.code)), A = {}, spell = {};
   for (const st of sets) {
-    if (st.kind === "dex") continue;
+    if (st.kind === "dex" || !IL_LANGS.includes(st.lang || "EN")) continue;
     for (const c of setData[st.code].cards) {
       if (!c.il || (st.kind === "special" && regular.has(c.id.split("-")[0]))) continue;
-      const k = ilKey(c.il); (A[k] ??= { n: c.il, refs: [] }).refs.push(st.code + ":" + c.id);
-      const sp = (spell[k] ??= {}); sp[c.il] = (sp[c.il] || 0) + 1;
+      for (const a of ilsOf(c)) {
+        const k = ilKey(a); if (!k) continue; (A[k] ??= { n: a, refs: [] }).refs.push(st.code + ":" + c.id);
+        const sp = (spell[k] ??= {}); sp[a] = (sp[a] || 0) + 1;
+      }
     }
   }
   for (const k in A) A[k].n = Object.entries(spell[k]).sort((a, b) => b[1] - a[1])[0][0];
@@ -651,7 +657,7 @@ function renderAlbum() {
     $("#fRar").innerHTML = `<option value="">Todas</option>` + rars.map(r => `<option value="${esc(r)}">${esc(r)} (${freq[r]})</option>`).join(""); $("#fRar").value = cf.rar; $("#fRar").parentElement.hidden = rars.length < 2;
     $("#fT").innerHTML = `<option value="">Todos</option>` + ts.map(t => `<option value="${t}">${TYPES[t]}</option>`).join(""); $("#fT").value = cf.t; $("#fT").parentElement.hidden = ts.length < 2;
     $("#fOrd").value = cf.o;
-    const ils = {}; for (const c of s.cards) if (c.il) { const k = ilKey(c.il); (ils[k] ??= { n: c.il, c: 0 }).c++ }
+    const ils = {}; for (const c of s.cards) for (const a of ilsOf(c)) { const k = ilKey(a); (ils[k] ??= { n: a, c: 0 }).c++ }
     const ilk = Object.keys(ils).sort((a, b) => ils[b].c - ils[a].c || a.localeCompare(b)); if (!ils[cf.il]) cf.il = "";
     $("#fIl").innerHTML = `<option value="">Todos</option>` + ilk.map(k => `<option value="${esc(k)}">${esc(ils[k].n)} (${ils[k].c})</option>`).join(""); $("#fIl").value = cf.il; $("#fIl").parentElement.hidden = ilk.length < 2;
     const ordFn = { nm: (a, b) => a.nm.localeCompare(b.nm, "es"), rar: (a, b) => freq[b.rar] - freq[a.rar], rard: (a, b) => freq[a.rar] - freq[b.rar] }[cf.o];
@@ -1054,7 +1060,7 @@ function lbRender() {
   const src = imgUrl(code, c, true);
   if (src) { if (box.dataset.src !== src) { const th = imgUrl(code, c); box.innerHTML = `<img src="${esc(src)}" alt=""${th && th !== src ? ` style="background-image:url('${esc(th)}')"` : ""}><i class="shine"></i><i class="glare"></i>`; box.dataset.src = src } }
   else { box.dataset.src = ""; box.innerHTML = `<div class="txt">${esc(c.nm)}<small>${esc(c.no + (c.sub ? " · " + c.sub : "") + " · " + c.rar)}</small><small>Sin ilustración todavía</small></div>` }
-  $("#lbcap").innerHTML = `${esc(c.nm)}<span>${esc((setData[code]?.name || "") + " · " + c.no + (c.sub ? " · " + c.sub : "") + (c.art ? "" : " · " + c.rar))}${n > 1 ? " · ×" + n : ""}</span>${c.il ? `<a class="lbil" href="#/il/${encodeURIComponent(ilKey(c.il))}">🖌 ${esc(c.il)}</a>` : ""}`;
+  $("#lbcap").innerHTML = `${esc(c.nm)}<span>${esc((setData[code]?.name || "") + " · " + c.no + (c.sub ? " · " + c.sub : "") + (c.art ? "" : " · " + c.rar))}${n > 1 ? " · ×" + n : ""}</span>${c.il ? `<span class="lbil">🖌 ${ilsOf(c).map(a => `<a href="#/il/${encodeURIComponent(ilKey(a))}">${esc(a)}</a>`).join(" + ")}</span>` : ""}`;
   const t = $("#lbtog"); t.textContent = n ? "✓ La tengo" : "¡La tengo!"; t.classList.toggle("on", n > 0);
   $("#lbminus").disabled = !n || !canEdit; $("#lbplus").disabled = $("#lbtog").disabled = !canEdit;
   const st = setData[code], en = st?.lang === "EN";
