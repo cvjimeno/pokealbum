@@ -9,6 +9,13 @@ Cada set lleva `lang` ("EN"/"JP") en `sets/index.json`; la web muestra la bander
 ## Página de Sets (1.9.0)
 La barra lateral ya no lista los sets: un enlace «Sets» (#/sets) abre una página con filtros en desplegables (idioma, año, serie) y orden (fecha, nombre, código, % completado, nº de cartas); el filtro se guarda en `pa-setsview`. `sets/index.json` lleva ahora `released` y `series` en cada set normal.
 
+## Mejoras inspiradas en TCG Collector (1.10.0)
+- **Inicio** tiene un panel: progreso por idioma, los 3 sets más cerca de completarse y las últimas 12 cartas marcadas (del servidor por `updated_at` si hay cuenta; en modo local, de `pa-recent`).
+- **Dentro de un set**: desplegables Rareza, Tipo y Orden (número, nombre, rareza por frecuencia en el set). Rareza y tipo se reinician al cambiar de set; el orden se guarda en `pa-cardord`. «Copiar faltas» y «⬇ CSV» respetan esos filtros.
+- **Visor**: «Buscar en Cardmarket» (solo sets EN) y «Copiar nombre».
+- **Sets**: ☆ fija un set arriba (`pa-setfav`) y ⊘ lo oculta (`pa-sethide`), también en Inicio; «Ver ocultos» los enseña atenuados. Se guarda en el navegador, no en Supabase.
+- Siguientes ideas pendientes: variantes (normal/reverse/holo, cambia la tabla `collection`) y precios para sets EN (pokemontcg.io trae Cardmarket).
+
 ## Histórico: conectar Supabase
 
 Estado (8 dic 2026): app publicada en https://cvjimeno.github.io/pokealbum/ y conectada al proyecto de Supabase `pokealbum` (ref muozomurzaoyfwrqklfu, eu-west-1). Pasos 1-4 hechos.

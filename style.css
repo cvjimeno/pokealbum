@@ -431,3 +431,33 @@ body[data-cols="2"]{--dc:2}body[data-cols="3"]{--dc:3}body[data-cols="4"]{--dc:4
 .settable td,.settable th{padding-left:8px;padding-right:8px}.settable .pg{min-width:120px}
 @media (max-width:1200px){.settable th:nth-child(4),.settable td:nth-child(4){display:none}}
 @media (max-width:599px){.settable th:nth-child(5),.settable td:nth-child(5){display:none}}
+/* 1.10: panel de Inicio */
+.dash{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:10px}
+@media (max-width:899px){.dash{grid-template-columns:1fr}}
+.dcard{background:var(--card);border-radius:18px;padding:14px 18px;box-shadow:var(--shadow)}
+.dcard h3{margin:0 0 8px;font:700 15px Rubik,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.drow{display:grid;grid-template-columns:1fr auto;gap:0 10px;align-items:baseline;text-decoration:none;color:inherit;padding:6px 0}
+.drow span{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drow b{font:800 18px Rubik,sans-serif;font-variant-numeric:tabular-nums}
+.drow small{grid-column:1/-1;color:var(--mute);font-size:12.5px}
+.drow .meter{grid-column:1/-1;margin-top:4px}
+.dleft{display:block;margin:-2px 0 4px;color:var(--mute);font-size:12.5px}
+.dthumbs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.dthumbs a{display:block;aspect-ratio:63/88;border-radius:5px;overflow:hidden;background:var(--pocket);text-decoration:none;color:inherit}
+.dthumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.dthumbs span{display:grid;place-items:center;height:100%;font-size:10px;text-align:center;padding:2px}
+.dthumbs p{grid-column:1/-1;margin:0}
+/* 1.10: fijar y ocultar sets */
+.tile.set{position:relative}
+.pins{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}
+.tile .pins{position:absolute;top:8px;right:8px;margin:0}
+.pin{min-width:30px;height:30px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--mute);font-size:15px;line-height:1;padding:0}
+.pin.on{color:#1d1a1a;background:var(--gold);border-color:var(--gold)}
+.tile.hidd,tr.hidd{opacity:.5}
+#setsTip{margin-top:-4px}
+/* 1.10: filtros de cartas y visor */
+#cardf select{min-height:40px;font-size:14px}
+.lblinks{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;align-items:center}
+.lblinks button{background:none;border:0;color:#fff;opacity:.7;font-size:13px;text-decoration:underline;padding:0}
+#setsGrid .tile .tinfo{padding-right:64px}
+@media (max-width:599px){#cardf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#cardf .binder{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px;font-size:13px}#cardf select{width:100%;min-width:0}#cardf #csv{min-height:38px}}

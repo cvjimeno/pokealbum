@@ -21,6 +21,9 @@ let cur = null;                                      // { kind: "set", code } | 
 let editing = false, selSlot = null, pickTarget = null;
 let view = LS.get("pa-view", { sec: "all", f: "all", q: "", rep: false });
 let binders = LS.get("pa-binder", {});
+let cf = { rar: "", t: "", o: LS.get("pa-cardord", "no") }; // filtros dentro de un set: rareza, tipo y orden
+const TYPES = { G: "Planta", R: "Fuego", W: "Agua", L: "Rayo", P: "Psíquico", F: "Lucha", D: "Oscuro", M: "Metálico", N: "Dragón", C: "Incoloro", T: "Entrenador / Energía" };
+const cfOk = c => (!cf.rar || c.rar === cf.rar) && (!cf.t || c.t === cf.t);
 const busy = {}, pend = {};
 let last = null, tt, lbRef = null, lbList = [];
 
@@ -76,7 +79,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.9.1", APP_BUILD = 30;
+const APP_VERSION = "1.10.0", APP_BUILD = 31;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -320,30 +323,42 @@ async function showSets() {
   const opts = (id, first, vals) => { const el = $(id); el.innerHTML = `<option value="">${first}</option>` + vals.map(x => `<option>${esc(x)}</option>`).join("") };
   opts("#fYear", "Todos", [...new Set(base.map(s => s.year))].sort((x, y) => y - x));
   opts("#fSerie", "Todas", [...new Set(base.map(s => s.series).filter(Boolean))]);
-  $("#fLang").value = v.lang || ""; $("#fYear").value = v.year || ""; $("#fSerie").value = v.serie || ""; $("#fSort").value = v.sort || "date"; $("#fView").value = v.view || "grid";
+  $("#fHidden").checked = !!v.hid; $("#fLang").value = v.lang || ""; $("#fYear").value = v.year || ""; $("#fSerie").value = v.serie || ""; $("#fSort").value = v.sort || "date"; $("#fView").value = v.view || "grid";
   renderSets();
 }
 function renderSets() {
-  const v = { lang: $("#fLang").value, year: $("#fYear").value, serie: $("#fSerie").value, sort: $("#fSort").value, view: $("#fView").value };
+  const v = { lang: $("#fLang").value, year: $("#fYear").value, serie: $("#fSerie").value, sort: $("#fSort").value, view: $("#fView").value, hid: $("#fHidden").checked };
   LS.set("pa-setsview", v);
   const prog = s => Object.keys(setCounts(s.code)).length / s.count, r = s => s.released || "";
   const cmp = { date: (a, b) => r(b).localeCompare(r(a)), dateasc: (a, b) => r(a).localeCompare(r(b)), name: (a, b) => a.name.localeCompare(b.name), code: (a, b) => a.code.localeCompare(b.code), prog: (a, b) => prog(b) - prog(a), count: (a, b) => b.count - a.count }[v.sort];
-  const list = sets.filter(s => !s.kind && (!v.lang || s.lang === v.lang) && (!v.year || String(s.year) === v.year) && (!v.serie || s.series === v.serie)).sort(cmp);
-  $("#setsInfo").textContent = `${list.length} ${list.length === 1 ? "set" : "sets"} · ${list.reduce((n, s) => n + s.count, 0)} cartas`;
+  const fav = favSets(), hid = hiddenSets();
+  const pass = sets.filter(s => !s.kind && (!v.lang || s.lang === v.lang) && (!v.year || String(s.year) === v.year) && (!v.serie || s.series === v.serie));
+  const list = pass.filter(s => v.hid || !hid.includes(s.code)).sort((a, b) => fav.includes(b.code) - fav.includes(a.code) || cmp(a, b)), nh = pass.length - list.length;
+  $("#setsInfo").textContent = `${list.length} ${list.length === 1 ? "set" : "sets"} · ${list.reduce((n, s) => n + s.count, 0)} cartas` + (nh ? ` · ${nh} ${nh === 1 ? "oculto" : "ocultos"}` : "");
   const tb = v.view === "table"; $("#setsGrid").hidden = tb; $("#setsTable").hidden = !tb;
   if (tb) {
     $("#setsTable").innerHTML = `<table><thead><tr><th></th><th>Set</th><th>Código</th><th>Serie</th><th>Fecha</th><th class="n">Cartas</th><th>Progreso</th></tr></thead><tbody>` + list.map(s => {
       const h = Object.keys(setCounts(s.code)).length, pc = Math.round(h / s.count * 100);
-      return `<tr onclick="location.hash='#/s/${s.code}'"><td><img src="${esc(s.cover)}" alt="" loading="lazy"></td><td><a href="#/s/${s.code}"><b>${flag(s.lang)} ${esc(s.name)}</b></a></td><td>${esc(s.code.toUpperCase())}</td><td>${esc(s.series || "")}</td><td>${esc(s.released || s.year)}</td><td class="n">${s.count}</td><td class="pg"><span>${h}/${s.count} · ${pc}%</span>${meter(h, s.count)}</td></tr>`;
+      return `<tr class="${hid.includes(s.code) ? "hidd" : ""}" onclick="location.hash='#/s/${s.code}'"><td><img src="${esc(s.cover)}" alt="" loading="lazy"></td><td><a href="#/s/${s.code}"><b>${flag(s.lang)} ${esc(s.name)}</b></a>${pinBtns(s.code, fav, hid)}</td><td>${esc(s.code.toUpperCase())}</td><td>${esc(s.series || "")}</td><td>${esc(s.released || s.year)}</td><td class="n">${s.count}</td><td class="pg"><span>${h}/${s.count} · ${pc}%</span>${meter(h, s.count)}</td></tr>`;
     }).join("") + `</tbody></table>`;
     return;
   }
   $("#setsGrid").innerHTML = list.map(s => {
     const h = Object.keys(setCounts(s.code)).length;
-    return `<a class="tile set" href="#/s/${s.code}"><img class="cover" src="${esc(s.cover)}" alt="" loading="lazy"><div class="tinfo"><span class="tag">${flag(s.lang)} ${esc(s.lang)} · ${esc(s.code.toUpperCase())}</span><b>${esc(s.name)}</b><small>${esc(s.series || "")} · ${esc(s.released || s.year)}</small><small>${h} de ${s.count} cartas</small>${meter(h, s.count)}</div></a>`;
+    return `<a class="tile set${hid.includes(s.code) ? " hidd" : ""}" href="#/s/${s.code}"><img class="cover" src="${esc(s.cover)}" alt="" loading="lazy"><div class="tinfo"><span class="tag">${flag(s.lang)} ${esc(s.lang)} · ${esc(s.code.toUpperCase())}</span><b>${esc(s.name)}</b><small>${esc(s.series || "")} · ${esc(s.released || s.year)}</small><small>${h} de ${s.count} cartas</small>${meter(h, s.count)}</div>${pinBtns(s.code, fav, hid)}</a>`;
   }).join("") || `<p class="muted">Ningún set con esos filtros.</p>`;
 }
 $("#sets").addEventListener("change", renderSets);
+const favSets = () => LS.get("pa-setfav", []), hiddenSets = () => LS.get("pa-sethide", []);
+const pinBtns = (code, fav, hid) => `<span class="pins"><button type="button" class="pin${fav.includes(code) ? " on" : ""}" data-fav="${code}" aria-pressed="${fav.includes(code)}" title="${fav.includes(code) ? "Quitar de arriba" : "Fijar arriba"}">${fav.includes(code) ? "★" : "☆"}</button><button type="button" class="pin${hid.includes(code) ? " on" : ""}" data-hide="${code}" aria-pressed="${hid.includes(code)}" title="${hid.includes(code) ? "Volver a mostrar" : "Ocultar este set"}">⊘</button></span>`;
+$("#sets").addEventListener("click", e => {
+  const b = e.target.closest("[data-fav],[data-hide]"); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const k = b.dataset.fav ? "pa-setfav" : "pa-sethide", code = b.dataset.fav || b.dataset.hide, l = LS.get(k, []), on = !l.includes(code);
+  LS.set(k, on ? [...l, code] : l.filter(x => x !== code)); renderSets();
+  const nm = sets.find(x => x.code === code)?.name || code;
+  toast(b.dataset.fav ? (on ? `${nm} fijado arriba` : `${nm} ya no está fijado`) : (on ? `${nm} oculto. Márcalo en «Ver ocultos» para recuperarlo` : `${nm} vuelve a verse`), false);
+}, true);
 
 /* ---------- inicio ---------- */
 const meter = (h, t) => `<div class="meter"><i style="width:${t ? h / t * 100 : 0}%"></i></div>`;
@@ -361,7 +376,8 @@ function setTile(s, href) {
 let homeSfx = "";
 function renderSetTiles() {
   const lg = LS.get("pa-lang", "");
-  $("#setTiles").innerHTML = sets.filter(s => !s.kind && (!lg || s.lang === lg)).map(s => setTile(s, `#/s/${s.code}${homeSfx}`)).join("") || `<p class="muted">No hay sets en ese idioma.</p>`;
+  const fav = favSets(), hid = hiddenSets();
+  $("#setTiles").innerHTML = sets.filter(s => !s.kind && (!lg || s.lang === lg) && !hid.includes(s.code)).sort((a, b) => fav.includes(b.code) - fav.includes(a.code)).map(s => setTile(s, `#/s/${s.code}${homeSfx}`)).join("") || `<p class="muted">No hay sets en ese idioma.</p>`;
 }
 async function showHome(o) {
   await useOwner(o); cur = null; show("home");
@@ -375,6 +391,7 @@ async function showHome(o) {
   const total = sets.reduce((a, s) => a + s.count, 0);
   $("#stats").innerHTML = [[distinct, "cartas distintas"], [copies - distinct, "repetidas"], [albums.length, albums.length === 1 ? "álbum" : "álbumes"], [Math.round(distinct / total * 100) + "%", "de todos los sets"]].map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
   const sfx = mine ? "" : "@" + owner;
+  renderDash(sfx);
   $("#albumTiles").innerHTML = albums.map(a => albumTile(a, `#/a/${a.id}`)).join("") + (mine ? `<button class="tile newtile" id="newAlbumTile"><span>+</span>Crear un álbum<small>Tu propia carpeta, con las cartas que quieras</small></button>` : "") || `<p class="muted">Todavía no tiene álbumes.</p>`;
   $("#newAlbum").hidden = !mine;
   homeSfx = sfx; $("#langSel").value = LS.get("pa-lang", ""); renderSetTiles();
@@ -382,6 +399,24 @@ async function showHome(o) {
   $("#sharedHome").hidden = !mine || !sharedOwners.length;
   $("#sharedTiles").innerHTML = sharedOwners.map(o => `<a class="tile person" href="#/u/${o.id}"><i class="dot ava big">${esc(o.name[0]?.toUpperCase() || "?")}</i><div class="tinfo"><b>${esc(o.name)}</b><small>${o.canEdit ? "Puedes ver y marcar" : "Solo ver"}</small></div></a>`).join("");
   $("#newAlbumTile")?.addEventListener("click", () => openAlbumDlg());
+}
+async function renderDash(sfx) {
+  const o = owner, base = sets.filter(s => !s.kind), have = s => Object.keys(setCounts(s.code, o)).length;
+  const bar = (lbl, h, t, href) => `<a class="drow" href="${href}"><span>${lbl}</span><b>${t ? Math.round(h / t * 100) : 0}%</b><small>${h} / ${t}</small>${meter(h, t)}</a>`;
+  const langs = Object.keys(LANGS).filter(l => base.some(s => s.lang === l)).map(l => { const ls = base.filter(s => s.lang === l); return bar(`${LANGS[l][0]} ${LANGS[l][1]}`, ls.reduce((n, s) => n + have(s), 0), ls.reduce((n, s) => n + s.count, 0), "#/sets") });
+  const near = base.filter(s => { const h = have(s); return h && h < s.count }).sort((a, b) => have(b) / b.count - have(a) / a.count).slice(0, 3);
+  let h = `<div class="dcard"><h3>Progreso por idioma</h3>${langs.join("")}</div>`;
+  h += `<div class="dcard"><h3>Casi completos</h3>${near.length ? near.map(s => bar(`${flag(s.lang)} ${esc(s.name)}`, have(s), s.count, `#/s/${s.code}${sfx}`) + `<small class="dleft">Faltan ${s.count - have(s)}</small>`).join("") : `<p class="muted small">Marca cartas en algún set y aquí verás los que tienes más cerca de completar.</p>`}</div>`;
+  h += `<div class="dcard drecent"><h3>Últimas cartas marcadas</h3><div class="dthumbs" id="dRecent"><p class="muted small">…</p></div></div>`;
+  $("#dash").innerHTML = h;
+  // las últimas: del servidor si hay cuenta (vale entre dispositivos); si no, de este navegador
+  let refs = [];
+  if (sb && user) { const { data } = await sb.from("collection").select("set_code,card_id").eq("user_id", o).order("updated_at", { ascending: false }).limit(12); refs = (data || []).map(r => r.set_code + ":" + r.card_id) }
+  else refs = LS.get("pa-recent", []).filter(r => countOf(r, o) > 0);
+  refs = refs.filter(r => sets.some(s => s.code === r.split(":")[0]));
+  await Promise.all([...new Set(refs.map(r => r.split(":")[0]))].map(loadSet));
+  if (owner !== o || !$("#dRecent")) return;
+  $("#dRecent").innerHTML = refs.map(r => { const [code] = r.split(":"), c = cardOf(r); if (!c) return ""; const u = imgUrl(code, c); return `<a href="#/s/${code}${sfx}" title="${esc(c.nm + " · " + c.no + " · " + (setData[code]?.name || ""))}">${u ? `<img src="${esc(u)}" alt="${esc(c.nm)}" loading="lazy">` : `<span>${esc(c.nm)}</span>`}</a>` }).join("") || `<p class="muted small">Todavía no has marcado ninguna carta.</p>`;
 }
 $("#newAlbum").onclick = () => openAlbumDlg();
 $("#langSel").onchange = e => { LS.set("pa-lang", e.target.value); renderSetTiles(); renderNav() };
@@ -467,6 +502,7 @@ function binderOf() {
 async function openSet(code, who) {
   await useOwner(who || defOwner());
   const s = await loadSet(code);
+  if (cur?.code !== code) { cf.rar = ""; cf.t = "" }
   cur = { kind: "set", code, set: s }; show("album");
   await pull(owner);
   setHead(ownerName ? `Set · de ${ownerName}` : s.kind === "dex" ? "Tu lista de Pokémon" : s.kind === "special" ? "Colección especial" : `Set · ${flag(s.lang)} ${s.lang}${s.released ? " · " + s.released.slice(0, 4) : ""}`, s.name, s.note || "");
@@ -493,7 +529,7 @@ async function openAlbum(id) {
 function renderAlbum() {
   const isSet = cur.kind === "set", bs = binderOf();
   $("#album").classList.toggle("ro", !canEdit); $("#rep").hidden = !canEdit;
-  $("#secs").hidden = !isSet;
+  $("#secs").hidden = !isSet; $("#cardf").hidden = !isSet;
   if (!isSet) $("#extras").hidden = true;
   $("#binder").value = bs ? `${bs.cols}x${bs.rows}` : "0";
   $("#binder").querySelector('[value="0"]').hidden = !isSet;
@@ -523,6 +559,13 @@ function renderAlbum() {
     if ($("#secSel")) $("#secSel").value = view.sec;
     if ($("#thSel")) $("#thSel").value = view.th || "";
     $("#extras").hidden = true; $("#extras").innerHTML = "";
+    const freq = {}; for (const c of s.cards) freq[c.rar] = (freq[c.rar] || 0) + 1;
+    const rars = Object.keys(freq).filter(r => r && r !== "—").sort((a, b) => freq[b] - freq[a]), ts = Object.keys(TYPES).filter(t => s.cards.some(c => c.t === t));
+    if (!rars.includes(cf.rar)) cf.rar = ""; if (!ts.includes(cf.t)) cf.t = "";
+    $("#fRar").innerHTML = `<option value="">Todas</option>` + rars.map(r => `<option value="${esc(r)}">${esc(r)} (${freq[r]})</option>`).join(""); $("#fRar").value = cf.rar; $("#fRar").parentElement.hidden = rars.length < 2;
+    $("#fT").innerHTML = `<option value="">Todos</option>` + ts.map(t => `<option value="${t}">${TYPES[t]}</option>`).join(""); $("#fT").value = cf.t; $("#fT").parentElement.hidden = ts.length < 2;
+    $("#fOrd").value = cf.o;
+    const ordFn = { nm: (a, b) => a.nm.localeCompare(b.nm, "es"), rar: (a, b) => freq[b.rar] - freq[a.rar], rard: (a, b) => freq[a.rar] - freq[b.rar] }[cf.o];
     const run = isDex ? [{ k: "all", n: "", note: "", all: true }] : activeSecs(s);
     for (const x of run) {
       const on = new Set(activeSecs(s).map(y => y.k)), xk = view.sec.startsWith("x:") ? view.sec.slice(2) : null;
@@ -530,6 +573,7 @@ function renderAlbum() {
       let cs = s.cards.filter(c => isDex ? (xk ? c.x === xk : view.sec === "all" ? cardOn(s, c) : c.sec === view.sec && !c.x) : (x.all ? on.has(c.sec) : c.sec === x.k) && cardOn(s, c));
       const th = isDex ? themeOf(view.th) : null; if (th) cs = cs.filter(c => th.has(c.dex?.[0]));
       if (isDex && view.sec === "all") cs = cs.map((c, i) => [c, i]).sort((a, b) => (xo[a[0].x] || 0) - (xo[b[0].x] || 0) || a[1] - b[1]).map(([c]) => c);
+      if (ordFn) cs = cs.map((c, i) => [c, i]).sort((a, b) => ordFn(a[0], b[0]) || a[1] - b[1]).map(([c]) => c);
       const refs = cs.map(c => s.code + ":" + c.id);
       let body;
       if (bs) { const r = sheetsHTML(refs, bs.cols, bs.rows, 0, false, page); body = r.html; page += r.pages }
@@ -589,14 +633,14 @@ function stats() {
 const norm = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/#0*/g, "#");
 function filter() {
   if (!cur) return;
-  const q = view.q.trim().toLowerCase(), narrowing = cur.kind === "set" && !editing && (!!q || view.f !== "all");
+  const q = view.q.trim().toLowerCase(), narrowing = cur.kind === "set" && !editing && (!!q || view.f !== "all" || !!cf.rar || !!cf.t);
   $("#wrap").classList.toggle("narrow", narrowing);
   const paged = $("#wrap").classList.contains("paged") && !narrowing; let any = false;
   $$("#pages .sec").forEach(sec => {
     let vis = 0; const okS = cur.kind !== "set" || view.sec === "all" || view.sec === sec.dataset.s || sec.dataset.s === "all";
     sec.querySelectorAll(".pocket[data-ref]").forEach(el => {
       const c = cardOf(el.dataset.ref), n = countOf(el.dataset.ref);
-      const ok = !c || ((view.f === "all" || (view.f === "have" ? n > 0 : n === 0)) && (!q || norm(c.nm + " " + c.no + " " + (c.sub || "") + " " + c.rar).includes(norm(q))));
+      const ok = !c || ((cur.kind !== "set" || cfOk(c)) && (view.f === "all" || (view.f === "have" ? n > 0 : n === 0)) && (!q || norm(c.nm + " " + c.no + " " + (c.sub || "") + " " + c.rar).includes(norm(q))));
       el.classList.toggle(paged || editing ? "dim" : "hide", !ok); el.classList.remove(paged || editing ? "hide" : "dim");
       if (ok) vis++;
     });
@@ -613,6 +657,7 @@ function change(ref, n, label) {
   if (!canEdit) return toast(`Solo puedes ver la colección de ${ownerName}`, false);
   const [code, id] = ref.split(":"), m = setCounts(code), prev = m[id] || 0; n = Math.max(0, Math.min(99, n)); if (n === prev) return;
   if (n) m[id] = n; else delete m[id];
+  if (n > prev && !(sb && user)) LS.set("pa-recent", [ref, ...LS.get("pa-recent", []).filter(r => r !== ref)].slice(0, 12));
   last = { ref, owner, prev }; paintRef(ref, n > prev); stats(); saveCounts(); push(code, id);
   if (view.f !== "all") filter();
   toast(label);
@@ -666,8 +711,16 @@ $("#binder").onchange = e => {
   else { const s = parseSize(v); if (!s || !canEdit) return; Object.assign(cur.album, s); saveSoon(); setHead($("#kicker").textContent, cur.album.name, `Carpeta ${s.cols}×${s.rows} · ${cur.album.slots.filter(Boolean).length} cartas`) }
   renderAlbum();
 };
+const missing = () => curRefs().filter(r => !countOf(r)).map(cardOf).filter(c => c && (cur.kind !== "set" || cfOk(c)));
+$("#cardf").addEventListener("change", e => { cf.rar = $("#fRar").value; cf.t = $("#fT").value; if (e.target.id === "fOrd") { cf.o = $("#fOrd").value; LS.set("pa-cardord", cf.o); renderAlbum() } else filter() });
+$("#csv").onclick = () => {
+  const name = cur.kind === "set" ? cur.set.name : cur.album.name, q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const rows = [["Número", "Nombre", "Detalle", "Rareza", "Tipo"], ...missing().map(c => [c.no, c.nm, c.sub || "", c.rar, TYPES[c.t] || ""])];
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + rows.map(r => r.map(q).join(";")).join("\r\n")], { type: "text/csv" }));
+  a.download = `faltan-${(cur.code || name).replace(/[^\w-]+/g, "-")}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
 $("#copy").onclick = async () => {
-  const miss = curRefs().filter(r => !countOf(r)).map(cardOf).filter(Boolean);
+  const miss = missing();
   const name = cur.kind === "set" ? cur.set.name : cur.album.name;
   const txt = `Me faltan (${miss.length}) – ${name}:\n` + miss.map(c => c.no + " " + c.nm + (c.sub ? " " + c.sub : "")).join("\n");
   try { await navigator.clipboard.writeText(txt); toast("Lista de faltas copiada", false) } catch { const o = $("#out"); o.value = txt; o.style.display = "block"; o.select() }
@@ -914,6 +967,8 @@ function lbRender() {
   $("#lbcap").innerHTML = `${esc(c.nm)}<span>${esc((setData[code]?.name || "") + " · " + c.no + (c.sub ? " · " + c.sub : "") + (c.art ? "" : " · " + c.rar))}${n > 1 ? " · ×" + n : ""}</span>`;
   const t = $("#lbtog"); t.textContent = n ? "✓ La tengo" : "¡La tengo!"; t.classList.toggle("on", n > 0);
   $("#lbminus").disabled = !n || !canEdit; $("#lbplus").disabled = $("#lbtog").disabled = !canEdit;
+  const st = setData[code], en = st?.lang === "EN";
+  $("#lbcm").hidden = !en; if (en) $("#lbcm").href = "https://www.cardmarket.com/es/Pokemon/Products/Search?searchString=" + encodeURIComponent(c.nm);
   const a = $("#lblink"); if (c.jp) { a.href = "https://www.pokemon-card.com/card-search/details.php/card/" + c.jp; a.hidden = false } else a.hidden = true;
 }
 function closeModals() { if (!$("#lb").hidden) lbClose(true); if (!$("#cv").hidden) cvClose(true) }
@@ -929,6 +984,7 @@ function lbOpen(ref) {
 function lbClose(fromPop) { if (fromPop !== true) return modalBack(), lbClose(true); $("#lb").hidden = true; document.body.style.overflow = ""; document.querySelector(`main section:not([hidden]) [data-ref="${CSS.escape(lbRef)}"] .zoom`)?.focus(); lbRef = null }
 function lbStep(d) { let i = lbList.indexOf(lbRef); if (i < 0) i = 0; lbRef = lbList[(i + d + lbList.length) % lbList.length]; lbRender() }
 $("#lbx").onclick = () => lbClose();
+$("#lbcopy").onclick = async () => { const c = cardOf(lbRef), t = `${c.nm} ${c.no}${setData[lbRef.split(":")[0]]?.name ? " " + setData[lbRef.split(":")[0]].name : ""}`; try { await navigator.clipboard.writeText(t); toast("Nombre copiado: " + t, false) } catch { prompt("Copia el nombre:", t) } };
 /* carta suelta (Pokédex → En cartas) */
 function cvOpen(img, big, cap, href, label) {
   modalPush(); $("#cvimg").innerHTML = `<img src="${esc(big || img)}" alt=""><i class="shine"></i><i class="glare"></i>`; $("#cvcap").innerHTML = cap;
