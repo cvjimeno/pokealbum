@@ -76,7 +76,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.7.0", APP_BUILD = 26;
+const APP_VERSION = "1.8.0", APP_BUILD = 27;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -188,7 +188,8 @@ function renderNav() {
   $("#navAlbums").innerHTML = myAlbums.map(a => link(`#/a/${a.id}`, a.name, `<small>${a.slots.filter(Boolean).length}</small>`, `<i class="dot alb"></i>`)).join("") || `<p class="navempty">Aún no tienes álbumes</p>`;
   const navSet = s => { const h2 = Object.keys((counts[me] || {})[s.code] || {}).length; return link(`#/s/${s.code}`, s.name, `<small>${Math.round(h2 / s.count * 100)}%</small>`, `<img src="${esc(s.cover)}" alt="" loading="lazy">`) };
   $("#navSpecial").innerHTML = sets.filter(s => s.kind === "special").map(navSet).join("");
-  $("#navSets").innerHTML = sets.filter(s => !s.kind).map(s => { const h2 = Object.keys((counts[me] || {})[s.code] || {}).length; return link(`#/s/${s.code}`, s.name, `<small>${Math.round(h2 / s.count * 100)}%</small>`, `<img src="${esc(s.cover)}" alt="" loading="lazy">`) }).join("");
+  const lg = LS.get("pa-lang", "");
+  $("#navSets").innerHTML = sets.filter(s => !s.kind && (!lg || s.lang === lg)).map(s => { const h2 = Object.keys((counts[me] || {})[s.code] || {}).length; return link(`#/s/${s.code}`, flag(s.lang) + " " + s.name, `<small>${Math.round(h2 / s.count * 100)}%</small>`, `<img src="${esc(s.cover)}" alt="" loading="lazy">`) }).join("");
   $("#navShared").innerHTML = sharedOwners.map(o => link(`#/u/${o.id}`, o.name, o.canEdit ? "" : `<small>ver</small>`, `<i class="dot ava">${esc(o.name[0]?.toUpperCase() || "?")}</i>`)).join("");
   $("#navSharedBox").hidden = !sharedOwners.length;
   $("#viewingBox").hidden = !sharedOwners.length;
@@ -318,9 +319,16 @@ function albumTile(a, href) {
   const prev = Array.from({ length: per }, (_, i) => { const r = a.slots[i], c = r && cardOf(r), u = c ? imgUrl(r.split(":")[0], c) : ""; return `<i${r && countOf(r) ? ' class="on"' : ""}>${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : ""}</i>` }).join("");
   return `<a class="tile album" href="${href}"><div class="minisheet" style="--c:${a.cols}">${prev}</div><div class="tinfo"><b>${esc(a.name)}</b><small>Carpeta ${a.cols}×${a.rows} · ${refs.length} cartas · ${have} tengo</small>${meter(have, refs.length)}</div></a>`;
 }
+const LANGS = { EN: ["🇬🇧", "Inglés"], JP: ["🇯🇵", "Japonés"] };
+const flag = l => LANGS[l]?.[0] || "";
 function setTile(s, href) {
   const h = Object.keys(setCounts(s.code)).length;
-  return `<a class="tile set" href="${href}"><img class="cover" src="${esc(s.cover)}" alt="" loading="lazy"><div class="tinfo"><span class="tag">${s.kind === "dex" ? "Pokédex" : s.kind === "special" ? "Especial" : esc(s.lang) + " · " + esc(s.year || "")}</span><b>${esc(s.name)}</b><small>${h} de ${s.count} cartas</small>${meter(h, s.count)}</div></a>`;
+  return `<a class="tile set" href="${href}"><img class="cover" src="${esc(s.cover)}" alt="" loading="lazy"><div class="tinfo"><span class="tag">${s.kind === "dex" ? "Pokédex" : s.kind === "special" ? "Especial" : flag(s.lang) + " " + esc(s.lang) + " · " + esc(s.year || "")}</span><b>${esc(s.name)}</b><small>${h} de ${s.count} cartas</small>${meter(h, s.count)}</div></a>`;
+}
+let homeSfx = "";
+function renderSetTiles() {
+  const lg = LS.get("pa-lang", "");
+  $("#setTiles").innerHTML = sets.filter(s => !s.kind && (!lg || s.lang === lg)).map(s => setTile(s, `#/s/${s.code}${homeSfx}`)).join("") || `<p class="muted">No hay sets en ese idioma.</p>`;
 }
 async function showHome(o) {
   await useOwner(o); cur = null; show("home");
@@ -336,13 +344,14 @@ async function showHome(o) {
   const sfx = mine ? "" : "@" + owner;
   $("#albumTiles").innerHTML = albums.map(a => albumTile(a, `#/a/${a.id}`)).join("") + (mine ? `<button class="tile newtile" id="newAlbumTile"><span>+</span>Crear un álbum<small>Tu propia carpeta, con las cartas que quieras</small></button>` : "") || `<p class="muted">Todavía no tiene álbumes.</p>`;
   $("#newAlbum").hidden = !mine;
-  $("#setTiles").innerHTML = sets.filter(s => !s.kind).map(s => setTile(s, `#/s/${s.code}${sfx}`)).join("");
+  homeSfx = sfx; $("#langSel").value = LS.get("pa-lang", ""); renderSetTiles();
   $("#specialTiles").innerHTML = sets.filter(s => s.kind).map(s => setTile(s, `#/s/${s.code}${sfx}`)).join("");
   $("#sharedHome").hidden = !mine || !sharedOwners.length;
   $("#sharedTiles").innerHTML = sharedOwners.map(o => `<a class="tile person" href="#/u/${o.id}"><i class="dot ava big">${esc(o.name[0]?.toUpperCase() || "?")}</i><div class="tinfo"><b>${esc(o.name)}</b><small>${o.canEdit ? "Puedes ver y marcar" : "Solo ver"}</small></div></a>`).join("");
   $("#newAlbumTile")?.addEventListener("click", () => openAlbumDlg());
 }
 $("#newAlbum").onclick = () => openAlbumDlg();
+$("#langSel").onchange = e => { LS.set("pa-lang", e.target.value); renderSetTiles(); renderNav() };
 $("#newAlbumSide").onclick = () => openAlbumDlg();
 
 /* ---------- compartir ---------- */
@@ -427,7 +436,7 @@ async function openSet(code, who) {
   const s = await loadSet(code);
   cur = { kind: "set", code, set: s }; show("album");
   await pull(owner);
-  setHead(ownerName ? `Set · de ${ownerName}` : s.kind === "dex" ? "Tu lista de Pokémon" : s.kind === "special" ? "Colección especial" : `Set · ${s.lang}${s.released ? " · " + s.released.slice(0, 4) : ""}`, s.name, s.note || "");
+  setHead(ownerName ? `Set · de ${ownerName}` : s.kind === "dex" ? "Tu lista de Pokémon" : s.kind === "special" ? "Colección especial" : `Set · ${flag(s.lang)} ${s.lang}${s.released ? " · " + s.released.slice(0, 4) : ""}`, s.name, s.note || "");
   $("#src").innerHTML = esc(s.src || "Ilustraciones de la base de datos oficial japonesa (pokemon-card.com) y de la web oficial del 30 aniversario.") + " Lo que no tenga ilustración se ve con el color de su tipo.";
   if (!activeSecs(s).some(x => x.k === view.sec)) view.sec = "all";
   if (s.kind === "dex" && view.th) await loadDex();
@@ -673,7 +682,7 @@ $("#albumDel").onclick = async () => {
 async function openPicker(slot) {
   pickTarget = slot;
   const sel = $("#pickSet");
-  if (!sel.options.length) sel.innerHTML = sets.map(s => `<option value="${s.code}">${esc(s.name)} · ${esc(s.lang)}</option>`).join("");
+  if (!sel.options.length) sel.innerHTML = sets.map(s => `<option value="${s.code}">${esc(s.name)} · ${flag(s.lang)} ${esc(s.lang)}</option>`).join("");
   $("#pickQ").value = ""; $("#pickDlg").showModal(); await renderPicker(); $("#pickQ").focus();
 }
 async function renderPicker() {

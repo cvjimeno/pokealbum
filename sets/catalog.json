@@ -5,7 +5,8 @@
 "series": "Megaevolución",
 "date": "2026-11-06",
 "count": 141,
-"logo": "https://images.scrydex.com/pokemon/me6-logo/logo"
+"logo": "https://images.scrydex.com/pokemon/me6-logo/logo",
+"have": "me6"
 },
 {
 "id": "me55",
@@ -14,7 +15,7 @@
 "date": "2026-09-16",
 "count": 161,
 "logo": "https://images.scrydex.com/pokemon/me55-logo/logo",
-"have": "m6a"
+"have": "me55"
 },
 {
 "id": "me55c",
@@ -31,7 +32,8 @@
 "series": "Megaevolución",
 "date": "2026-07-17",
 "count": 120,
-"logo": "https://images.scrydex.com/pokemon/me5-logo/logo"
+"logo": "https://images.scrydex.com/pokemon/me5-logo/logo",
+"have": "me5"
 },
 {
 "id": "me4",
@@ -39,7 +41,8 @@
 "series": "Megaevolución",
 "date": "2026-05-22",
 "count": 122,
-"logo": "https://images.scrydex.com/pokemon/me4-logo/logo"
+"logo": "https://images.scrydex.com/pokemon/me4-logo/logo",
+"have": "me4"
 },
 {
 "id": "me3",
@@ -47,7 +50,8 @@
 "series": "Megaevolución",
 "date": "2026-03-27",
 "count": 124,
-"logo": "https://images.scrydex.com/pokemon/me3-logo/logo"
+"logo": "https://images.scrydex.com/pokemon/me3-logo/logo",
+"have": "me3"
 },
 {
 "id": "me2pt5",
@@ -55,7 +59,8 @@
 "series": "Megaevolución",
 "date": "2026-01-30",
 "count": 295,
-"logo": "https://images.scrydex.com/pokemon/me2pt5-logo/logo"
+"logo": "https://images.scrydex.com/pokemon/me2pt5-logo/logo",
+"have": "me2pt5"
 },
 {
 "id": "me2",
@@ -63,7 +68,8 @@
 "series": "Megaevolución",
 "date": "2025-11-14",
 "count": 130,
-"logo": "https://images.pokemontcg.io/me2/logo.png"
+"logo": "https://images.pokemontcg.io/me2/logo.png",
+"have": "me2"
 },
 {
 "id": "me1",
@@ -71,7 +77,8 @@
 "series": "Megaevolución",
 "date": "2025-09-26",
 "count": 188,
-"logo": "https://images.pokemontcg.io/me1/logo.png"
+"logo": "https://images.pokemontcg.io/me1/logo.png",
+"have": "me1"
 },
 {
 "id": "zsv10pt5",
@@ -79,7 +86,8 @@
 "series": "Escarlata y Púrpura",
 "date": "2025-07-18",
 "count": 172,
-"logo": "https://images.pokemontcg.io/zsv10pt5/logo.png"
+"logo": "https://images.pokemontcg.io/zsv10pt5/logo.png",
+"have": "zsv10pt5"
 },
 {
 "id": "rsv10pt5",
@@ -87,7 +95,8 @@
 "series": "Escarlata y Púrpura",
 "date": "2025-07-18",
 "count": 173,
-"logo": "https://images.pokemontcg.io/rsv10pt5/logo.png"
+"logo": "https://images.pokemontcg.io/rsv10pt5/logo.png",
+"have": "rsv10pt5"
 },
 {
 "id": "sv10",
@@ -95,7 +104,8 @@
 "series": "Escarlata y Púrpura",
 "date": "2025-05-30",
 "count": 244,
-"logo": "https://images.pokemontcg.io/sv10/logo.png"
+"logo": "https://images.pokemontcg.io/sv10/logo.png",
+"have": "sv10"
 },
 {
 "id": "sv9",
@@ -103,7 +113,8 @@
 "series": "Escarlata y Púrpura",
 "date": "2025-03-28",
 "count": 190,
-"logo": "https://images.pokemontcg.io/sv9/logo.png"
+"logo": "https://images.pokemontcg.io/sv9/logo.png",
+"have": "sv9"
 },
 {
 "id": "sv8pt5",
