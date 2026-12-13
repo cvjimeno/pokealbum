@@ -2,6 +2,10 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.12.0 · 13 dic 2026
+- Ilustradores: la misma ilustración en inglés y en japonés (con otro número) sale junta, en un recuadro dorado con las dos versiones. La ficha cuenta ilustraciones y cartas («32 ilustraciones · 50 cartas»). Se emparejan por set equivalente, ilustrador y Pokémon; los entrenadores y energías van sueltos.
+- Vista «Por ilustración» (nueva, por defecto) o «Por set».
+
 ## 1.11.1 · 13 dic 2026
 - Ilustradores: cada nombre sale una sola vez (se juntan variantes como «aky CG Works» y «akyCG Works») y las cartas a cuatro manos («Shinji Higuchi + Noriko Takaya») cuentan para los dos.
 - La sección Ilustradores cubre de momento solo sets en inglés y japonés.
