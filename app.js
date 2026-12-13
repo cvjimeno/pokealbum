@@ -76,7 +76,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.9.0", APP_BUILD = 29;
+const APP_VERSION = "1.9.1", APP_BUILD = 30;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -320,16 +320,24 @@ async function showSets() {
   const opts = (id, first, vals) => { const el = $(id); el.innerHTML = `<option value="">${first}</option>` + vals.map(x => `<option>${esc(x)}</option>`).join("") };
   opts("#fYear", "Todos", [...new Set(base.map(s => s.year))].sort((x, y) => y - x));
   opts("#fSerie", "Todas", [...new Set(base.map(s => s.series).filter(Boolean))]);
-  $("#fLang").value = v.lang || ""; $("#fYear").value = v.year || ""; $("#fSerie").value = v.serie || ""; $("#fSort").value = v.sort || "date";
+  $("#fLang").value = v.lang || ""; $("#fYear").value = v.year || ""; $("#fSerie").value = v.serie || ""; $("#fSort").value = v.sort || "date"; $("#fView").value = v.view || "grid";
   renderSets();
 }
 function renderSets() {
-  const v = { lang: $("#fLang").value, year: $("#fYear").value, serie: $("#fSerie").value, sort: $("#fSort").value };
+  const v = { lang: $("#fLang").value, year: $("#fYear").value, serie: $("#fSerie").value, sort: $("#fSort").value, view: $("#fView").value };
   LS.set("pa-setsview", v);
   const prog = s => Object.keys(setCounts(s.code)).length / s.count, r = s => s.released || "";
   const cmp = { date: (a, b) => r(b).localeCompare(r(a)), dateasc: (a, b) => r(a).localeCompare(r(b)), name: (a, b) => a.name.localeCompare(b.name), code: (a, b) => a.code.localeCompare(b.code), prog: (a, b) => prog(b) - prog(a), count: (a, b) => b.count - a.count }[v.sort];
   const list = sets.filter(s => !s.kind && (!v.lang || s.lang === v.lang) && (!v.year || String(s.year) === v.year) && (!v.serie || s.series === v.serie)).sort(cmp);
   $("#setsInfo").textContent = `${list.length} ${list.length === 1 ? "set" : "sets"} · ${list.reduce((n, s) => n + s.count, 0)} cartas`;
+  const tb = v.view === "table"; $("#setsGrid").hidden = tb; $("#setsTable").hidden = !tb;
+  if (tb) {
+    $("#setsTable").innerHTML = `<table><thead><tr><th></th><th>Set</th><th>Código</th><th>Serie</th><th>Fecha</th><th class="n">Cartas</th><th>Progreso</th></tr></thead><tbody>` + list.map(s => {
+      const h = Object.keys(setCounts(s.code)).length, pc = Math.round(h / s.count * 100);
+      return `<tr onclick="location.hash='#/s/${s.code}'"><td><img src="${esc(s.cover)}" alt="" loading="lazy"></td><td><a href="#/s/${s.code}"><b>${flag(s.lang)} ${esc(s.name)}</b></a></td><td>${esc(s.code.toUpperCase())}</td><td>${esc(s.series || "")}</td><td>${esc(s.released || s.year)}</td><td class="n">${s.count}</td><td class="pg"><span>${h}/${s.count} · ${pc}%</span>${meter(h, s.count)}</td></tr>`;
+    }).join("") + `</tbody></table>`;
+    return;
+  }
   $("#setsGrid").innerHTML = list.map(s => {
     const h = Object.keys(setCounts(s.code)).length;
     return `<a class="tile set" href="#/s/${s.code}"><img class="cover" src="${esc(s.cover)}" alt="" loading="lazy"><div class="tinfo"><span class="tag">${flag(s.lang)} ${esc(s.lang)} · ${esc(s.code.toUpperCase())}</span><b>${esc(s.name)}</b><small>${esc(s.series || "")} · ${esc(s.released || s.year)}</small><small>${h} de ${s.count} cartas</small>${meter(h, s.count)}</div></a>`;
@@ -344,7 +352,7 @@ function albumTile(a, href) {
   const prev = Array.from({ length: per }, (_, i) => { const r = a.slots[i], c = r && cardOf(r), u = c ? imgUrl(r.split(":")[0], c) : ""; return `<i${r && countOf(r) ? ' class="on"' : ""}>${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : ""}</i>` }).join("");
   return `<a class="tile album" href="${href}"><div class="minisheet" style="--c:${a.cols}">${prev}</div><div class="tinfo"><b>${esc(a.name)}</b><small>Carpeta ${a.cols}×${a.rows} · ${refs.length} cartas · ${have} tengo</small>${meter(have, refs.length)}</div></a>`;
 }
-const LANGS = { EN: ["🇬🇧", "Inglés"], JP: ["🇯🇵", "Japonés"] };
+const LANGS = { EN: ["🇬🇧", "Inglés"], JP: ["🇯🇵", "Japonés"], KR: ["🇰🇷", "Coreano"] };
 const flag = l => LANGS[l]?.[0] || "";
 function setTile(s, href) {
   const h = Object.keys(setCounts(s.code)).length;
