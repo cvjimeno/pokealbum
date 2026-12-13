@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-const { SUPABASE_URL, SUPABASE_KEY } = CFG, UMAMI_ID = CFG.UMAMI_ID || "";
+const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -59,18 +59,19 @@ const SERVER = SUPABASE_URL && SUPABASE_KEY ? { url: SUPABASE_URL, key: SUPABASE
 const connectLink = () => `${location.origin}${location.pathname}#/conectar?u=${encodeURIComponent(SERVER.url)}&k=${encodeURIComponent(SERVER.key)}`;
 async function disconnect() { try { await sb?.auth.signOut({ scope: "local" }) } catch { } localStorage.removeItem("pa-server"); location.hash = "#/"; location.reload() }
 
-/* ---------- estadísticas anónimas (Umami, sin cookies ni datos personales) ---------- */
-if (UMAMI_ID) {
+/* ---------- estadísticas anónimas (GoatCounter, sin cookies ni datos personales; no cuenta en localhost) ---------- */
+if (/^[a-z0-9-]+$/.test(GOATCOUNTER)) {
   const s = document.createElement("script");
-  s.defer = true; s.src = "https://cloud.umami.is/script.js";
-  s.dataset.websiteId = UMAMI_ID; s.dataset.autoTrack = "false"; s.dataset.domains = location.hostname === "localhost" ? "-" : location.hostname;
+  s.async = true; s.src = "https://gc.zgo.at/count.js";
+  s.dataset.goatcounter = `https://${GOATCOUNTER}.goatcounter.com/count`;
+  s.dataset.goatcounterSettings = JSON.stringify({ no_onload: true });
   s.onload = () => trackView(); document.head.appendChild(s);
 }
 // solo la sección (#/s/151, #/dex…): sin ids de usuarios ni de álbumes, sin parámetros
 function trackView() {
-  if (!window.umami) return;
+  if (!window.goatcounter?.count) return;
   const h = location.hash.replace(/^#\/?/, "").split("?")[0].split("@")[0].replace(/^(a|u)\/.+$/, "$1/:id").replace(/^dex\/\d+$/, "dex/:n");
-  try { umami.track(p => ({ ...p, url: "/" + h, title: "PokeAlbum", referrer: "" })) } catch { }
+  try { goatcounter.count({ path: "/" + h, title: "PokeAlbum" }) } catch { }
 }
 
 /* ---------- arranque ---------- */

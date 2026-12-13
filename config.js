@@ -5,6 +5,6 @@
 // Aquí solo va la clave PUBLICABLE (sb_publishable_…). NUNCA la secreta (sb_secret_… o service_role).
 export const SUPABASE_URL = "";
 export const SUPABASE_KEY = "";
-// Estadísticas anónimas (Umami, sin cookies): id del sitio. Vacío = sin estadísticas.
-// En la web pública lo pone el workflow desde la variable UMAMI_ID del repo, para que las copias no cuenten aquí.
-export const UMAMI_ID = "";
+// Estadísticas anónimas (GoatCounter, sin cookies): código de la cuenta (el «xxx» de xxx.goatcounter.com). Vacío = sin estadísticas.
+// En la web pública lo pone el workflow desde la variable GOATCOUNTER del repo, para que las copias no cuenten aquí.
+export const GOATCOUNTER = "";

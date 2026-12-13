@@ -27,7 +27,7 @@ Capturas con una colección de ejemplo (no son datos de nadie real):
 - **Tus propios álbumes**: carpetas con las cartas que quieras, reordenables.
 - **Pokédex** con filtros por generación, tipo y **tema**: iniciales, legendarios, singulares (míticos), pseudolegendarios, ultraentes, paradoja, fósiles, bebés y Eevee con sus evoluciones. Tema y generación se combinan (p. ej. legendarios de la Gen 4).
 
-> La web cuenta visitas de forma anónima con [Umami](https://umami.is) (sin cookies ni datos personales; solo qué secciones se abren y desde qué tipo de dispositivo). Tus cartas nunca salen de tu navegador.
+> La web cuenta visitas de forma anónima con [GoatCounter](https://www.goatcounter.com) (sin cookies ni datos personales; solo qué secciones se abren y desde qué tipo de dispositivo). Tus cartas nunca salen de tu navegador.
 >
 > Al ser modo local, si borras los datos del navegador se borra tu colección, y no se sincroniza entre dispositivos. Para eso, monta tu propio servidor 👇
 

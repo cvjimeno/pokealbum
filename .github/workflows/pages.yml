@@ -2,7 +2,7 @@
 # La web pública va SIN servidor de Supabase: quien entre usa el modo local (sus cartas en su navegador)
 # y no puede crear cuentas en ningún servidor. Si publicas tu propia copia con tu Supabase, define en
 # Settings → Secrets and variables → Actions → Variables: SUPABASE_URL y SUPABASE_KEY (clave publicable).
-# UMAMI_ID (opcional): id de sitio de Umami para estadísticas anónimas.
+# GOATCOUNTER (opcional): código de GoatCounter (xxx de xxx.goatcounter.com) para estadísticas anónimas.
 name: Pages
 
 on:
@@ -32,13 +32,13 @@ jobs:
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_KEY: ${{ vars.SUPABASE_KEY }}
-          UMAMI_ID: ${{ vars.UMAMI_ID }}
+          GOATCOUNTER: ${{ vars.GOATCOUNTER }}
         run: |
           mkdir _site
           rsync -a --exclude '.git' --exclude '.github' --exclude '_site' \
             --exclude 'docs' --exclude 'supabase' --exclude 'README.md' ./ _site/
           case "$SUPABASE_KEY" in sb_secret_*|*service_role*) echo "::error::SUPABASE_KEY es la clave secreta; usa la publicable"; exit 1;; esac
-          printf 'export const SUPABASE_URL = "%s";\nexport const SUPABASE_KEY = "%s";\nexport const UMAMI_ID = "%s";\n' "$SUPABASE_URL" "$SUPABASE_KEY" "$UMAMI_ID" > _site/config.js
+          printf 'export const SUPABASE_URL = "%s";\nexport const SUPABASE_KEY = "%s";\nexport const GOATCOUNTER = "%s";\n' "$SUPABASE_URL" "$SUPABASE_KEY" "$GOATCOUNTER" > _site/config.js
           echo "config.js publicado:"; cat _site/config.js
 
       - uses: actions/configure-pages@v6
