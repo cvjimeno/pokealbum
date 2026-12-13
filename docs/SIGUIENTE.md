@@ -3,6 +3,9 @@
 ## Estado (13 dic 2026, 1.7.0)
 La web pública (GitHub Pages, publicada con `.github/workflows/pages.yml`) va **sin servidor**: modo local para todos. `config.js` está vacío en el repo y no debe llevar la URL ni la clave del Supabase de Carlos. Carlos y su hermano conectan su servidor desde «Compartir y ajustes → Servidor» (se guarda en su navegador). El Supabase `pokealbum` es privado: `supabase/05_privado.sql` (lista `members` + registros cerrados).
 
+## Idiomas (1.8.0)
+Cada set lleva `lang` ("EN"/"JP") en `sets/index.json`; la web muestra la bandera (🇬🇧/🇯🇵) y hay un desplegable «Idioma» en Inicio (guardado en `pa-lang`) que filtra también el menú lateral. Sets EN de dic 2024 a nov 2026 desde pokemon-tcg-data (`mkseten.py`) y JP desde tcgdex/cards-database (`mkjp.py`, imágenes en assets.tcgdex.net/ja/...). Los scripts están en la carpeta de scripts del proyecto, no en el repo.
+
 ## Histórico: conectar Supabase
 
 Estado (8 dic 2026): app publicada en https://cvjimeno.github.io/pokealbum/ y conectada al proyecto de Supabase `pokealbum` (ref muozomurzaoyfwrqklfu, eu-west-1). Pasos 1-4 hechos.
