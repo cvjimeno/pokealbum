@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=32">
+<link rel="stylesheet" href="style.css?v=33">
 </head>
 <body>
 <div class="app" id="app">
@@ -29,6 +29,7 @@
       <a href="#/dex" data-nav="dex"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm7 5a4 4 0 0 0-3.9 3H5v2h3.1a4 4 0 0 0 7.8 0H19v-2h-3.1A4 4 0 0 0 12 8zm0 2.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z"/></svg>Pokédex</a>
       <a href="#/s/dexalbum" data-nav="dexalbum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h7v8H4zM13 3h7v8h-7zM4 13h7v8H4zM13 13h7v8h-7z" opacity=".9"/><path d="M15 17.2l-1.6-1.6-1 1 2.6 2.6 4.6-4.6-1-1z" fill="#fff"/></svg>Álbum Pokédex</a>
       <a href="#/sets" data-nav="sets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Sets</a>
+      <a href="#/ilustradores" data-nav="artists"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 3.3a1.6 1.6 0 0 0-2.3 0L9.6 12.1l2.3 2.3 8.8-8.8a1.6 1.6 0 0 0 0-2.3zM8.4 13.4c-1.9 0-3.4 1.5-3.4 3.4 0 1.2-.8 2.2-2 2.6 1 1 2.5 1.6 4 1.6 2.6 0 4.6-2 4.6-4.6z"/></svg>Ilustradores</a>
 
       <details class="navg" data-g="albums" open>
         <summary class="navh"><span>Mis álbumes</span><button class="navadd" id="newAlbumSide" aria-label="Nuevo álbum" title="Nuevo álbum">+</button></summary>
@@ -163,12 +164,33 @@
           <label>Serie <select id="fSerie"></select></label>
           <label>Vista <select id="fView"><option value="grid">▦ Cuadrícula</option><option value="table">☰ Tabla</option></select></label>
           <label class="check small"><input type="checkbox" id="fHidden"> Ver ocultos</label>
-          <label>Ordenar <select id="fSort"><option value="date">Fecha (nuevos primero)</option><option value="dateasc">Fecha (antiguos primero)</option><option value="name">Nombre</option><option value="code">Código</option><option value="prog">% completado</option><option value="count">Nº de cartas</option></select></label>
+          <label>Ordenar <select id="fSort"></select></label>
         </div>
         <p class="muted" id="setsInfo"></p>
         <p class="muted small" id="setsTip">Toca ☆ para fijar un set arriba y ⊘ para ocultarlo.</p>
         <div class="tiles sets" id="setsGrid"></div>
         <div class="settable" id="setsTable" hidden></div>
+      </section>
+
+      <!-- Ilustradores -->
+      <section id="artists" hidden>
+        <div class="bar setsbar">
+          <input id="ilQ" type="search" placeholder="Busca un ilustrador (p. ej. Jerky, Shinji Kanda)…" aria-label="Buscar ilustrador">
+          <label>Idioma <select id="ilLang"><option value="">🌐 Todos</option><option value="EN">🇬🇧 Inglés</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option></select></label>
+          <label>Ordenar <select id="ilSort"><option value="n">Más cartas</option><option value="az">Nombre (A-Z)</option><option value="have">Las que más tengo</option></select></label>
+        </div>
+        <p class="muted" id="ilInfo"></p>
+        <div class="ilgrid" id="ilGrid"></div>
+      </section>
+
+      <!-- Un ilustrador -->
+      <section id="artist" hidden>
+        <div class="bar setsbar">
+          <label>Idioma <select id="aLang"><option value="">🌐 Todos</option><option value="EN">🇬🇧 Inglés</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option></select></label>
+          <label>Vista <select id="aGroup"><option value="flat">Todas juntas</option><option value="set">Por set</option></select></label>
+          <label>Mostrar <select id="aShow"><option value="all">Todas</option><option value="have">Las que tengo</option><option value="miss">Las que me faltan</option></select></label>
+        </div>
+        <div id="ilSets"></div>
       </section>
 
       <!-- Pedir sets -->
@@ -251,6 +273,7 @@
             <label class="binder">Rareza <select id="fRar" aria-label="Rareza"></select></label>
             <label class="binder">Tipo <select id="fT" aria-label="Tipo"></select></label>
             <label class="binder">Orden <select id="fOrd" aria-label="Orden"><option value="no">Número</option><option value="nm">Nombre</option><option value="rar">Rareza (comunes primero)</option><option value="rard">Rareza (raras primero)</option></select></label>
+            <label class="binder">Ilustrador <select id="fIl" aria-label="Ilustrador"></select></label>
             <button class="btn" id="csv" title="Descargar las que faltan en una hoja de cálculo">⬇ CSV</button>
           </div>
           <div class="editbar" id="editbar" hidden>
@@ -330,6 +353,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=32"></script>
+<script type="module" src="app.js?v=33"></script>
 </body>
 </html>

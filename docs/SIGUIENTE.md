@@ -9,6 +9,12 @@ Cada set lleva `lang` ("EN"/"JP") en `sets/index.json`; la web muestra la bander
 ## Página de Sets (1.9.0)
 La barra lateral ya no lista los sets: un enlace «Sets» (#/sets) abre una página con filtros en desplegables (idioma, año, serie) y orden (fecha, nombre, código, % completado, nº de cartas); el filtro se guarda en `pa-setsview`. `sets/index.json` lleva ahora `released` y `series` en cada set normal.
 
+## Regla: CHANGELOG
+Cada publicación añade su entrada arriba en `CHANGELOG.md` (versión · fecha y lista de cambios en lenguaje de usuario), en el mismo PR que sube la versión.
+
+## Ilustradores (1.11.0)
+Cada carta lleva `il` (ilustrador) en `sets/*.json`, generado con `mkartist.py` (carpeta de scripts del proyecto): EN de pokemon-tcg-data (`artist`) o, si falta, de tcgdex `data/<serie>/<set>`; JP de tcgdex `data-asia`; KR de ce-dric/pokecard-kr; si falta, se cruza por número con el set equivalente del otro idioma. Al añadir o regenerar sets, vuelve a pasar `mkartist.py`. Página `#/ilustradores` y ficha `#/il/<nombre en minúsculas>`; las colecciones especiales no cuentan las cartas que ya están en un set normal.
+
 ## Mejoras inspiradas en TCG Collector (1.10.0)
 - **Inicio** tiene un panel: progreso por idioma, los 3 sets más cerca de completarse y las últimas 12 cartas marcadas (del servidor por `updated_at` si hay cuenta; en modo local, de `pa-recent`).
 - **Dentro de un set**: desplegables Rareza, Tipo y Orden (número, nombre, rareza por frecuencia en el set). Rareza y tipo se reinician al cambiar de set; el orden se guarda en `pa-cardord`. «Copiar faltas» y «⬇ CSV» respetan esos filtros.
