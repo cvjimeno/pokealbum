@@ -2,7 +2,7 @@
 
 Álbum de colecciones de cartas Pokémon TCG: cada carta es un hueco de la carpeta, se toca para marcarla y se cuentan las repes. Incluye una Pokédex nacional (1025 Pokémon y sus formas) y un «Álbum Pokédex» para marcar qué Pokémon tienes en alguna carta. Funciona en el móvil como app (PWA) y sin conexión.
 
-![Un set en hojas de carpeta 3×3](docs/img/set.webp)
+![Base Set completo, en carpeta de 3×3](docs/img/base-set-completo.webp)
 
 ## Pruébalo
 
@@ -10,15 +10,22 @@
 
 La web pública funciona en **modo local**: no hay cuentas ni servidor, lo que marques se guarda en tu navegador y nadie más lo ve. En el móvil, «Añadir a pantalla de inicio» para tenerla como app.
 
-| Inicio | Álbum Pokédex por temas | En el móvil |
-|---|---|---|
-| ![Inicio](docs/img/inicio.webp) | ![Álbum Pokédex filtrado por iniciales](docs/img/album-pokedex-iniciales.webp) | ![Álbum Pokédex en el móvil](docs/img/movil-album.webp) |
+Capturas con una colección de ejemplo (no son datos de nadie real):
+
+| | |
+|---|---|
+| ![Inicio con el progreso de cada set](docs/img/inicio.webp) | ![151 en progreso](docs/img/151-en-progreso.webp) |
+| Inicio, con el progreso de cada set | 151 en progreso: lo que falta, en gris |
+| ![Álbum Pokédex filtrado por iniciales](docs/img/album-pokedex-iniciales.webp) | ![Pokédex: legendarios de la Gen 4](docs/img/pokedex-legendarios.webp) |
+| Álbum Pokédex, tema «Iniciales» | Pokédex: legendarios de la Gen 4 |
+
+| En el móvil | |
+|---|---|
+| ![Un set en el móvil](docs/img/movil-set.webp) | ![Álbum Pokédex en el móvil](docs/img/movil-album.webp) |
 
 - **Sets y colecciones especiales** (Amazing, TAG TEAM, Rainbow, BREAK, VMAX…), en carpetas de 2×2 a 4×4 bolsillos, con modo repes y «Copiar faltas».
 - **Tus propios álbumes**: carpetas con las cartas que quieras, reordenables.
 - **Pokédex** con filtros por generación, tipo y **tema**: iniciales, legendarios, singulares (míticos), pseudolegendarios, ultraentes, paradoja, fósiles, bebés y Eevee con sus evoluciones. Tema y generación se combinan (p. ej. legendarios de la Gen 4).
-
-![Pokédex: legendarios de la Gen 4](docs/img/pokedex-legendarios.webp)
 
 > Al ser modo local, si borras los datos del navegador se borra tu colección, y no se sincroniza entre dispositivos. Para eso, monta tu propio servidor 👇
 
