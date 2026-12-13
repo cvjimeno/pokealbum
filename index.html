@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=29">
+<link rel="stylesheet" href="style.css?v=30">
 </head>
 <body>
 <div class="app" id="app">
@@ -160,10 +160,12 @@
           <label>Idioma <select id="fLang"><option value="">🌐 Todos</option><option value="EN">🇬🇧 Inglés</option><option value="JP">🇯🇵 Japonés</option></select></label>
           <label>Año <select id="fYear"></select></label>
           <label>Serie <select id="fSerie"></select></label>
+          <label>Vista <select id="fView"><option value="grid">▦ Cuadrícula</option><option value="table">☰ Tabla</option></select></label>
           <label>Ordenar <select id="fSort"><option value="date">Fecha (nuevos primero)</option><option value="dateasc">Fecha (antiguos primero)</option><option value="name">Nombre</option><option value="code">Código</option><option value="prog">% completado</option><option value="count">Nº de cartas</option></select></label>
         </div>
         <p class="muted" id="setsInfo"></p>
         <div class="tiles sets" id="setsGrid"></div>
+        <div class="settable" id="setsTable" hidden></div>
       </section>
 
       <!-- Pedir sets -->
@@ -319,6 +321,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=29"></script>
+<script type="module" src="app.js?v=30"></script>
 </body>
 </html>
