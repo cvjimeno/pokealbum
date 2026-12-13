@@ -1,4 +1,5 @@
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js";
+import * as CFG from "./config.js";
+const { SUPABASE_URL, SUPABASE_KEY } = CFG, UMAMI_ID = CFG.UMAMI_ID || "";
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -57,6 +58,20 @@ takeConnectLink();
 const SERVER = SUPABASE_URL && SUPABASE_KEY ? { url: SUPABASE_URL, key: SUPABASE_KEY, fixed: true } : LS.get("pa-server", null);
 const connectLink = () => `${location.origin}${location.pathname}#/conectar?u=${encodeURIComponent(SERVER.url)}&k=${encodeURIComponent(SERVER.key)}`;
 async function disconnect() { try { await sb?.auth.signOut({ scope: "local" }) } catch { } localStorage.removeItem("pa-server"); location.hash = "#/"; location.reload() }
+
+/* ---------- estadísticas anónimas (Umami, sin cookies ni datos personales) ---------- */
+if (UMAMI_ID) {
+  const s = document.createElement("script");
+  s.defer = true; s.src = "https://cloud.umami.is/script.js";
+  s.dataset.websiteId = UMAMI_ID; s.dataset.autoTrack = "false"; s.dataset.domains = location.hostname === "localhost" ? "-" : location.hostname;
+  s.onload = () => trackView(); document.head.appendChild(s);
+}
+// solo la sección (#/s/151, #/dex…): sin ids de usuarios ni de álbumes, sin parámetros
+function trackView() {
+  if (!window.umami) return;
+  const h = location.hash.replace(/^#\/?/, "").split("?")[0].split("@")[0].replace(/^(a|u)\/.+$/, "$1/:id").replace(/^dex\/\d+$/, "dex/:n");
+  try { umami.track(p => ({ ...p, url: "/" + h, title: "PokeAlbum", referrer: "" })) } catch { }
+}
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
@@ -118,7 +133,7 @@ let linkNav = false;
 document.addEventListener("click", e => { const a = e.target.closest('a[href^="#/"]'); if (a && !e.defaultPrevented) linkNav = true });
 async function route() {
   if (/^#\/?conectar\?/.test(location.hash)) { takeConnectLink(); return location.reload() }
-  navDepth++; closeModals();
+  navDepth++; closeModals(); trackView();
   if (linkNav) { linkNav = false; requestAnimationFrame(() => window.scrollTo(0, 0)) }
   $("#back").hidden = !/^#\/(dex\/|s\/|a\/|u\/)/.test(location.hash);
   if (sb && !user) return showLogin();
