@@ -1,4 +1,5 @@
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js";
+import * as CFG from "./config.js";
+const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -42,9 +43,40 @@ async function loadSet(code) {
 const cardOf = ref => { const [code, id] = ref.split(":"); return setData[code]?.byId[id] };
 const imgUrl = (code, c, big) => { if (!c?.img) return ""; const v = big ? (c.big || c.img) : c.img; return /^https?:/.test(v) ? v : `cards/${code}/${big ? "big" : "thumb"}/${v}.webp` };
 
+/* ---------- servidor ----------
+   Sin servidor la app funciona en modo local (todo se guarda en este navegador).
+   El servidor sale de config.js (si alguien publica su propia copia con él) o del que se conecte en Ajustes,
+   que se guarda solo en este navegador. La web pública se publica sin servidor. */
+const validServer = (u, k) => /^https:\/\/[^\s/]+\/?$/.test(u || "") && /^(sb_publishable_|eyJ)[\w.-]+$/.test(k || "");
+function takeConnectLink() {   // enlace #/conectar?u=…&k=… para conectar otro dispositivo de un toque
+  const m = location.hash.match(/^#\/?conectar\?(.*)$/); if (!m) return;
+  const p = new URLSearchParams(m[1]), url = p.get("u"), key = p.get("k");
+  if (validServer(url, key)) LS.set("pa-server", { url: url.replace(/\/$/, ""), key });
+  history.replaceState(null, "", location.pathname + location.search + "#/");
+}
+takeConnectLink();
+const SERVER = SUPABASE_URL && SUPABASE_KEY ? { url: SUPABASE_URL, key: SUPABASE_KEY, fixed: true } : LS.get("pa-server", null);
+const connectLink = () => `${location.origin}${location.pathname}#/conectar?u=${encodeURIComponent(SERVER.url)}&k=${encodeURIComponent(SERVER.key)}`;
+async function disconnect() { try { await sb?.auth.signOut({ scope: "local" }) } catch { } localStorage.removeItem("pa-server"); location.hash = "#/"; location.reload() }
+
+/* ---------- estadísticas anónimas (GoatCounter, sin cookies ni datos personales; no cuenta en localhost) ---------- */
+if (/^[a-z0-9-]+$/.test(GOATCOUNTER)) {
+  const s = document.createElement("script");
+  s.async = true; s.src = "https://gc.zgo.at/count.js";
+  s.dataset.goatcounter = `https://${GOATCOUNTER}.goatcounter.com/count`;
+  s.dataset.goatcounterSettings = JSON.stringify({ no_onload: true });
+  s.onload = () => trackView(); document.head.appendChild(s);
+}
+// solo la sección (#/s/151, #/dex…): sin ids de usuarios ni de álbumes, sin parámetros
+function trackView() {
+  if (!window.goatcounter?.count) return;
+  const h = location.hash.replace(/^#\/?/, "").split("?")[0].split("@")[0].replace(/^(a|u)\/.+$/, "$1/:id").replace(/^dex\/\d+$/, "dex/:n");
+  try { goatcounter.count({ path: "/" + h, title: "PokeAlbum" }) } catch { }
+}
+
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.6.3", APP_BUILD = 25;
+const APP_VERSION = "1.7.0", APP_BUILD = 26;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -65,9 +97,9 @@ async function boot() {
   $("#ver").textContent = "Versión " + APP_VERSION; checkVersion(); setInterval(checkVersion, 5 * 60e3);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) checkVersion() });
   sets = await (await fetch("sets/index.json", { cache: "no-cache" })).json();
-  if (SUPABASE_URL && SUPABASE_KEY) {
+  if (SERVER) {
     const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
-    sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+    sb = createClient(SERVER.url, SERVER.key);
     const { data } = await sb.auth.getSession();
     user = data.session?.user ?? null;
     sb.auth.onAuthStateChange((_e, s) => { const was = user?.id; user = s?.user ?? null; if (was !== user?.id) start() });
@@ -101,7 +133,8 @@ $("#back").onclick = () => { if (navDepth > 0) history.back(); else location.has
 let linkNav = false;
 document.addEventListener("click", e => { const a = e.target.closest('a[href^="#/"]'); if (a && !e.defaultPrevented) linkNav = true });
 async function route() {
-  navDepth++; closeModals();
+  if (/^#\/?conectar\?/.test(location.hash)) { takeConnectLink(); return location.reload() }
+  navDepth++; closeModals(); trackView();
   if (linkNav) { linkNav = false; requestAnimationFrame(() => window.scrollTo(0, 0)) }
   $("#back").hidden = !/^#\/(dex\/|s\/|a\/|u\/)/.test(location.hash);
   if (sb && !user) return showLogin();
@@ -131,7 +164,7 @@ $("#loginForm").addEventListener("submit", async e => {
   if (e.submitter?.value === "link" || !pass) {
     $("#loginMsg").textContent = "Enviando…";
     const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true } });
-    $("#loginMsg").textContent = error ? "No se pudo enviar: " + error.message : "¡Enviado! Abre el enlace en este mismo navegador. Después pon una contraseña en «Compartir y ajustes».";
+    $("#loginMsg").textContent = error ? (/new user|sign ?ups? not allowed|not invited/i.test(error.message) ? "Este email no está invitado en este servidor." : "No se pudo enviar: " + error.message) : "¡Enviado! Abre el enlace en este mismo navegador. Después pon una contraseña en «Compartir y ajustes».";
     return;
   }
   $("#loginMsg").textContent = "Entrando…";
@@ -139,6 +172,7 @@ $("#loginForm").addEventListener("submit", async e => {
   $("#loginMsg").textContent = error ? (/invalid/i.test(error.message) ? "Email o contraseña incorrectos. Si aún no tienes contraseña, pide un enlace." : "No se pudo entrar: " + error.message) : "";
 });
 $("#logout").addEventListener("click", async e => { e.preventDefault(); if (sb) await sb.auth.signOut(); location.hash = "" });
+$("#goLocal").addEventListener("click", e => { e.preventDefault(); disconnect() });
 
 /* ---------- menú lateral ---------- */
 { const g = LS.get("pa-navg", {}); $$(".navg").forEach(d => { if (g[d.dataset.g] === false) d.open = false; d.addEventListener("toggle", () => { const x = LS.get("pa-navg", {}); x[d.dataset.g] = d.open; LS.set("pa-navg", x) }) }) }
@@ -314,14 +348,30 @@ $("#newAlbumSide").onclick = () => openAlbumDlg();
 /* ---------- compartir ---------- */
 async function showShare() {
   await useOwner(myId()); cur = null; show("share");
-  setHead("Ajustes", "Compartir y ajustes", "Decide quién puede ver o marcar tu colección.");
+  setHead("Ajustes", "Compartir y ajustes", sb ? "Decide quién puede ver o marcar tu colección." : "Modo local: tus cartas se guardan solo en este navegador.");
   const on = !!(sb && user);
-  $("#shareForm").closest(".card").hidden = !on; $("#nameForm").closest(".card").hidden = !on; $("#passCard").hidden = !on; if (on) $("#passUser").value = user.email; $("#localNote").hidden = on;
+  renderServer();
+  $("#shareForm").closest(".card").hidden = !on; $("#nameForm").closest(".card").hidden = !on; $("#passCard").hidden = !on; if (on) $("#passUser").value = user.email;
   if (!on) return;
   renderShares();
   const { data: me } = await sb.from("profiles").select("name").eq("id", user.id).maybeSingle();
   $("#myName").value = me?.name || "";
 }
+function renderServer() {
+  const on = !!sb, host = on ? new URL(SERVER.url).host : "";
+  $("#srvLocal").hidden = on; $("#srvOn").hidden = !on;
+  if (on) $("#srvHost").textContent = host;
+  $("#srvOff").hidden = !on || !!SERVER.fixed;
+}
+$("#srvForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const url = $("#srvUrl").value.trim().replace(/\/$/, ""), key = $("#srvKey").value.trim();
+  if (/^sb_secret_|service_role/.test(key)) return toast("Esa es la clave secreta: no la pongas nunca en la app. Usa la publicable (sb_publishable_…).", false);
+  if (!validServer(url, key)) return toast("Revisa la URL (https://…supabase.co) y la clave publicable (sb_publishable_…)", false);
+  LS.set("pa-server", { url, key }); location.hash = "#/"; location.reload();
+});
+$("#srvCopy").onclick = async () => { try { await navigator.clipboard.writeText(connectLink()); toast("Enlace copiado. Ábrelo en el otro móvil o navegador y entra con tu cuenta.", false) } catch { prompt("Copia este enlace:", connectLink()) } };
+$("#srvOff").onclick = () => disconnect();
 async function renderShares() {
   const { data } = await selectAll(() => sb.from("shares").select("viewer_email,can_edit").eq("owner_id", user.id).order("created_at").order("viewer_email"));
   $("#myShares").innerHTML = (data || []).map(r => `<li><span>${esc(r.viewer_email)} · ${r.can_edit ? "puede marcar" : "solo ver"}</span><button class="btn" data-unshare="${esc(r.viewer_email)}">Quitar</button></li>`).join("");
@@ -380,6 +430,7 @@ async function openSet(code, who) {
   setHead(ownerName ? `Set · de ${ownerName}` : s.kind === "dex" ? "Tu lista de Pokémon" : s.kind === "special" ? "Colección especial" : `Set · ${s.lang}${s.released ? " · " + s.released.slice(0, 4) : ""}`, s.name, s.note || "");
   $("#src").innerHTML = esc(s.src || "Ilustraciones de la base de datos oficial japonesa (pokemon-card.com) y de la web oficial del 30 aniversario.") + " Lo que no tenga ilustración se ve con el color de su tipo.";
   if (!activeSecs(s).some(x => x.k === view.sec)) view.sec = "all";
+  if (s.kind === "dex" && view.th) await loadDex();
   renderAlbum();
 }
 async function openAlbum(id) {
@@ -424,15 +475,18 @@ function renderAlbum() {
     if (view.sec.startsWith("x:") && !opt.some(x => "x:" + x.k === view.sec)) view.sec = "all";
     const secOpts = `<option value="all">${isDex ? "Todos los Pokémon" : "Todo el set"}</option>` + activeSecs(s).map(x => `<option value="${x.k}">${esc(x.n)}</option>`).join("")
       + (opt.length ? `<optgroup label="Formas">` + opt.map(x => `<option value="x:${x.k}">${esc(x.k === "mega" || x.k === "gmax" ? x.n : "Formas de " + x.n)}</option>`).join("") + `</optgroup>` : "");
-    $("#secs").innerHTML = activeSecs(s).length > 1 || opt.length ? `<label class="binder">Ver <select id="secSel" aria-label="Qué ver">${secOpts}</select></label>` : "";
+    $("#secs").innerHTML = (activeSecs(s).length > 1 || opt.length ? `<label class="binder">Ver <select id="secSel" aria-label="Qué ver">${secOpts}</select></label>` : "")
+      + (isDex ? `<label class="binder">Tema <select id="thSel" aria-label="Tema">${themeOpts("Todos")}</select></label>` : "");
     $("#secs").hidden = !$("#secs").innerHTML;
     if ($("#secSel")) $("#secSel").value = view.sec;
+    if ($("#thSel")) $("#thSel").value = view.th || "";
     $("#extras").hidden = true; $("#extras").innerHTML = "";
     const run = isDex ? [{ k: "all", n: "", note: "", all: true }] : activeSecs(s);
     for (const x of run) {
       const on = new Set(activeSecs(s).map(y => y.k)), xk = view.sec.startsWith("x:") ? view.sec.slice(2) : null;
       const xo = Object.fromEntries(opt.map((y, i) => [y.k, i + 1]));
       let cs = s.cards.filter(c => isDex ? (xk ? c.x === xk : view.sec === "all" ? cardOn(s, c) : c.sec === view.sec && !c.x) : (x.all ? on.has(c.sec) : c.sec === x.k) && cardOn(s, c));
+      const th = isDex ? themeOf(view.th) : null; if (th) cs = cs.filter(c => th.has(c.dex?.[0]));
       if (isDex && view.sec === "all") cs = cs.map((c, i) => [c, i]).sort((a, b) => (xo[a[0].x] || 0) - (xo[b[0].x] || 0) || a[1] - b[1]).map(([c]) => c);
       const refs = cs.map(c => s.code + ":" + c.id);
       let body;
@@ -476,12 +530,12 @@ let extras = LS.get("pa-extras", {});
 const secOn = (s, x) => !x.opt || (extras[s.code] || []).includes(x.k);
 const activeSecs = s => s.sections.filter(x => secOn(s, x));
 const cardOn = (s, c) => !c.x || s.kind === "dex" || (extras[s.code] || []).includes(c.x);
-function curRefs() { return cur.kind === "set" ? (() => { const on = new Set(activeSecs(cur.set).map(x => x.k)); return cur.set.cards.filter(c => on.has(c.sec) && cardOn(cur.set, c)) })().map(c => cur.code + ":" + c.id) : [...new Set(cur.album.slots.filter(Boolean))] }
+function curRefs() { return cur.kind === "set" ? (() => { const on = new Set(activeSecs(cur.set).map(x => x.k)), th = cur.set.kind === "dex" ? themeOf(view.th) : null; return cur.set.cards.filter(c => on.has(c.sec) && cardOn(cur.set, c) && (!th || th.has(c.dex?.[0]))) })().map(c => cur.code + ":" + c.id) : [...new Set(cur.album.slots.filter(Boolean))] }
 function stats() {
   if (!cur) return;
   const all = curRefs(), isDex = cur.kind === "set" && cur.set.kind === "dex";
   const refs = isDex ? all.filter(r => !cardOf(r)?.x) : all, tot = refs.length, own = refs.filter(r => countOf(r) > 0).length;
-  if (isDex) { const fx = all.filter(r => cardOf(r)?.x), fo = fx.filter(r => countOf(r) > 0).length; $("#subtitle").textContent = `Pokédex ${own}/${tot} · Formas ${fo}/${fx.length}` }
+  if (isDex) { const fx = all.filter(r => cardOf(r)?.x), fo = fx.filter(r => countOf(r) > 0).length; $("#subtitle").textContent = (themeOf(view.th) ? themeName(view.th) + " · " : "") + `Pokédex ${own}/${tot}` + (fx.length ? ` · Formas ${fo}/${fx.length}` : "") }
   $("#pct").textContent = tot ? Math.round(own / tot * 100) + "%" : "–"; $("#frac").textContent = own + "/" + tot;
   $("#arc").style.strokeDashoffset = 314.2 * (1 - (tot ? own / tot : 0));
   if (cur.kind === "set") for (const s of activeSecs(cur.set)) {
@@ -559,7 +613,7 @@ for (const root of [$("#pages"), $("#dexCards")]) {
   for (const ev of ["pointerup", "pointercancel", "pointerleave"]) root.addEventListener(ev, () => { clearTimeout(lpT); lpT = null });
   root.addEventListener("contextmenu", e => { const el = e.target.closest(".pocket[data-ref]"); if (!el || editing) return; e.preventDefault(); if (!lpFired) { lpFired = true; lbOpen(el.dataset.ref) } });
 }
-$("#secs").addEventListener("change", e => { if (e.target.id !== "secSel") return; view.sec = e.target.value; saveView(); cur?.set?.kind === "dex" ? renderAlbum() : filter(); $("#pages").scrollIntoView({ block: "start" }) });
+$("#secs").addEventListener("change", async e => { if (e.target.id === "thSel") { view.th = e.target.value; saveView(); if (view.th) await loadDex(); renderAlbum(); return } if (e.target.id !== "secSel") return; view.sec = e.target.value; saveView(); cur?.set?.kind === "dex" ? renderAlbum() : filter(); $("#pages").scrollIntoView({ block: "start" }) });
 $$("[data-f]").forEach(b => b.onclick = () => { view.f = b.dataset.f; saveView(); filter() });
 $("#rep").onclick = () => { view.rep = !view.rep; saveView(); filter() };
 $("#q").oninput = e => { view.q = e.target.value; saveView(); filter() };
@@ -646,7 +700,24 @@ $("#pickGrid").addEventListener("click", e => {
 
 
 /* ---------- Pokédex ---------- */
-let dex = null, dexCat = "all", dexShown = 200;
+let dex = null, dexCat = "all", dexShown = 200, dexTheme = "";
+/* temas: grupos de Pokémon que se pueden combinar con la generación (las líneas evolutivas enteras en iniciales y pseudolegendarios) */
+const RG = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const THEMES = [
+  ["ini", "Iniciales", () => [1, 4, 7, 152, 155, 158, 252, 255, 258, 387, 390, 393, 495, 498, 501, 650, 653, 656, 722, 725, 728, 810, 813, 816, 906, 909, 912].flatMap(n => RG(n, n + 2))],
+  ["leg", "Legendarios", () => dex.species.filter(s => s.leg).map(s => s.n)],
+  ["myth", "Singulares (míticos)", () => dex.species.filter(s => s.myth).map(s => s.n)],
+  ["pseudo", "Pseudolegendarios", () => [147, 246, 371, 374, 443, 633, 704, 782, 885, 996].flatMap(n => RG(n, n + 2))],
+  ["ub", "Ultraentes", () => [...RG(793, 799), ...RG(803, 806)]],
+  ["para", "Pokémon paradoja", () => [...RG(984, 995), 1005, 1006, 1009, 1010, ...RG(1020, 1023)]],
+  ["fossil", "Fósiles", () => [...RG(138, 142), ...RG(345, 348), ...RG(408, 411), ...RG(564, 567), ...RG(696, 699), ...RG(880, 883)]],
+  ["baby", "Bebés", () => [172, 173, 174, 175, 236, 238, 239, 240, 298, 360, 406, 433, 438, 439, 440, 446, 447, 458, 848]],
+  ["eevee", "Eevee y sus evoluciones", () => [133, 134, 135, 136, 196, 197, 470, 471, 700]],
+];
+const themeSets = {};
+const themeOf = k => k && dex ? (themeSets[k] ??= new Set(THEMES.find(t => t[0] === k)?.[2]() || [])) : null;
+const themeName = k => THEMES.find(t => t[0] === k)?.[1] || "";
+const themeOpts = (all) => `<option value="">${all}</option>` + THEMES.map(([k, n]) => `<option value="${k}">${n}</option>`).join("");
 const ART = id => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
 const THUMB = id => `cards/dexalbum/thumb/${id > 10000 ? "f" + id : id}.webp`; // miniatura ligera (200px)
 document.addEventListener("error", e => { const i = e.target; if (i.tagName === "IMG" && i.dataset.full && i.src !== i.dataset.full) i.src = i.dataset.full }, true);
@@ -666,8 +737,8 @@ async function showDex() {
   if (!$("#dexType").options[1]) $("#dexType").innerHTML += Object.entries(dex.types).filter(([k]) => k !== "stellar").map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("");
   const gens = [...new Set(dex.species.map(s => s.g))];
   const o = ([k, l]) => `<option value="${esc(k)}">${esc(l)}</option>`;
-  $("#dexCats").innerHTML = `<select id="dexCatSel" aria-label="Generación o forma">${[["all", "Todas las generaciones"], ...gens.map(g => ["g" + g, "Gen " + g + " · " + (REGION[g] || "")])].map(o).join("")}<optgroup label="Formas">${dex.cats.map(c => [c.k, c.n]).map(o).join("")}</optgroup></select>`;
-  $("#dexCatSel").value = dexCat;
+  $("#dexCats").innerHTML = `<select id="dexCatSel" aria-label="Generación o forma">${[["all", "Todas las generaciones"], ...gens.map(g => ["g" + g, "Gen " + g + " · " + (REGION[g] || "")])].map(o).join("")}<optgroup label="Formas">${dex.cats.map(c => [c.k, c.n]).map(o).join("")}</optgroup></select><select id="dexThemeSel" aria-label="Tema">${themeOpts("Todos los temas")}</select>`;
+  $("#dexCatSel").value = dexCat; $("#dexThemeSel").value = dexTheme;
   if (dexCat.startsWith("m:")) dexCat = "all";
   dexShown = 200; renderDex();
   if ($("#dexMine").checked) { await loadAllSets(); renderDex() }
@@ -684,6 +755,7 @@ function dexList() {
   if (q) list = list.filter(x => String(x.n) === q || norm(x.es).includes(nq) || norm(x.sp.en || "").includes(nq) || (x.sp.ja || "").includes(q));
   if (ty) list = list.filter(x => x.t.includes(ty));
   if (mine) list = list.filter(x => mine.has(x.n));
+  const th = themeOf(dexTheme); if (th) list = list.filter(x => th.has(+x.n));
   return list;
 }
 function renderDex() {
@@ -704,7 +776,10 @@ $("#dexGrid").addEventListener("click", e => {
   cvOpen(c[1], c[2], `${esc(c[3])}<span>${esc(c[4])} · ${c[0]} ${c[0] === 1 ? "carta" : "cartas"} ${esc(dex.mechs.find(x => x.k === m)?.n || m)} de ${esc(sp.es)}</span>`, `#/dex/${n}`, `Ver ficha de ${sp.es} ›`);
 });
 const REGION = { 1: "Kanto", 2: "Johto", 3: "Hoenn", 4: "Sinnoh", 5: "Teselia", 6: "Kalos", 7: "Alola", 8: "Galar", 9: "Paldea" };
-$("#dexCats").addEventListener("change", e => { if (e.target.id !== "dexCatSel") return; dexCat = e.target.value; dexShown = 200; renderDex() });
+$("#dexCats").addEventListener("change", e => {
+  if (e.target.id === "dexThemeSel") dexTheme = e.target.value; else if (e.target.id === "dexCatSel") dexCat = e.target.value; else return;
+  dexShown = 200; renderDex();
+});
 let dexT; $("#dexQ").oninput = () => { clearTimeout(dexT); dexT = setTimeout(() => { dexShown = 200; renderDex() }, 120) };
 $("#dexType").onchange = () => { dexShown = 200; renderDex() };
 $("#dexMine").onchange = async () => { if ($("#dexMine").checked) await loadAllSets(); dexShown = 200; renderDex() };

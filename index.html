@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=25">
+<link rel="stylesheet" href="style.css?v=26">
 </head>
 <body>
 <div class="app" id="app">
@@ -101,6 +101,7 @@
             </div>
           </form>
           <p id="loginMsg" class="muted"></p>
+          <p class="muted small">¿No tienes cuenta en este servidor? <a href="#" id="goLocal">Usar la app en modo local</a>: tus cartas se guardan en este navegador.</p>
         </div>
       </section>
 
@@ -189,7 +190,24 @@
           <h2>Mi nombre</h2>
           <form id="nameForm" class="form"><input id="myName" type="text" maxlength="40" placeholder="Cómo te verán los demás" aria-label="Tu nombre"><button class="btn" type="submit">Guardar</button></form>
         </div>
-        <p class="muted small" id="localNote" hidden>Estás en modo local: lo que marques se guarda solo en este dispositivo.</p>
+        <div class="card" id="srvCard">
+          <h2>Servidor</h2>
+          <div id="srvLocal">
+            <p class="muted small">Sin servidor, todo se guarda en este navegador y nadie más lo ve. Si tienes tu propio Supabase (mira «Móntalo tú» en el README), conéctalo para sincronizar entre dispositivos y compartir con quien tú invites.</p>
+            <form id="srvForm" class="form stack">
+              <input id="srvUrl" type="url" required placeholder="https://xxxx.supabase.co" aria-label="URL del proyecto de Supabase" autocomplete="off">
+              <input id="srvKey" type="text" required placeholder="Clave publicable (sb_publishable_…)" aria-label="Clave publicable" autocomplete="off" spellcheck="false">
+              <button class="btn" type="submit">Conectar</button>
+            </form>
+          </div>
+          <div id="srvOn" hidden>
+            <p class="muted small">Conectado a <b id="srvHost"></b>. La conexión se guarda solo en este navegador.</p>
+            <div class="formrow">
+              <button class="btn" id="srvCopy" type="button">Copiar enlace para otro dispositivo</button>
+              <button class="btn" id="srvOff" type="button">Desconectar (modo local)</button>
+            </div>
+          </div>
+        </div>
       </section>
 
       <!-- Álbum (set o personalizado) -->
@@ -293,6 +311,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=25"></script>
+<script type="module" src="app.js?v=26"></script>
 </body>
 </html>
