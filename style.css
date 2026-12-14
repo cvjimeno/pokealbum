@@ -480,6 +480,11 @@ body[data-cols="2"]{--dc:2}body[data-cols="3"]{--dc:3}body[data-cols="4"]{--dc:4
 #ilSets .sec{margin-bottom:22px}
 .lbil{display:block;margin-top:4px;font:600 14px Inter,sans-serif;color:var(--gold)}.lbil a{color:var(--gold)!important;opacity:1!important;text-decoration:none}
 .ilflat .pocket{margin-bottom:22px}
-/* 1.12: misma ilustración en EN y JP, juntas */
-.ilgrp{grid-column:span var(--n);display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:inherit;padding:6px 6px 0;margin:-6px -6px 0;border-radius:12px;background:color-mix(in srgb,var(--gold) 22%,transparent);outline:1px dashed color-mix(in srgb,var(--gold) 70%,transparent)}
-.ilgrp .pocket{margin-bottom:22px}
+/* 1.14: una miniatura por ilustración, con un botón por idioma */
+.ilart{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ilart .pocket{margin-bottom:22px}
+.ilvers{display:flex;gap:4px;justify-content:center;margin-top:-2px}
+.ilvers button{min-width:34px;height:26px;padding:0 6px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:14px;line-height:1;opacity:.55;position:relative}
+.ilvers button[aria-pressed="true"]{opacity:1;border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 45%,transparent)}
+.ilvers button.own::after{content:"";position:absolute;right:-2px;top:-2px;width:8px;height:8px;border-radius:50%;background:#2f9e57;border:1.5px solid var(--card)}
+.ilmini img{width:28px;aspect-ratio:63/88;object-fit:cover;border-radius:3px;display:block;background:var(--pocket)}
