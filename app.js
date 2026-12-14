@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=37";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=38";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
 const $ = s => document.querySelector(s);
@@ -29,7 +29,7 @@ const cfOk = c => (!cf.rar || c.rar === cf.rar) && (!cf.t || c.t === cf.t) && (!
 const ilKey = a => (a || "").toLowerCase().normalize("NFKD").replace(/[^\p{L}\p{N}]/gu, "");
 // una carta puede ser de varios: «Shinji Higuchi + Noriko Takaya» cuenta para los dos
 const ilsOf = c => c.il ? c.il.split(/\s*(?:\+|&|、|\/)\s*/).map(x => x.trim()).filter(Boolean) : [];
-const IL_LANGS = ["EN", "JP", "KR"]; // en Ilustradores, las versiones JP y KR cuelgan de la misma ilustración que la EN
+const IL_LANGS = ["EN", "ES", "JP", "KR"]; // en Ilustradores, las versiones JP y KR cuelgan de la misma ilustración que la EN
 const busy = {}, pend = {};
 let last = null, tt, lbRef = null, lbList = [];
 
@@ -85,7 +85,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.14.0", APP_BUILD = 37;
+const APP_VERSION = "1.15.0", APP_BUILD = 38;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -403,7 +403,7 @@ async function loadArtists() {
 }
 const setOf = r => sets.find(s => s.code === r.split(":")[0]);
 const langOf = r => setOf(r)?.lang || "EN";
-const LORDER = { EN: 0, JP: 1, KR: 2 };
+const LORDER = { EN: 0, ES: 1, JP: 2, KR: 3 };
 const RARE = ["SIR", "SAR", "MHR", "MUR", "HR", "IR", "AR", "UR", "SR", "Rainbow"];
 const rareRank = r => { const x = RARE.indexOf(cardOf(r)?.rar); return x < 0 ? 99 : x };
 const pick = (g, lang) => g.find(r => langOf(r) === lang) || g[0]; // la versión que se enseña (inglés por defecto)
@@ -447,7 +447,7 @@ async function showArtist(k) {
   await loadArtists(); const a = artists[ilKey(k)];
   if (!a) { setHead("Ilustrador", k, ""); $("#ilSets").innerHTML = `<p class="muted">No hay cartas de este ilustrador en la app.</p>`; return }
   curArtist = ilKey(k); curPick = {}; const v = LS.get("pa-ilview", {});
-  $("#aLang").value = ["EN", "JP", "KR"].includes(v.alang) ? v.alang : "EN"; $("#aShow").value = v.show || "all"; $("#aGroup").value = v.group === "set" ? "set" : "art";
+  $("#aLang").value = ["", "EN", "ES", "JP", "KR"].includes(v.alang) ? v.alang : ""; $("#aShow").value = v.show || "all"; $("#aGroup").value = v.group === "set" ? "set" : "art";
   renderArtist();
 }
 // la misma ilustración sale en el set japonés, en su versión inglesa (con otro número) y en la coreana (mismo número que la japonesa)
@@ -457,11 +457,10 @@ const cardNo = r => parseInt(String(r.split(":")[1]).replace(/^.*-/, "").replace
 function artGroups(refs) { // [[EN, JP, KR], …]: mismo autor, mismo Pokémon y sets equivalentes; si hay varias, por orden de número
   const buckets = {}, out = [];
   for (const r of refs) {
-    const [code, id] = r.split(":"), lang = langOf(r), jp = lang === "KR" ? jpOfKr(code) : code;
+    const [code, id] = r.split(":"), lang = langOf(r), jp = lang === "KR" ? jpOfKr(code) : lang === "ES" ? code.replace(/es$/, "") : code;
     const c = lang === "KR" ? cardOf(jp + ":" + id) || cardOf(r) : cardOf(r); // las coreanas no traen Pokédex: se toma de su gemela japonesa
     if (c?.dex?.length) (buckets[`${FAMILY[jp] || jp}|${c.dex.join(",")}`] ??= []).push(r);
-    else if (lang !== "EN") (buckets[`t|${jp}|${id}`] ??= []).push(r); // entrenadores y energías: JP y KR con el mismo número
-    else out.push([r]);
+    else (buckets[`t|${jp}|${id}`] ??= []).push(r); // entrenadores y energías: EN y ES, o JP y KR, con el mismo número
   }
   for (const rs of Object.values(buckets)) {
     const byLang = {}; for (const r of rs) (byLang[langOf(r)] ??= []).push(r);
@@ -485,7 +484,7 @@ $("#ilSets").addEventListener("click", e => {
 function renderArtist() {
   const a = artists[curArtist]; if (!a) return;
   const v = { ...LS.get("pa-ilview", {}), alang: $("#aLang").value, show: $("#aShow").value, group: $("#aGroup").value }; LS.set("pa-ilview", v);
-  const okShow = g => v.show === "all" || (v.show === "have" ? gHave(g) : !gHave(g));
+  const L = v.alang, okShow = g => (!L || g.some(r => langOf(r) === L)) && (v.show === "all" || (v.show === "have" ? gHave(g) : !gHave(g)));
   const ng = a.groups.length, gh = a.groups.filter(gHave).length, nsets = new Set(a.refs.map(r => r.split(":")[0])).size;
   setHead("Ilustrador", a.n, `${ng} ${ng === 1 ? "ilustración" : "ilustraciones"} · tienes ${gh} · ${a.refs.length} ${a.refs.length === 1 ? "carta" : "cartas"} en ${nsets} ${nsets === 1 ? "set" : "sets"}`);
   const rel = r => setOf(r)?.released || "", spec = r => !!setOf(r)?.kind;
@@ -494,7 +493,7 @@ function renderArtist() {
     curGroups = a.groups.filter(okShow).sort((x, y) => { const X = pick(x, "EN"), Y = pick(y, "EN"); return spec(X) - spec(Y) || rel(Y).localeCompare(rel(X)) || cardNo(X) - cardNo(Y) });
     $("#ilSets").innerHTML = curGroups.length ? `<div class="grid flow ilflat">${curGroups.map((g, i) => artTile(i)).join("")}</div>` : `<p class="muted">Ninguna carta con ese filtro.</p>`;
   } else {
-    const refs = a.refs.filter(r => v.show === "all" || (v.show === "have" ? countOf(r) > 0 : !countOf(r)));
+    const refs = a.refs.filter(r => (!L || langOf(r) === L) && (v.show === "all" || (v.show === "have" ? countOf(r) > 0 : !countOf(r))));
     const by = {}; for (const r of refs) (by[r.split(":")[0]] ??= []).push(r);
     const order = Object.keys(by).sort((x, y) => { const X = sets.find(s => s.code === x), Y = sets.find(s => s.code === y); return (!!X.kind - !!Y.kind) || (Y.released || "").localeCompare(X.released || "") || LORDER[X.lang || "EN"] - LORDER[Y.lang || "EN"] });
     $("#ilSets").innerHTML = order.map(code => {
@@ -513,7 +512,7 @@ function albumTile(a, href) {
   const prev = Array.from({ length: per }, (_, i) => { const r = a.slots[i], c = r && cardOf(r), u = c ? imgUrl(r.split(":")[0], c) : ""; return `<i${r && countOf(r) ? ' class="on"' : ""}>${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : ""}</i>` }).join("");
   return `<a class="tile album" href="${href}"><div class="minisheet" style="--c:${a.cols}">${prev}</div><div class="tinfo"><b>${esc(a.name)}</b><small>Carpeta ${a.cols}×${a.rows} · ${refs.length} cartas · ${have} tengo</small>${meter(have, refs.length)}</div></a>`;
 }
-const LANGS = { EN: ["🇬🇧", "Inglés"], JP: ["🇯🇵", "Japonés"], KR: ["🇰🇷", "Coreano"] };
+const LANGS = { EN: ["🇬🇧", "Inglés"], ES: ["🇪🇸", "Español"], JP: ["🇯🇵", "Japonés"], KR: ["🇰🇷", "Coreano"] };
 const flag = l => LANGS[l]?.[0] || "";
 function setTile(s, href) {
   const h = Object.keys(setCounts(s.code)).length;
@@ -1117,8 +1116,8 @@ function lbRender() {
   $("#lbcap").innerHTML = `${esc(c.nm)}<span>${esc((setData[code]?.name || "") + " · " + c.no + (c.sub ? " · " + c.sub : "") + (c.art ? "" : " · " + c.rar))}${n > 1 ? " · ×" + n : ""}</span>${c.il ? `<span class="lbil">🖌 ${ilsOf(c).map(a => `<a href="#/il/${encodeURIComponent(ilKey(a))}">${esc(a)}</a>`).join(" + ")}</span>` : ""}`;
   const t = $("#lbtog"); t.textContent = n ? "✓ La tengo" : "¡La tengo!"; t.classList.toggle("on", n > 0);
   $("#lbminus").disabled = !n || !canEdit; $("#lbplus").disabled = $("#lbtog").disabled = !canEdit;
-  const st = setData[code], en = st?.lang === "EN";
-  $("#lbcm").hidden = !en; if (en) $("#lbcm").href = "https://www.cardmarket.com/es/Pokemon/Products/Search?searchString=" + encodeURIComponent(c.nm);
+  const st = setData[code], en = st?.lang === "EN" || st?.lang === "ES", enNm = st?.lang === "ES" ? (cardOf(code.replace(/es$/, "") + ":" + ref.split(":")[1])?.nm || c.nm) : c.nm;
+  $("#lbcm").hidden = !en; if (en) $("#lbcm").href = "https://www.cardmarket.com/es/Pokemon/Products/Search?searchString=" + encodeURIComponent(enNm);
   const a = $("#lblink"); if (c.jp) { a.href = "https://www.pokemon-card.com/card-search/details.php/card/" + c.jp; a.hidden = false } else a.hidden = true;
 }
 function closeModals() { if (!$("#lb").hidden) lbClose(true); if (!$("#cv").hidden) cvClose(true) }

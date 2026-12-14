@@ -2,6 +2,11 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.15.0 · 14 dic 2026
+- **Sets en español 🇪🇸**: los 14 sets ingleses (de 151 a Dominio Delta) también en español, con nombres e imágenes en castellano de TCGdex. Salen en el filtro de idioma («🇪🇸 Español»), en el panel de Inicio y en Sets. Base Set de momento solo en inglés. El enlace a Cardmarket busca por el nombre inglés.
+- Ilustradores: la versión en español sale como un botón 🇪🇸 más en cada ilustración.
+- Ilustradores: el filtro «Idioma» de la ficha ahora filtra de verdad. Con «🇬🇧 Inglés» solo salen ilustraciones y sets en inglés (antes se colaban las coreanas o japonesas sin versión inglesa); «🌐 Todos (inglés primero)» es la opción por defecto.
+
 ## 1.14.0 · 13 dic 2026
 - Ilustradores: cada ilustración sale **una sola vez**, con su versión en inglés por defecto y botones 🇬🇧 🇯🇵 🇰🇷 debajo para cambiar de idioma (si existe). Ahora también cuentan las versiones coreanas. El punto verde en un botón indica que tienes esa versión.
 - La lista de ilustradores tiene **vista de tabla** (además de la cuadrícula), con columnas ordenables: ilustraciones, cartas, las que tienes y % de progreso.

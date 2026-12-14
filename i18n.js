@@ -36,8 +36,8 @@ const EN = {
   "Crear un álbum": "Create an album", "Tu propia carpeta, con las cartas que quieras": "Your own binder, with any cards you like", "Todavía no tiene álbumes.": "No albums yet.",
   "Progreso por idioma": "Progress by language", "Casi completos": "Almost complete", "Últimas cartas marcadas": "Latest cards marked",
   "Todavía no has marcado ninguna carta.": "You haven't marked any cards yet.", "Marca cartas en algún set y aquí verás los que tienes más cerca de completar.": "Mark cards in a set and you'll see here the ones closest to complete.",
-  "Idioma de los sets": "Set language", "🌐 Todos los idiomas": "🌐 All languages", "🌐 Todos": "🌐 All", "🇬🇧 Inglés": "🇬🇧 English", "🇯🇵 Japonés": "🇯🇵 Japanese", "🇰🇷 Coreano": "🇰🇷 Korean",
-  "Inglés": "English", "Japonés": "Japanese", "Coreano": "Korean", "No hay sets en ese idioma.": "No sets in that language.",
+  "Idioma de los sets": "Set language", "🌐 Todos los idiomas": "🌐 All languages", "🌐 Todos": "🌐 All", "🇬🇧 Inglés": "🇬🇧 English", "🇯🇵 Japonés": "🇯🇵 Japanese", "🇰🇷 Coreano": "🇰🇷 Korean", "🇪🇸 Español": "🇪🇸 Spanish",
+  "Inglés": "English", "Japonés": "Japanese", "Coreano": "Korean", "Español": "Spanish", "No hay sets en ese idioma.": "No sets in that language.",
   // pokédex
   "Busca por nombre o número (p. ej. 537)…": "Search by name or number (e.g. 537)…", "Buscar Pokémon": "Search Pokémon", "Tipo": "Type", "Todos los tipos": "All types",
   "Cuadrícula": "Grid", "Columnas de la Pokédex": "Pokédex columns", "Automática": "Automatic", "2 columnas": "2 columns", "3 columnas": "3 columns", "4 columnas": "4 columns",
@@ -136,7 +136,7 @@ const EN = {
   "Quitar de la lista de deseos": "Remove from wishlist", "Generación o forma": "Generation or form",
   "Por ilustración": "By artwork", "Misma ilustración": "Same artwork",
   "Elige un ilustrador para ver todas sus ilustraciones.": "Pick an illustrator to see all their artworks.", "Con versión en": "With a version in",
-  "🌐 Cualquier idioma": "🌐 Any language", "Ver en": "Show in", "Más ilustraciones": "Most artworks", "% que tengo": "% owned", "Ilustraciones": "Artworks",
+  "🌐 Cualquier idioma": "🌐 Any language", "Ver en": "Show in", "Nombres de TCGdex (cards-database); imágenes de assets.tcgdex.net.": "Names from TCGdex (cards-database); images from assets.tcgdex.net.", "🌐 Todos (inglés primero)": "🌐 All (English first)", "Más ilustraciones": "Most artworks", "% que tengo": "% owned", "Ilustraciones": "Artworks",
   "Tienes": "Owned", "Idioma de la carta": "Card language",
 };
 // frases con números o nombres
@@ -159,7 +159,7 @@ const RULES = [
   [/^(\d+) repes$/, "$1 duplicates"], [/^· (\d+) repes$/, "· $1 duplicates"], [/^(\d+) Pokémon$/, "$1 Pokémon"], [/^Ver más \((\d+)\)$/, "Show more ($1)"],
   [/^Ver ficha de (.+) ›$/, "View $1 ›"], [/^Ver colección (.+) ›$/, "View $1 collection ›"], [/^Todas las de (.+)$/, "All of $1"], [/^Tú y (\d+) más$/, "You and $1 more"],
   [/^Ver (.+) en grande$/, "View $1 large"], [/^Gen (\d+) · Teselia$/, "Gen $1 · Unova"],
-  [/^Set (inglés|japonés|coreano)( [^·]+)? · (\d+) cartas numeradas(.*)$/, (m, l, c, n, rest) => `${{ inglés: "English", japonés: "Japanese", coreano: "Korean" }[l]} set${c || ""} · ${n} numbered cards${rest.replace(/ \+ (\d+) secretas/, " + $1 secret").replace(/ \+ (\d+) energías/, " + $1 Energy")}`],
+  [/^Set (inglés|español|japonés|coreano)( [^·]+)? · (\d+) cartas numeradas(.*)$/, (m, l, c, n, rest) => `${{ inglés: "English", español: "Spanish", japonés: "Japanese", coreano: "Korean" }[l]} set${c || ""} · ${n} numbered cards${rest.replace(/ \+ (\d+) secretas/, " + $1 secret").replace(/ \+ (\d+) energías/, " + $1 Energy")}`],
   [/^Por encima del (\d+): ilustraciones especiales(, doradas|, shiny)? y demás\.$/, (m, n, x) => `Above ${n}: special illustrations${x ? (x.includes("shiny") ? ", shinies" : ", golds") : ""} and more.`],
   [/^Cartas (de|del) (.+)$/, (m, d, x) => `Cards from ${x}`], [/^(.+) · Generación (\d+)(.*)$/, (m, a, g, r) => `${a} · Generation ${g}${r.replace("Legendario", "Legendary").replace("Singular", "Mythical")}`],
   [/^Este álbum está vacío\.(.*)$/, (m, r) => "This album is empty." + (r ? " Tap «Arrange» to add cards." : "")],
