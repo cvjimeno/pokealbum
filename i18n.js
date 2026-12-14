@@ -135,6 +135,9 @@ const EN = {
   "30 reimpresiones de 30 años de historia del TCG (136–165).": "30 reprints from 30 years of TCG history (136–165).",
   "Quitar de la lista de deseos": "Remove from wishlist", "Generación o forma": "Generation or form",
   "Por ilustración": "By artwork", "Misma ilustración": "Same artwork",
+  "Elige un ilustrador para ver todas sus ilustraciones.": "Pick an illustrator to see all their artworks.", "Con versión en": "With a version in",
+  "🌐 Cualquier idioma": "🌐 Any language", "Ver en": "Show in", "Más ilustraciones": "Most artworks", "% que tengo": "% owned", "Ilustraciones": "Artworks",
+  "Tienes": "Owned", "Idioma de la carta": "Card language",
 };
 // frases con números o nombres
 const RULES = [
@@ -142,6 +145,8 @@ const RULES = [
   [/^(\d+) de (\d+) cartas$/, "$1 of $2 cards"], [/^(\d+) (sets?) · (\d+) cartas(.*)$/, (m, a, b, c, d) => `${a} ${b} · ${c} cards${tr(d)}`],
   [/^ · (\d+) ocultos?$/, " · $1 hidden"], [/^(.+) fijado arriba$/, "$1 pinned to top"], [/^(.+) ya no está fijado$/, "$1 unpinned"],
   [/^(.+) oculto\. Márcalo en «Ver ocultos» para recuperarlo$/, "$1 hidden. Tick «Show hidden» to get it back"], [/^(.+) vuelve a verse$/, "$1 is visible again"],
+  [/^(\d+) ilustraci(ón|ones) · tienes (\d+)(.*)$/, (m, n, x, h, r) => `${n} artwork${n === "1" ? "" : "s"} · you have ${h}${r ? " · " + tr(r.replace(/^ · /, "")) : ""}`],
+  [/^(\d+) cartas? en (\d+) sets?$/, (m, n, s) => `${n} card${n === "1" ? "" : "s"} in ${s} set${s === "1" ? "" : "s"}`],
   [/^(\d+) ilustraci(ón|ones) · (.+)$/, (m, n, x, r) => `${n} artwork${n === "1" ? "" : "s"} · ${tr(r)}`],
   [/^(\d+) ilustrador(es)?$/, (m, n, p) => `${n} illustrator${p ? "s" : ""}`], [/^(\d+) cartas? · tienes (\d+)$/, (m, n, h) => `${n} card${n === "1" ? "" : "s"} · you have ${h}`],
   [/^(\d+) cartas? en (\d+) sets? · tienes (\d+)$/, (m, n, s, h) => `${n} card${n === "1" ? "" : "s"} in ${s} set${s === "1" ? "" : "s"} · you have ${h}`],

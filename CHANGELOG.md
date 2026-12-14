@@ -2,6 +2,10 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.14.0 · 13 dic 2026
+- Ilustradores: cada ilustración sale **una sola vez**, con su versión en inglés por defecto y botones 🇬🇧 🇯🇵 🇰🇷 debajo para cambiar de idioma (si existe). Ahora también cuentan las versiones coreanas. El punto verde en un botón indica que tienes esa versión.
+- La lista de ilustradores tiene **vista de tabla** (además de la cuadrícula), con columnas ordenables: ilustraciones, cartas, las que tienes y % de progreso.
+
 ## 1.13.0 · 13 dic 2026
 - **App en inglés**: elige «🇪🇸 Español / 🇬🇧 English» en «Compartir y ajustes» o con el botón de idioma del menú lateral. Se recuerda en el navegador; la primera vez se usa el idioma del navegador. Los nombres de las cartas siguen en el idioma de cada set.
 

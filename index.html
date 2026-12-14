@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=36">
+<link rel="stylesheet" href="style.css?v=37">
 </head>
 <body>
 <div class="app" id="app">
@@ -177,17 +177,19 @@
       <section id="artists" hidden>
         <div class="bar setsbar">
           <input id="ilQ" type="search" placeholder="Busca un ilustrador (p. ej. Jerky, Shinji Kanda)…" aria-label="Buscar ilustrador">
-          <label>Idioma <select id="ilLang"><option value="">🌐 Todos</option><option value="EN">🇬🇧 Inglés</option><option value="JP">🇯🇵 Japonés</option></select></label>
-          <label>Ordenar <select id="ilSort"><option value="n">Más cartas</option><option value="az">Nombre (A-Z)</option><option value="have">Las que más tengo</option></select></label>
+          <label>Con versión en <select id="ilLang"><option value="">🌐 Cualquier idioma</option><option value="EN">🇬🇧 Inglés</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option></select></label>
+          <label>Vista <select id="ilView"><option value="grid">▦ Cuadrícula</option><option value="table">☰ Tabla</option></select></label>
+          <label>Ordenar <select id="ilSort"><option value="n">Más ilustraciones</option><option value="az">Nombre (A-Z)</option><option value="have">Las que más tengo</option><option value="prog">% que tengo</option></select></label>
         </div>
         <p class="muted" id="ilInfo"></p>
         <div class="ilgrid" id="ilGrid"></div>
+        <div class="settable" id="ilTable" hidden></div>
       </section>
 
       <!-- Un ilustrador -->
       <section id="artist" hidden>
         <div class="bar setsbar">
-          <label>Idioma <select id="aLang"><option value="">🌐 Todos</option><option value="EN">🇬🇧 Inglés</option><option value="JP">🇯🇵 Japonés</option></select></label>
+          <label>Ver en <select id="aLang"><option value="EN">🇬🇧 Inglés</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option></select></label>
           <label>Vista <select id="aGroup"><option value="art">Por ilustración</option><option value="set">Por set</option></select></label>
           <label>Mostrar <select id="aShow"><option value="all">Todas</option><option value="have">Las que tengo</option><option value="miss">Las que me faltan</option></select></label>
         </div>
@@ -359,6 +361,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=36"></script>
+<script type="module" src="app.js?v=37"></script>
 </body>
 </html>

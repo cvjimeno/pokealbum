@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=36";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=37";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
 const $ = s => document.querySelector(s);
@@ -29,7 +29,7 @@ const cfOk = c => (!cf.rar || c.rar === cf.rar) && (!cf.t || c.t === cf.t) && (!
 const ilKey = a => (a || "").toLowerCase().normalize("NFKD").replace(/[^\p{L}\p{N}]/gu, "");
 // una carta puede ser de varios: «Shinji Higuchi + Noriko Takaya» cuenta para los dos
 const ilsOf = c => c.il ? c.il.split(/\s*(?:\+|&|、|\/)\s*/).map(x => x.trim()).filter(Boolean) : [];
-const IL_LANGS = ["EN", "JP"]; // la sección Ilustradores cubre de momento los sets en inglés y japonés
+const IL_LANGS = ["EN", "JP", "KR"]; // en Ilustradores, las versiones JP y KR cuelgan de la misma ilustración que la EN
 const busy = {}, pend = {};
 let last = null, tt, lbRef = null, lbList = [];
 
@@ -85,7 +85,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.13.0", APP_BUILD = 36;
+const APP_VERSION = "1.14.0", APP_BUILD = 37;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -382,7 +382,7 @@ $("#sets").addEventListener("click", e => {
 }, true);
 
 /* ---------- ilustradores ---------- */
-let artists = null; // clave → { n: nombre más usado, refs: ["set:id", …] }
+let artists = null; // clave → { n: nombre más usado, refs: ["set:id", …], groups: [[EN, JP, KR], …] }
 async function loadArtists() {
   if (artists) return artists;
   await loadAllSets();
@@ -398,83 +398,111 @@ async function loadArtists() {
       }
     }
   }
-  for (const k in A) A[k].n = Object.entries(spell[k]).sort((a, b) => b[1] - a[1])[0][0];
+  for (const k in A) { A[k].n = Object.entries(spell[k]).sort((a, b) => b[1] - a[1])[0][0]; A[k].groups = artGroups(A[k].refs) }
   return artists = A;
 }
 const setOf = r => sets.find(s => s.code === r.split(":")[0]);
+const langOf = r => setOf(r)?.lang || "EN";
+const LORDER = { EN: 0, JP: 1, KR: 2 };
 const RARE = ["SIR", "SAR", "MHR", "MUR", "HR", "IR", "AR", "UR", "SR", "Rainbow"];
-function showcase(refs) { // las cartas más vistosas primero, para la miniatura
-  return [...refs].sort((a, b) => { const x = RARE.indexOf(cardOf(a)?.rar), y = RARE.indexOf(cardOf(b)?.rar); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y) });
-}
+const rareRank = r => { const x = RARE.indexOf(cardOf(r)?.rar); return x < 0 ? 99 : x };
+const pick = (g, lang) => g.find(r => langOf(r) === lang) || g[0]; // la versión que se enseña (inglés por defecto)
+const gHave = g => g.some(r => countOf(r) > 0);
 async function showArtists() {
   await useOwner(defOwner()); if (owner !== myId()) await pull(owner); cur = null; show("artists"); renderNav();
-  setHead("Explorar", "Ilustradores", "Elige un ilustrador para ver todas sus cartas, set por set.");
-  $("#ilInfo").textContent = "Cargando cartas…"; $("#ilGrid").innerHTML = "";
-  const v = LS.get("pa-ilview", {}); $("#ilLang").value = v.lang || ""; $("#ilSort").value = v.sort || "n"; $("#ilQ").value = v.q || "";
+  setHead("Explorar", "Ilustradores", "Elige un ilustrador para ver todas sus ilustraciones.");
+  $("#ilInfo").textContent = "Cargando cartas…"; $("#ilGrid").innerHTML = ""; $("#ilTable").innerHTML = "";
+  const v = LS.get("pa-ilview", {}); $("#ilLang").value = v.lang || ""; $("#ilSort").value = v.sort || "n"; $("#ilQ").value = v.q || ""; $("#ilView").value = v.view === "table" ? "table" : "grid";
   await loadArtists(); renderArtists();
 }
 function renderArtists() {
-  const v = { lang: $("#ilLang").value, sort: $("#ilSort").value, q: $("#ilQ").value }; LS.set("pa-ilview", v);
+  const v = { ...LS.get("pa-ilview", {}), lang: $("#ilLang").value, sort: $("#ilSort").value || "n", q: $("#ilQ").value, view: $("#ilView").value }; LS.set("pa-ilview", v);
   const q = norm(v.q.trim());
-  let list = Object.entries(artists).map(([k, a]) => { const refs = v.lang ? a.refs.filter(r => setOf(r)?.lang === v.lang) : a.refs; return { k, n: a.n, refs, have: refs.filter(r => countOf(r) > 0).length, ng: (a.ng ??= {})[v.lang] ??= artGroups(refs).length } })
-    .filter(a => a.refs.length && (!q || norm(a.n).includes(q)));
-  list.sort({ n: (a, b) => b.refs.length - a.refs.length, az: (a, b) => a.n.localeCompare(b.n, "es"), have: (a, b) => b.have - a.have || b.refs.length - a.refs.length }[v.sort]);
+  let list = Object.entries(artists).map(([k, a]) => { const gs = v.lang ? a.groups.filter(g => g.some(r => langOf(r) === v.lang)) : a.groups, have = gs.filter(gHave).length; return { k, n: a.n, gs, have, pc: gs.length ? have / gs.length : 0, cards: gs.reduce((n, g) => n + g.length, 0) } })
+    .filter(a => a.gs.length && (!q || norm(a.n).includes(q)));
+  const cmp = { n: (a, b) => b.gs.length - a.gs.length, az: (a, b) => a.n.localeCompare(b.n, "es"), have: (a, b) => b.have - a.have || b.gs.length - a.gs.length, prog: (a, b) => b.pc - a.pc || b.gs.length - a.gs.length, cards: (a, b) => b.cards - a.cards }[v.sort] || ((a, b) => b.gs.length - a.gs.length);
+  list.sort((a, b) => (v.rev ? -1 : 1) * cmp(a, b));
   $("#ilInfo").textContent = `${list.length} ${list.length === 1 ? "ilustrador" : "ilustradores"}`;
-  $("#ilGrid").innerHTML = list.map(a => {
-    const thumbs = showcase(a.refs).slice(0, 3).map(r => { const c = cardOf(r), u = imgUrl(r.split(":")[0], c); return u ? `<img data-src="${esc(u)}" alt="" class="art">` : "" }).join("");
-    return `<a class="tile iltile" href="#/il/${encodeURIComponent(a.k)}"><div class="ilthumbs">${thumbs}</div><div class="tinfo"><b>${esc(a.n)}</b><small>${a.ng} ${a.ng === 1 ? "ilustración" : "ilustraciones"} · ${a.refs.length} ${a.refs.length === 1 ? "carta" : "cartas"} · tienes ${a.have}</small>${meter(a.have, a.refs.length)}</div></a>`;
-  }).join("") || `<p class="muted">Ningún ilustrador con ese nombre.</p>`;
+  const tb = v.view === "table"; $("#ilGrid").hidden = tb; $("#ilTable").hidden = !tb;
+  const thumbs = (a, k) => a.gs.map(g => pick(g, v.lang || "EN")).sort((x, y) => rareRank(x) - rareRank(y)).slice(0, k).map(r => { const u = imgUrl(r.split(":")[0], cardOf(r)); return u ? `<img data-src="${esc(u)}" alt="" class="art">` : "" }).join("");
+  if (tb) {
+    const th = (k, n, c) => `<th${c ? ` class="${c}"` : ""} aria-sort="${v.sort === k ? (v.rev ? "ascending" : "descending") : "none"}"><button type="button" class="thsort${v.sort === k ? " on" : ""}" data-ilsort="${k}">${n}<i aria-hidden="true">${v.sort === k ? (v.rev ? "▲" : "▼") : "↕"}</i></button></th>`;
+    $("#ilTable").innerHTML = list.length ? `<table><thead><tr><th></th>${th("az", "Ilustrador")}${th("n", "Ilustraciones", "n")}${th("cards", "Cartas", "n")}${th("have", "Tienes", "n")}${th("prog", "Progreso")}</tr></thead><tbody>` + list.map(a => `<tr onclick="location.hash='#/il/${encodeURIComponent(a.k)}'"><td class="ilmini">${thumbs(a, 1)}</td><td><a href="#/il/${encodeURIComponent(a.k)}"><b>${esc(a.n)}</b></a></td><td class="n">${a.gs.length}</td><td class="n">${a.cards}</td><td class="n">${a.have}</td><td class="pg"><span>${Math.round(a.pc * 100)}%</span>${meter(a.have, a.gs.length)}</td></tr>`).join("") + `</tbody></table>` : `<p class="muted">Ningún ilustrador con ese nombre.</p>`;
+    lazyImgs($("#ilTable")); return;
+  }
+  $("#ilGrid").innerHTML = list.map(a => `<a class="tile iltile" href="#/il/${encodeURIComponent(a.k)}"><div class="ilthumbs">${thumbs(a, 3)}</div><div class="tinfo"><b>${esc(a.n)}</b><small>${a.gs.length} ${a.gs.length === 1 ? "ilustración" : "ilustraciones"} · tienes ${a.have}</small>${meter(a.have, a.gs.length)}</div></a>`).join("") || `<p class="muted">Ningún ilustrador con ese nombre.</p>`;
   lazyImgs($("#ilGrid"));
 }
 $("#artists").addEventListener("input", e => { if (e.target.id === "ilQ") renderArtists() });
-$("#artists").addEventListener("change", renderArtists);
-let curArtist = null;
+$("#artists").addEventListener("change", e => { if (e.target.id === "ilSort") LS.set("pa-ilview", { ...LS.get("pa-ilview", {}), rev: false }); renderArtists() });
+$("#ilTable").addEventListener("click", e => {
+  const b = e.target.closest("[data-ilsort]"); if (!b) return;
+  e.stopPropagation(); const v = LS.get("pa-ilview", {}), k = b.dataset.ilsort;
+  LS.set("pa-ilview", { ...v, rev: v.sort === k ? !v.rev : false }); $("#ilSort").value = k; renderArtists();
+}, true);
+let curArtist = null, curGroups = [], curPick = {};
 async function showArtist(k) {
   await useOwner(defOwner()); if (owner !== myId()) await pull(owner); cur = null; show("artist"); renderNav();
   setHead("Ilustrador", "…", ""); $("#ilSets").innerHTML = `<p class="muted">Cargando cartas…</p>`;
   await loadArtists(); const a = artists[ilKey(k)];
   if (!a) { setHead("Ilustrador", k, ""); $("#ilSets").innerHTML = `<p class="muted">No hay cartas de este ilustrador en la app.</p>`; return }
-  curArtist = ilKey(k); const v = LS.get("pa-ilview", {}); $("#aLang").value = v.alang || ""; $("#aShow").value = v.show || "all"; $("#aGroup").value = v.group === "set" ? "set" : "art";
+  curArtist = ilKey(k); curPick = {}; const v = LS.get("pa-ilview", {});
+  $("#aLang").value = ["EN", "JP", "KR"].includes(v.alang) ? v.alang : "EN"; $("#aShow").value = v.show || "all"; $("#aGroup").value = v.group === "set" ? "set" : "art";
   renderArtist();
 }
-// la misma ilustración sale en el set japonés y en su versión inglesa con otro número: se juntan
+// la misma ilustración sale en el set japonés, en su versión inglesa (con otro número) y en la coreana (mismo número que la japonesa)
 const FAMILY = { sv8a: "sv8pt5", sv9jp: "sv9", sv10jp: "sv10", sv11b: "zsv10pt5", sv11w: "rsv10pt5", m1l: "me1", m1s: "me1", m2: "me2", m2a: "me2pt5", m3: "me3", m4: "me4", m5: "me5", m6: "me6", m6a: "me55" };
+const jpOfKr = code => { const b = code.replace(/kr$/, ""); return sets.some(s => s.code === b && s.lang === "JP") ? b : b + "jp" };
 const cardNo = r => parseInt(String(r.split(":")[1]).replace(/^.*-/, "").replace(/\D/g, "")) || 0;
-function artGroups(refs) { // [[ref EN, ref JP…], …]: mismo autor, mismo Pokémon y sets equivalentes; si hay varias, por orden de número
+function artGroups(refs) { // [[EN, JP, KR], …]: mismo autor, mismo Pokémon y sets equivalentes; si hay varias, por orden de número
   const buckets = {}, out = [];
   for (const r of refs) {
-    const code = r.split(":")[0], c = cardOf(r);
-    if (!c?.dex?.length) { out.push([r]); continue }
-    (buckets[`${FAMILY[code] || code}|${c.dex.join(",")}`] ??= []).push(r);
+    const [code, id] = r.split(":"), lang = langOf(r), jp = lang === "KR" ? jpOfKr(code) : code;
+    const c = lang === "KR" ? cardOf(jp + ":" + id) || cardOf(r) : cardOf(r); // las coreanas no traen Pokédex: se toma de su gemela japonesa
+    if (c?.dex?.length) (buckets[`${FAMILY[jp] || jp}|${c.dex.join(",")}`] ??= []).push(r);
+    else if (lang !== "EN") (buckets[`t|${jp}|${id}`] ??= []).push(r); // entrenadores y energías: JP y KR con el mismo número
+    else out.push([r]);
   }
   for (const rs of Object.values(buckets)) {
-    const byLang = {}; for (const r of rs) (byLang[setOf(r)?.lang || "EN"] ??= []).push(r);
+    const byLang = {}; for (const r of rs) (byLang[langOf(r)] ??= []).push(r);
     const ls = Object.values(byLang).map(l => l.sort((a, b) => cardNo(a) - cardNo(b))), n = Math.max(...ls.map(l => l.length));
-    for (let i = 0; i < n; i++) out.push(ls.map(l => l[i]).filter(Boolean).sort((a, b) => (setOf(a)?.lang === "EN" ? 0 : 1) - (setOf(b)?.lang === "EN" ? 0 : 1)));
+    for (let i = 0; i < n; i++) out.push(ls.map(l => l[i]).filter(Boolean).sort((a, b) => LORDER[langOf(a)] - LORDER[langOf(b)]));
   }
   return out;
 }
+function artTile(i) { // una miniatura por ilustración y un botón por idioma
+  const g = curGroups[i], r = curPick[i] || pick(g, $("#aLang").value || "EN");
+  const btns = g.length > 1 ? `<div class="ilvers" role="group" aria-label="Idioma de la carta">${g.map(x => `<button type="button" data-pick="${i}" data-alt="${esc(x)}" aria-pressed="${x === r}" class="${countOf(x) > 0 ? "own" : ""}" title="${esc(setOf(x).name)}">${flag(langOf(x))}</button>`).join("")}</div>` : "";
+  return `<div class="ilart">${pocketHTML(r, -1).replace('<span class="ct', `<span class="from">${esc(setOf(r).name)}</span><span class="ct`)}${btns}</div>`;
+}
+$("#ilSets").addEventListener("click", e => {
+  const b = e.target.closest("[data-pick]"); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const i = +b.dataset.pick; curPick[i] = b.dataset.alt;
+  const box = b.closest(".ilart"); box.outerHTML = artTile(i);
+  const fresh = $$("#ilSets .ilart")[i]; fresh.querySelectorAll(".pocket[data-ref]").forEach(el => paintEl(el)); lazyImgs(fresh);
+}, true);
 function renderArtist() {
   const a = artists[curArtist]; if (!a) return;
   const v = { ...LS.get("pa-ilview", {}), alang: $("#aLang").value, show: $("#aShow").value, group: $("#aGroup").value }; LS.set("pa-ilview", v);
-  const refs = a.refs.filter(r => (!v.alang || setOf(r)?.lang === v.alang) && (v.show === "all" || (v.show === "have" ? countOf(r) > 0 : !countOf(r))));
-  const all = a.refs.filter(r => !v.alang || setOf(r)?.lang === v.alang), have = all.filter(r => countOf(r) > 0).length;
-  const nsets = new Set(all.map(r => r.split(":")[0])).size;
-  const ng = artGroups(all).length;
-  setHead("Ilustrador", a.n, `${ng} ${ng === 1 ? "ilustración" : "ilustraciones"} · ${all.length} ${all.length === 1 ? "carta" : "cartas"} en ${nsets} ${nsets === 1 ? "set" : "sets"} · tienes ${have}`);
-  const by = {}; for (const r of refs) (by[r.split(":")[0]] ??= []).push(r);
-  const order = Object.keys(by).sort((x, y) => { const X = sets.find(s => s.code === x), Y = sets.find(s => s.code === y); return (!!X.kind - !!Y.kind) || (Y.released || "").localeCompare(X.released || "") });
-  const from = r => { const st = setOf(r); return `<span class="from">${st.kind ? "" : flag(st.lang) + " "}${esc(st.name)}</span>` };
-  const pk = r => pocketHTML(r, -1).replace('<span class="ct', from(r) + '<span class="ct');
-  if (v.group !== "set") { // por ilustración: las versiones de cada dibujo, juntas
-    const gs = artGroups(order.flatMap(code => by[code]));
-    $("#ilSets").innerHTML = refs.length ? `<div class="grid flow ilflat">${gs.map(g => g.length > 1 ? `<div class="ilgrp" style="--n:${g.length}" title="Misma ilustración">${g.map(pk).join("")}</div>` : pk(g[0])).join("")}</div>` : `<p class="muted">Ninguna carta con ese filtro.</p>`;
+  const okShow = g => v.show === "all" || (v.show === "have" ? gHave(g) : !gHave(g));
+  const ng = a.groups.length, gh = a.groups.filter(gHave).length, nsets = new Set(a.refs.map(r => r.split(":")[0])).size;
+  setHead("Ilustrador", a.n, `${ng} ${ng === 1 ? "ilustración" : "ilustraciones"} · tienes ${gh} · ${a.refs.length} ${a.refs.length === 1 ? "carta" : "cartas"} en ${nsets} ${nsets === 1 ? "set" : "sets"}`);
+  const rel = r => setOf(r)?.released || "", spec = r => !!setOf(r)?.kind;
+  if (v.group !== "set") {
+    curPick = {};
+    curGroups = a.groups.filter(okShow).sort((x, y) => { const X = pick(x, "EN"), Y = pick(y, "EN"); return spec(X) - spec(Y) || rel(Y).localeCompare(rel(X)) || cardNo(X) - cardNo(Y) });
+    $("#ilSets").innerHTML = curGroups.length ? `<div class="grid flow ilflat">${curGroups.map((g, i) => artTile(i)).join("")}</div>` : `<p class="muted">Ninguna carta con ese filtro.</p>`;
+  } else {
+    const refs = a.refs.filter(r => v.show === "all" || (v.show === "have" ? countOf(r) > 0 : !countOf(r)));
+    const by = {}; for (const r of refs) (by[r.split(":")[0]] ??= []).push(r);
+    const order = Object.keys(by).sort((x, y) => { const X = sets.find(s => s.code === x), Y = sets.find(s => s.code === y); return (!!X.kind - !!Y.kind) || (Y.released || "").localeCompare(X.released || "") || LORDER[X.lang || "EN"] - LORDER[Y.lang || "EN"] });
+    $("#ilSets").innerHTML = order.map(code => {
+      const st = sets.find(s => s.code === code), rs = by[code], h = rs.filter(r => countOf(r) > 0).length;
+      return `<section class="sec"><h2><a href="#/s/${code}">${st.kind ? "" : flag(st.lang) + " "}${esc(st.name)}</a><span>${h}/${rs.length}</span></h2><p class="note">${esc(st.kind === "special" ? "Colección especial" : [st.series, st.released].filter(Boolean).join(" · "))}</p><div class="grid flow">${rs.map(r => pocketHTML(r, -1)).join("")}</div></section>`;
+    }).join("") || `<p class="muted">Ninguna carta con ese filtro.</p>`;
   }
-  else $("#ilSets").innerHTML = order.map(code => {
-    const st = sets.find(s => s.code === code), rs = by[code], h = rs.filter(r => countOf(r) > 0).length;
-    return `<section class="sec"><h2><a href="#/s/${code}">${st.kind ? "" : flag(st.lang) + " "}${esc(st.name)}</a><span>${h}/${rs.length}</span></h2><p class="note">${esc(st.kind === "special" ? "Colección especial" : [st.series, st.released].filter(Boolean).join(" · "))}</p><div class="grid flow">${rs.map(r => pocketHTML(r, -1)).join("")}</div></section>`;
-  }).join("") || `<p class="muted">Ninguna carta con ese filtro.</p>`;
-  $$("#ilSets [data-ref]").forEach(el => paintEl(el)); lazyImgs($("#ilSets"));
+  $$("#ilSets .pocket[data-ref]").forEach(el => paintEl(el)); lazyImgs($("#ilSets"));
 }
 $("#artist").addEventListener("change", renderArtist);
 
