@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=37">
+<link rel="stylesheet" href="style.css?v=38">
 </head>
 <body>
 <div class="app" id="app">
@@ -109,7 +109,7 @@
         <div class="dash" id="dash"></div>
         <div class="blockh"><h2>Mis álbumes</h2><button class="btn" id="newAlbum">+ Nuevo álbum</button></div>
         <div class="tiles" id="albumTiles"></div>
-        <div class="blockh"><h2>Sets</h2><select id="langSel" aria-label="Idioma de los sets"><option value="">🌐 Todos los idiomas</option><option value="EN">🇬🇧 Inglés</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option></select></div>
+        <div class="blockh"><h2>Sets</h2><select id="langSel" aria-label="Idioma de los sets"><option value="">🌐 Todos los idiomas</option><option value="EN">🇬🇧 Inglés</option><option value="ES">🇪🇸 Español</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option></select></div>
         <div class="tiles sets" id="setTiles"></div>
         <div class="blockh"><h2>Colecciones especiales</h2></div>
         <div class="tiles sets" id="specialTiles"></div>
@@ -160,7 +160,7 @@
       <!-- Sets -->
       <section id="sets" hidden>
         <div class="bar setsbar">
-          <label>Idioma <select id="fLang"><option value="">🌐 Todos</option><option value="EN">🇬🇧 Inglés</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option></select></label>
+          <label>Idioma <select id="fLang"><option value="">🌐 Todos</option><option value="EN">🇬🇧 Inglés</option><option value="ES">🇪🇸 Español</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option></select></label>
           <label>Año <select id="fYear"></select></label>
           <label>Serie <select id="fSerie"></select></label>
           <label>Vista <select id="fView"><option value="grid">▦ Cuadrícula</option><option value="table">☰ Tabla</option></select></label>
@@ -177,7 +177,7 @@
       <section id="artists" hidden>
         <div class="bar setsbar">
           <input id="ilQ" type="search" placeholder="Busca un ilustrador (p. ej. Jerky, Shinji Kanda)…" aria-label="Buscar ilustrador">
-          <label>Con versión en <select id="ilLang"><option value="">🌐 Cualquier idioma</option><option value="EN">🇬🇧 Inglés</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option></select></label>
+          <label>Con versión en <select id="ilLang"><option value="">🌐 Cualquier idioma</option><option value="EN">🇬🇧 Inglés</option><option value="ES">🇪🇸 Español</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option></select></label>
           <label>Vista <select id="ilView"><option value="grid">▦ Cuadrícula</option><option value="table">☰ Tabla</option></select></label>
           <label>Ordenar <select id="ilSort"><option value="n">Más ilustraciones</option><option value="az">Nombre (A-Z)</option><option value="have">Las que más tengo</option><option value="prog">% que tengo</option></select></label>
         </div>
@@ -189,7 +189,7 @@
       <!-- Un ilustrador -->
       <section id="artist" hidden>
         <div class="bar setsbar">
-          <label>Ver en <select id="aLang"><option value="EN">🇬🇧 Inglés</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option></select></label>
+          <label>Idioma <select id="aLang"><option value="">🌐 Todos (inglés primero)</option><option value="EN">🇬🇧 Inglés</option><option value="ES">🇪🇸 Español</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option></select></label>
           <label>Vista <select id="aGroup"><option value="art">Por ilustración</option><option value="set">Por set</option></select></label>
           <label>Mostrar <select id="aShow"><option value="all">Todas</option><option value="have">Las que tengo</option><option value="miss">Las que me faltan</option></select></label>
         </div>
@@ -361,6 +361,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=37"></script>
+<script type="module" src="app.js?v=38"></script>
 </body>
 </html>
