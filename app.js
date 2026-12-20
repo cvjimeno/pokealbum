@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=48";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=49";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
 const $ = s => document.querySelector(s);
@@ -14,7 +14,7 @@ const RGRP = [["C", "C", "Común"], ["U", "U", "Infrecuente"], ["R", "R", "Rara"
 const RINFO = Object.fromEntries(RGRP.map(([k, s, n], i) => [k, { s, n, i }]));
 const R_EN = { IR: "AR", UR: "SR", SIR: "SAR", HR: "UR", MAR: "MA", MHR: "MUR", Pika: "PIKA",
   // nombres largos de pokemontcg.io (colecciones especiales)
-  Common: "C", Uncommon: "U", Rare: "R", "Rare Holo": "Holo", "Double Rare": "RR", "Ultra Rare": "SR", "Illustration Rare": "AR", "Special Illustration Rare": "SAR", "Hyper Rare": "UR", "Black White Rare": "BWR", "ACE SPEC Rare": "ACE" }, R_JP = { "Pikachu 30": "PIKA" };
+  Common: "C", Uncommon: "U", Rare: "R", "Rare Holo": "Holo", "Double Rare": "RR", "Ultra Rare": "SR", "Illustration Rare": "AR", "Special Illustration Rare": "SAR", "Hyper Rare": "UR", "Black White Rare": "BWR", "ACE SPEC Rare": "ACE", MEGA_ATTACK_RARE: "MA", "Mega Hyper Rare": "MUR" }, R_JP = { "Pikachu 30": "PIKA" };
 const rgKey = (rar, lang) => { const r = rar || "—"; return (lang === "JP" || lang === "KR" ? R_JP : R_EN)[r] || r };
 const rgShort = k => RINFO[k]?.s || k, rgName = k => RINFO[k] ? (RINFO[k].s === RINFO[k].n ? RINFO[k].n : `${RINFO[k].s} · ${RINFO[k].n}`) : k;
 const RGB30 = /^(me55|me55es|m6a|m6akr)$/;
@@ -121,7 +121,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.18.1", APP_BUILD = 48;
+const APP_VERSION = "1.19.0", APP_BUILD = 49;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;

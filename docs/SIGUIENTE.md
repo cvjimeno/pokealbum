@@ -30,6 +30,9 @@ Las colecciones especiales (`kind: "special"`) repiten cartas de otros sets con 
 ## Rarezas (1.17.0)
 Cada carta guarda su rareza tal cual (`rar`); `loadSet` le añade `rg`, el grupo común a todos los idiomas (`rgKey`, `RGRP` en `app.js`), con la nomenclatura japonesa: en EN/ES IR→AR, UR→SR, SIR→SAR, HR→UR (dorada), MHR→MUR, MAR→MA. Los JP usan ya códigos japoneses: `mkrar.py` (carpeta de scripts del proyecto) los copia del gemelo coreano; vuelve a pasarlo al añadir sets JP/KR. Página `#/rarezas` y `#/rarezas/<grupo>`, solo sets normales. Con «Idioma: Todos» cada carta cuenta una vez en cualquier idioma (decidido por Carlos): `loadTwins()` une las versiones con los grupos de Ilustradores más ES↔EN y KR↔JP por id.
 
+## Promos Mega y Mega Attack (1.19.0)
+`mkmep.py` (scripts del proyecto) añade a `megacards` las promos Mega de MEP Black Star Promos (tcgdex/cards-database, `data/Mega Evolution/MEP Black Star Promos`; pokemon-tcg-data no tiene ese set) y saca a `megaattack` las `MEGA_ATTACK_RARE` y las promos de ese estilo (`MA_PROMOS`). Pásalo siempre después de `mkmech.py`, que rehace `megacards` sin MEP.
+
 ## Estilo inspirado en Collectr (1.18.0)
 Barra lateral clara (el rojo solo en lo activo). Sets: pestañas `#fLangTabs` y vista `#fViewSeg` mueven los `<select>` ocultos `#fLang` y `#fView` (así `pa-setsview` no cambia), buscador `#fQ`, fecha `.sdate`. Dentro de un set, lo secundario va en `#morePanel` (botón `#moreBtn`, `pa-more`; `#moreN` cuenta filtros activos). Vista de cartas en `cv` / `pa-cardview` (`v`: binder|grid, `sz`: s|m|l): `#wrap.gridv` pinta las cartas seguidas y enseña `.cap` (nombre y «rareza · número», va en `pocketHTML`). Solo en sets; los álbumes propios son siempre carpeta. Collectr: solo inspiración de diseño (sus términos prohíben scraping).
 
