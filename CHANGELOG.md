@@ -2,6 +2,9 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.19.1 · 20 dic 2026
+- Arreglado: los álbumes con cartas Mega Attack metidas desde «Mega» decían «Carta no encontrada». Ahora las encuentran en «Mega Attack».
+
 ## 1.19.0 · 20 dic 2026
 - **Promos Mega** de la era Megaevolución (MEP Black Star Promos): 19 cartas nuevas en «Mega», como Mega Lucario, Mega Gardevoir o los Mega Charizard X e Y. Datos de TCGdex e imágenes de Scrydex.
 - Nueva colección especial **Mega Attack**: las 7 Mega Attack Rare de Ascended Heroes y las 3 promos con ese estilo (Mega Charizard X, Mega Gardevoir y Mega Lucario, con el nombre del ataque en grande). Ya no salen en «Mega». Lo marcado en las de Ascended Heroes sigue en su set.
