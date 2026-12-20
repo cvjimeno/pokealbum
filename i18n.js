@@ -58,7 +58,7 @@ const EN = {
   "Idioma": "Language", "Año": "Year", "Serie": "Series", "Vista": "View", "▦ Cuadrícula": "▦ Grid", "☰ Tabla": "☰ Table", "Ver ocultos": "Show hidden", "Ordenar": "Sort",
   "Toca ☆ para fijar un set arriba y ⊘ para ocultarlo.": "Tap ☆ to pin a set to the top and ⊘ to hide it.", "Todos los sets de la app, con filtros y orden.": "All the sets in the app, with filters and sorting.",
   "Todos": "All", "Todas": "All", "Ningún set con esos filtros.": "No sets match those filters.", "Set": "Set", "Código": "Code", "Fecha": "Date", "Nombre": "Name", "Nº de cartas": "No. of cards",
-  "% completado": "% complete", "Fijar arriba": "Pin to top", "Filtrar": "Filter", "Set en este idioma; el logo es de otro idioma porque no hay uno publicado en el suyo": "Set in this language; the logo is from another language because none was published in its own", "Quitar de arriba": "Unpin", "Ocultar este set": "Hide this set", "Volver a mostrar": "Show again",
+  "% completado": "% complete", "Fijar arriba": "Pin to top", "Rarezas": "Rarities", "Resumen de todas": "Summary of all", "Común": "Common", "Infrecuente": "Uncommon", "Rara": "Rare", "Doble rara": "Double rare", "Ilustración rara": "Illustration rare", "Ultra rara": "Ultra rare", "Ilustración especial rara": "Special illustration rare", "Hiper rara (dorada)": "Hyper rare (gold)", "Mega ataque rara": "Mega attack rare", "Mega hiper rara": "Mega hyper rare", "Sin rareza": "No rarity", "Rara holo": "Holo rare", "Filtrar": "Filter", "Set en este idioma; el logo es de otro idioma porque no hay uno publicado en el suyo": "Set in this language; the logo is from another language because none was published in its own", "Quitar de arriba": "Unpin", "Ocultar este set": "Hide this set", "Volver a mostrar": "Show again",
   "Escarlata y Púrpura": "Scarlet & Violet", "Megaevolución": "Mega Evolution", "Espada y Escudo": "Sword & Shield", "Sol y Luna": "Sun & Moon",
   // ilustradores
   "Busca un ilustrador (p. ej. Jerky, Shinji Kanda)…": "Search an illustrator (e.g. Jerky, Shinji Kanda)…", "Buscar ilustrador": "Search illustrator", "Más cartas": "Most cards",
@@ -141,6 +141,9 @@ const EN = {
 };
 // frases con números o nombres
 const RULES = [
+  [/^(\d+) cartas de (\d+) sets\. Toca una rareza para ver sus cartas\. Cada idioma la llama a su manera: se juntan \(AR = IR, SAR = SIR…\)\.$/, "$1 cards from $2 sets. Tap a rarity to see its cards. Each language names them its own way: they are merged (AR = IR, SAR = SIR…)."],
+  [/^Tienes (\d+) de (\d+) cartas(?: en (.+))?\.$/, (m, h, t, l) => `You have ${h} of ${t} cards${l ? " in " + tr(l[0].toUpperCase() + l.slice(1)) : ""}.`],
+  [/^(\S+ \/ \S+) · (.+)$/, (m, a, b) => `${a} · ${tr(b)}`],
   [/^Actualizar a la versión (.+)$/, "Update to version $1"], [/^Versión (.+)$/, "Version $1"],
   [/^(\d+) de (\d+) cartas$/, "$1 of $2 cards"], [/^(\d+) (sets?) · (\d+) cartas(.*)$/, (m, a, b, c, d) => `${a} ${b} · ${c} cards${tr(d)}`],
   [/^ · (\d+) ocultos?$/, " · $1 hidden"], [/^(.+) fijado arriba$/, "$1 pinned to top"], [/^(.+) ya no está fijado$/, "$1 unpinned"],

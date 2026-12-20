@@ -504,3 +504,8 @@ body[data-cols="2"]{--dc:2}body[data-cols="3"]{--dc:3}body[data-cols="4"]{--dc:4
 .ilvers button[aria-pressed="true"]{opacity:1;border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 45%,transparent)}
 .ilvers button.own::after{content:"";position:absolute;right:-2px;top:-2px;width:8px;height:8px;border-radius:50%;background:#2f9e57;border:1.5px solid var(--card)}
 .ilmini img{width:28px;aspect-ratio:63/88;object-fit:cover;border-radius:3px;display:block;background:var(--pocket)}
+/* 1.17: página Rarezas */
+#rarBody .sec h2 a{color:inherit;text-decoration:none}#rarBody .sec h2 a:hover{text-decoration:underline}
+#rarBody .sec{margin-bottom:22px}
+.settable.rartable th:nth-child(4),.settable.rartable td:nth-child(4){display:table-cell}
+.rartable small{font-size:12px}

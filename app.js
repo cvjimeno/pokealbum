@@ -6,7 +6,16 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const COL = { G: ["#7cc35b", "#3d8a3a", "#fff"], R: ["#f38a4a", "#c9302c", "#fff"], W: ["#6bb6f0", "#2a68c2", "#fff"], L: ["#ffe066", "#f2b705", "#2a2205"], P: ["#c58ce0", "#7d3ea8", "#fff"], F: ["#d49565", "#8a4a25", "#fff"], D: ["#5c6a76", "#1f272e", "#fff"], M: ["#c7d0d8", "#77858f", "#1d2328"], N: ["#dcc06a", "#8f6f1a", "#1f1a08"], C: ["#f2ece0", "#c9bfae", "#2b2620"], T: ["#a9d3de", "#4f8a9b", "#10262c"] };
-const RK = { AR: "AR", IR: "AR", SAR: "SAR", SIR: "SAR", FUR: "FUR", HR: "FUR", Classic: "CL", Secreta: "RGB" };
+// rarezas: cada idioma las llama a su manera; se agrupan con la nomenclatura japonesa (AR, SR, SAR, UR…) y se enseñan las dos
+const RGRP = [["C", "C", "Común"], ["U", "U", "Infrecuente"], ["R", "R", "Rara"], ["Holo", "Holo", "Rara holo"], ["RR", "RR", "Doble rara"], ["ACE", "ACE", "ACE SPEC"],
+  ["AR", "AR / IR", "Ilustración rara"], ["SR", "SR / UR", "Ultra rara"], ["SAR", "SAR / SIR", "Ilustración especial rara"], ["UR", "UR / HR", "Hiper rara (dorada)"],
+  ["MA", "MA / MAR", "Mega ataque rara"], ["MUR", "MUR / MHR", "Mega hiper rara"], ["BWR", "BWR", "Black White Rare"], ["FUR", "FUR", "FUR"],
+  ["PIKA", "Pikachu", "Pikachu 30.º aniversario"], ["Classic", "Classic", "Classic Collection"], ["Secreta", "Secreta", "Secreta"], ["Energía", "Energía", "Energía"], ["—", "—", "Sin rareza"]];
+const RINFO = Object.fromEntries(RGRP.map(([k, s, n], i) => [k, { s, n, i }]));
+const R_EN = { IR: "AR", UR: "SR", SIR: "SAR", HR: "UR", MAR: "MA", MHR: "MUR", Pika: "PIKA" }, R_JP = { "Pikachu 30": "PIKA" };
+const rgKey = (rar, lang) => { const r = rar || "—"; return (lang === "JP" || lang === "KR" ? R_JP : R_EN)[r] || r };
+const rgShort = k => RINFO[k]?.s || k, rgName = k => RINFO[k] ? (RINFO[k].s === RINFO[k].n ? RINFO[k].n : `${RINFO[k].s} · ${RINFO[k].n}`) : k;
+const RK = { AR: "AR", SAR: "SAR", FUR: "FUR", UR: "FUR", Classic: "CL", Secreta: "RGB" };
 const LS = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { } } };
 const SIZES = ["2x2", "3x3", "4x3", "4x4"];
 const parseSize = s => { const [c, r] = String(s).split("x").map(Number); return c && r ? { cols: c, rows: r } : null };
@@ -24,7 +33,7 @@ let view = LS.get("pa-view", { sec: "all", f: "all", q: "", rep: false });
 let binders = LS.get("pa-binder", {});
 let cf = { rar: "", t: "", il: "", o: LS.get("pa-cardord", "no") }; // filtros dentro de un set: rareza, tipo y orden
 const TYPES = { G: "Planta", R: "Fuego", W: "Agua", L: "Rayo", P: "Psíquico", F: "Lucha", D: "Oscuro", M: "Metálico", N: "Dragón", C: "Incoloro", T: "Entrenador / Energía" };
-const cfOk = c => (!cf.rar || c.rar === cf.rar) && (!cf.t || c.t === cf.t) && (!cf.il || ilsOf(c).some(a => ilKey(a) === cf.il));
+const cfOk = c => (!cf.rar || c.rg === cf.rar) && (!cf.t || c.t === cf.t) && (!cf.il || ilsOf(c).some(a => ilKey(a) === cf.il));
 // clave de un ilustrador: sin mayúsculas, acentos, espacios ni puntuación («aky CG Works» = «akyCG Works»)
 const ilKey = a => (a || "").toLowerCase().normalize("NFKD").replace(/[^\p{L}\p{N}]/gu, "");
 // una carta puede ser de varios: «Shinji Higuchi + Noriko Takaya» cuenta para los dos
@@ -69,6 +78,7 @@ async function loadSet(code) {
   if (setData[code]) return setData[code];
   const s = await (await fetch(`sets/${code}.json`, { cache: "no-cache" })).json();
   s.byId = Object.fromEntries(s.cards.map(c => [c.id, c]));
+  for (const c of s.cards) c.rg = rgKey(c.rar, s.lang);
   return setData[code] = s;
 }
 const cardOf = ref => { const [code, id] = ref.split(":"); return setData[code]?.byId[id] };
@@ -107,7 +117,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.16.2", APP_BUILD = 41;
+const APP_VERSION = "1.17.0", APP_BUILD = 42;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -153,7 +163,7 @@ async function start() {
 }
 
 function show(id) {
-  for (const s of ["login", "home", "sets", "artists", "artist", "share", "album", "wish", "dex", "mon"]) $("#" + s).hidden = s !== id;
+  for (const s of ["login", "home", "sets", "artists", "artist", "rarity", "share", "album", "wish", "dex", "mon"]) $("#" + s).hidden = s !== id;
   $("#ring").hidden = id !== "album"; $("#headact").innerHTML = "";
   document.body.classList.remove("open"); $("#menu").setAttribute("aria-expanded", "false");
   renderNav();
@@ -175,7 +185,7 @@ async function route() {
   $("#back").hidden = !/^#\/(dex\/|s\/|a\/|u\/|il\/)/.test(location.hash);
   if (sb && !user) return showLogin();
   let h = location.hash.replace(/^#\/?/, "");
-  if (h && !/^(s|a|u|sets|compartir|pedir|dex|ilustradores|il)(\/|$)/.test(h)) { const [code, who] = h.split("@"); if (sets.some(s => s.code === code)) { location.replace(`#/s/${code}${who ? "@" + who : ""}`); return } h = "" }
+  if (h && !/^(s|a|u|sets|compartir|pedir|dex|ilustradores|il|rarezas)(\/|$)/.test(h)) { const [code, who] = h.split("@"); if (sets.some(s => s.code === code)) { location.replace(`#/s/${code}${who ? "@" + who : ""}`); return } h = "" }
   const [kind, arg = ""] = h.split("/");
   editing = false; selSlot = null;
   if (kind === "s") { const [code, who] = arg.split("@"); if (sets.some(s => s.code === code)) return openSet(code, who) }
@@ -184,6 +194,7 @@ async function route() {
   if (kind === "sets") return showSets();
   if (kind === "ilustradores") return showArtists();
   if (kind === "il" && arg) return showArtist(decodeURIComponent(arg));
+  if (kind === "rarezas") return showRarity(decodeURIComponent(arg));
   if (kind === "compartir") return showShare();
   if (kind === "pedir") return showWish();
   if (kind === "dex") return arg ? showMon(+arg) : showDex();
@@ -231,7 +242,7 @@ function renderNav() {
   $("#navSharedBox").hidden = !sharedOwners.length;
   $("#viewingBox").hidden = !sharedOwners.length;
   const v = defOwner(); $("#viewing").innerHTML = `<option value="${esc(myId())}">Mía</option>` + sharedOwners.map(o => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join(""); $("#viewing").value = v;
-  $$("[data-nav]").forEach(a => a.toggleAttribute("aria-current", (a.dataset.nav === "home" && (h === "#/" || h === "#" || h === "")) || (a.dataset.nav === "sets" && h === "#/sets") || (a.dataset.nav === "artists" && /^#\/il/.test(h)) || (a.dataset.nav === "share" && h === "#/compartir") || (a.dataset.nav === "wish" && h === "#/pedir") || (a.dataset.nav === "dex" && h.startsWith("#/dex")) || (a.dataset.nav === "dexalbum" && h.startsWith("#/s/dexalbum"))));
+  $$("[data-nav]").forEach(a => a.toggleAttribute("aria-current", (a.dataset.nav === "home" && (h === "#/" || h === "#" || h === "")) || (a.dataset.nav === "sets" && h === "#/sets") || (a.dataset.nav === "artists" && /^#\/il/.test(h)) || (a.dataset.nav === "rarity" && h.startsWith("#/rarezas")) || (a.dataset.nav === "share" && h === "#/compartir") || (a.dataset.nav === "wish" && h === "#/pedir") || (a.dataset.nav === "dex" && h.startsWith("#/dex")) || (a.dataset.nav === "dexalbum" && h.startsWith("#/s/dexalbum"))));
 }
 
 /* ---------- datos remotos: colección ---------- */
@@ -429,8 +440,8 @@ async function loadArtists() {
 const setOf = r => sets.find(s => s.code === r.split(":")[0]);
 const langOf = r => setOf(r)?.lang || "EN";
 const LORDER = { EN: 0, ES: 1, JP: 2, KR: 3 };
-const RARE = ["SIR", "SAR", "MHR", "MUR", "HR", "IR", "AR", "UR", "SR", "Rainbow"];
-const rareRank = r => { const x = RARE.indexOf(cardOf(r)?.rar); return x < 0 ? 99 : x };
+const RARE = ["SAR", "MUR", "UR", "AR", "MA", "SR"];
+const rareRank = r => { const x = RARE.indexOf(cardOf(r)?.rg); return x < 0 ? 99 : x };
 const pick = (g, lang) => g.find(r => langOf(r) === lang) || g[0]; // la versión que se enseña (inglés por defecto)
 const gHave = g => g.some(r => countOf(r) > 0);
 async function showArtists() {
@@ -529,6 +540,43 @@ function renderArtist() {
   $$("#ilSets .pocket[data-ref]").forEach(el => paintEl(el)); lazyImgs($("#ilSets"));
 }
 $("#artist").addEventListener("change", renderArtist);
+
+/* ---------- rarezas ---------- */
+// todas las cartas de los sets normales (las colecciones especiales repiten cartas) agrupadas por rareza
+async function showRarity(k) {
+  await useOwner(defOwner()); if (owner !== myId()) await pull(owner); cur = null; show("rarity"); renderNav();
+  const v = LS.get("pa-rarview", {}); $("#rLang").value = ["", "EN", "ES", "JP", "KR"].includes(v.lang) ? v.lang : ""; $("#rShow").value = v.show || "all";
+  setHead("Explorar", k ? rgName(k) : "Rarezas", "Cargando cartas…"); $("#rarBody").innerHTML = "";
+  await loadAllSets(); renderRarity();
+}
+function renderRarity() {
+  const k = decodeURIComponent(location.hash.split("/")[2] || ""), L = $("#rLang").value, show = $("#rShow").value;
+  LS.set("pa-rarview", { lang: L, show });
+  const base = sets.filter(s => !s.kind && (!L || s.lang === L)), by = {};
+  for (const st of base) for (const c of setData[st.code].cards) (by[c.rg] ??= []).push(st.code + ":" + c.id);
+  const keys = Object.keys(by).sort((a, b) => (RINFO[a]?.i ?? 99) - (RINFO[b]?.i ?? 99));
+  $("#rSel").innerHTML = `<option value="">Resumen de todas</option>` + keys.map(x => `<option value="${esc(x)}">${esc(rgName(x))}</option>`).join(""); $("#rSel").value = keys.includes(k) ? k : "";
+  $("#rShow").parentElement.hidden = !k;
+  if (!k || !by[k]) {
+    const tot = keys.reduce((n, x) => n + by[x].length, 0);
+    setHead("Explorar", "Rarezas", `${tot} cartas de ${base.length} sets. Toca una rareza para ver sus cartas. Cada idioma la llama a su manera: se juntan (AR = IR, SAR = SIR…).`);
+    $("#rarBody").innerHTML = `<div class="settable rartable"><table><thead><tr><th>Rareza</th><th class="n">Cartas</th><th class="n">Tienes</th><th>Progreso</th></tr></thead><tbody>` + keys.map(x => {
+      const h = by[x].filter(r => countOf(r) > 0).length, t = by[x].length;
+      return `<tr onclick="location.hash='#/rarezas/${encodeURIComponent(x)}'"><td><a href="#/rarezas/${encodeURIComponent(x)}"><b>${esc(rgShort(x))}</b></a> <small class="muted">${esc(RINFO[x] && RINFO[x].n !== RINFO[x].s ? RINFO[x].n : "")}</small></td><td class="n">${t}</td><td class="n">${h}</td><td class="pg"><span>${Math.round(h / t * 100)}%</span>${meter(h, t)}</td></tr>`;
+    }).join("") + `</tbody></table></div>`;
+    return;
+  }
+  const all = by[k], h = all.filter(r => countOf(r) > 0).length, refs = all.filter(r => show === "all" || (show === "have" ? countOf(r) > 0 : !countOf(r)));
+  setHead("Rareza", rgName(k), `Tienes ${h} de ${all.length} cartas${L ? " en " + LANGS[L][1].toLowerCase() : ""}.`);
+  const g = {}; for (const r of refs) (g[r.split(":")[0]] ??= []).push(r);
+  const order = Object.keys(g).sort((x, y) => { const X = setOf(x + ":"), Y = setOf(y + ":"); return (Y.released || "").localeCompare(X.released || "") || LORDER[X.lang || "EN"] - LORDER[Y.lang || "EN"] });
+  $("#rarBody").innerHTML = order.map(code => {
+    const st = setOf(code + ":"), rs = g[code], hh = rs.filter(r => countOf(r) > 0).length;
+    return `<section class="sec"><h2><a href="#/s/${code}">${flag(st.lang)} ${esc(st.name)}</a><span>${hh}/${rs.length}</span></h2><p class="note">${esc([st.series, st.released].filter(Boolean).join(" · "))}</p><div class="grid flow">${rs.map(r => pocketHTML(r, -1)).join("")}</div></section>`;
+  }).join("") || `<p class="muted">Ninguna carta con ese filtro.</p>`;
+  $$("#rarBody .pocket[data-ref]").forEach(el => paintEl(el)); lazyImgs($("#rarBody"));
+}
+$("#rarity").addEventListener("change", e => { if (e.target.id === "rSel") { location.hash = e.target.value ? "#/rarezas/" + encodeURIComponent(e.target.value) : "#/rarezas"; return } renderRarity() });
 
 /* ---------- inicio ---------- */
 const meter = (h, t) => `<div class="meter"><i style="width:${t ? h / t * 100 : 0}%"></i></div>`;
@@ -670,7 +718,7 @@ function pocketHTML(ref, slot) {
   const [code] = ref.split(":"), c = cardOf(ref);
   if (!c) return `<div class="pocket gone" data-slot="${slot}" data-ref="${esc(ref)}"><button class="pk"><span class="nm">Carta no encontrada</span><span class="sub">${esc(ref)}</span></button><button class="rm" aria-label="Quitar del álbum">×</button></div>`;
   const k = COL[c.t] || COL.C, u = imgUrl(code, c);
-  return `<div class="pocket ${RK[c.rar] || ""}${u ? " pic" : ""}${c.art ? " mon" : ""}" data-ref="${esc(ref)}" data-slot="${slot}" style="--c1:${k[0]};--c2:${k[1]};--tx:${k[2]};--len:${Math.max(11, [...c.nm].length)}"><button class="pk" aria-label="${esc(c.nm + " " + c.no + (c.sub ? " " + c.sub : ""))}">${u ? `<img class="art" data-src="${esc(u)}" alt="" decoding="async">` : ""}<span class="no">${esc(c.no)}</span><span><span class="nm">${esc(c.nm)}</span>${c.sub ? `<br><span class="sub">${esc(c.sub)}</span>` : ""}</span><span class="rar">${esc(c.rar)}</span></button><span class="ct hide"></span><button class="minus" aria-label="Quitar una">−</button><button class="zoom" aria-label="Ver ${esc(c.nm)} en grande"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button><button class="rm" aria-label="Quitar del álbum">×</button></div>`;
+  return `<div class="pocket ${RK[c.rg] || ""}${u ? " pic" : ""}${c.art ? " mon" : ""}" data-ref="${esc(ref)}" data-slot="${slot}" style="--c1:${k[0]};--c2:${k[1]};--tx:${k[2]};--len:${Math.max(11, [...c.nm].length)}"><button class="pk" aria-label="${esc(c.nm + " " + c.no + (c.sub ? " " + c.sub : ""))}">${u ? `<img class="art" data-src="${esc(u)}" alt="" decoding="async">` : ""}<span class="no">${esc(c.no)}</span><span><span class="nm">${esc(c.nm)}</span>${c.sub ? `<br><span class="sub">${esc(c.sub)}</span>` : ""}</span><span class="rar">${esc(c.rar)}</span></button><span class="ct hide"></span><button class="minus" aria-label="Quitar una">−</button><button class="zoom" aria-label="Ver ${esc(c.nm)} en grande"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button><button class="rm" aria-label="Quitar del álbum">×</button></div>`;
 }
 function sheetsHTML(slots, cols, rows, startSlot = 0, extraPage = false, pageNo = 1) {
   const per = cols * rows, n = Math.max(1, Math.ceil(slots.length / per) + (extraPage ? 1 : 0));
@@ -747,16 +795,16 @@ function renderAlbum() {
     if ($("#secSel")) $("#secSel").value = view.sec;
     if ($("#thSel")) $("#thSel").value = view.th || "";
     $("#extras").hidden = true; $("#extras").innerHTML = "";
-    const freq = {}; for (const c of s.cards) freq[c.rar] = (freq[c.rar] || 0) + 1;
-    const rars = Object.keys(freq).filter(r => r && r !== "—").sort((a, b) => freq[b] - freq[a]), ts = Object.keys(TYPES).filter(t => s.cards.some(c => c.t === t));
+    const freq = {}; for (const c of s.cards) freq[c.rg] = (freq[c.rg] || 0) + 1;
+    const rars = Object.keys(freq).filter(r => r && r !== "—").sort((a, b) => (RINFO[a]?.i ?? 99) - (RINFO[b]?.i ?? 99)), ts = Object.keys(TYPES).filter(t => s.cards.some(c => c.t === t));
     if (!rars.includes(cf.rar)) cf.rar = ""; if (!ts.includes(cf.t)) cf.t = "";
-    $("#fRar").innerHTML = `<option value="">Todas</option>` + rars.map(r => `<option value="${esc(r)}">${esc(r)} (${freq[r]})</option>`).join(""); $("#fRar").value = cf.rar; $("#fRar").parentElement.hidden = rars.length < 2;
+    $("#fRar").innerHTML = `<option value="">Todas</option>` + rars.map(r => `<option value="${esc(r)}">${esc(rgName(r))} (${freq[r]})</option>`).join(""); $("#fRar").value = cf.rar; $("#fRar").parentElement.hidden = rars.length < 2;
     $("#fT").innerHTML = `<option value="">Todos</option>` + ts.map(t => `<option value="${t}">${TYPES[t]}</option>`).join(""); $("#fT").value = cf.t; $("#fT").parentElement.hidden = ts.length < 2;
     $("#fOrd").value = cf.o;
     const ils = {}; for (const c of s.cards) for (const a of ilsOf(c)) { const k = ilKey(a); (ils[k] ??= { n: a, c: 0 }).c++ }
     const ilk = Object.keys(ils).sort((a, b) => ils[b].c - ils[a].c || a.localeCompare(b)); if (!ils[cf.il]) cf.il = "";
     $("#fIl").innerHTML = `<option value="">Todos</option>` + ilk.map(k => `<option value="${esc(k)}">${esc(ils[k].n)} (${ils[k].c})</option>`).join(""); $("#fIl").value = cf.il; $("#fIl").parentElement.hidden = ilk.length < 2;
-    const ordFn = { nm: (a, b) => a.nm.localeCompare(b.nm, "es"), rar: (a, b) => freq[b.rar] - freq[a.rar], rard: (a, b) => freq[a.rar] - freq[b.rar] }[cf.o];
+    const ordFn = { nm: (a, b) => a.nm.localeCompare(b.nm, "es"), rar: (a, b) => freq[b.rg] - freq[a.rg], rard: (a, b) => freq[a.rg] - freq[b.rg] }[cf.o];
     const run = isDex ? [{ k: "all", n: "", note: "", all: true }] : activeSecs(s);
     for (const x of run) {
       const on = new Set(activeSecs(s).map(y => y.k)), xk = view.sec.startsWith("x:") ? view.sec.slice(2) : null;
@@ -831,7 +879,7 @@ function filter() {
     let vis = 0; const okS = cur.kind !== "set" || view.sec === "all" || view.sec === sec.dataset.s || sec.dataset.s === "all";
     sec.querySelectorAll(".pocket[data-ref]").forEach(el => {
       const c = cardOf(el.dataset.ref), n = countOf(el.dataset.ref);
-      const ok = !c || ((cur.kind !== "set" || cfOk(c)) && (view.f === "all" || (view.f === "have" ? n > 0 : n === 0)) && (!q || norm(c.nm + " " + c.no + " " + (c.sub || "") + " " + c.rar + " " + (c.il || "")).includes(norm(q))));
+      const ok = !c || ((cur.kind !== "set" || cfOk(c)) && (view.f === "all" || (view.f === "have" ? n > 0 : n === 0)) && (!q || norm(c.nm + " " + c.no + " " + (c.sub || "") + " " + c.rar + " " + rgShort(c.rg) + " " + (c.il || "")).includes(norm(q))));
       el.classList.toggle(paged || editing ? "dim" : "hide", !ok); el.classList.remove(paged || editing ? "hide" : "dim");
       if (ok) vis++;
     });
@@ -1152,7 +1200,7 @@ $("#wishTiles").addEventListener("click", async e => {
 function lbRender() {
   const ref = lbRef, [code] = ref.split(":"), c = cardOf(ref), n = countOf(ref), k = COL[c.t] || COL.C, box = $("#lbimg");
   box.style.cssText = `--c1:${k[0]};--c2:${k[1]};--tx:${k[2]}`; box.classList.toggle("miss", !n); box.classList.toggle("art", !!c.art);
-  box.classList.toggle("holo", !!c.img && !["C", "U", "—"].includes(c.rar)); box.classList.toggle("rainbow", ["SAR", "SIR", "FUR", "HR", "Secreta"].includes(c.rar));
+  box.classList.toggle("holo", !!c.img && !["C", "U", "—"].includes(c.rg)); box.classList.toggle("rainbow", ["SAR", "FUR", "UR", "Secreta"].includes(c.rg));
   const src = imgUrl(code, c, true);
   if (src) { if (box.dataset.src !== src) { const th = imgUrl(code, c); box.innerHTML = `<img src="${esc(src)}" alt=""${th && th !== src ? ` style="background-image:url('${esc(th)}')"` : ""}><i class="shine"></i><i class="glare"></i>`; box.dataset.src = src } }
   else { box.dataset.src = ""; box.innerHTML = `<div class="txt">${esc(c.nm)}<small>${esc(c.no + (c.sub ? " · " + c.sub : "") + " · " + c.rar)}</small><small>Sin ilustración todavía</small></div>` }

@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=41">
+<link rel="stylesheet" href="style.css?v=42">
 </head>
 <body>
 <div class="app" id="app">
@@ -30,6 +30,7 @@
       <a href="#/s/dexalbum" data-nav="dexalbum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h7v8H4zM13 3h7v8h-7zM4 13h7v8H4zM13 13h7v8h-7z" opacity=".9"/><path d="M15 17.2l-1.6-1.6-1 1 2.6 2.6 4.6-4.6-1-1z" fill="#fff"/></svg>Álbum Pokédex</a>
       <a href="#/sets" data-nav="sets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Sets</a>
       <a href="#/ilustradores" data-nav="artists"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 3.3a1.6 1.6 0 0 0-2.3 0L9.6 12.1l2.3 2.3 8.8-8.8a1.6 1.6 0 0 0 0-2.3zM8.4 13.4c-1.9 0-3.4 1.5-3.4 3.4 0 1.2-.8 2.2-2 2.6 1 1 2.5 1.6 4 1.6 2.6 0 4.6-2 4.6-4.6z"/></svg>Ilustradores</a>
+      <a href="#/rarezas" data-nav="rarity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg>Rarezas</a>
 
       <details class="navg" data-g="albums" open>
         <summary class="navh"><span>Mis álbumes</span><button class="navadd" id="newAlbumSide" aria-label="Nuevo álbum" title="Nuevo álbum">+</button></summary>
@@ -200,6 +201,16 @@
         <div id="ilSets"></div>
       </section>
 
+      <!-- Rarezas -->
+      <section id="rarity" hidden>
+        <div class="bar setsbar">
+          <label>Rareza <select id="rSel"></select></label>
+          <label>Idioma <select id="rLang"><option value="">🌐 Todos</option><option value="EN">🇬🇧 Inglés</option><option value="ES">🇪🇸 Español</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option></select></label>
+          <label>Mostrar <select id="rShow"><option value="all">Todas</option><option value="have">Las que tengo</option><option value="miss">Las que me faltan</option></select></label>
+        </div>
+        <div id="rarBody"></div>
+      </section>
+
       <!-- Pedir sets -->
       <section id="wish" hidden>
         <div class="row wishf" id="wishSeries" role="group" aria-label="Serie"></div>
@@ -365,6 +376,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=41"></script>
+<script type="module" src="app.js?v=42"></script>
 </body>
 </html>
