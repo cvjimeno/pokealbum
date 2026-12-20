@@ -37,7 +37,29 @@ const myId = () => user ? user.id : "local";
 const defOwner = () => { const v = LS.get("pa-viewing", ""); return v && sharedOwners.some(o => o.id === v) ? v : myId() };
 const ownCounts = (o = owner) => (counts[o] ??= {});
 const setCounts = (code, o = owner) => (ownCounts(o)[code] ??= {});
-const countOf = (ref, o = owner) => { const [code, id] = ref.split(":"); return ((counts[o] || {})[code] || {})[id] || 0 };
+// una carta de una colección especial que también está en un set de la app («megacards:me2pt5-272» = «me2pt5:272»)
+// se guarda una sola vez, en su set: marcarla en cualquiera de los dos sitios es lo mismo
+const isSpecial = code => sets.some(s => s.code === code && s.kind === "special");
+const isRegular = code => sets.some(s => s.code === code && !s.kind);
+const canon = ref => { const [code, id] = ref.split(":"), i = id ? id.indexOf("-") : -1; return i > 0 && isSpecial(code) && isRegular(id.slice(0, i)) ? id.slice(0, i) + ":" + id.slice(i + 1) : ref };
+const countOf = (ref, o = owner) => { const [code, id] = canon(ref).split(":"); return ((counts[o] || {})[code] || {})[id] || 0 };
+// cartas distintas que tienes de un set; en las especiales cuenta también las guardadas en su set (si sus datos están cargados)
+const haveIn = (code, o = owner) => { const d = setData[code]; return d && isSpecial(code) ? d.cards.reduce((n, c) => n + (countOf(code + ":" + c.id, o) > 0), 0) : Object.keys(setCounts(code, o)).length };
+// pasa a su set lo que se marcó en una colección especial (versiones anteriores a la 1.16.0)
+function foldAliases(o, sync = true) {
+  const all = counts[o]; if (!all) return false; let moved = false;
+  for (const code of Object.keys(all)) {
+    if (!isSpecial(code)) continue;
+    for (const [id, n] of Object.entries(all[code])) {
+      const to = canon(code + ":" + id); if (to === code + ":" + id) continue;
+      const [rc, rid] = to.split(":"), m = setCounts(rc, o);
+      m[rid] = Math.max(m[rid] || 0, n); delete all[code][id]; moved = true;
+      if (sync) { push(rc, rid, o); push(code, id, o) }
+    }
+  }
+  if (moved) saveCounts();
+  return moved;
+}
 const saveCounts = () => LS.set("pa-counts", counts);
 const saveView = () => LS.set("pa-view", view);
 const setSync = t => $("#sync").textContent = t;
@@ -85,7 +107,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.15.0", APP_BUILD = 38;
+const APP_VERSION = "1.16.0", APP_BUILD = 39;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -126,6 +148,8 @@ async function start() {
   owner = myId();
   await Promise.all([pull(myId()), loadMyAlbums(), loadShared()]);
   renderNav(); route();
+  // las colecciones especiales que comparten cartas con sets de la app necesitan sus datos para contar bien su progreso
+  Promise.all(sets.filter(s => s.links).map(s => loadSet(s.code))).then(() => { renderNav(); if (!$("#home").hidden) $("#specialTiles").innerHTML = sets.filter(s => s.kind).map(s => setTile(s, `#/s/${s.code}${homeSfx}`)).join("") }).catch(() => { });
 }
 
 function show(id) {
@@ -201,7 +225,7 @@ function renderNav() {
   const h = location.hash || "#/", me = defOwner();
   const link = (href, label, extra = "", icon = "") => `<a href="${href}"${h === href || h.startsWith(href + "@") ? ' aria-current="page"' : ""}>${icon}<span class="lbl">${esc(label)}</span>${extra}</a>`;
   $("#navAlbums").innerHTML = myAlbums.map(a => link(`#/a/${a.id}`, a.name, `<small>${a.slots.filter(Boolean).length}</small>`, `<i class="dot alb"></i>`)).join("") || `<p class="navempty">Aún no tienes álbumes</p>`;
-  const navSet = s => { const h2 = Object.keys((counts[me] || {})[s.code] || {}).length; return link(`#/s/${s.code}`, s.name, `<small>${Math.round(h2 / s.count * 100)}%</small>`, `<img src="${esc(s.cover)}" alt="" loading="lazy">`) };
+  const navSet = s => { const h2 = haveIn(s.code, me); return link(`#/s/${s.code}`, s.name, `<small>${Math.round(h2 / s.count * 100)}%</small>`, `<img src="${esc(s.cover)}" alt="" loading="lazy">`) };
   $("#navSpecial").innerHTML = sets.filter(s => s.kind === "special").map(navSet).join("");
   $("#navShared").innerHTML = sharedOwners.map(o => link(`#/u/${o.id}`, o.name, o.canEdit ? "" : `<small>ver</small>`, `<i class="dot ava">${esc(o.name[0]?.toUpperCase() || "?")}</i>`)).join("");
   $("#navSharedBox").hidden = !sharedOwners.length;
@@ -229,7 +253,7 @@ async function upsertAll(o, m) { // m = { set_code: { card_id: n } }, solo n > 0
 }
 let channel = null, channelOwner = null;
 async function pull(o = owner) {
-  if (!sb || !user) { setSync("Guardado en este dispositivo"); return }
+  if (!sb || !user) { foldAliases(o, false); setSync("Guardado en este dispositivo"); return }
   setSync("Sincronizando…");
   const { data, error } = await selectAll(() => sb.from("collection").select("set_code,card_id,count").eq("user_id", o).order("set_code").order("card_id"));
   if (error) { setSync("Sin conexión: guardado aquí"); return }
@@ -240,6 +264,7 @@ async function pull(o = owner) {
     counts[o] = local; delete counts.local;               // primera vez: subir lo marcado sin cuenta
     upsertAll(o, local);
   } else counts[o] = remote;
+  foldAliases(o);
   saveCounts();
   setSync(o === user.id || canEdit ? "Sincronizado ✓" : "Solo lectura ✓");
   listen(o);
@@ -254,7 +279,7 @@ function listen(o) {
     const n = p.eventType === "DELETE" ? 0 : (p.new.count | 0);
     const m = setCounts(r.set_code, o); if ((m[r.card_id] || 0) === n) return;
     if (n) m[r.card_id] = n; else delete m[r.card_id];
-    saveCounts();
+    foldAliases(o); saveCounts();
     if (o === owner) { paintRef(r.set_code + ":" + r.card_id, n > 0); if (cur) stats(); if (view.f !== "all") filter() }
   }).subscribe();
 }
@@ -515,7 +540,7 @@ function albumTile(a, href) {
 const LANGS = { EN: ["🇬🇧", "Inglés"], ES: ["🇪🇸", "Español"], JP: ["🇯🇵", "Japonés"], KR: ["🇰🇷", "Coreano"] };
 const flag = l => LANGS[l]?.[0] || "";
 function setTile(s, href) {
-  const h = Object.keys(setCounts(s.code)).length;
+  const h = haveIn(s.code);
   return `<a class="tile set" href="${href}"><img class="cover" src="${esc(s.cover)}" alt="" loading="lazy"><div class="tinfo"><span class="tag">${s.kind === "dex" ? "Pokédex" : s.kind === "special" ? "Especial" : flag(s.lang) + " " + esc(s.lang) + " · " + esc(s.year || "")}</span><b>${esc(s.name)}</b><small>${h} de ${s.count} cartas</small>${meter(h, s.count)}</div></a>`;
 }
 let homeSfx = "";
@@ -758,7 +783,7 @@ function paintEl(el, fresh) {
   el.querySelector(".pk")?.setAttribute("aria-pressed", n > 0);
   if (fresh && n > 0) { el.classList.remove("fresh"); void el.offsetWidth; el.classList.add("fresh") }
 }
-function paintRef(ref, fresh) { $$(`main [data-ref="${CSS.escape(ref)}"]`).forEach(el => paintEl(el, fresh)); if (lbRef === ref) lbRender() }
+function paintRef(ref, fresh) { const k = canon(ref); $$("main [data-ref]").forEach(el => { const r = el.dataset.ref; if (r === ref || canon(r) === k) paintEl(el, fresh) }); if (lbRef && canon(lbRef) === k) lbRender() }
 
 let extras = LS.get("pa-extras", {});
 const secOn = (s, x) => !x.opt || (extras[s.code] || []).includes(x.k);
@@ -773,7 +798,7 @@ function stats() {
   $("#pct").textContent = tot ? Math.round(own / tot * 100) + "%" : "–"; $("#frac").textContent = own + "/" + tot;
   $("#arc").style.strokeDashoffset = 314.2 * (1 - (tot ? own / tot : 0));
   if (cur.kind === "set") for (const s of activeSecs(cur.set)) {
-    const cs = cur.set.cards.filter(c => c.sec === s.k && cardOn(cur.set, c)), m = setCounts(cur.code), h = cs.filter(c => m[c.id] > 0).length, reps = cs.reduce((a, c) => a + Math.max(0, (m[c.id] || 0) - 1), 0);
+    const cs = cur.set.cards.filter(c => c.sec === s.k && cardOn(cur.set, c)), cn = c => countOf(cur.code + ":" + c.id), h = cs.filter(c => cn(c) > 0).length, reps = cs.reduce((a, c) => a + Math.max(0, cn(c) - 1), 0);
     const c = document.querySelector(`[data-c="${s.k}"]`); if (c) c.textContent = h + "/" + cs.length + (reps ? ` · ${reps} repes` : "");
     const mm = document.querySelector(`[data-m="${s.k}"]`); if (mm) mm.style.width = (h / cs.length * 100) + "%";
   }
@@ -803,14 +828,14 @@ function filter() {
 }
 function change(ref, n, label) {
   if (!canEdit) return toast(`Solo puedes ver la colección de ${ownerName}`, false);
-  const [code, id] = ref.split(":"), m = setCounts(code), prev = m[id] || 0; n = Math.max(0, Math.min(99, n)); if (n === prev) return;
+  const [code, id] = canon(ref).split(":"), m = setCounts(code), prev = m[id] || 0; n = Math.max(0, Math.min(99, n)); if (n === prev) return;
   if (n) m[id] = n; else delete m[id];
   if (n > prev && !(sb && user)) LS.set("pa-recent", [ref, ...LS.get("pa-recent", []).filter(r => r !== ref)].slice(0, 12));
   last = { ref, owner, prev }; paintRef(ref, n > prev); stats(); saveCounts(); push(code, id);
   if (view.f !== "all") filter();
   toast(label);
 }
-$("#undo").onclick = () => { if (!last || last.owner !== owner) return; const { ref, prev } = last; last = null; const [code, id] = ref.split(":"), m = setCounts(code); if (prev) m[id] = prev; else delete m[id]; paintRef(ref); stats(); saveCounts(); push(code, id); filter(); $("#toast").classList.remove("on") };
+$("#undo").onclick = () => { if (!last || last.owner !== owner) return; const { ref, prev } = last; last = null; const [code, id] = canon(ref).split(":"), m = setCounts(code); if (prev) m[id] = prev; else delete m[id]; paintRef(ref); stats(); saveCounts(); push(code, id); filter(); $("#toast").classList.remove("on") };
 
 let lastScroll = 0; addEventListener("scroll", () => { lastScroll = performance.now() }, { passive: true, capture: true });
 function onPocketClick(e) {
@@ -1051,7 +1076,7 @@ async function showMon(n) {
   $("#dexCards").innerHTML = ""; $("#monCardsH").textContent = "Cartas"; $("#monNoCards").hidden = true;
   await loadAllSets();
   const refs = [];
-  for (const st of sets) for (const c of setData[st.code].cards) if ((c.dex || []).includes(n)) refs.push(st.code + ":" + c.id);
+  for (const st of sets) for (const c of setData[st.code].cards) if ((c.dex || []).includes(n)) { const r = st.code + ":" + c.id; if (canon(r) === r) refs.push(r) }
   refs.sort((a, b) => (countOf(b) > 0) - (countOf(a) > 0));
   const have = refs.filter(r => countOf(r) > 0).length;
   $("#monCardsH").textContent = refs.length ? `Cartas · tienes ${have} de ${refs.length}` : "Cartas";

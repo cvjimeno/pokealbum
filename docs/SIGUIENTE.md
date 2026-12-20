@@ -21,6 +21,9 @@ Cada carta lleva `il` (ilustrador) en `sets/*.json`, generado con `mkartist.py` 
 ## Sets en español (1.15.0)
 Cada set inglés tiene su gemelo `<code>es` (lang `ES`), generado con `mkes.py` (carpeta de scripts del proyecto) desde tcgdex `cards-database/data`: nombres `es` y imágenes `assets.tcgdex.net/es/<serie>/<set>/<nnn>/low|high.webp`; ilustrador, Pokédex, rareza y tipo se copian del inglés. Al añadir un set inglés, añádelo a `MAP` en `mkes.py` y vuelve a pasarlo. En Ilustradores, la versión ES se une a la EN por el mismo número.
 
+## Una carta, un solo sitio (1.16.0)
+Las colecciones especiales (`kind: "special"`) repiten cartas de otros sets con id `<set>-<id>`. Si `<set>` es un set normal de la app, `canon()` en `app.js` convierte `megacards:me2pt5-272` en `me2pt5:272` y la marca se guarda solo ahí (`change`, `countOf`, `paintRef`). `foldAliases()` pasa a su set lo que se marcó en versiones anteriores (al cargar y al recibir cambios en tiempo real). Las especiales que comparten cartas llevan `"links": true` en `sets/index.json` (lo pone `mkmech.py`) y se cargan en segundo plano para contar su progreso.
+
 ## Mejoras inspiradas en TCG Collector (1.10.0)
 - **Inicio** tiene un panel: progreso por idioma, los 3 sets más cerca de completarse y las últimas 12 cartas marcadas (del servidor por `updated_at` si hay cuenta; en modo local, de `pa-recent`).
 - **Dentro de un set**: desplegables Rareza, Tipo y Orden (número, nombre, rareza por frecuencia en el set). Rareza y tipo se reinician al cambiar de set; el orden se guarda en `pa-cardord`. «Copiar faltas» y «⬇ CSV» respetan esos filtros.

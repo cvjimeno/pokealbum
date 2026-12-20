@@ -67,13 +67,13 @@
   {"code": "radiant", "name": "Radiantes", "lang": "EN", "year": "", "count": 16, "cover": "https://images.pokemontcg.io/swsh12pt5/105.png", "kind": "special"},
   {"code": "prism", "name": "Prisma ◇", "lang": "EN", "year": "", "count": 27, "cover": "https://images.pokemontcg.io/sm9/158.png", "kind": "special"},
   {"code": "lvx", "name": "LV.X", "lang": "EN", "year": "", "count": 78, "cover": "https://images.pokemontcg.io/cel25c/145_A.png", "kind": "special"},
-  {"code": "megacards", "name": "Mega", "lang": "EN", "year": "", "count": 220, "cover": "https://images.scrydex.com/pokemon/me6-141/small", "kind": "special"},
+  {"code": "megacards", "name": "Mega", "lang": "EN", "year": "", "count": 220, "cover": "https://images.scrydex.com/pokemon/me6-141/small", "kind": "special", "links": true},
   {"code": "vunion", "name": "V-UNIÓN", "lang": "EN", "year": "", "count": 24, "cover": "https://images.pokemontcg.io/swshp/SWSH290.png", "kind": "special"},
   {"code": "vstar", "name": "VSTAR", "lang": "EN", "year": "", "count": 95, "cover": "https://images.scrydex.com/pokemon/me55c-123/small", "kind": "special"},
   {"code": "vmax", "name": "VMAX", "lang": "EN", "year": "", "count": 210, "cover": "https://images.scrydex.com/pokemon/me55c-114/small", "kind": "special"},
   {"code": "v", "name": "V", "lang": "EN", "year": "", "count": 602, "cover": "https://images.scrydex.com/pokemon/me55c-138/small", "kind": "special"},
   {"code": "gx", "name": "GX", "lang": "EN", "year": "", "count": 604, "cover": "https://images.scrydex.com/pokemon/me55c-33/small", "kind": "special"},
   {"code": "exold", "name": "EX", "lang": "EN", "year": "", "count": 441, "cover": "https://images.scrydex.com/pokemon/me55c-106m/small", "kind": "special"},
-  {"code": "exnew", "name": "ex", "lang": "EN", "year": "", "count": 989, "cover": "https://images.scrydex.com/pokemon/me6-141/small", "kind": "special"},
+  {"code": "exnew", "name": "ex", "lang": "EN", "year": "", "count": 989, "cover": "https://images.scrydex.com/pokemon/me6-141/small", "kind": "special", "links": true},
   {"code": "dexalbum", "name": "Álbum Pokédex", "lang": "", "year": "", "count": 1025, "cover": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png", "kind": "dex"}
 ]
