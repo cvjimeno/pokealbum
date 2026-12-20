@@ -509,3 +509,7 @@ body[data-cols="2"]{--dc:2}body[data-cols="3"]{--dc:3}body[data-cols="4"]{--dc:4
 #rarBody .sec{margin-bottom:22px}
 .settable.rartable th:nth-child(4),.settable.rartable td:nth-child(4){display:table-cell}
 .rartable small{font-size:12px}
+.slangs{display:inline-flex;gap:6px;margin-left:10px;vertical-align:middle}
+.slangs button{min-width:40px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:18px;line-height:1;padding:0 6px;opacity:.55;cursor:pointer;transition:opacity .15s,transform .15s}
+.slangs button[aria-pressed="true"]{opacity:1;border-color:var(--red);box-shadow:0 0 0 2px color-mix(in srgb,var(--red) 25%,transparent);transform:scale(1.05)}
+.slangs button:hover{opacity:1}
