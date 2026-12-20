@@ -380,7 +380,7 @@ function renderSets() {
   }
   $("#setsGrid").innerHTML = list.map(s => {
     const h = Object.keys(setCounts(s.code)).length;
-    return `<a class="tile set${hid.includes(s.code) ? " hidd" : ""}" href="#/s/${s.code}"><img class="cover" src="${esc(s.cover)}" alt="" loading="lazy"><div class="tinfo"><span class="tag">${flag(s.lang)} ${esc(s.lang)} · ${esc(s.code.toUpperCase())}</span><b>${esc(s.name)}</b><small>${esc(s.series || "")} · ${esc(s.released || s.year)}</small><small>${h} de ${s.count} cartas</small>${meter(h, s.count)}</div>${pinBtns(s.code, fav, hid)}</a>`;
+    return `<a class="tile set${hid.includes(s.code) ? " hidd" : ""}" href="#/s/${s.code}">${coverImg(s)}<div class="tinfo"><span class="tag">${flag(s.lang)} ${esc(s.lang)} · ${esc(s.code.toUpperCase())}</span><b>${esc(s.name)}</b><small>${esc(s.series || "")} · ${esc(s.released || s.year)}</small><small>${h} de ${s.count} cartas</small>${meter(h, s.count)}</div>${pinBtns(s.code, fav, hid)}</a>`;
   }).join("") || `<p class="muted">Ningún set con esos filtros.</p>`;
 }
 $("#sets").addEventListener("change", renderSets);
@@ -539,9 +539,12 @@ function albumTile(a, href) {
 }
 const LANGS = { EN: ["🇬🇧", "Inglés"], ES: ["🇪🇸", "Español"], JP: ["🇯🇵", "Japonés"], KR: ["🇰🇷", "Coreano"] };
 const flag = l => LANGS[l]?.[0] || "";
+// portada de un set: su logo oficial si lo hay (se prueban en orden) y, si ninguno carga, una carta del set
+const coverImg = s => s.logo?.length ? `<img class="cover logo" src="${esc(s.logo[0])}" data-fb="${esc([...s.logo.slice(1), s.cover].join(" "))}" alt="" loading="lazy">` : `<img class="cover" src="${esc(s.cover)}" alt="" loading="lazy">`;
+document.addEventListener("error", e => { const t = e.target; if (t.tagName !== "IMG" || !t.dataset.fb) return; const [n, ...r] = t.dataset.fb.split(" "); if (!r.length) { t.classList.remove("logo"); delete t.dataset.fb } else t.dataset.fb = r.join(" "); t.src = n }, true);
 function setTile(s, href) {
   const h = haveIn(s.code);
-  return `<a class="tile set" href="${href}"><img class="cover" src="${esc(s.cover)}" alt="" loading="lazy"><div class="tinfo"><span class="tag">${s.kind === "dex" ? "Pokédex" : s.kind === "special" ? "Especial" : flag(s.lang) + " " + esc(s.lang) + " · " + esc(s.year || "")}</span><b>${esc(s.name)}</b><small>${h} de ${s.count} cartas</small>${meter(h, s.count)}</div></a>`;
+  return `<a class="tile set" href="${href}">${coverImg(s)}<div class="tinfo"><span class="tag">${s.kind === "dex" ? "Pokédex" : s.kind === "special" ? "Especial" : flag(s.lang) + " " + esc(s.lang) + " · " + esc(s.year || "")}</span><b>${esc(s.name)}</b><small>${h} de ${s.count} cartas</small>${meter(h, s.count)}</div></a>`;
 }
 let homeSfx = "";
 function renderSetTiles() {
