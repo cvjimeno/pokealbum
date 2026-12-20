@@ -58,7 +58,7 @@ const EN = {
   "Idioma": "Language", "Año": "Year", "Serie": "Series", "Vista": "View", "▦ Cuadrícula": "▦ Grid", "☰ Tabla": "☰ Table", "Ver ocultos": "Show hidden", "Ordenar": "Sort",
   "Toca ☆ para fijar un set arriba y ⊘ para ocultarlo.": "Tap ☆ to pin a set to the top and ⊘ to hide it.", "Todos los sets de la app, con filtros y orden.": "All the sets in the app, with filters and sorting.",
   "Todos": "All", "Todas": "All", "Ningún set con esos filtros.": "No sets match those filters.", "Set": "Set", "Código": "Code", "Fecha": "Date", "Nombre": "Name", "Nº de cartas": "No. of cards",
-  "% completado": "% complete", "Fijar arriba": "Pin to top", "Quitar de arriba": "Unpin", "Ocultar este set": "Hide this set", "Volver a mostrar": "Show again",
+  "% completado": "% complete", "Fijar arriba": "Pin to top", "Logo de otro idioma: no hay logo publicado en el idioma del set": "Logo in another language: none published in the set's language", "Quitar de arriba": "Unpin", "Ocultar este set": "Hide this set", "Volver a mostrar": "Show again",
   "Escarlata y Púrpura": "Scarlet & Violet", "Megaevolución": "Mega Evolution", "Espada y Escudo": "Sword & Shield", "Sol y Luna": "Sun & Moon",
   // ilustradores
   "Busca un ilustrador (p. ej. Jerky, Shinji Kanda)…": "Search an illustrator (e.g. Jerky, Shinji Kanda)…", "Buscar ilustrador": "Search illustrator", "Más cartas": "Most cards",

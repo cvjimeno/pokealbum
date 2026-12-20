@@ -2,6 +2,12 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.16.1 · 20 dic 2026
+- **Logos en español**: los sets en español enseñan su logo en castellano («Dominio Delta», «Héroes Ascendentes»…), sacado de WikiDex.
+- **Coreanos con logo**: como no hay logos coreanos publicados, enseñan el del set equivalente en inglés (o en japonés) con su banderita 🇬🇧 / 🇯🇵 para que se note que es de otro idioma. Lo mismo para cualquier set cuyo logo propio no cargue.
+- **Tarjetas de set más limpias**: el logo va arriba, a lo ancho, y los datos debajo en líneas cortas, sin cortar el nombre en tres renglones.
+- Arreglado: los sets en español se quedaban en blanco cuando su logo no cargaba.
+
 ## 1.16.0 · 20 dic 2026
 - **Una carta, un solo sitio**: las cartas de las colecciones «Mega» y «ex» que también están en un set de la app (Ascended Heroes, Phantasmal Flames, 151…) son la misma carta. Si la marcas en «Mega», sale marcada en su set, y al revés. Lo que ya tenías marcado en esas colecciones pasa solo a su set la primera vez que abres la app.
 - Las cifras de Inicio («cartas distintas», «repetidas») ya no cuentan dos veces esas cartas, y la ficha de cada Pokémon las enseña una sola vez.
