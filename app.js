@@ -542,11 +542,11 @@ const flag = l => LANGS[l]?.[0] || "";
 // portada de un set: su logo oficial si lo hay (se prueban en orden) y, si ninguno carga, una carta del set
 // cada logo es "url" (en el idioma del set) o ["url", "EN"] (de otro idioma: se marca con su bandera)
 const logoOf = e => Array.isArray(e) ? e : [e, ""];
-const LOGO_TIP = "Logo de otro idioma: no hay logo publicado en el idioma del set";
+const LOGO_TIP = "Set en este idioma; el logo es de otro idioma porque no hay uno publicado en el suyo";
 const coverImg = s => {
   if (!s.logo?.length) return `<img class="cover" src="${esc(s.cover)}" alt="" loading="lazy">`;
   const [u, l] = logoOf(s.logo[0]), fb = [...s.logo.slice(1).map(e => logoOf(e).join("|")), s.cover + "|*"].join(" ");
-  return `<span class="logobox"><img class="cover logo" src="${esc(u)}" data-fb="${esc(fb)}" alt="" loading="lazy"><i class="lflag" title="${LOGO_TIP}"${l ? "" : " hidden"}>${flag(l)}</i></span>`;
+  return `<span class="logobox"><img class="cover logo" src="${esc(u)}" data-fb="${esc(fb)}" alt="" loading="lazy"><i class="lflag" data-lang="${s.lang}" title="${LOGO_TIP}"${l ? "" : " hidden"}>${flag(s.lang)}</i></span>`;
 };
 // si un logo no carga, prueba el siguiente y al final la carta de portada (antes de que otro listener oculte la imagen)
 document.addEventListener("error", e => {
@@ -554,7 +554,7 @@ document.addEventListener("error", e => {
   const [n, ...r] = t.dataset.fb.split(" "), [u, l] = n.split("|"), f = t.parentElement.querySelector(".lflag");
   t.dataset.fb = r.join(" ");
   if (l === "*") { t.classList.remove("logo"); t.closest(".logobox")?.classList.add("card") }
-  if (f) { f.textContent = l && l !== "*" ? flag(l) : ""; f.hidden = !l || l === "*" }
+  if (f) f.hidden = !l || l === "*";
   t.src = u; e.stopImmediatePropagation();
 }, true);
 function setTile(s, href) {

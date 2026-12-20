@@ -4,7 +4,8 @@ Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.
 
 ## 1.16.1 · 20 dic 2026
 - **Logos en español**: los sets en español enseñan su logo en castellano («Dominio Delta», «Héroes Ascendentes»…), sacado de WikiDex.
-- **Coreanos con logo**: como no hay logos coreanos publicados, enseñan el del set equivalente en inglés (o en japonés) con su banderita 🇬🇧 / 🇯🇵 para que se note que es de otro idioma. Lo mismo para cualquier set cuyo logo propio no cargue.
+- **Coreanos con logo**: como no hay logos coreanos publicados, enseñan el del set equivalente en inglés (o en japonés) con una banderita 🇰🇷 encima para que se sepa que el set es coreano. Igual con cualquier set cuyo logo propio no cargue: lleva la bandera de su idioma.
+- **Barra de filtros de Sets ordenada** en dos filas: «Filtrar» (idioma, año, serie) y «Mostrar» (orden, vista y ver ocultos).
 - **Tarjetas de set más limpias**: el logo va arriba, a lo ancho, y los datos debajo en líneas cortas, sin cortar el nombre en tres renglones.
 - Arreglado: los sets en español se quedaban en blanco cuando su logo no cargaba.
 

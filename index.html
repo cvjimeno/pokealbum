@@ -159,13 +159,17 @@
 
       <!-- Sets -->
       <section id="sets" hidden>
-        <div class="bar setsbar">
-          <label>Idioma <select id="fLang"><option value="">🌐 Todos</option><option value="EN">🇬🇧 Inglés</option><option value="ES">🇪🇸 Español</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option></select></label>
-          <label>Año <select id="fYear"></select></label>
-          <label>Serie <select id="fSerie"></select></label>
-          <label>Vista <select id="fView"><option value="grid">▦ Cuadrícula</option><option value="table">☰ Tabla</option></select></label>
-          <label class="check small"><input type="checkbox" id="fHidden"> Ver ocultos</label>
-          <label>Ordenar <select id="fSort"></select></label>
+        <div class="bar setsbar setsfil">
+          <div class="fgrp"><span class="fgl">Filtrar</span>
+            <label>Idioma <select id="fLang"><option value="">🌐 Todos</option><option value="EN">🇬🇧 Inglés</option><option value="ES">🇪🇸 Español</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option></select></label>
+            <label>Año <select id="fYear"></select></label>
+            <label>Serie <select id="fSerie"></select></label>
+          </div>
+          <div class="fgrp"><span class="fgl">Mostrar</span>
+            <label>Ordenar <select id="fSort"></select></label>
+            <label>Vista <select id="fView"><option value="grid">▦ Cuadrícula</option><option value="table">☰ Tabla</option></select></label>
+            <label class="check pillchk"><input type="checkbox" id="fHidden"> Ver ocultos</label>
+          </div>
         </div>
         <p class="muted" id="setsInfo"></p>
         <p class="muted small" id="setsTip">Toca ☆ para fijar un set arriba y ⊘ para ocultarlo.</p>
