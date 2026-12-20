@@ -172,6 +172,6 @@
 {"sec":"en","id":"E6","no":"Energía","nm":"Energía Lucha","t":"F","rar":"Energía","jp":50750,"img":"E6","il":"YOSHIROTTEN"},
 {"sec":"en","id":"E7","no":"Energía","nm":"Energía Oscura","t":"D","rar":"Energía","jp":50751,"img":"E7","il":"YOSHIROTTEN"},
 {"sec":"en","id":"E8","no":"Energía","nm":"Energía Metálica","t":"M","rar":"Energía","jp":50752,"img":"E8","il":"YOSHIROTTEN"},
-{"sec":"rgb","id":"RGB-B","no":"B/RGB","nm":"Mew (azul)","t":"W","rar":"Secreta","dex":[151],"il":"YOSHIROTTEN"},
-{"sec":"rgb","id":"RGB-G","no":"G/RGB","nm":"Mew (verde)","t":"G","rar":"Secreta","dex":[151],"il":"YOSHIROTTEN"},
-{"sec":"rgb","id":"RGB-R","no":"R/RGB","nm":"Mew (roja)","t":"R","rar":"Secreta","dex":[151],"il":"YOSHIROTTEN"}]}
+{"sec":"rgb","id":"RGB-B","no":"B/RGB","nm":"Mew (azul)","t":"W","rar":"Secreta","dex":[151],"il":"YOSHIROTTEN","img":"https://images.scrydex.com/pokemon/m6a_ja-B/small","big":"https://images.scrydex.com/pokemon/m6a_ja-B/large"},
+{"sec":"rgb","id":"RGB-G","no":"G/RGB","nm":"Mew (verde)","t":"G","rar":"Secreta","dex":[151],"il":"YOSHIROTTEN","img":"https://images.scrydex.com/pokemon/m6a_ja-G/small","big":"https://images.scrydex.com/pokemon/m6a_ja-G/large"},
+{"sec":"rgb","id":"RGB-R","no":"R/RGB","nm":"Mew (roja)","t":"R","rar":"Secreta","dex":[151],"il":"YOSHIROTTEN","img":"https://images.scrydex.com/pokemon/m6a_ja-R/small","big":"https://images.scrydex.com/pokemon/m6a_ja-R/large"}]}
