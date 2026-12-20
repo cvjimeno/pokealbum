@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=49";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=50";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
 const $ = s => document.querySelector(s);
@@ -85,6 +85,13 @@ async function loadSet(code) {
   for (const c of s.cards) c.rg = RGB30.test(s.code) && /^(RGB-)?[RGB]$/.test(c.id) ? "Secreta" : rgKey(c.rar, s.lang); // los Mew RGB del 30th: cada idioma les pone una rareza distinta (C, —, Secreta); van juntos
   return setData[code] = s;
 }
+// cartas que se cambiaron de colección especial (1.19.0: las Mega Attack salieron de «Mega»): los álbumes las encuentran en la nueva
+const MOVED = { megacards: ["megaattack"] };
+async function fixSlots(a) {
+  const old = a.slots.filter(r => r && MOVED[r.split(":")[0]] && !cardOf(r)); if (!old.length) return;
+  const to = [...new Set(old.flatMap(r => MOVED[r.split(":")[0]]))]; await Promise.all(to.filter(c => sets.some(s => s.code === c)).map(loadSet));
+  a.slots = a.slots.map(r => { if (!r || !old.includes(r)) return r; const id = r.split(":")[1], n = MOVED[r.split(":")[0]].map(c => c + ":" + id).find(cardOf); return n || r });
+}
 const cardOf = ref => { const [code, id] = ref.split(":"); return setData[code]?.byId[id] };
 const imgUrl = (code, c, big) => { if (!c?.img) return ""; const v = big ? (c.big || c.img) : c.img; return /^https?:/.test(v) ? v : `cards/${code}/${big ? "big" : "thumb"}/${v}.webp` };
 
@@ -121,7 +128,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.19.0", APP_BUILD = 49;
+const APP_VERSION = "1.19.1", APP_BUILD = 50;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -678,6 +685,7 @@ async function showHome(o) {
   if (!mine) await pull(owner);
   const albums = mine ? myAlbums : (await fetchAlbums(owner)).list;
   await Promise.all([...new Set(albums.flatMap(a => a.slots.filter(Boolean).map(r => r.split(":")[0])))].filter(c => sets.some(s => s.code === c)).map(loadSet));
+  await Promise.all(albums.map(fixSlots));
   const name = user?.email ? (mine ? "" : ownerName) : "";
   setHead(mine ? "Tu colección" : "Compartido contigo", mine ? "Hola 👋" : `La colección de ${name}`, mine ? "Elige un set o uno de tus álbumes." : (canEdit ? "Puedes marcar cartas en su colección." : "Solo puedes verla."));
   const all = ownCounts(), distinct = Object.values(all).reduce((a, m) => a + Object.keys(m).length, 0), copies = Object.values(all).reduce((a, m) => a + Object.values(m).reduce((x, y) => x + y, 0), 0);
@@ -810,6 +818,7 @@ async function openAlbum(id) {
   if (!a) { toast("Ese álbum no existe o no tienes acceso", false); return showHome(myId()) }
   await useOwner(a.user_id || myId());
   await Promise.all([...new Set(a.slots.filter(Boolean).map(r => r.split(":")[0]))].filter(c => sets.some(s => s.code === c)).map(loadSet));
+  await fixSlots(a);
   cur = { kind: "album", album: a }; show("album");
   if (owner !== myId()) await pull(owner);
   setHead(ownerName ? `Álbum de ${ownerName}` : "Mi álbum", a.name, `Carpeta ${a.cols}×${a.rows} · ${a.slots.filter(Boolean).length} cartas`);
