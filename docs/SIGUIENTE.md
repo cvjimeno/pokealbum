@@ -27,6 +27,9 @@ Las colecciones especiales (`kind: "special"`) repiten cartas de otros sets con 
 ## Logos de los sets (1.16.0)
 `sets/index.json` lleva `logo`: lista que la app prueba en orden; cada entrada es `"url"` o `["url", "EN"]` (logo de otro idioma, se marca con la bandera `.lflag`). ES salen de WikiDex (tabla `WIKIDEX` en `mklogo.py`, con el sello de subida de cada archivo); KR usan el inglés del set equivalente (`FAMILY`) o el japonés. El listener de `error` de los logos va antes del que oculta imágenes rotas y corta la propagación. Antes: (`coverImg` y el listener de `error` con `data-fb`); si ninguna carga, usa `cover`. Lo genera `mklogo.py` (carpeta de scripts del proyecto) con `sets/en.json` de pokemon-tcg-data. Al añadir sets, vuelve a pasarlo.
 
+## Rarezas (1.17.0)
+Cada carta guarda su rareza tal cual (`rar`); `loadSet` le añade `rg`, el grupo común a todos los idiomas (`rgKey`, `RGRP` en `app.js`), con la nomenclatura japonesa: en EN/ES IR→AR, UR→SR, SIR→SAR, HR→UR (dorada), MHR→MUR, MAR→MA. Los JP usan ya códigos japoneses: `mkrar.py` (carpeta de scripts del proyecto) los copia del gemelo coreano; vuelve a pasarlo al añadir sets JP/KR. Página `#/rarezas` y `#/rarezas/<grupo>`, solo sets normales.
+
 ## Mejoras inspiradas en TCG Collector (1.10.0)
 - **Inicio** tiene un panel: progreso por idioma, los 3 sets más cerca de completarse y las últimas 12 cartas marcadas (del servidor por `updated_at` si hay cuenta; en modo local, de `pa-recent`).
 - **Dentro de un set**: desplegables Rareza, Tipo y Orden (número, nombre, rareza por frecuencia en el set). Rareza y tipo se reinician al cambiar de set; el orden se guarda en `pa-cardord`. «Copiar faltas» y «⬇ CSV» respetan esos filtros.

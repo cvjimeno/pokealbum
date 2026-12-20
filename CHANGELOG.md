@@ -2,6 +2,11 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.17.0 · 20 dic 2026
+- **Página Rarezas** (menú lateral ★): un resumen con cuántas cartas hay de cada rareza en todos los sets y cuántas tienes. Toca una (por ejemplo SAR) y salen todas sus cartas de todos los sets, por set, con filtro de idioma y «las que tengo / las que me faltan».
+- **Rarezas unificadas**: cada idioma las llama a su manera y ahora se juntan con la nomenclatura japonesa y la inglesa a la vez: AR / IR, SR / UR, SAR / SIR, UR / HR (dorada), MUR / MHR, MA / MAR. El filtro «Rareza» de cada set usa los mismos nombres.
+- **Rarezas japonesas corregidas**: los sets japoneses venían con nombres ingleses mezclados y Terastal Fest ex no tenía ninguna; ahora se copian de su gemelo coreano (58 rarezas nuevas en Terastal Fest ex, y las doradas bien marcadas).
+
 ## 1.16.2 · 20 dic 2026
 - **Sets coreanos con su sobre oficial**: como no hay logos coreanos sueltos, cada set coreano enseña el sobre de la web oficial coreana (pokemoncard.co.kr), con el nombre en coreano. Así «Abyss Eye» ya no sale con el logo de «Pitch Black». Si el sobre no carga, vuelve el logo inglés con la banderita 🇰🇷.
 
