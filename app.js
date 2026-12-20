@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=47";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=48";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
 const $ = s => document.querySelector(s);
@@ -12,9 +12,12 @@ const RGRP = [["C", "C", "Común"], ["U", "U", "Infrecuente"], ["R", "R", "Rara"
   ["MA", "MA / MAR", "Mega ataque rara"], ["MUR", "MUR / MHR", "Mega hiper rara"], ["BWR", "BWR", "Black White Rare"], ["FUR", "FUR", "FUR"],
   ["PIKA", "Pikachu 30.º aniversario", "Pikachu 30.º aniversario"], ["Classic", "Classic", "Classic Collection"], ["Secreta", "Secreta", "Secreta"], ["Energía", "Energía", "Energía"], ["—", "—", "Sin rareza"]];
 const RINFO = Object.fromEntries(RGRP.map(([k, s, n], i) => [k, { s, n, i }]));
-const R_EN = { IR: "AR", UR: "SR", SIR: "SAR", HR: "UR", MAR: "MA", MHR: "MUR", Pika: "PIKA" }, R_JP = { "Pikachu 30": "PIKA" };
+const R_EN = { IR: "AR", UR: "SR", SIR: "SAR", HR: "UR", MAR: "MA", MHR: "MUR", Pika: "PIKA",
+  // nombres largos de pokemontcg.io (colecciones especiales)
+  Common: "C", Uncommon: "U", Rare: "R", "Rare Holo": "Holo", "Double Rare": "RR", "Ultra Rare": "SR", "Illustration Rare": "AR", "Special Illustration Rare": "SAR", "Hyper Rare": "UR", "Black White Rare": "BWR", "ACE SPEC Rare": "ACE" }, R_JP = { "Pikachu 30": "PIKA" };
 const rgKey = (rar, lang) => { const r = rar || "—"; return (lang === "JP" || lang === "KR" ? R_JP : R_EN)[r] || r };
 const rgShort = k => RINFO[k]?.s || k, rgName = k => RINFO[k] ? (RINFO[k].s === RINFO[k].n ? RINFO[k].n : `${RINFO[k].s} · ${RINFO[k].n}`) : k;
+const RGB30 = /^(me55|me55es|m6a|m6akr)$/;
 const RK = { AR: "AR", SAR: "SAR", FUR: "FUR", UR: "FUR", Classic: "CL", Secreta: "RGB" };
 const LS = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { } } };
 const SIZES = ["2x2", "3x3", "4x3", "4x4"];
@@ -79,7 +82,7 @@ async function loadSet(code) {
   if (setData[code]) return setData[code];
   const s = await (await fetch(`sets/${code}.json`, { cache: "no-cache" })).json();
   s.byId = Object.fromEntries(s.cards.map(c => [c.id, c]));
-  for (const c of s.cards) c.rg = rgKey(c.rar, s.lang);
+  for (const c of s.cards) c.rg = RGB30.test(s.code) && /^(RGB-)?[RGB]$/.test(c.id) ? "Secreta" : rgKey(c.rar, s.lang); // los Mew RGB del 30th: cada idioma les pone una rareza distinta (C, —, Secreta); van juntos
   return setData[code] = s;
 }
 const cardOf = ref => { const [code, id] = ref.split(":"); return setData[code]?.byId[id] };
@@ -118,7 +121,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.18.0", APP_BUILD = 47;
+const APP_VERSION = "1.18.1", APP_BUILD = 48;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -619,7 +622,7 @@ function renderRarity() {
     const list = shown.filter((r, i) => show === "all" || (show === "have" ? (sl ? own(r) : has(vs[i])) : !(sl ? own(r) : has(vs[i]))));
     const st = setOf(fam + ":"), flags = langs.length > 1 ? `<span class="slangs" role="group" aria-label="Idioma de las cartas">${langs.map(l => `<button type="button" data-slang="${l}" data-fam="${fam}" aria-pressed="${sl === l}" title="${esc(LANGS[l][1])}">${flag(l)}</button>`).join("")}</span>` : "";
     const name = sl && sl !== st.lang ? (setOf(shown[0])?.name || st.name) : st.name;
-    return `<section class="sec"><h2><a href="#/s/${shown[0]?.split(":")[0] || fam}">${langs.length > 1 && !sl ? "" : flag(sl || st.lang) + " "}${esc(name)}</a><span>${have}/${shown.length}</span></h2><p class="note">${esc([st.series && "Serie " + st.series, st.released].filter(Boolean).join(" · "))}${flags}</p><div class="grid flow">${list.map(r => pocketHTML(r, -1)).join("") || `<p class="muted small">Ninguna con ese filtro.</p>`}</div></section>`;
+    return `<section class="sec"><h2><a href="#/s/${shown[0]?.split(":")[0] || fam}">${langs.length > 1 && !sl ? "" : flag(sl || langs[0]) + " "}${esc(name)}</a><span>${have}/${shown.length}</span></h2><p class="note">${esc([st.series && "Serie " + st.series, st.released].filter(Boolean).join(" · "))}${flags}</p><div class="grid flow">${list.map(r => pocketHTML(r, -1)).join("") || `<p class="muted small">Ninguna con ese filtro.</p>`}</div></section>`;
   }).join("");
   $$("#rarBody .pocket[data-ref]").forEach(el => paintEl(el)); lazyImgs($("#rarBody"));
 }
@@ -1264,10 +1267,16 @@ $("#wishTiles").addEventListener("click", async e => {
 });
 
 /* ---------- vista en grande ---------- */
+// id de pokemontcg.io (set-número) de una carta inglesa o española: de su imagen de pokemontcg.io o del código del set
+const ptcgId = ref => {
+  const [code, id] = canon(ref).split(":"), st = setData[code], en = st?.lang === "ES" ? code.replace(/es$/, "") : code, c = cardOf(en + ":" + id) || cardOf(ref);
+  const m = /images\.pokemontcg\.io\/([^/]+)\/([^/_.]+)/.exec(c?.big || c?.img || ""); if (m) return m[1] + "-" + m[2];
+  return setData[en]?.lang === "EN" && !setData[en].kind && /^\d+$/.test(id) ? en + "-" + id : "";
+};
 function lbRender() {
   const ref = lbRef, [code] = ref.split(":"), c = cardOf(ref), n = countOf(ref), k = COL[c.t] || COL.C, box = $("#lbimg");
   box.style.cssText = `--c1:${k[0]};--c2:${k[1]};--tx:${k[2]}`; box.classList.toggle("miss", !n); box.classList.toggle("art", !!c.art);
-  box.classList.toggle("holo", !!c.img && !["C", "U", "—"].includes(c.rg)); box.classList.toggle("rainbow", ["SAR", "FUR", "UR", "Secreta"].includes(c.rg));
+  box.classList.toggle("holo", !!c.img && !["C", "U", "R", "BWR", "—"].includes(c.rg)); // R normal y Black White Rare no son holo box.classList.toggle("rainbow", ["SAR", "FUR", "UR", "Secreta"].includes(c.rg));
   const src = imgUrl(code, c, true);
   if (src) { if (box.dataset.src !== src) { const th = imgUrl(code, c); box.innerHTML = `<img src="${esc(src)}" alt=""${th && th !== src ? ` style="background-image:url('${esc(th)}')"` : ""}><i class="shine"></i><i class="glare"></i>`; box.dataset.src = src } }
   else { box.dataset.src = ""; box.innerHTML = `<div class="txt">${esc(c.nm)}<small>${esc(c.no + (c.sub ? " · " + c.sub : "") + " · " + c.rar)}</small><small>Sin ilustración todavía</small></div>` }
@@ -1275,7 +1284,8 @@ function lbRender() {
   const t = $("#lbtog"); t.textContent = n ? "✓ La tengo" : "¡La tengo!"; t.classList.toggle("on", n > 0);
   $("#lbminus").disabled = !n || !canEdit; $("#lbplus").disabled = $("#lbtog").disabled = !canEdit;
   const st = setData[code], en = st?.lang === "EN" || st?.lang === "ES", enNm = st?.lang === "ES" ? (cardOf(code.replace(/es$/, "") + ":" + ref.split(":")[1])?.nm || c.nm) : c.nm;
-  $("#lbcm").hidden = !en; if (en) $("#lbcm").href = "https://www.cardmarket.com/es/Pokemon/Products/Search?searchString=" + encodeURIComponent(enNm);
+  const ptid = en ? ptcgId(ref) : ""; // la ficha exacta en Cardmarket, por el enlace de precios de pokemontcg.io; si no, búsqueda por nombre
+  $("#lbcm").hidden = !en; if (en) { $("#lbcm").href = ptid ? "https://prices.pokemontcg.io/cardmarket/" + ptid : "https://www.cardmarket.com/es/Pokemon/Products/Search?searchString=" + encodeURIComponent(enNm); $("#lbcm").textContent = tr(ptid ? "Ver en Cardmarket" : "Buscar en Cardmarket") }
   const a = $("#lblink"); if (c.jp) { a.href = "https://www.pokemon-card.com/card-search/details.php/card/" + c.jp; a.hidden = false } else a.hidden = true;
 }
 function closeModals() { if (!$("#lb").hidden) lbClose(true); if (!$("#cv").hidden) cvClose(true) }

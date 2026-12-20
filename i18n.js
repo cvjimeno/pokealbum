@@ -113,7 +113,7 @@ const EN = {
   "Toca más cartas para añadirlas al final del álbum.": "Tap more cards to add them to the end of the album.",
   // visor
   "Carta en grande": "Large card", "Carta anterior": "Previous card", "Añadir repetida": "Add duplicate", "Carta siguiente": "Next card", "Ver en la web oficial": "View on the official site",
-  "Buscar en Cardmarket": "Search on Cardmarket", "Copiar nombre": "Copy name", "Ver ficha": "View details", "Sin ilustración todavía": "No artwork yet", "✓ La tengo": "✓ I have it", "¡La tengo!": "I have it!",
+  "Buscar en Cardmarket": "Search on Cardmarket", "Ver en Cardmarket": "View on Cardmarket", "Copiar nombre": "Copy name", "Ver ficha": "View details", "Sin ilustración todavía": "No artwork yet", "✓ La tengo": "✓ I have it", "¡La tengo!": "I have it!",
   // ficha de un Pokémon
   "Generación": "Generation", "Legendario": "Legendary", "Singular": "Mythical",
   // colecciones especiales (notas)

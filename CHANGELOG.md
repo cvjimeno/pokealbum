@@ -2,6 +2,13 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.18.1 · 20 dic 2026
+- Mew RGB del 30th Celebration: ahora salen juntos en Rarezas (en «Secreta», con las cuatro banderas), porque cada idioma les ponía una rareza distinta. Los japoneses tienen imagen (Scrydex). Los españoles y coreanos no tienen imagen propia: usan la inglesa y la japonesa.
+- Ilustradores: las cuatro banderas de cada ilustración ya no se solapan.
+- Vista en grande: las Black White Rare (como el Zekrom ex negro) y las raras normales ya no llevan brillo holo. Las colecciones especiales entienden los nombres largos de rareza («Double Rare», «Ultra Rare»…).
+- «Ver en Cardmarket» abre la ficha exacta de la carta (enlace de precios de pokemontcg.io). Si no se conoce su número en pokemontcg.io, sigue buscando por nombre.
+- Rarezas: una sección con un solo idioma muestra la bandera de ese idioma.
+
 ## 1.18.0 · 20 dic 2026
 Estilo más limpio, con ideas de Collectr.
 - **Menú lateral claro**: fondo blanco (u oscuro en modo oscuro) y el rojo solo en la sección activa. La barra de arriba del móvil también es clara. «Colecciones especiales» empieza plegado, y se recuerda si lo abres.

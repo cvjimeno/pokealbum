@@ -607,3 +607,4 @@ body[data-cols="2"]{--dc:2}body[data-cols="3"]{--dc:3}body[data-cols="4"]{--dc:4
   #setsGrid .tile.set .sdate{top:6px;left:6px;font-size:10px;padding:1px 6px}
   #setsGrid .tile .pins{top:4px;right:4px}#setsGrid .pin{min-width:24px;height:24px;font-size:12px}
 }
+.ilvers{gap:3px;flex-wrap:nowrap}.ilvers button{flex:0 1 32px;min-width:0;padding:0 2px;font-size:13px}
