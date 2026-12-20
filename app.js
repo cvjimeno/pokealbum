@@ -117,7 +117,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.17.0", APP_BUILD = 42;
+const APP_VERSION = "1.17.1", APP_BUILD = 43;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -928,9 +928,10 @@ function onPocketClick(e) {
 $("#pages").addEventListener("click", onPocketClick, true);
 $("#dexCards").addEventListener("click", onPocketClick, true);
 $("#ilSets").addEventListener("click", onPocketClick, true);
+$("#rarBody").addEventListener("click", onPocketClick, true);
 // Mantener pulsado (o clic derecho) = ver en grande. Un toque = marcar/desmarcar.
 let lpT = null, lpFired = false, lpX = 0, lpY = 0;
-for (const root of [$("#pages"), $("#dexCards"), $("#ilSets")]) {
+for (const root of [$("#pages"), $("#dexCards"), $("#ilSets"), $("#rarBody")]) {
   root.addEventListener("pointerdown", e => {
     const el = e.target.closest(".pocket[data-ref]"); lpFired = false; if (!el || e.button > 0 || editing) return;
     lpX = e.clientX; lpY = e.clientY; clearTimeout(lpT);
