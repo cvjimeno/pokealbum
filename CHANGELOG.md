@@ -2,6 +2,9 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.16.2 · 20 dic 2026
+- **Sets coreanos con su sobre oficial**: como no hay logos coreanos sueltos, cada set coreano enseña el sobre de la web oficial coreana (pokemoncard.co.kr), con el nombre en coreano. Así «Abyss Eye» ya no sale con el logo de «Pitch Black». Si el sobre no carga, vuelve el logo inglés con la banderita 🇰🇷.
+
 ## 1.16.1 · 20 dic 2026
 - **Logos en español**: los sets en español enseñan su logo en castellano («Dominio Delta», «Héroes Ascendentes»…), sacado de WikiDex.
 - **Coreanos con logo**: como no hay logos coreanos publicados, enseñan el del set equivalente en inglés (o en japonés) con una banderita 🇰🇷 encima para que se sepa que el set es coreano. Igual con cualquier set cuyo logo propio no cargue: lleva la bandera de su idioma.
