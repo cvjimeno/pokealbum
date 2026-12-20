@@ -30,6 +30,9 @@ Las colecciones especiales (`kind: "special"`) repiten cartas de otros sets con 
 ## Rarezas (1.17.0)
 Cada carta guarda su rareza tal cual (`rar`); `loadSet` le añade `rg`, el grupo común a todos los idiomas (`rgKey`, `RGRP` en `app.js`), con la nomenclatura japonesa: en EN/ES IR→AR, UR→SR, SIR→SAR, HR→UR (dorada), MHR→MUR, MAR→MA. Los JP usan ya códigos japoneses: `mkrar.py` (carpeta de scripts del proyecto) los copia del gemelo coreano; vuelve a pasarlo al añadir sets JP/KR. Página `#/rarezas` y `#/rarezas/<grupo>`, solo sets normales. Con «Idioma: Todos» cada carta cuenta una vez en cualquier idioma (decidido por Carlos): `loadTwins()` une las versiones con los grupos de Ilustradores más ES↔EN y KR↔JP por id.
 
+## Estilo inspirado en Collectr (1.18.0)
+Barra lateral clara (el rojo solo en lo activo). Sets: pestañas `#fLangTabs` y vista `#fViewSeg` mueven los `<select>` ocultos `#fLang` y `#fView` (así `pa-setsview` no cambia), buscador `#fQ`, fecha `.sdate`. Dentro de un set, lo secundario va en `#morePanel` (botón `#moreBtn`, `pa-more`; `#moreN` cuenta filtros activos). Vista de cartas en `cv` / `pa-cardview` (`v`: binder|grid, `sz`: s|m|l): `#wrap.gridv` pinta las cartas seguidas y enseña `.cap` (nombre y «rareza · número», va en `pocketHTML`). Solo en sets; los álbumes propios son siempre carpeta. Collectr: solo inspiración de diseño (sus términos prohíben scraping).
+
 ## Mejoras inspiradas en TCG Collector (1.10.0)
 - **Inicio** tiene un panel: progreso por idioma, los 3 sets más cerca de completarse y las últimas 12 cartas marcadas (del servidor por `updated_at` si hay cuenta; en modo local, de `pa-recent`).
 - **Dentro de un set**: desplegables Rareza, Tipo y Orden (número, nombre, rareza por frecuencia en el set). Rareza y tipo se reinician al cambiar de set; el orden se guarda en `pa-cardord`. «Copiar faltas» y «⬇ CSV» respetan esos filtros.
