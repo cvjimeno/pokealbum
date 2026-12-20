@@ -2,6 +2,9 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.17.2 · 20 dic 2026
+- Rarezas: con «Idioma: Todos», cada carta cuenta **una sola vez** aunque esté en varios idiomas. Los 30 Pikachu del 30.º aniversario son 30, no 90, y si los tienes en japonés estás al 100%. Se enseña la versión que tienes o, si no, la inglesa. Para ver un idioma concreto, elígelo en «Idioma». Las versiones se juntan como en Ilustradores.
+
 ## 1.17.1 · 20 dic 2026
 - Arreglado: en la página Rarezas no se podía marcar una carta ni verla en grande (ni con la lupa ni manteniendo pulsado).
 

@@ -141,6 +141,7 @@ const EN = {
 };
 // frases con números o nombres
 const RULES = [
+  [/^(\d+) cartas de (\d+) sets \(cada carta una vez, en cualquier idioma\)\. Toca una rareza para ver sus cartas\. Cada idioma la llama a su manera: se juntan \(AR = IR, SAR = SIR…\)\.$/, "$1 cards from $2 sets (each card once, in any language). Tap a rarity to see its cards. Each language names them its own way: they are merged (AR = IR, SAR = SIR…)."],
   [/^(\d+) cartas de (\d+) sets\. Toca una rareza para ver sus cartas\. Cada idioma la llama a su manera: se juntan \(AR = IR, SAR = SIR…\)\.$/, "$1 cards from $2 sets. Tap a rarity to see its cards. Each language names them its own way: they are merged (AR = IR, SAR = SIR…)."],
   [/^Tienes (\d+) de (\d+) cartas(?: en (.+))?\.$/, (m, h, t, l) => `You have ${h} of ${t} cards${l ? " in " + tr(l[0].toUpperCase() + l.slice(1)) : ""}.`],
   [/^(\S+ \/ \S+) · (.+)$/, (m, a, b) => `${a} · ${tr(b)}`],
