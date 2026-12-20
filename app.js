@@ -10,7 +10,7 @@ const COL = { G: ["#7cc35b", "#3d8a3a", "#fff"], R: ["#f38a4a", "#c9302c", "#fff
 const RGRP = [["C", "C", "Común"], ["U", "U", "Infrecuente"], ["R", "R", "Rara"], ["Holo", "Holo", "Rara holo"], ["RR", "RR", "Doble rara"], ["ACE", "ACE", "ACE SPEC"],
   ["AR", "AR / IR", "Ilustración rara"], ["SR", "SR / UR", "Ultra rara"], ["SAR", "SAR / SIR", "Ilustración especial rara"], ["UR", "UR / HR", "Hiper rara (dorada)"],
   ["MA", "MA / MAR", "Mega ataque rara"], ["MUR", "MUR / MHR", "Mega hiper rara"], ["BWR", "BWR", "Black White Rare"], ["FUR", "FUR", "FUR"],
-  ["PIKA", "Pikachu", "Pikachu 30.º aniversario"], ["Classic", "Classic", "Classic Collection"], ["Secreta", "Secreta", "Secreta"], ["Energía", "Energía", "Energía"], ["—", "—", "Sin rareza"]];
+  ["PIKA", "Pikachu 30.º aniversario", "Pikachu 30.º aniversario"], ["Classic", "Classic", "Classic Collection"], ["Secreta", "Secreta", "Secreta"], ["Energía", "Energía", "Energía"], ["—", "—", "Sin rareza"]];
 const RINFO = Object.fromEntries(RGRP.map(([k, s, n], i) => [k, { s, n, i }]));
 const R_EN = { IR: "AR", UR: "SR", SIR: "SAR", HR: "UR", MAR: "MA", MHR: "MUR", Pika: "PIKA" }, R_JP = { "Pikachu 30": "PIKA" };
 const rgKey = (rar, lang) => { const r = rar || "—"; return (lang === "JP" || lang === "KR" ? R_JP : R_EN)[r] || r };
@@ -117,7 +117,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.17.2", APP_BUILD = 44;
+const APP_VERSION = "1.17.3", APP_BUILD = 45;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -489,11 +489,15 @@ async function showArtist(k) {
 // la misma ilustración sale en el set japonés, en su versión inglesa (con otro número) y en la coreana (mismo número que la japonesa)
 const FAMILY = { sv8a: "sv8pt5", sv9jp: "sv9", sv10jp: "sv10", sv11b: "zsv10pt5", sv11w: "rsv10pt5", m1l: "me1", m1s: "me1", m2: "me2", m2a: "me2pt5", m3: "me3", m4: "me4", m5: "me5", m6: "me6", m6a: "me55" };
 const jpOfKr = code => { const b = code.replace(/kr$/, ""); return sets.some(s => s.code === b && s.lang === "JP") ? b : b + "jp" };
-const cardNo = r => parseInt(String(r.split(":")[1]).replace(/^.*-/, "").replace(/\D/g, "")) || 0;
+// números que el set coreano escribe distinto que el japonés (30th Celebration: Mew RGB y energías)
+const KR_ID = { m6akr: { R: "RGB-R", G: "RGB-G", B: "RGB-B", GRA: "E1", FIR: "E2", WAT: "E3", LIG: "E4", PSY: "E5", FIG: "E6", DAR: "E7", MET: "E8" } };
+const jpIdOfKr = (code, id) => KR_ID[code]?.[id] || id;
+const RGBN = { R: -3, G: -2, B: -1 }; // Mew RGB: rojo, verde, azul, en ese orden en todos los idiomas
+const cardNo = r => { const t = String(r.split(":")[1]).replace(/^.*-/, ""); return RGBN[t] ?? (parseInt(t.replace(/\D/g, "")) || 0) };
 function artGroups(refs) { // [[EN, JP, KR], …]: mismo autor, mismo Pokémon y sets equivalentes; si hay varias, por orden de número
   const buckets = {}, out = [];
   for (const r of refs) {
-    const [code, id] = r.split(":"), lang = langOf(r), jp = lang === "KR" ? jpOfKr(code) : lang === "ES" ? code.replace(/es$/, "") : code;
+    const [code, rid] = r.split(":"), lang = langOf(r), jp = lang === "KR" ? jpOfKr(code) : lang === "ES" ? code.replace(/es$/, "") : code, id = lang === "KR" ? jpIdOfKr(code, rid) : rid;
     const c = lang === "KR" ? cardOf(jp + ":" + id) || cardOf(r) : cardOf(r); // las coreanas no traen Pokédex: se toma de su gemela japonesa
     if (c?.dex?.length) (buckets[`${FAMILY[jp] || jp}|${c.dex.join(",")}`] ??= []).push(r);
     else (buckets[`t|${jp}|${id}`] ??= []).push(r); // entrenadores y energías: EN y ES, o JP y KR, con el mismo número
@@ -554,7 +558,7 @@ async function loadTwins() {
   for (const st of sets) if (!st.kind && (st.lang === "ES" || st.lang === "KR")) {
     const tw = st.lang === "ES" ? st.code.slice(0, -2) : (sets.some(s => s.code === st.code.slice(0, -2) + "jp") ? st.code.slice(0, -2) + "jp" : st.code.slice(0, -2));
     if (!setData[tw]) continue;
-    for (const c of setData[st.code].cards) { const r = tw + ":" + c.id; if (has(r)) join(r, st.code + ":" + c.id) }
+    for (const c of setData[st.code].cards) { const r = tw + ":" + (st.lang === "KR" ? jpIdOfKr(st.code, c.id) : c.id); if (has(r)) join(r, st.code + ":" + c.id) }
   }
   return twins = find;
 }
@@ -571,16 +575,18 @@ function renderRarity() {
   base = sets.filter(s => !s.kind && (!L || s.lang === L)), raw = {};
   for (const st of base) for (const c of setData[st.code].cards) (raw[c.rg] ??= []).push(st.code + ":" + c.id);
   // «una vez»: cada carta cuenta una sola vez aunque esté en varios idiomas; se enseña la que tienes o, si no, la del primer idioma
-  const by = {}, own = r => countOf(r) > 0;
+  const by = {}, gv = {}, own = r => countOf(r) > 0;
   for (const [x, rs] of Object.entries(raw)) {
-    if (!one) { by[x] = rs; continue }
+    if (!one) { by[x] = rs; gv[x] = rs.map(r => [r]); continue }
     const g = {}; for (const r of rs) (g[twins(r)] ??= []).push(r);
-    by[x] = Object.values(g).map(v => v.find(own) || v.sort((a, b) => LORDER[langOf(a)] - LORDER[langOf(b)])[0]);
+    gv[x] = Object.values(g).map(v => v.sort((a, b) => LORDER[langOf(a)] - LORDER[langOf(b)]));
+    by[x] = gv[x].map(v => v.find(own) || v[0]);
   }
   const keys = Object.keys(by).sort((a, b) => (RINFO[a]?.i ?? 99) - (RINFO[b]?.i ?? 99));
-  $("#rSel").innerHTML = `<option value="">Resumen de todas</option>` + keys.map(x => `<option value="${esc(x)}">${esc(rgName(x))}</option>`).join(""); $("#rSel").value = keys.includes(k) ? k : "";
+  const opts = k && !keys.includes(k) ? [...keys, k] : keys; // una rareza que no existe en el idioma elegido se queda elegida (sin volver al resumen)
+  $("#rSel").innerHTML = `<option value="">Resumen de todas</option>` + opts.map(x => `<option value="${esc(x)}">${esc(rgName(x))}</option>`).join(""); $("#rSel").value = k;
   $("#rShow").parentElement.hidden = !k;
-  if (!k || !by[k]) {
+  if (!k) {
     const tot = keys.reduce((n, x) => n + by[x].length, 0);
     setHead("Explorar", "Rarezas", `${tot} cartas de ${base.length} sets${one ? " (cada carta una vez, en cualquier idioma)" : ""}. Toca una rareza para ver sus cartas. Cada idioma la llama a su manera: se juntan (AR = IR, SAR = SIR…).`);
     $("#rarBody").innerHTML = `<div class="settable rartable"><table><thead><tr><th>Rareza</th><th class="n">Cartas</th><th class="n">Tienes</th><th>Progreso</th></tr></thead><tbody>` + keys.map(x => {
@@ -589,16 +595,31 @@ function renderRarity() {
     }).join("") + `</tbody></table></div>`;
     return;
   }
-  const all = by[k], h = all.filter(r => countOf(r) > 0).length, refs = all.filter(r => show === "all" || (show === "have" ? countOf(r) > 0 : !countOf(r)));
-  setHead("Rareza", rgName(k), `Tienes ${h} de ${all.length} cartas${L ? " en " + LANGS[L][1].toLowerCase() : ""}.`);
-  const g = {}; for (const r of refs) (g[r.split(":")[0]] ??= []).push(r);
-  const order = Object.keys(g).sort((x, y) => { const X = setOf(x + ":"), Y = setOf(y + ":"); return (Y.released || "").localeCompare(X.released || "") || LORDER[X.lang || "EN"] - LORDER[Y.lang || "EN"] });
-  $("#rarBody").innerHTML = order.map(code => {
-    const st = setOf(code + ":"), rs = g[code], hh = rs.filter(r => countOf(r) > 0).length;
-    return `<section class="sec"><h2><a href="#/s/${code}">${flag(st.lang)} ${esc(st.name)}</a><span>${hh}/${rs.length}</span></h2><p class="note">${esc([st.series, st.released].filter(Boolean).join(" · "))}</p><div class="grid flow">${rs.map(r => pocketHTML(r, -1)).join("")}</div></section>`;
-  }).join("") || `<p class="muted">Ninguna carta con ese filtro.</p>`;
+  // cada carta (todas sus versiones) va en la sección de su set; los sets gemelos de varios idiomas van juntos
+  const items = gv[k] || [], has = v => v.some(own), h = items.filter(has).length;
+  setHead("Rareza", rgName(k), items.length ? `Tienes ${h} de ${items.length} cartas${L ? " en " + LANGS[L][1].toLowerCase() : ""}.` : "");
+  if (!items.length) { $("#rarBody").innerHTML = `<p class="muted">No hay cartas de esta rareza${L ? " en " + LANGS[L][1].toLowerCase() : ""}.</p>`; return }
+  const sec = {}; for (const v of items) (sec[famOf(v[0])] ??= []).push(v);
+  const order = Object.keys(sec).sort((x, y) => (setOf(y + ":")?.released || "").localeCompare(setOf(x + ":")?.released || ""));
+  $("#rarBody").innerHTML = order.map(fam => {
+    const vs = sec[fam], langs = [...new Set(vs.flat().map(langOf))].sort((a, b) => LORDER[a] - LORDER[b]), sl = langs.includes(secL[fam]) ? secL[fam] : "";
+    // con una bandera elegida se ven las versiones de ese idioma; si no, la que tienes o la del primer idioma
+    const shown = sl ? vs.map(v => v.find(r => langOf(r) === sl)).filter(Boolean) : vs.map(v => v.find(own) || v[0]);
+    const have = sl ? shown.filter(own).length : vs.filter(has).length;
+    const list = shown.filter((r, i) => show === "all" || (show === "have" ? (sl ? own(r) : has(vs[i])) : !(sl ? own(r) : has(vs[i]))));
+    const st = setOf(fam + ":"), flags = langs.length > 1 ? `<span class="slangs" role="group" aria-label="Idioma de las cartas">${langs.map(l => `<button type="button" data-slang="${l}" data-fam="${fam}" aria-pressed="${sl === l}" title="${esc(LANGS[l][1])}">${flag(l)}</button>`).join("")}</span>` : "";
+    const name = sl && sl !== st.lang ? (setOf(shown[0])?.name || st.name) : st.name;
+    return `<section class="sec"><h2><a href="#/s/${shown[0]?.split(":")[0] || fam}">${langs.length > 1 && !sl ? "" : flag(sl || st.lang) + " "}${esc(name)}</a><span>${have}/${shown.length}</span></h2><p class="note">${esc([st.series && "Serie " + st.series, st.released].filter(Boolean).join(" · "))}${flags}</p><div class="grid flow">${list.map(r => pocketHTML(r, -1)).join("") || `<p class="muted small">Ninguna con ese filtro.</p>`}</div></section>`;
+  }).join("");
   $$("#rarBody .pocket[data-ref]").forEach(el => paintEl(el)); lazyImgs($("#rarBody"));
 }
+// set «familia» de una carta: el inglés equivalente (ES por código, JP por FAMILY, KR por su gemelo JP)
+const famOf = r => { const c = r.split(":")[0], s = setOf(r), l = s?.lang; if (l === "ES") return c.slice(0, -2); if (l === "KR") { const j = sets.some(x => x.code === c.slice(0, -2) + "jp") ? c.slice(0, -2) + "jp" : c.slice(0, -2); return FAMILY[j] || j } return l === "JP" ? FAMILY[c] || c : c };
+const secL = {}; // bandera elegida en cada sección de Rarezas
+$("#rarBody").addEventListener("click", e => {
+  const b = e.target.closest("[data-slang]"); if (!b) return; e.preventDefault(); e.stopPropagation();
+  secL[b.dataset.fam] = secL[b.dataset.fam] === b.dataset.slang ? "" : b.dataset.slang; renderRarity();
+}, true);
 $("#rarity").addEventListener("change", e => { if (e.target.id === "rSel") { location.hash = e.target.value ? "#/rarezas/" + encodeURIComponent(e.target.value) : "#/rarezas"; return } renderRarity() });
 
 /* ---------- inicio ---------- */
