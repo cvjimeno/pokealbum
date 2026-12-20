@@ -117,7 +117,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.17.1", APP_BUILD = 43;
+const APP_VERSION = "1.17.2", APP_BUILD = 44;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -543,23 +543,46 @@ $("#artist").addEventListener("change", renderArtist);
 
 /* ---------- rarezas ---------- */
 // todas las cartas de los sets normales (las colecciones especiales repiten cartas) agrupadas por rareza
+// la misma carta en varios idiomas: se juntan como en Ilustradores (ES↔EN y KR↔JP por número; JP↔EN por set gemelo, ilustrador y Pokémon)
+let twins = null;
+async function loadTwins() {
+  if (twins) return twins;
+  await loadArtists();
+  const up = {}, find = r => { up[r] ??= r; while (up[r] !== r) { up[r] = up[up[r]]; r = up[r] } return r }, join = (a, b) => { a = find(a); b = find(b); if (a !== b) up[b] = a };
+  for (const a of Object.values(artists)) for (const g of a.groups) for (const r of g.slice(1)) join(g[0], r);
+  const has = r => !!cardOf(r);
+  for (const st of sets) if (!st.kind && (st.lang === "ES" || st.lang === "KR")) {
+    const tw = st.lang === "ES" ? st.code.slice(0, -2) : (sets.some(s => s.code === st.code.slice(0, -2) + "jp") ? st.code.slice(0, -2) + "jp" : st.code.slice(0, -2));
+    if (!setData[tw]) continue;
+    for (const c of setData[st.code].cards) { const r = tw + ":" + c.id; if (has(r)) join(r, st.code + ":" + c.id) }
+  }
+  return twins = find;
+}
 async function showRarity(k) {
   await useOwner(defOwner()); if (owner !== myId()) await pull(owner); cur = null; show("rarity"); renderNav();
   const v = LS.get("pa-rarview", {}); $("#rLang").value = ["", "EN", "ES", "JP", "KR"].includes(v.lang) ? v.lang : ""; $("#rShow").value = v.show || "all";
   setHead("Explorar", k ? rgName(k) : "Rarezas", "Cargando cartas…"); $("#rarBody").innerHTML = "";
-  await loadAllSets(); renderRarity();
+  await loadAllSets(); await loadTwins(); renderRarity();
 }
 function renderRarity() {
   const k = decodeURIComponent(location.hash.split("/")[2] || ""), L = $("#rLang").value, show = $("#rShow").value;
   LS.set("pa-rarview", { lang: L, show });
-  const base = sets.filter(s => !s.kind && (!L || s.lang === L)), by = {};
-  for (const st of base) for (const c of setData[st.code].cards) (by[c.rg] ??= []).push(st.code + ":" + c.id);
+  const one = !L, // sin idioma elegido, cada carta cuenta una vez aunque esté en varios idiomas (decidido por Carlos)
+  base = sets.filter(s => !s.kind && (!L || s.lang === L)), raw = {};
+  for (const st of base) for (const c of setData[st.code].cards) (raw[c.rg] ??= []).push(st.code + ":" + c.id);
+  // «una vez»: cada carta cuenta una sola vez aunque esté en varios idiomas; se enseña la que tienes o, si no, la del primer idioma
+  const by = {}, own = r => countOf(r) > 0;
+  for (const [x, rs] of Object.entries(raw)) {
+    if (!one) { by[x] = rs; continue }
+    const g = {}; for (const r of rs) (g[twins(r)] ??= []).push(r);
+    by[x] = Object.values(g).map(v => v.find(own) || v.sort((a, b) => LORDER[langOf(a)] - LORDER[langOf(b)])[0]);
+  }
   const keys = Object.keys(by).sort((a, b) => (RINFO[a]?.i ?? 99) - (RINFO[b]?.i ?? 99));
   $("#rSel").innerHTML = `<option value="">Resumen de todas</option>` + keys.map(x => `<option value="${esc(x)}">${esc(rgName(x))}</option>`).join(""); $("#rSel").value = keys.includes(k) ? k : "";
   $("#rShow").parentElement.hidden = !k;
   if (!k || !by[k]) {
     const tot = keys.reduce((n, x) => n + by[x].length, 0);
-    setHead("Explorar", "Rarezas", `${tot} cartas de ${base.length} sets. Toca una rareza para ver sus cartas. Cada idioma la llama a su manera: se juntan (AR = IR, SAR = SIR…).`);
+    setHead("Explorar", "Rarezas", `${tot} cartas de ${base.length} sets${one ? " (cada carta una vez, en cualquier idioma)" : ""}. Toca una rareza para ver sus cartas. Cada idioma la llama a su manera: se juntan (AR = IR, SAR = SIR…).`);
     $("#rarBody").innerHTML = `<div class="settable rartable"><table><thead><tr><th>Rareza</th><th class="n">Cartas</th><th class="n">Tienes</th><th>Progreso</th></tr></thead><tbody>` + keys.map(x => {
       const h = by[x].filter(r => countOf(r) > 0).length, t = by[x].length;
       return `<tr onclick="location.hash='#/rarezas/${encodeURIComponent(x)}'"><td><a href="#/rarezas/${encodeURIComponent(x)}"><b>${esc(rgShort(x))}</b></a> <small class="muted">${esc(RINFO[x] && RINFO[x].n !== RINFO[x].s ? RINFO[x].n : "")}</small></td><td class="n">${t}</td><td class="n">${h}</td><td class="pg"><span>${Math.round(h / t * 100)}%</span>${meter(h, t)}</td></tr>`;
