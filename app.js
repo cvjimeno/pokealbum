@@ -117,7 +117,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.17.3", APP_BUILD = 45;
+const APP_VERSION = "1.17.4", APP_BUILD = 46;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -569,8 +569,10 @@ async function showRarity(k) {
   await loadAllSets(); await loadTwins(); renderRarity();
 }
 function renderRarity() {
-  const k = decodeURIComponent(location.hash.split("/")[2] || ""), L = $("#rLang").value, show = $("#rShow").value;
-  LS.set("pa-rarview", { lang: L, show });
+  const k = decodeURIComponent(location.hash.split("/")[2] || ""), show = $("#rShow").value;
+  LS.set("pa-rarview", { lang: $("#rLang").value, show });
+  // el desplegable de idioma solo vale para el resumen; dentro de una rareza se elige con las banderas de cada set
+  const L = k ? "" : $("#rLang").value; $("#rLang").parentElement.hidden = !!k;
   const one = !L, // sin idioma elegido, cada carta cuenta una vez aunque esté en varios idiomas (decidido por Carlos)
   base = sets.filter(s => !s.kind && (!L || s.lang === L)), raw = {};
   for (const st of base) for (const c of setData[st.code].cards) (raw[c.rg] ??= []).push(st.code + ":" + c.id);

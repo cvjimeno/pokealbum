@@ -2,6 +2,9 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.17.4 · 20 dic 2026
+- Rarezas: dentro de una rareza desaparece el desplegable «Idioma» y siempre se ven las banderas de cada set para cambiar de idioma. El desplegable sigue en el resumen de todas las rarezas.
+
 ## 1.17.3 · 20 dic 2026
 - Rarezas: cada set lleva **banderas** 🇬🇧 🇪🇸 🇯🇵 🇰🇷 junto a «Serie · fecha». Al tocar una ves ese set en ese idioma, con su recuento. Al volver a tocarla vuelves a la vista mezclada, que enseña la versión que tienes. Los sets gemelos de varios idiomas (por ejemplo 30th Celebration en inglés, español y japonés) van en una sola sección.
 - Arreglado: al filtrar por un idioma que no tiene esa rareza (por ejemplo Pikachu 30.º en coreano), ya no se vuelve al resumen: dice que no hay cartas en ese idioma.
