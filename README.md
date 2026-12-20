@@ -14,16 +14,19 @@ Capturas con una colección de ejemplo (no son datos de nadie real):
 
 | | |
 |---|---|
-| ![Inicio con el progreso de cada set](docs/img/inicio.webp) | ![151 en progreso](docs/img/151-en-progreso.webp) |
-| Inicio, con el progreso de cada set | 151 en progreso: lo que falta, en gris |
-| ![Álbum Pokédex filtrado por iniciales](docs/img/album-pokedex-iniciales.webp) | ![Pokédex: legendarios de la Gen 4](docs/img/pokedex-legendarios.webp) |
-| Álbum Pokédex, tema «Iniciales» | Pokédex: legendarios de la Gen 4 |
+| ![Inicio con el progreso de cada set](docs/img/inicio.webp) | ![Página Sets con pestañas de idioma](docs/img/sets.webp) |
+| Inicio, con el progreso por idioma y los sets casi completos | Sets: pestañas de idioma, buscador, fecha y logo de cada set |
+| ![151 en vista cuadrícula](docs/img/151-en-progreso.webp) | ![Álbum Pokédex filtrado por iniciales](docs/img/album-pokedex-iniciales.webp) |
+| 151 en vista «Cuadrícula»: cartas grandes con nombre, rareza y número | Álbum Pokédex, tema «Iniciales» (en «Filtros») |
+| ![Pokédex: legendarios de la Gen 4](docs/img/pokedex-legendarios.webp) | ![Ajustes: idioma y servidor](docs/img/ajustes-servidor.webp) |
+| Pokédex: legendarios de la Gen 4 | Ajustes: idioma de la app y servidor propio |
 
-| En el móvil | |
-|---|---|
-| ![Un set en el móvil](docs/img/movil-set.webp) | ![Álbum Pokédex en el móvil](docs/img/movil-album.webp) |
+| En el móvil | | |
+|---|---|---|
+| ![Un set en el móvil](docs/img/movil-set.webp) | ![Sets en el móvil](docs/img/movil-sets.webp) | ![Álbum Pokédex en el móvil](docs/img/movil-album.webp) |
 
-- **Sets y colecciones especiales** (Amazing, TAG TEAM, Rainbow, BREAK, VMAX…), en carpetas de 2×2 a 4×4 bolsillos, con modo repes y «Copiar faltas».
+- **Sets en inglés, español, japonés y coreano** y colecciones especiales (Amazing, TAG TEAM, Rainbow, BREAK, VMAX…). Cada set se ve como **carpeta** (hojas de 2×2 a 4×4 bolsillos) o como **cuadrícula** de cartas grandes en tres tamaños, con modo repes, «Copiar faltas» y filtros por rareza, tipo e ilustrador.
+- **Rarezas** e **Ilustradores**: todas las cartas de una rareza o de un artista, juntando la misma carta en sus distintos idiomas.
 - **Tus propios álbumes**: carpetas con las cartas que quieras, reordenables.
 - **Pokédex** con filtros por generación, tipo y **tema**: iniciales, legendarios, singulares (míticos), pseudolegendarios, ultraentes, paradoja, fósiles, bebés y Eevee con sus evoluciones. Tema y generación se combinan (p. ej. legendarios de la Gen 4).
 
@@ -46,8 +49,6 @@ Con tu propio proyecto gratuito de [Supabase](https://supabase.com) tienes cuent
 5. **Conecta la app** con la URL del proyecto y la **clave publicable** (`sb_publishable_…`, en Project Settings → API Keys). Nunca la secreta. Dos formas:
    - **Sin publicar nada**: abre la web pública (o tu copia) → «Compartir y ajustes» → **Servidor** → Conectar. Se guarda solo en ese navegador. Desde ahí, «Copiar enlace para otro dispositivo» te da un enlace que conecta otro móvil de un toque; pásaselo a tus invitados.
    - **Tu propia copia en GitHub Pages**: haz un fork, en Settings → Pages elige *GitHub Actions* como origen y, en Settings → Secrets and variables → Actions → **Variables**, crea `SUPABASE_URL` y `SUPABASE_KEY`. El workflow [`pages.yml`](.github/workflows/pages.yml) los mete en `config.js` al publicar. Sin esas variables, tu copia sale en modo local.
-
-![Ajustes: conectar un servidor](docs/img/ajustes-servidor.webp)
 
 ### Cómo se protege
 - Las reglas RLS hacen que cada uno vea solo lo suyo y lo que le han compartido, y que solo marque en colecciones ajenas si le dieron permiso.

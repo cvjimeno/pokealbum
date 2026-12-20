@@ -89,7 +89,7 @@ const EN = {
   "Idioma de la app": "App language", "La app se recarga al cambiarlo. Los nombres de las cartas siguen en el idioma de cada set.": "The app reloads when you change it. Card names stay in each set's language.",
   // vista de set / álbum
   "Buscar por nombre o número…": "Search by name or number…", "Buscar": "Search", "Filtro": "Filter", "Tengo": "Have", "Me faltan": "Missing",
-  "Cada toque suma una copia": "Each tap adds a copy", "Modo repes": "Duplicates mode", "Carpeta": "Binder", "Tamaño de carpeta": "Binder size", "Sin páginas": "No pages",
+  "Cada toque suma una copia": "Each tap adds a copy", "Modo repes": "Duplicates mode", "Carpeta": "Binder", "Filtros": "Filters", "Buscar set…": "Search sets…", "Buscar set": "Search sets", "Vista de las cartas": "Card view", "Tamaño de las cartas": "Card size", "Hojas de carpeta con bolsillos": "Binder pages with pockets", "Cartas grandes con nombre y número": "Large cards with name and number", "Pequeñas": "Small", "Medianas": "Medium", "Grandes": "Large", "Tamaño de carpeta": "Binder size", "Sin páginas": "No pages",
   "2×2 · 4 bolsillos": "2×2 · 4 pockets", "3×3 · 9 bolsillos": "3×3 · 9 pockets", "4×3 · 12 bolsillos": "4×3 · 12 pockets", "4×4 · 16 bolsillos": "4×4 · 16 pockets",
   "Copiar faltas": "Copy missing", "Rareza": "Rarity", "Orden": "Order", "Número": "Number", "Rareza (comunes primero)": "Rarity (common first)", "Rareza (raras primero)": "Rarity (rare first)",
   "Descargar las que faltan en una hoja de cálculo": "Download the missing ones as a spreadsheet", "Ver": "Show", "Todo el set": "Whole set", "Qué ver": "What to show",
@@ -141,6 +141,7 @@ const EN = {
 };
 // frases con números o nombres
 const RULES = [
+  [/^(\S+) (Inglés|Español|Japonés|Coreano)(?: · (.+))?$/, (m, f, l, se) => `${f} ${tr(l)}${se ? " · " + tr(se) : ""}`],
   [/^Serie (.+)$/, (m, s) => "Series " + s], [/^No hay cartas de esta rareza(?: en (.+))?\.$/, (m, l) => `No cards of this rarity${l ? " in " + tr(l[0].toUpperCase() + l.slice(1)) : ""}.`],
   [/^(\d+) cartas de (\d+) sets \(cada carta una vez, en cualquier idioma\)\. Toca una rareza para ver sus cartas\. Cada idioma la llama a su manera: se juntan \(AR = IR, SAR = SIR…\)\.$/, "$1 cards from $2 sets (each card once, in any language). Tap a rarity to see its cards. Each language names them its own way: they are merged (AR = IR, SAR = SIR…)."],
   [/^(\d+) cartas de (\d+) sets\. Toca una rareza para ver sus cartas\. Cada idioma la llama a su manera: se juntan \(AR = IR, SAR = SIR…\)\.$/, "$1 cards from $2 sets. Tap a rarity to see its cards. Each language names them its own way: they are merged (AR = IR, SAR = SIR…)."],

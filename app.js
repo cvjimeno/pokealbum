@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=38";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=47";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
 const $ = s => document.querySelector(s);
@@ -31,6 +31,7 @@ let cur = null;                                      // { kind: "set", code } | 
 let editing = false, selSlot = null, pickTarget = null;
 let view = LS.get("pa-view", { sec: "all", f: "all", q: "", rep: false });
 let binders = LS.get("pa-binder", {});
+let cv = LS.get("pa-cardview", { v: "binder", sz: "m" }); // vista de las cartas en un set: carpeta (hojas con bolsillos) o cuadrícula (cartas grandes con nombre)
 let cf = { rar: "", t: "", il: "", o: LS.get("pa-cardord", "no") }; // filtros dentro de un set: rareza, tipo y orden
 const TYPES = { G: "Planta", R: "Fuego", W: "Agua", L: "Rayo", P: "Psíquico", F: "Lucha", D: "Oscuro", M: "Metálico", N: "Dragón", C: "Incoloro", T: "Entrenador / Energía" };
 const cfOk = c => (!cf.rar || c.rg === cf.rar) && (!cf.t || c.t === cf.t) && (!cf.il || ilsOf(c).some(a => ilKey(a) === cf.il));
@@ -117,7 +118,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.17.4", APP_BUILD = 46;
+const APP_VERSION = "1.18.0", APP_BUILD = 47;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -225,7 +226,7 @@ $("#logout").addEventListener("click", async e => { e.preventDefault(); if (sb) 
 $("#goLocal").addEventListener("click", e => { e.preventDefault(); disconnect() });
 
 /* ---------- menú lateral ---------- */
-{ const g = LS.get("pa-navg", {}); $$(".navg").forEach(d => { if (g[d.dataset.g] === false) d.open = false; d.addEventListener("toggle", () => { const x = LS.get("pa-navg", {}); x[d.dataset.g] = d.open; LS.set("pa-navg", x) }) }) }
+{ const g = LS.get("pa-navg", {}); $$(".navg").forEach(d => { if (g[d.dataset.g] === false) d.open = false; if (g[d.dataset.g] === true) d.open = true; /* «Colecciones especiales» empieza plegado */ d.addEventListener("toggle", () => { const x = LS.get("pa-navg", {}); x[d.dataset.g] = d.open; LS.set("pa-navg", x) }) }) }
 $("#newAlbumSide").addEventListener("click", e => e.preventDefault(), true);
 $("#viewing").onchange = e => { LS.set("pa-viewing", e.target.value === myId() ? "" : e.target.value); route() };
 { const apply = () => { const c = String(LS.get("pa-dexcols", 0)); if (c === "0") delete document.body.dataset.cols; else document.body.dataset.cols = c; $("#dexCols").value = c }; apply();
@@ -376,9 +377,11 @@ async function showSets() {
 function renderSets() {
   const v = { lang: $("#fLang").value, year: $("#fYear").value, serie: $("#fSerie").value, sort: $("#fSort").value, view: $("#fView").value, hid: $("#fHidden").checked };
   LS.set("pa-setsview", v);
+  $$("#fLangTabs [data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === v.lang)); $$("#fViewSeg [data-v]").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v.view));
+  const fq = norm($("#fQ").value.trim());
   const [sk, sd] = normSort(v.sort).split(":"), cmp = (a, b) => (sd === "desc" ? -1 : 1) * (SORTKEY[sk](a, b) || SORTKEY.date(b, a) * (sd === "desc" ? -1 : 1));
   const fav = favSets(), hid = hiddenSets();
-  const pass = sets.filter(s => !s.kind && (!v.lang || s.lang === v.lang) && (!v.year || String(s.year) === v.year) && (!v.serie || s.series === v.serie));
+  const pass = sets.filter(s => !s.kind && (!v.lang || s.lang === v.lang) && (!v.year || String(s.year) === v.year) && (!v.serie || s.series === v.serie) && (!fq || norm(s.name + " " + s.code + " " + (s.series || "")).includes(fq)));
   const list = pass.filter(s => v.hid || !hid.includes(s.code)).sort((a, b) => fav.includes(b.code) - fav.includes(a.code) || cmp(a, b)), nh = pass.length - list.length;
   $("#setsInfo").textContent = `${list.length} ${list.length === 1 ? "set" : "sets"} · ${list.reduce((n, s) => n + s.count, 0)} cartas` + (nh ? ` · ${nh} ${nh === 1 ? "oculto" : "ocultos"}` : "");
   const tb = v.view === "table"; $("#setsGrid").hidden = tb; $("#setsTable").hidden = !tb;
@@ -391,10 +394,15 @@ function renderSets() {
   }
   $("#setsGrid").innerHTML = list.map(s => {
     const h = Object.keys(setCounts(s.code)).length;
-    return `<a class="tile set${s.logo ? " haslogo" : ""}${hid.includes(s.code) ? " hidd" : ""}" href="#/s/${s.code}">${coverImg(s)}<div class="tinfo"><span class="tag">${flag(s.lang)} ${esc(s.lang)} · ${esc(s.code.toUpperCase())}</span><b>${esc(s.name)}</b><small>${esc(s.series || "")} · ${esc(s.released || s.year)}</small><small>${h} de ${s.count} cartas</small>${meter(h, s.count)}</div>${pinBtns(s.code, fav, hid)}</a>`;
+    return `<a class="tile set${s.logo ? " haslogo" : ""}${hid.includes(s.code) ? " hidd" : ""}" href="#/s/${s.code}" title="${esc(s.code.toUpperCase())}"><span class="sdate">${esc(fmtDay(s.released) || s.year)}</span>${coverImg(s)}<div class="tinfo"><b>${esc(s.name)}</b><small>${flag(s.lang)} ${esc(LANGS[s.lang]?.[1] || s.lang)}${s.series ? " · " + esc(s.series) : ""}</small><small>${h} de ${s.count} cartas</small>${meter(h, s.count)}</div>${pinBtns(s.code, fav, hid)}</a>`;
   }).join("") || `<p class="muted">Ningún set con esos filtros.</p>`;
 }
 $("#sets").addEventListener("change", renderSets);
+$("#fQ").addEventListener("input", renderSets);
+$("#fLangTabs").addEventListener("click", e => { const b = e.target.closest("[data-lang]"); if (b) { $("#fLang").value = b.dataset.lang; renderSets() } });
+$("#fViewSeg").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b) { $("#fView").value = b.dataset.v; renderSets() } });
+// fecha corta para las tarjetas de set: «16 sep 2026»
+const fmtDay = d => /^\d{4}-\d\d-\d\d/.test(d || "") ? new Date(d.slice(0, 10) + "T12:00").toLocaleDateString(UI === "en" ? "en-GB" : "es-ES", { day: "numeric", month: "short", year: "numeric" }).replace(".", "") : "";
 // orden: clave + sentido; cada columna de la tabla ordena al tocar su encabezado (otra vez = al revés)
 const SORTS = [["date", "Fecha", "antiguos primero", "nuevos primero"], ["name", "Nombre", "A-Z", "Z-A"], ["code", "Código", "A-Z", "Z-A"], ["serie", "Serie", "A-Z", "Z-A"], ["count", "Nº de cartas", "menos primero", "más primero"], ["prog", "% completado", "menos primero", "más primero"]];
 const FIRST = { date: "desc", name: "asc", code: "asc", serie: "asc", count: "desc", prog: "desc" };
@@ -764,7 +772,7 @@ function pocketHTML(ref, slot) {
   const [code] = ref.split(":"), c = cardOf(ref);
   if (!c) return `<div class="pocket gone" data-slot="${slot}" data-ref="${esc(ref)}"><button class="pk"><span class="nm">Carta no encontrada</span><span class="sub">${esc(ref)}</span></button><button class="rm" aria-label="Quitar del álbum">×</button></div>`;
   const k = COL[c.t] || COL.C, u = imgUrl(code, c);
-  return `<div class="pocket ${RK[c.rg] || ""}${u ? " pic" : ""}${c.art ? " mon" : ""}" data-ref="${esc(ref)}" data-slot="${slot}" style="--c1:${k[0]};--c2:${k[1]};--tx:${k[2]};--len:${Math.max(11, [...c.nm].length)}"><button class="pk" aria-label="${esc(c.nm + " " + c.no + (c.sub ? " " + c.sub : ""))}">${u ? `<img class="art" data-src="${esc(u)}" alt="" decoding="async">` : ""}<span class="no">${esc(c.no)}</span><span><span class="nm">${esc(c.nm)}</span>${c.sub ? `<br><span class="sub">${esc(c.sub)}</span>` : ""}</span><span class="rar">${esc(c.rar)}</span></button><span class="ct hide"></span><button class="minus" aria-label="Quitar una">−</button><button class="zoom" aria-label="Ver ${esc(c.nm)} en grande"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button><button class="rm" aria-label="Quitar del álbum">×</button></div>`;
+  return `<div class="pocket ${RK[c.rg] || ""}${u ? " pic" : ""}${c.art ? " mon" : ""}" data-ref="${esc(ref)}" data-slot="${slot}" style="--c1:${k[0]};--c2:${k[1]};--tx:${k[2]};--len:${Math.max(11, [...c.nm].length)}"><button class="pk" aria-label="${esc(c.nm + " " + c.no + (c.sub ? " " + c.sub : ""))}">${u ? `<img class="art" data-src="${esc(u)}" alt="" decoding="async">` : ""}<span class="no">${esc(c.no)}</span><span><span class="nm">${esc(c.nm)}</span>${c.sub ? `<br><span class="sub">${esc(c.sub)}</span>` : ""}</span><span class="rar">${esc(c.rar)}</span></button><span class="ct hide"></span><button class="minus" aria-label="Quitar una">−</button><button class="zoom" aria-label="Ver ${esc(c.nm)} en grande"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button><button class="rm" aria-label="Quitar del álbum">×</button><span class="cap"><b>${esc(c.nm)}</b><small>${esc([rgShort(c.rg) !== "—" && c.rg ? rgShort(c.rg) : "", c.no].filter(Boolean).join(" · "))}</small></span></div>`;
 }
 function sheetsHTML(slots, cols, rows, startSlot = 0, extraPage = false, pageNo = 1) {
   const per = cols * rows, n = Math.max(1, Math.ceil(slots.length / per) + (extraPage ? 1 : 0));
@@ -816,7 +824,11 @@ function renderAlbum() {
   $("#binder").value = bs ? `${bs.cols}x${bs.rows}` : "0";
   $("#binder").querySelector('[value="0"]').hidden = !isSet;
   $("#binder").disabled = !isSet && !canEdit;
-  $("#wrap").classList.toggle("paged", !!bs); $("#wrap").classList.toggle("editing", editing);
+  const grid = isSet && cv.v === "grid"; // la cuadrícula solo en sets; los álbumes propios siempre son carpeta
+  $("#wrap").classList.toggle("paged", !!bs && !grid); $("#wrap").classList.toggle("editing", editing);
+  $("#wrap").classList.toggle("gridv", grid); $("#wrap").dataset.sz = cv.sz;
+  $("#cvSeg").hidden = !isSet; $("#szSeg").hidden = !grid; $("#binderLbl").hidden = grid;
+  $$("#cvSeg [data-cv]").forEach(b => b.setAttribute("aria-pressed", b.dataset.cv === cv.v)); $$("#szSeg [data-sz]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sz === cv.sz));
   $("#editbar").hidden = !editing;
   // acciones de cabecera
   const act = [];
@@ -919,7 +931,7 @@ const norm = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "
 function filter() {
   if (!cur) return;
   const q = view.q.trim().toLowerCase(), narrowing = cur.kind === "set" && !editing && (!!q || view.f !== "all" || !!cf.rar || !!cf.t || !!cf.il);
-  $("#wrap").classList.toggle("narrow", narrowing);
+  $("#wrap").classList.toggle("narrow", narrowing && !$("#wrap").classList.contains("gridv"));
   const paged = $("#wrap").classList.contains("paged") && !narrowing; let any = false;
   $$("#pages .sec").forEach(sec => {
     let vis = 0; const okS = cur.kind !== "set" || view.sec === "all" || view.sec === sec.dataset.s || sec.dataset.s === "all";
@@ -937,6 +949,9 @@ function filter() {
   $$("[data-sec]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sec === view.sec));
   $$("[data-f]").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === view.f));
   $("#rep").setAttribute("aria-pressed", view.rep); $("#wrap").classList.toggle("repmode", view.rep && !editing);
+  // número de filtros activos en el botón «Filtros»
+  const nf = cur.kind === "set" ? [cf.rar, cf.t, cf.il, view.sec !== "all", cf.o !== "no", view.rep, cur.set?.kind === "dex" && view.th].filter(Boolean).length : view.rep ? 1 : 0;
+  $("#moreN").hidden = !nf; $("#moreN").textContent = nf;
 }
 function change(ref, n, label) {
   if (!canEdit) return toast(`Solo puedes ver la colección de ${ownerName}`, false);
@@ -990,6 +1005,11 @@ for (const root of [$("#pages"), $("#dexCards"), $("#ilSets"), $("#rarBody")]) {
 $("#secs").addEventListener("change", async e => { if (e.target.id === "thSel") { view.th = e.target.value; saveView(); if (view.th) await loadDex(); renderAlbum(); return } if (e.target.id !== "secSel") return; view.sec = e.target.value; saveView(); cur?.set?.kind === "dex" ? renderAlbum() : filter(); $("#pages").scrollIntoView({ block: "start" }) });
 $$("[data-f]").forEach(b => b.onclick = () => { view.f = b.dataset.f; saveView(); filter() });
 $("#rep").onclick = () => { view.rep = !view.rep; saveView(); filter() };
+const setMore = on => { $("#morePanel").hidden = !on; $("#moreBtn").setAttribute("aria-expanded", on); LS.set("pa-more", on) };
+setMore(LS.get("pa-more", false));
+$("#moreBtn").onclick = () => setMore($("#morePanel").hidden);
+$("#cvSeg").addEventListener("click", e => { const b = e.target.closest("[data-cv]"); if (!b || cv.v === b.dataset.cv) return; cv.v = b.dataset.cv; LS.set("pa-cardview", cv); renderAlbum() });
+$("#szSeg").addEventListener("click", e => { const b = e.target.closest("[data-sz]"); if (!b) return; cv.sz = b.dataset.sz; LS.set("pa-cardview", cv); $("#wrap").dataset.sz = cv.sz; $$("#szSeg [data-sz]").forEach(x => x.setAttribute("aria-pressed", x === b)) });
 $("#q").oninput = e => { view.q = e.target.value; saveView(); filter() };
 $("#q").value = view.q;
 $("#binder").onchange = e => {

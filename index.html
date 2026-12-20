@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=46">
+<link rel="stylesheet" href="style.css?v=47">
 </head>
 <body>
 <div class="app" id="app">
@@ -37,7 +37,7 @@
         <div id="navAlbums" class="navlist"></div>
       </details>
 
-      <details class="navg" data-g="special" open>
+      <details class="navg" data-g="special">
         <summary class="navh"><span>Colecciones especiales</span></summary>
         <div id="navSpecial" class="navlist"></div>
       </details>
@@ -160,17 +160,24 @@
 
       <!-- Sets -->
       <section id="sets" hidden>
+        <div class="setstop">
+          <div class="seg langtabs" id="fLangTabs" role="group" aria-label="Idioma">
+            <button type="button" data-lang="" aria-pressed="true">Todos</button>
+            <button type="button" data-lang="EN" aria-pressed="false" title="Inglés">🇬🇧<span> Inglés</span></button>
+            <button type="button" data-lang="ES" aria-pressed="false" title="Español">🇪🇸<span> Español</span></button>
+            <button type="button" data-lang="JP" aria-pressed="false" title="Japonés">🇯🇵<span> Japonés</span></button>
+            <button type="button" data-lang="KR" aria-pressed="false" title="Coreano">🇰🇷<span> Coreano</span></button>
+          </div>
+          <input id="fQ" type="search" placeholder="Buscar set…" aria-label="Buscar set">
+          <select id="fLang" hidden aria-hidden="true"><option value=""></option><option value="EN"></option><option value="ES"></option><option value="JP"></option><option value="KR"></option></select>
+        </div>
         <div class="bar setsbar setsfil">
-          <div class="fgrp"><span class="fgl">Filtrar</span>
-            <label>Idioma <select id="fLang"><option value="">🌐 Todos</option><option value="EN">🇬🇧 Inglés</option><option value="ES">🇪🇸 Español</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option></select></label>
-            <label>Año <select id="fYear"></select></label>
-            <label>Serie <select id="fSerie"></select></label>
-          </div>
-          <div class="fgrp"><span class="fgl">Mostrar</span>
-            <label>Ordenar <select id="fSort"></select></label>
-            <label>Vista <select id="fView"><option value="grid">▦ Cuadrícula</option><option value="table">☰ Tabla</option></select></label>
-            <label class="check pillchk"><input type="checkbox" id="fHidden"> Ver ocultos</label>
-          </div>
+          <label>Año <select id="fYear"></select></label>
+          <label>Serie <select id="fSerie"></select></label>
+          <label>Ordenar <select id="fSort"></select></label>
+          <div class="seg" id="fViewSeg" role="group" aria-label="Vista"><button type="button" data-v="grid" aria-pressed="true">▦ Cuadrícula</button><button type="button" data-v="table" aria-pressed="false">☰ Tabla</button></div>
+          <select id="fView" hidden aria-hidden="true"><option value="grid"></option><option value="table"></option></select>
+          <label class="check pillchk"><input type="checkbox" id="fHidden"> Ver ocultos</label>
         </div>
         <p class="muted" id="setsInfo"></p>
         <p class="muted small" id="setsTip">Toca ☆ para fijar un set arriba y ⊘ para ocultarlo.</p>
@@ -271,8 +278,6 @@
       <!-- Álbum (set o personalizado) -->
       <section id="album" hidden>
         <div class="bar" id="bar">
-          <div class="tools" id="secs"></div>
-          <div class="tools extras" id="extras" hidden></div>
           <div class="tools">
             <input id="q" type="search" placeholder="Buscar por nombre o número…" aria-label="Buscar">
             <div class="seg" role="group" aria-label="Filtro">
@@ -280,24 +285,33 @@
               <button data-f="have" aria-pressed="false">Tengo</button>
               <button data-f="miss" aria-pressed="false">Me faltan</button>
             </div>
-            <button class="chip rep" id="rep" aria-pressed="false" title="Cada toque suma una copia">Modo repes</button>
-            <label class="binder">Carpeta
-              <select id="binder" aria-label="Tamaño de carpeta">
-                <option value="0">Sin páginas</option>
-                <option value="2x2">2×2 · 4 bolsillos</option>
-                <option value="3x3">3×3 · 9 bolsillos</option>
-                <option value="4x3">4×3 · 12 bolsillos</option>
-                <option value="4x4">4×4 · 16 bolsillos</option>
-              </select>
-            </label>
-            <button class="btn" id="copy">Copiar faltas</button>
+            <div class="seg" id="cvSeg" role="group" aria-label="Vista de las cartas"><button type="button" data-cv="binder" aria-pressed="true" title="Hojas de carpeta con bolsillos">Carpeta</button><button type="button" data-cv="grid" aria-pressed="false" title="Cartas grandes con nombre y número">Cuadrícula</button></div>
+            <div class="seg" id="szSeg" role="group" aria-label="Tamaño de las cartas" hidden><button type="button" data-sz="s" aria-pressed="false" title="Pequeñas">S</button><button type="button" data-sz="m" aria-pressed="true" title="Medianas">M</button><button type="button" data-sz="l" aria-pressed="false" title="Grandes">L</button></div>
+            <button class="chip" id="moreBtn" type="button" aria-expanded="false" aria-controls="morePanel">Filtros<b id="moreN" hidden></b></button>
           </div>
-          <div class="tools" id="cardf">
-            <label class="binder">Rareza <select id="fRar" aria-label="Rareza"></select></label>
-            <label class="binder">Tipo <select id="fT" aria-label="Tipo"></select></label>
-            <label class="binder">Orden <select id="fOrd" aria-label="Orden"><option value="no">Número</option><option value="nm">Nombre</option><option value="rar">Rareza (comunes primero)</option><option value="rard">Rareza (raras primero)</option></select></label>
-            <label class="binder">Ilustrador <select id="fIl" aria-label="Ilustrador"></select></label>
-            <button class="btn" id="csv" title="Descargar las que faltan en una hoja de cálculo">⬇ CSV</button>
+          <div class="morepanel" id="morePanel" hidden>
+            <div class="tools" id="secs"></div>
+            <div class="tools extras" id="extras" hidden></div>
+            <div class="tools" id="cardf">
+              <label class="binder">Rareza <select id="fRar" aria-label="Rareza"></select></label>
+              <label class="binder">Tipo <select id="fT" aria-label="Tipo"></select></label>
+              <label class="binder">Orden <select id="fOrd" aria-label="Orden"><option value="no">Número</option><option value="nm">Nombre</option><option value="rar">Rareza (comunes primero)</option><option value="rard">Rareza (raras primero)</option></select></label>
+              <label class="binder">Ilustrador <select id="fIl" aria-label="Ilustrador"></select></label>
+            </div>
+            <div class="tools">
+              <label class="binder" id="binderLbl">Carpeta
+                <select id="binder" aria-label="Tamaño de carpeta">
+                  <option value="0">Sin páginas</option>
+                  <option value="2x2">2×2 · 4 bolsillos</option>
+                  <option value="3x3">3×3 · 9 bolsillos</option>
+                  <option value="4x3">4×3 · 12 bolsillos</option>
+                  <option value="4x4">4×4 · 16 bolsillos</option>
+                </select>
+              </label>
+              <button class="chip rep" id="rep" aria-pressed="false" title="Cada toque suma una copia">Modo repes</button>
+              <button class="btn" id="copy">Copiar faltas</button>
+              <button class="btn" id="csv" title="Descargar las que faltan en una hoja de cálculo">⬇ CSV</button>
+            </div>
           </div>
           <div class="editbar" id="editbar" hidden>
             <span id="edithint">Toca un hueco vacío para añadir una carta. Toca dos cartas para cambiarlas de sitio.</span>
@@ -376,6 +390,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=46"></script>
+<script type="module" src="app.js?v=47"></script>
 </body>
 </html>

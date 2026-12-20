@@ -2,6 +2,15 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.18.0 · 20 dic 2026
+Estilo más limpio, con ideas de Collectr.
+- **Menú lateral claro**: fondo blanco (u oscuro en modo oscuro) y el rojo solo en la sección activa. La barra de arriba del móvil también es clara. «Colecciones especiales» empieza plegado, y se recuerda si lo abres.
+- **Sets**: pestañas de idioma (Todos 🇬🇧 🇪🇸 🇯🇵 🇰🇷) y un buscador en lugar del desplegable. El resto de filtros va en una sola fila. Cada tarjeta lleva la fecha en una etiqueta arriba, el logo y debajo el nombre, el idioma y la serie. El código del set sale al pasar el ratón. ☆ y ⊘ solo aparecen al pasar el ratón (en el móvil siguen siempre). En el móvil, dos sets por fila.
+- **Set por dentro**: una sola fila con la búsqueda, Todas/Tengo/Me faltan, la vista y **Filtros**. Filtros abre Ver, Rareza, Tipo, Orden, Ilustrador, Carpeta, Modo repes, Copiar faltas y CSV, con un número que dice cuántos hay activos.
+- **Vista «Cuadrícula»** además de «Carpeta»: cartas grandes seguidas, con el nombre y «rareza · número» debajo, en tres tamaños (S, M y L). Se recuerda para todos los sets. Los álbumes propios siguen siendo carpeta.
+- Tarjetas blancas con borde fino y menos sombra.
+- README con capturas nuevas.
+
 ## 1.17.4 · 20 dic 2026
 - Rarezas: dentro de una rareza desaparece el desplegable «Idioma» y siempre se ven las banderas de cada set para cambiar de idioma. El desplegable sigue en el resumen de todas las rarezas.
 
