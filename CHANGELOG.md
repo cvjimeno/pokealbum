@@ -6,6 +6,7 @@ Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.
 - Rarezas: cada set lleva **banderas** 🇬🇧 🇪🇸 🇯🇵 🇰🇷 junto a «Serie · fecha». Al tocar una ves ese set en ese idioma, con su recuento. Al volver a tocarla vuelves a la vista mezclada, que enseña la versión que tienes. Los sets gemelos de varios idiomas (por ejemplo 30th Celebration en inglés, español y japonés) van en una sola sección.
 - Arreglado: al filtrar por un idioma que no tiene esa rareza (por ejemplo Pikachu 30.º en coreano), ya no se vuelve al resumen: dice que no hay cartas en ese idioma.
 - La línea de debajo de cada set dice «Serie Megaevolución» en vez de solo «Megaevolución».
+- Ilustradores: los tres Mew RGB del 30th Celebration japonés no tenían ilustrador. Ahora cuentan para YOSHIROTTEN y se juntan con los ingleses, españoles y coreanos.
 
 ## 1.17.2 · 20 dic 2026
 - Rarezas: con «Idioma: Todos», cada carta cuenta **una sola vez** aunque esté en varios idiomas. Los 30 Pikachu del 30.º aniversario son 30, no 90, y si los tienes en japonés estás al 100%. Se enseña la versión que tienes o, si no, la inglesa. Para ver un idioma concreto, elígelo en «Idioma». Las versiones se juntan como en Ilustradores.

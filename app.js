@@ -489,11 +489,15 @@ async function showArtist(k) {
 // la misma ilustración sale en el set japonés, en su versión inglesa (con otro número) y en la coreana (mismo número que la japonesa)
 const FAMILY = { sv8a: "sv8pt5", sv9jp: "sv9", sv10jp: "sv10", sv11b: "zsv10pt5", sv11w: "rsv10pt5", m1l: "me1", m1s: "me1", m2: "me2", m2a: "me2pt5", m3: "me3", m4: "me4", m5: "me5", m6: "me6", m6a: "me55" };
 const jpOfKr = code => { const b = code.replace(/kr$/, ""); return sets.some(s => s.code === b && s.lang === "JP") ? b : b + "jp" };
-const cardNo = r => parseInt(String(r.split(":")[1]).replace(/^.*-/, "").replace(/\D/g, "")) || 0;
+// números que el set coreano escribe distinto que el japonés (30th Celebration: Mew RGB y energías)
+const KR_ID = { m6akr: { R: "RGB-R", G: "RGB-G", B: "RGB-B", GRA: "E1", FIR: "E2", WAT: "E3", LIG: "E4", PSY: "E5", FIG: "E6", DAR: "E7", MET: "E8" } };
+const jpIdOfKr = (code, id) => KR_ID[code]?.[id] || id;
+const RGBN = { R: -3, G: -2, B: -1 }; // Mew RGB: rojo, verde, azul, en ese orden en todos los idiomas
+const cardNo = r => { const t = String(r.split(":")[1]).replace(/^.*-/, ""); return RGBN[t] ?? (parseInt(t.replace(/\D/g, "")) || 0) };
 function artGroups(refs) { // [[EN, JP, KR], …]: mismo autor, mismo Pokémon y sets equivalentes; si hay varias, por orden de número
   const buckets = {}, out = [];
   for (const r of refs) {
-    const [code, id] = r.split(":"), lang = langOf(r), jp = lang === "KR" ? jpOfKr(code) : lang === "ES" ? code.replace(/es$/, "") : code;
+    const [code, rid] = r.split(":"), lang = langOf(r), jp = lang === "KR" ? jpOfKr(code) : lang === "ES" ? code.replace(/es$/, "") : code, id = lang === "KR" ? jpIdOfKr(code, rid) : rid;
     const c = lang === "KR" ? cardOf(jp + ":" + id) || cardOf(r) : cardOf(r); // las coreanas no traen Pokédex: se toma de su gemela japonesa
     if (c?.dex?.length) (buckets[`${FAMILY[jp] || jp}|${c.dex.join(",")}`] ??= []).push(r);
     else (buckets[`t|${jp}|${id}`] ??= []).push(r); // entrenadores y energías: EN y ES, o JP y KR, con el mismo número
@@ -554,7 +558,7 @@ async function loadTwins() {
   for (const st of sets) if (!st.kind && (st.lang === "ES" || st.lang === "KR")) {
     const tw = st.lang === "ES" ? st.code.slice(0, -2) : (sets.some(s => s.code === st.code.slice(0, -2) + "jp") ? st.code.slice(0, -2) + "jp" : st.code.slice(0, -2));
     if (!setData[tw]) continue;
-    for (const c of setData[st.code].cards) { const r = tw + ":" + c.id; if (has(r)) join(r, st.code + ":" + c.id) }
+    for (const c of setData[st.code].cards) { const r = tw + ":" + (st.lang === "KR" ? jpIdOfKr(st.code, c.id) : c.id); if (has(r)) join(r, st.code + ":" + c.id) }
   }
   return twins = find;
 }
