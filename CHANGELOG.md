@@ -2,6 +2,9 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.21.1 · 22 dic 2026
+- Arreglado: en modo oscuro el código del set no se leía. Ahora va con fondo y letra en contraste.
+
 ## 1.21.0 · 22 dic 2026
 - En **Sets**, cada tarjeta enseña junto a la fecha el código que llevan impreso las cartas (PAL, TWM, M2, SV2a, 151C…), y el buscador también encuentra por ese código. Dentro de un set sale también en la cabecera.
 
