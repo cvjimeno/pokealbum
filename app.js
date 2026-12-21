@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=50";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=51";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
 const $ = s => document.querySelector(s);
@@ -15,7 +15,7 @@ const RINFO = Object.fromEntries(RGRP.map(([k, s, n], i) => [k, { s, n, i }]));
 const R_EN = { IR: "AR", UR: "SR", SIR: "SAR", HR: "UR", MAR: "MA", MHR: "MUR", Pika: "PIKA",
   // nombres largos de pokemontcg.io (colecciones especiales)
   Common: "C", Uncommon: "U", Rare: "R", "Rare Holo": "Holo", "Double Rare": "RR", "Ultra Rare": "SR", "Illustration Rare": "AR", "Special Illustration Rare": "SAR", "Hyper Rare": "UR", "Black White Rare": "BWR", "ACE SPEC Rare": "ACE", MEGA_ATTACK_RARE: "MA", "Mega Hyper Rare": "MUR" }, R_JP = { "Pikachu 30": "PIKA" };
-const rgKey = (rar, lang) => { const r = rar || "—"; return (lang === "JP" || lang === "KR" ? R_JP : R_EN)[r] || r };
+const rgKey = (rar, lang) => { const r = rar || "—"; return (lang === "JP" || lang === "KR" || lang === "CN" ? R_JP : R_EN)[r] || r };
 const rgShort = k => RINFO[k]?.s || k, rgName = k => RINFO[k] ? (RINFO[k].s === RINFO[k].n ? RINFO[k].n : `${RINFO[k].s} · ${RINFO[k].n}`) : k;
 const RGB30 = /^(me55|me55es|m6a|m6akr)$/;
 const RK = { AR: "AR", SAR: "SAR", FUR: "FUR", UR: "FUR", Classic: "CL", Secreta: "RGB" };
@@ -128,7 +128,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.19.1", APP_BUILD = 50;
+const APP_VERSION = "1.20.0", APP_BUILD = 51;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -505,7 +505,7 @@ async function showArtist(k) {
   renderArtist();
 }
 // la misma ilustración sale en el set japonés, en su versión inglesa (con otro número) y en la coreana (mismo número que la japonesa)
-const FAMILY = { sv8a: "sv8pt5", sv9jp: "sv9", sv10jp: "sv10", sv11b: "zsv10pt5", sv11w: "rsv10pt5", m1l: "me1", m1s: "me1", m2: "me2", m2a: "me2pt5", m3: "me3", m4: "me4", m5: "me5", m6: "me6", m6a: "me55" };
+const FAMILY = { sv8a: "sv8pt5", sv9jp: "sv9", sv10jp: "sv10", sv11b: "zsv10pt5", sv11w: "rsv10pt5", m1l: "me1", m1s: "me1", m2: "me2", m2a: "me2pt5", m3: "me3", m4: "me4", m5: "me5", m6: "me6", m6a: "me55", sv1s: "sv1", sv1v: "sv1", sv2p: "sv2", sv2d: "sv2", sv2a: "sv3pt5", sv3jp: "sv3", sv3a: "sv4", sv4m: "sv4", sv5m: "sv5", sv5a: "sv6", sv6jp: "sv6", sv7jp: "sv7", sv7a: "sv8", sv8jp: "sv8" };
 const jpOfKr = code => { const b = code.replace(/kr$/, ""); return sets.some(s => s.code === b && s.lang === "JP") ? b : b + "jp" };
 // números que el set coreano escribe distinto que el japonés (30th Celebration: Mew RGB y energías)
 const KR_ID = { m6akr: { R: "RGB-R", G: "RGB-G", B: "RGB-B", GRA: "E1", FIR: "E2", WAT: "E3", LIG: "E4", PSY: "E5", FIG: "E6", DAR: "E7", MET: "E8" } };
@@ -649,7 +649,7 @@ function albumTile(a, href) {
   const prev = Array.from({ length: per }, (_, i) => { const r = a.slots[i], c = r && cardOf(r), u = c ? imgUrl(r.split(":")[0], c) : ""; return `<i${r && countOf(r) ? ' class="on"' : ""}>${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : ""}</i>` }).join("");
   return `<a class="tile album" href="${href}"><div class="minisheet" style="--c:${a.cols}">${prev}</div><div class="tinfo"><b>${esc(a.name)}</b><small>Carpeta ${a.cols}×${a.rows} · ${refs.length} cartas · ${have} tengo</small>${meter(have, refs.length)}</div></a>`;
 }
-const LANGS = { EN: ["🇬🇧", "Inglés"], ES: ["🇪🇸", "Español"], JP: ["🇯🇵", "Japonés"], KR: ["🇰🇷", "Coreano"] };
+const LANGS = { EN: ["🇬🇧", "Inglés"], ES: ["🇪🇸", "Español"], JP: ["🇯🇵", "Japonés"], KR: ["🇰🇷", "Coreano"], CN: ["🇨🇳", "Chino"] };
 const flag = l => LANGS[l]?.[0] || "";
 // portada de un set: su logo oficial si lo hay (se prueban en orden) y, si ninguno carga, una carta del set
 // cada logo es "url" (en el idioma del set) o ["url", "EN"] (de otro idioma: se marca con su bandera)

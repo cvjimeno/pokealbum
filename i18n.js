@@ -36,7 +36,7 @@ const EN = {
   "Crear un álbum": "Create an album", "Tu propia carpeta, con las cartas que quieras": "Your own binder, with any cards you like", "Todavía no tiene álbumes.": "No albums yet.",
   "Progreso por idioma": "Progress by language", "Casi completos": "Almost complete", "Últimas cartas marcadas": "Latest cards marked",
   "Todavía no has marcado ninguna carta.": "You haven't marked any cards yet.", "Marca cartas en algún set y aquí verás los que tienes más cerca de completar.": "Mark cards in a set and you'll see here the ones closest to complete.",
-  "Idioma de los sets": "Set language", "🌐 Todos los idiomas": "🌐 All languages", "🌐 Todos": "🌐 All", "🇬🇧 Inglés": "🇬🇧 English", "🇯🇵 Japonés": "🇯🇵 Japanese", "🇰🇷 Coreano": "🇰🇷 Korean", "🇪🇸 Español": "🇪🇸 Spanish",
+  "Idioma de los sets": "Set language", "🌐 Todos los idiomas": "🌐 All languages", "🌐 Todos": "🌐 All", "🇬🇧 Inglés": "🇬🇧 English", "🇯🇵 Japonés": "🇯🇵 Japanese", "🇰🇷 Coreano": "🇰🇷 Korean", "🇨🇳 Chino": "🇨🇳 Chinese", "Chino": "Chinese", "🇪🇸 Español": "🇪🇸 Spanish",
   "Inglés": "English", "Japonés": "Japanese", "Coreano": "Korean", "Español": "Spanish", "No hay sets en ese idioma.": "No sets in that language.",
   // pokédex
   "Busca por nombre o número (p. ej. 537)…": "Search by name or number (e.g. 537)…", "Buscar Pokémon": "Search Pokémon", "Tipo": "Type", "Todos los tipos": "All types",
@@ -141,7 +141,7 @@ const EN = {
 };
 // frases con números o nombres
 const RULES = [
-  [/^(\S+) (Inglés|Español|Japonés|Coreano)(?: · (.+))?$/, (m, f, l, se) => `${f} ${tr(l)}${se ? " · " + tr(se) : ""}`],
+  [/^(\S+) (Inglés|Español|Japonés|Coreano|Chino)(?: · (.+))?$/, (m, f, l, se) => `${f} ${tr(l)}${se ? " · " + tr(se) : ""}`],
   [/^Serie (.+)$/, (m, s) => "Series " + s], [/^No hay cartas de esta rareza(?: en (.+))?\.$/, (m, l) => `No cards of this rarity${l ? " in " + tr(l[0].toUpperCase() + l.slice(1)) : ""}.`],
   [/^(\d+) cartas de (\d+) sets \(cada carta una vez, en cualquier idioma\)\. Toca una rareza para ver sus cartas\. Cada idioma la llama a su manera: se juntan \(AR = IR, SAR = SIR…\)\.$/, "$1 cards from $2 sets (each card once, in any language). Tap a rarity to see its cards. Each language names them its own way: they are merged (AR = IR, SAR = SIR…)."],
   [/^(\d+) cartas de (\d+) sets\. Toca una rareza para ver sus cartas\. Cada idioma la llama a su manera: se juntan \(AR = IR, SAR = SIR…\)\.$/, "$1 cards from $2 sets. Tap a rarity to see its cards. Each language names them its own way: they are merged (AR = IR, SAR = SIR…)."],
@@ -165,7 +165,7 @@ const RULES = [
   [/^(\d+) repes$/, "$1 duplicates"], [/^· (\d+) repes$/, "· $1 duplicates"], [/^(\d+) Pokémon$/, "$1 Pokémon"], [/^Ver más \((\d+)\)$/, "Show more ($1)"],
   [/^Ver ficha de (.+) ›$/, "View $1 ›"], [/^Ver colección (.+) ›$/, "View $1 collection ›"], [/^Todas las de (.+)$/, "All of $1"], [/^Tú y (\d+) más$/, "You and $1 more"],
   [/^Ver (.+) en grande$/, "View $1 large"], [/^Gen (\d+) · Teselia$/, "Gen $1 · Unova"],
-  [/^Set (inglés|español|japonés|coreano)( [^·]+)? · (\d+) cartas numeradas(.*)$/, (m, l, c, n, rest) => `${{ inglés: "English", español: "Spanish", japonés: "Japanese", coreano: "Korean" }[l]} set${c || ""} · ${n} numbered cards${rest.replace(/ \+ (\d+) secretas/, " + $1 secret").replace(/ \+ (\d+) energías/, " + $1 Energy")}`],
+  [/^Set (inglés|español|japonés|coreano|chino simplificado)( [^·]+)? · (\d+) cartas numeradas(.*)$/, (m, l, c, n, rest) => `${{ inglés: "English", español: "Spanish", japonés: "Japanese", coreano: "Korean", "chino simplificado": "Simplified Chinese" }[l]} set${c || ""} · ${n} numbered cards${rest.replace(/ \+ (\d+) secretas/, " + $1 secret").replace(/ \+ (\d+) energías/, " + $1 Energy")}`],
   [/^Por encima del (\d+): ilustraciones especiales(, doradas|, shiny)? y demás\.$/, (m, n, x) => `Above ${n}: special illustrations${x ? (x.includes("shiny") ? ", shinies" : ", golds") : ""} and more.`],
   [/^Cartas (de|del) (.+)$/, (m, d, x) => `Cards from ${x}`], [/^(.+) · Generación (\d+)(.*)$/, (m, a, g, r) => `${a} · Generation ${g}${r.replace("Legendario", "Legendary").replace("Singular", "Mythical")}`],
   [/^Este álbum está vacío\.(.*)$/, (m, r) => "This album is empty." + (r ? " Tap «Arrange» to add cards." : "")],
