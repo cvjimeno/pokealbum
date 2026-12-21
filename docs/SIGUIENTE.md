@@ -9,6 +9,9 @@ Cada set lleva `lang` ("EN"/"JP") en `sets/index.json`; la web muestra la bander
 ## Sets de la colección física (1.20.0)
 `mknew.py` + `mkfix.py` (scripts del proyecto): EN sv1–sv8 y swsh12/swsh12tg, JP SV/S, KR SV5–SV8 y 151C chino (`lang` CN, datos e imágenes de duanxr/PTCG-CHS-Datasets). Los JP cuyo código choca con el inglés llevan `jp` (sv3jp, sv6jp…). Orden: mknew, mkes, mkkroff, mkfix, mkartist, mkrar, mklogo. Los coreanos de SV1–SV4 y serie S salen de las fichas oficiales (`mkkroff.py`; ce-dric no los tiene).
 
+## Código impreso (1.21.0)
+`sets/index.json` lleva `abbr` (lo pone `mkabbr.py`, scripts del proyecto); pásalo al añadir sets.
+
 ## Página de Sets (1.9.0)
 La barra lateral ya no lista los sets: un enlace «Sets» (#/sets) abre una página con filtros en desplegables (idioma, año, serie) y orden (fecha, nombre, código, % completado, nº de cartas); el filtro se guarda en `pa-setsview`. `sets/index.json` lleva ahora `released` y `series` en cada set normal.
 
