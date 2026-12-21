@@ -5,7 +5,7 @@ Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.
 ## 1.20.0 · 22 dic 2026
 - **Sets nuevos**: en inglés y español, Escarlata y Púrpura base, Evoluciones en Paldea, Llamas Obsidianas, Brecha Paradójica, Fuerzas Temporales, Mascarada Crepuscular, Corona Astral, Chispas Fulgurantes y Tempestad Plateada (con su Galería de Entrenadores).
 - **Japoneses**: SV1S, SV1V, SV2P, SV2D, SV2a, SV3, SV3a, SV4M, SV5M, SV5a, SV6, SV7, SV7a, SV8, S7R, S9, S10P y S12a.
-- **Coreanos**: SV5M, SV5a, SV6, SV7, SV7a y SV8.
+- **Coreanos**: SV1S, SV1V, SV2P, SV2D, SV2a, SV3, SV3a, SV4M, SV5M, SV5a, SV6, SV7, SV7a, SV8, S7R, S9, S10P y S12a.
 - **Chino** 🇨🇳: llega el idioma, con el set 151C.
 - Las marcas de las colecciones especiales (V, VMAX, VSTAR, ex, Radiantes, Arcoíris…) de estos sets pasan a su set, y marcar en un sitio marca en el otro.
 
