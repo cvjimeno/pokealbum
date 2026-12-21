@@ -553,7 +553,9 @@ body[data-cols="2"]{--dc:2}body[data-cols="3"]{--dc:3}body[data-cols="4"]{--dc:4
 .setsfil.bar{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;position:static;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;border:0;margin:0 0 6px;padding:4px 0;gap:8px 14px}
 @media (max-width:599px){.setstop{flex-direction:column;align-items:stretch}#fQ{flex:1 1 auto}.langtabs{justify-content:space-between}.langtabs button{padding:0 8px;font-size:13px}.setsfil.bar label:not(.pillchk){width:auto;flex:1 1 140px}}
 /* tarjeta de set: fecha en una etiqueta arriba a la izquierda; ☆ y ⊘ solo al pasar el ratón */
-.tile.set .sdate{position:absolute;top:9px;left:10px;font-size:11px;font-weight:600;color:var(--mute);background:var(--pocket);border-radius:99px;padding:2px 8px;line-height:1.5;z-index:1}
+.tile.set .shead{position:absolute;top:9px;left:10px;display:flex;gap:4px;z-index:1}
+.tile.set .scode{font-size:11px;font-weight:700;color:var(--ink,inherit);border:1px solid var(--pocket);background:#fff;border-radius:99px;padding:1px 7px;line-height:1.5;white-space:nowrap}
+.tile.set .sdate{white-space:nowrap;font-size:11px;font-weight:600;color:var(--mute);background:var(--pocket);border-radius:99px;padding:2px 8px;line-height:1.5;z-index:1}
 .tile.set:not(:has(.sdate)) .logobox{margin-top:12px}
 #setsGrid .tile.haslogo{padding-top:12px}
 #setsGrid .tile.haslogo .tinfo{text-align:center}
@@ -604,7 +606,9 @@ body[data-cols="2"]{--dc:2}body[data-cols="3"]{--dc:3}body[data-cols="4"]{--dc:4
   #setsGrid .tile .cover.logo{max-height:54px}
   #setsGrid .tile.haslogo .tinfo b{font-size:14.5px}
   #setsGrid .tinfo small{font-size:12px}
-  #setsGrid .tile.set .sdate{top:6px;left:6px;font-size:10px;padding:1px 6px}
+  #setsGrid .tile.set .shead{top:6px;left:6px;gap:3px}
+  #setsGrid .tile.set .scode{font-size:10px;padding:0 5px}
+  #setsGrid .tile.set .sdate{font-size:10px;padding:1px 6px}
   #setsGrid .tile .pins{top:4px;right:4px}#setsGrid .pin{min-width:24px;height:24px;font-size:12px}
 }
 .ilvers{gap:3px;flex-wrap:nowrap}.ilvers button{flex:0 1 32px;min-width:0;padding:0 2px;font-size:13px}

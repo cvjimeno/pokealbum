@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=51";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=52";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
 const $ = s => document.querySelector(s);
@@ -128,7 +128,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.20.0", APP_BUILD = 51;
+const APP_VERSION = "1.21.0", APP_BUILD = 52;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -391,26 +391,28 @@ function renderSets() {
   const fq = norm($("#fQ").value.trim());
   const [sk, sd] = normSort(v.sort).split(":"), cmp = (a, b) => (sd === "desc" ? -1 : 1) * (SORTKEY[sk](a, b) || SORTKEY.date(b, a) * (sd === "desc" ? -1 : 1));
   const fav = favSets(), hid = hiddenSets();
-  const pass = sets.filter(s => !s.kind && (!v.lang || s.lang === v.lang) && (!v.year || String(s.year) === v.year) && (!v.serie || s.series === v.serie) && (!fq || norm(s.name + " " + s.code + " " + (s.series || "")).includes(fq)));
+  const pass = sets.filter(s => !s.kind && (!v.lang || s.lang === v.lang) && (!v.year || String(s.year) === v.year) && (!v.serie || s.series === v.serie) && (!fq || norm(s.name + " " + s.code + " " + abbr(s) + " " + (s.series || "")).includes(fq)));
   const list = pass.filter(s => v.hid || !hid.includes(s.code)).sort((a, b) => fav.includes(b.code) - fav.includes(a.code) || cmp(a, b)), nh = pass.length - list.length;
   $("#setsInfo").textContent = `${list.length} ${list.length === 1 ? "set" : "sets"} · ${list.reduce((n, s) => n + s.count, 0)} cartas` + (nh ? ` · ${nh} ${nh === 1 ? "oculto" : "ocultos"}` : "");
   const tb = v.view === "table"; $("#setsGrid").hidden = tb; $("#setsTable").hidden = !tb;
   if (tb) {
     $("#setsTable").innerHTML = `<table><thead><tr><th></th>${[["name", "Set"], ["code", "Código"], ["serie", "Serie"], ["date", "Fecha"], ["count", "Cartas", "n"], ["prog", "Progreso"]].map(([k, n, c]) => `<th${c ? ` class="${c}"` : ""} aria-sort="${sk === k ? (sd === "asc" ? "ascending" : "descending") : "none"}"><button type="button" class="thsort${sk === k ? " on" : ""}" data-sort="${k}">${n}<i aria-hidden="true">${sk === k ? (sd === "asc" ? "▲" : "▼") : "↕"}</i></button></th>`).join("")}</tr></thead><tbody>` + list.map(s => {
       const h = Object.keys(setCounts(s.code)).length, pc = Math.round(h / s.count * 100);
-      return `<tr class="${hid.includes(s.code) ? "hidd" : ""}" onclick="location.hash='#/s/${s.code}'"><td><img src="${esc(s.cover)}" alt="" loading="lazy"></td><td><a href="#/s/${s.code}"><b>${flag(s.lang)} ${esc(s.name)}</b></a>${pinBtns(s.code, fav, hid)}</td><td>${esc(s.code.toUpperCase())}</td><td>${esc(s.series || "")}</td><td>${esc(s.released || s.year)}</td><td class="n">${s.count}</td><td class="pg"><span>${h}/${s.count} · ${pc}%</span>${meter(h, s.count)}</td></tr>`;
+      return `<tr class="${hid.includes(s.code) ? "hidd" : ""}" onclick="location.hash='#/s/${s.code}'"><td><img src="${esc(s.cover)}" alt="" loading="lazy"></td><td><a href="#/s/${s.code}"><b>${flag(s.lang)} ${esc(s.name)}</b></a>${pinBtns(s.code, fav, hid)}</td><td>${esc(abbr(s))}</td><td>${esc(s.series || "")}</td><td>${esc(s.released || s.year)}</td><td class="n">${s.count}</td><td class="pg"><span>${h}/${s.count} · ${pc}%</span>${meter(h, s.count)}</td></tr>`;
     }).join("") + `</tbody></table>`;
     return;
   }
   $("#setsGrid").innerHTML = list.map(s => {
     const h = Object.keys(setCounts(s.code)).length;
-    return `<a class="tile set${s.logo ? " haslogo" : ""}${hid.includes(s.code) ? " hidd" : ""}" href="#/s/${s.code}" title="${esc(s.code.toUpperCase())}"><span class="sdate">${esc(fmtDay(s.released) || s.year)}</span>${coverImg(s)}<div class="tinfo"><b>${esc(s.name)}</b><small>${flag(s.lang)} ${esc(LANGS[s.lang]?.[1] || s.lang)}${s.series ? " · " + esc(s.series) : ""}</small><small>${h} de ${s.count} cartas</small>${meter(h, s.count)}</div>${pinBtns(s.code, fav, hid)}</a>`;
+    return `<a class="tile set${s.logo ? " haslogo" : ""}${hid.includes(s.code) ? " hidd" : ""}" href="#/s/${s.code}" title="${esc(abbr(s))}"><span class="shead"><span class="sdate">${esc(fmtDay(s.released) || s.year)}</span><span class="scode">${esc(abbr(s))}</span></span>${coverImg(s)}<div class="tinfo"><b>${esc(s.name)}</b><small>${flag(s.lang)} ${esc(LANGS[s.lang]?.[1] || s.lang)}${s.series ? " · " + esc(s.series) : ""}</small><small>${h} de ${s.count} cartas</small>${meter(h, s.count)}</div>${pinBtns(s.code, fav, hid)}</a>`;
   }).join("") || `<p class="muted">Ningún set con esos filtros.</p>`;
 }
 $("#sets").addEventListener("change", renderSets);
 $("#fQ").addEventListener("input", renderSets);
 $("#fLangTabs").addEventListener("click", e => { const b = e.target.closest("[data-lang]"); if (b) { $("#fLang").value = b.dataset.lang; renderSets() } });
 $("#fViewSeg").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b) { $("#fView").value = b.dataset.v; renderSets() } });
+// código impreso en las cartas (mkabbr.py): PAL, TWM, M2, SV2a…
+const abbr = s => s.abbr || s.code.toUpperCase();
 // fecha corta para las tarjetas de set: «16 sep 2026»
 const fmtDay = d => /^\d{4}-\d\d-\d\d/.test(d || "") ? new Date(d.slice(0, 10) + "T12:00").toLocaleDateString(UI === "en" ? "en-GB" : "es-ES", { day: "numeric", month: "short", year: "numeric" }).replace(".", "") : "";
 // orden: clave + sentido; cada columna de la tabla ordena al tocar su encabezado (otra vez = al revés)
@@ -418,7 +420,7 @@ const SORTS = [["date", "Fecha", "antiguos primero", "nuevos primero"], ["name",
 const FIRST = { date: "desc", name: "asc", code: "asc", serie: "asc", count: "desc", prog: "desc" };
 const normSort = v => /^\w+:(asc|desc)$/.test(v || "") && FIRST[v.split(":")[0]] ? v : ({ dateasc: "date:asc", name: "name:asc", code: "code:asc", prog: "prog:desc", count: "count:desc" })[v] || "date:desc";
 const setProg = s => Object.keys(setCounts(s.code)).length / s.count;
-const SORTKEY = { date: (a, b) => (a.released || "").localeCompare(b.released || ""), name: (a, b) => a.name.localeCompare(b.name, "es"), code: (a, b) => a.code.localeCompare(b.code, "es", { numeric: true }), serie: (a, b) => (a.series || "").localeCompare(b.series || "", "es"), count: (a, b) => a.count - b.count, prog: (a, b) => setProg(a) - setProg(b) };
+const SORTKEY = { date: (a, b) => (a.released || "").localeCompare(b.released || ""), name: (a, b) => a.name.localeCompare(b.name, "es"), code: (a, b) => abbr(a).localeCompare(abbr(b), "es", { numeric: true }), serie: (a, b) => (a.series || "").localeCompare(b.series || "", "es"), count: (a, b) => a.count - b.count, prog: (a, b) => setProg(a) - setProg(b) };
 $("#setsTable").addEventListener("click", e => {
   const b = e.target.closest("[data-sort]"); if (!b) return;
   const [k, d] = normSort($("#fSort").value).split(":"), n = b.dataset.sort;
@@ -806,7 +808,7 @@ async function openSet(code, who) {
   if (cur?.code !== code) { cf.rar = ""; cf.t = ""; cf.il = "" }
   cur = { kind: "set", code, set: s }; show("album");
   await pull(owner);
-  setHead(ownerName ? `Set · de ${ownerName}` : s.kind === "dex" ? "Tu lista de Pokémon" : s.kind === "special" ? "Colección especial" : `Set · ${flag(s.lang)} ${s.lang}${s.released ? " · " + s.released.slice(0, 4) : ""}`, s.name, s.note || "");
+  setHead(ownerName ? `Set · de ${ownerName}` : s.kind === "dex" ? "Tu lista de Pokémon" : s.kind === "special" ? "Colección especial" : `Set · ${flag(s.lang)} ${s.lang} · ${abbr(sets.find(x => x.code === s.code) || s)}${s.released ? " · " + s.released.slice(0, 4) : ""}`, s.name, s.note || "");
   $("#src").innerHTML = esc(s.src || "Ilustraciones de la base de datos oficial japonesa (pokemon-card.com) y de la web oficial del 30 aniversario.") + " Lo que no tenga ilustración se ve con el color de su tipo.";
   if (!activeSecs(s).some(x => x.k === view.sec)) view.sec = "all";
   if (s.kind === "dex" && view.th) await loadDex();
