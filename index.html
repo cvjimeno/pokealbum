@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=50">
+<link rel="stylesheet" href="style.css?v=51">
 </head>
 <body>
 <div class="app" id="app">
@@ -110,7 +110,7 @@
         <div class="dash" id="dash"></div>
         <div class="blockh"><h2>Mis álbumes</h2><button class="btn" id="newAlbum">+ Nuevo álbum</button></div>
         <div class="tiles" id="albumTiles"></div>
-        <div class="blockh"><h2>Sets</h2><select id="langSel" aria-label="Idioma de los sets"><option value="">🌐 Todos los idiomas</option><option value="EN">🇬🇧 Inglés</option><option value="ES">🇪🇸 Español</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option></select></div>
+        <div class="blockh"><h2>Sets</h2><select id="langSel" aria-label="Idioma de los sets"><option value="">🌐 Todos los idiomas</option><option value="EN">🇬🇧 Inglés</option><option value="ES">🇪🇸 Español</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option><option value="CN">🇨🇳 Chino</option></select></div>
         <div class="tiles sets" id="setTiles"></div>
         <div class="blockh"><h2>Colecciones especiales</h2></div>
         <div class="tiles sets" id="specialTiles"></div>
@@ -167,9 +167,10 @@
             <button type="button" data-lang="ES" aria-pressed="false" title="Español">🇪🇸<span> Español</span></button>
             <button type="button" data-lang="JP" aria-pressed="false" title="Japonés">🇯🇵<span> Japonés</span></button>
             <button type="button" data-lang="KR" aria-pressed="false" title="Coreano">🇰🇷<span> Coreano</span></button>
+            <button type="button" data-lang="CN" aria-pressed="false" title="Chino">🇨🇳<span> Chino</span></button>
           </div>
           <input id="fQ" type="search" placeholder="Buscar set…" aria-label="Buscar set">
-          <select id="fLang" hidden aria-hidden="true"><option value=""></option><option value="EN"></option><option value="ES"></option><option value="JP"></option><option value="KR"></option></select>
+          <select id="fLang" hidden aria-hidden="true"><option value=""></option><option value="EN"></option><option value="ES"></option><option value="JP"></option><option value="KR"></option><option value="CN"></option></select>
         </div>
         <div class="bar setsbar setsfil">
           <label>Año <select id="fYear"></select></label>
@@ -212,7 +213,7 @@
       <section id="rarity" hidden>
         <div class="bar setsbar">
           <label>Rareza <select id="rSel"></select></label>
-          <label>Idioma <select id="rLang"><option value="">🌐 Todos</option><option value="EN">🇬🇧 Inglés</option><option value="ES">🇪🇸 Español</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option></select></label>
+          <label>Idioma <select id="rLang"><option value="">🌐 Todos</option><option value="EN">🇬🇧 Inglés</option><option value="ES">🇪🇸 Español</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option><option value="CN">🇨🇳 Chino</option></select></label>
           <label>Mostrar <select id="rShow"><option value="all">Todas</option><option value="have">Las que tengo</option><option value="miss">Las que me faltan</option></select></label>
         </div>
         <div id="rarBody"></div>
@@ -390,6 +391,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=50"></script>
+<script type="module" src="app.js?v=51"></script>
 </body>
 </html>
