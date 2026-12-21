@@ -554,7 +554,7 @@ body[data-cols="2"]{--dc:2}body[data-cols="3"]{--dc:3}body[data-cols="4"]{--dc:4
 @media (max-width:599px){.setstop{flex-direction:column;align-items:stretch}#fQ{flex:1 1 auto}.langtabs{justify-content:space-between}.langtabs button{padding:0 8px;font-size:13px}.setsfil.bar label:not(.pillchk){width:auto;flex:1 1 140px}}
 /* tarjeta de set: fecha en una etiqueta arriba a la izquierda; ☆ y ⊘ solo al pasar el ratón */
 .tile.set .shead{position:absolute;top:9px;left:10px;display:flex;gap:4px;z-index:1}
-.tile.set .scode{font-size:11px;font-weight:700;color:var(--ink,inherit);border:1px solid var(--pocket);background:#fff;border-radius:99px;padding:1px 7px;line-height:1.5;white-space:nowrap}
+.tile.set .scode{font-size:11px;font-weight:700;color:var(--page);border:1px solid var(--ink);background:var(--ink);border-radius:99px;padding:1px 7px;line-height:1.5;white-space:nowrap}
 .tile.set .sdate{white-space:nowrap;font-size:11px;font-weight:600;color:var(--mute);background:var(--pocket);border-radius:99px;padding:2px 8px;line-height:1.5;z-index:1}
 .tile.set:not(:has(.sdate)) .logobox{margin-top:12px}
 #setsGrid .tile.haslogo{padding-top:12px}
