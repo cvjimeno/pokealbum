@@ -33,6 +33,9 @@ Las colecciones especiales (`kind: "special"`) repiten cartas de otros sets con 
 ## Especiales en otros idiomas (1.22.0)
 Las colecciones especiales van por la edición inglesa. `sets/links.json` (lo genera `mklinks.py`, scripts del proyecto) dice qué carta ES/JP/KR/CN es la misma que la de cada hueco, por set gemelo, Pokémon, ilustrador, tipo y rareza; `"+exnew"` = es de ese tipo pero no tiene hueco. La app no copia marcas: `slotRef()` enseña en el hueco la carta que tienes en otro idioma si no tienes la inglesa, y `looseOf()` pinta aparte las que no tienen hueco. Vuelve a pasar `mklinks.py` al añadir sets (añade su pareja a `FAM`) y revisa lo que imprime.
 
+## Aura Seeker (1.22.0)
+`m7` y `m7kr` salen de `mkm7.py` (scripts del proyecto), a mano porque TCGdex y ce-dric aún no lo tenían. Los entrenadores coreanos van en otro orden (`KR_ID`). Cuando salga Flowing Fists (`me7`, 5-6 feb 2027): añade el set EN y ES, `m7: "me7"` a `FAMILY` (antes no: Rarezas necesita que el set exista) y vuelve a pasar `mklinks.py`.
+
 ## Logos de los sets (1.16.0)
 `sets/index.json` lleva `logo`: lista que la app prueba en orden; cada entrada es `"url"` o `["url", "EN"]` (logo de otro idioma, se marca con la bandera `.lflag`). ES salen de WikiDex (tabla `WIKIDEX` en `mklogo.py`, con el sello de subida de cada archivo); KR usan el inglés del set equivalente (`FAMILY`) o el japonés. El listener de `error` de los logos va antes del que oculta imágenes rotas y corta la propagación. Antes: (`coverImg` y el listener de `error` con `data-fb`); si ninguna carga, usa `cover`. Lo genera `mklogo.py` (carpeta de scripts del proyecto) con `sets/en.json` de pokemon-tcg-data. Al añadir sets, vuelve a pasarlo.
 
