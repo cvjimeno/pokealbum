@@ -2,6 +2,9 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.23.0 · 22 dic 2026
+- **Ver en color** (botón del ojo, dentro de un set o de un álbum): todas las cartas se ven a todo color sin marcarlas, y las que tienes llevan borde verde y ✓. En este modo, tocar una carta la abre en grande y no marca nada.
+
 ## 1.22.0 · 22 dic 2026
 - **Set nuevo: Aura Seeker (M7)**, en japonés y en coreano: 114 cartas cada uno, con imagen e ilustrador. La versión inglesa y española (Flowing Fists / Puños Fluidos) sale en febrero de 2027 y se añadirá entonces.
 - **Colecciones especiales en cualquier idioma**: si marcas una carta japonesa, coreana, española o china en su set (por ejemplo, un Mega de MEGA Dream ex), aparece también en su colección especial (Mega, Mega Attack, ex, V, VMAX, VSTAR, Radiantes, Arcoíris…), en el hueco de su versión inglesa y con su bandera, y cuenta en el porcentaje. Es la misma marca: si la quitas en un sitio, se quita en el otro.

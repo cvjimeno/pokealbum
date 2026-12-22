@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=54";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=55";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
 const $ = s => document.querySelector(s);
@@ -32,6 +32,7 @@ let myAlbums = [], albumsLocal = false;              // álbumes propios; local 
 let sharedOwners = [];                               // [{id, name, canEdit}]
 let cur = null;                                      // { kind: "set", code } | { kind: "album", album }
 let editing = false, selSlot = null, pickTarget = null;
+let peek = LS.get("pa-peek", false); // «Ver en color»: todas las cartas a color, las que tienes con borde verde, y tocar no marca
 let view = LS.get("pa-view", { sec: "all", f: "all", q: "", rep: false });
 let binders = LS.get("pa-binder", {});
 let cv = LS.get("pa-cardview", { v: "binder", sz: "m" }); // vista de las cartas en un set: carpeta (hojas con bolsillos) o cuadrícula (cartas grandes con nombre)
@@ -144,7 +145,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.22.0", APP_BUILD = 54;
+const APP_VERSION = "1.23.0", APP_BUILD = 55;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -993,7 +994,7 @@ function filter() {
   fitNames();
   $$("[data-sec]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sec === view.sec));
   $$("[data-f]").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === view.f));
-  $("#rep").setAttribute("aria-pressed", view.rep); $("#wrap").classList.toggle("repmode", view.rep && !editing);
+  $("#rep").setAttribute("aria-pressed", view.rep); $("#wrap").classList.toggle("repmode", view.rep && !editing); paintPeek();
   // número de filtros activos en el botón «Filtros»
   const nf = cur.kind === "set" ? [cf.rar, cf.t, cf.il, view.sec !== "all", cf.o !== "no", view.rep, cur.set?.kind === "dex" && view.th].filter(Boolean).length : view.rep ? 1 : 0;
   $("#moreN").hidden = !nf; $("#moreN").textContent = nf;
@@ -1025,6 +1026,7 @@ function onPocketClick(e) {
   }
   if (!ref) { if (canEdit && cur.kind === "album") openPicker(slot); return }
   const c = cardOf(ref); if (!c) return;
+  if (peek && el.closest("#wrap")) return lbOpen(ref); // mirando en color no se marca nada
   const n = countOf(ref);
   if (performance.now() - lastScroll < 300) return; // un toque para frenar el scroll no marca ni desmarca
   if (e.target.closest(".minus")) return change(ref, n - 1, `${c.nm}: quedan ${n - 1}`);
@@ -1049,6 +1051,8 @@ for (const root of [$("#pages"), $("#dexCards"), $("#ilSets"), $("#rarBody")]) {
 }
 $("#secs").addEventListener("change", async e => { if (e.target.id === "thSel") { view.th = e.target.value; saveView(); if (view.th) await loadDex(); renderAlbum(); return } if (e.target.id !== "secSel") return; view.sec = e.target.value; saveView(); cur?.set?.kind === "dex" ? renderAlbum() : filter(); $("#pages").scrollIntoView({ block: "start" }) });
 $$("[data-f]").forEach(b => b.onclick = () => { view.f = b.dataset.f; saveView(); filter() });
+const paintPeek = () => { $("#wrap").classList.toggle("peek", peek && !editing); $("#peekBtn").setAttribute("aria-pressed", peek) };
+$("#peekBtn").onclick = () => { peek = !peek; LS.set("pa-peek", peek); paintPeek(); if (peek) toast("Modo ver: tocar una carta la abre en grande, sin marcarla", false) };
 $("#rep").onclick = () => { view.rep = !view.rep; saveView(); filter() };
 // panel de filtros: se recuerda abierto o cerrado (pa-more). Va debajo de la barra fija y se queda arriba al bajar, para no tapar las cartas;
 // si se pulsa «Filtros» a media página, se asoma bajo la barra (clase peek) hasta que se sigue bajando
@@ -1330,7 +1334,7 @@ const ptcgId = ref => {
 };
 function lbRender() {
   const ref = lbRef, [code] = ref.split(":"), c = cardOf(ref), n = countOf(ref), k = COL[c.t] || COL.C, box = $("#lbimg");
-  box.style.cssText = `--c1:${k[0]};--c2:${k[1]};--tx:${k[2]}`; box.classList.toggle("miss", !n); box.classList.toggle("art", !!c.art);
+  box.style.cssText = `--c1:${k[0]};--c2:${k[1]};--tx:${k[2]}`; box.classList.toggle("miss", !n && !peek); box.classList.toggle("art", !!c.art);
   box.classList.toggle("holo", !!c.img && !["C", "U", "R", "BWR", "—"].includes(c.rg)); // R normal y Black White Rare no son holo box.classList.toggle("rainbow", ["SAR", "FUR", "UR", "Secreta"].includes(c.rg));
   const src = imgUrl(code, c, true);
   if (src) { if (box.dataset.src !== src) { const th = imgUrl(code, c); box.innerHTML = `<img src="${esc(src)}" alt=""${th && th !== src ? ` style="background-image:url('${esc(th)}')"` : ""}><i class="shine"></i><i class="glare"></i>`; box.dataset.src = src } }
