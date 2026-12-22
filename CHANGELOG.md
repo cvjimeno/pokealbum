@@ -2,6 +2,11 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.22.0 · 22 dic 2026
+- **Colecciones especiales en cualquier idioma**: si marcas una carta japonesa, coreana, española o china en su set (por ejemplo, un Mega de MEGA Dream ex), aparece también en su colección especial (Mega, Mega Attack, ex, V, VMAX, VSTAR, Radiantes, Arcoíris…), en el hueco de su versión inglesa y con su bandera, y cuenta en el porcentaje. Es la misma marca: si la quitas en un sitio, se quita en el otro.
+- Las que no tienen versión inglesa salen al final de la colección, en «En otros idiomas», sin contar en el total.
+- **Filtros**: el panel abierto ya no se queda fijo tapando las cartas al bajar. Si pulsas «Filtros» a media página, se asoma y se aparta al seguir bajando. Abierto o cerrado, se recuerda al cambiar de set.
+
 ## 1.21.1 · 22 dic 2026
 - Arreglado: en modo oscuro el código del set no se leía. Ahora va con fondo y letra en contraste.
 

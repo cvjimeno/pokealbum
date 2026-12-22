@@ -30,6 +30,9 @@ Cada set inglés tiene su gemelo `<code>es` (lang `ES`), generado con `mkes.py` 
 ## Una carta, un solo sitio (1.16.0)
 Las colecciones especiales (`kind: "special"`) repiten cartas de otros sets con id `<set>-<id>`. Si `<set>` es un set normal de la app, `canon()` en `app.js` convierte `megacards:me2pt5-272` en `me2pt5:272` y la marca se guarda solo ahí (`change`, `countOf`, `paintRef`). `foldAliases()` pasa a su set lo que se marcó en versiones anteriores (al cargar y al recibir cambios en tiempo real). Las especiales que comparten cartas llevan `"links": true` en `sets/index.json` (lo pone `mkmech.py`) y se cargan en segundo plano para contar su progreso.
 
+## Especiales en otros idiomas (1.22.0)
+Las colecciones especiales van por la edición inglesa. `sets/links.json` (lo genera `mklinks.py`, scripts del proyecto) dice qué carta ES/JP/KR/CN es la misma que la de cada hueco, por set gemelo, Pokémon, ilustrador, tipo y rareza; `"+exnew"` = es de ese tipo pero no tiene hueco. La app no copia marcas: `slotRef()` enseña en el hueco la carta que tienes en otro idioma si no tienes la inglesa, y `looseOf()` pinta aparte las que no tienen hueco. Vuelve a pasar `mklinks.py` al añadir sets (añade su pareja a `FAM`) y revisa lo que imprime.
+
 ## Logos de los sets (1.16.0)
 `sets/index.json` lleva `logo`: lista que la app prueba en orden; cada entrada es `"url"` o `["url", "EN"]` (logo de otro idioma, se marca con la bandera `.lflag`). ES salen de WikiDex (tabla `WIKIDEX` en `mklogo.py`, con el sello de subida de cada archivo); KR usan el inglés del set equivalente (`FAMILY`) o el japonés. El listener de `error` de los logos va antes del que oculta imágenes rotas y corta la propagación. Antes: (`coverImg` y el listener de `error` con `data-fb`); si ninguna carga, usa `cover`. Lo genera `mklogo.py` (carpeta de scripts del proyecto) con `sets/en.json` de pokemon-tcg-data. Al añadir sets, vuelve a pasarlo.
 
