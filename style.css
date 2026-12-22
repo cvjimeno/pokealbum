@@ -573,7 +573,12 @@ body[data-cols="2"]{--dc:2}body[data-cols="3"]{--dc:3}body[data-cols="4"]{--dc:4
 #moreBtn[aria-expanded=true]{background:var(--ink);color:var(--page);border-color:var(--ink)}
 #moreN{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:99px;background:var(--red);color:#fff;font:700 12px/1 Rubik,sans-serif;padding:0 5px}
 #moreN[hidden]{display:none}
-.morepanel{display:grid;gap:8px;padding:10px 12px;margin-top:2px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.morepanel{display:grid;gap:8px;padding:10px 12px;margin-top:10px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.morepanel[hidden]{display:none}
+.morepanel.peek{position:sticky;top:calc(var(--peek,60px) + 8px);z-index:9;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+
+/* carta de otro idioma en el hueco de una colección especial */
+.pflag{position:absolute;top:6px;left:6px;z-index:2;font-size:15px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6));pointer-events:none}
 .morepanel>.tools:empty,.morepanel>.tools[hidden]{display:none}
 #szSeg button{min-width:34px;padding:0 8px}
 

@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=53">
+<link rel="stylesheet" href="style.css?v=54">
 </head>
 <body>
 <div class="app" id="app">
@@ -290,34 +290,34 @@
             <div class="seg" id="szSeg" role="group" aria-label="Tamaño de las cartas" hidden><button type="button" data-sz="s" aria-pressed="false" title="Pequeñas">S</button><button type="button" data-sz="m" aria-pressed="true" title="Medianas">M</button><button type="button" data-sz="l" aria-pressed="false" title="Grandes">L</button></div>
             <button class="chip" id="moreBtn" type="button" aria-expanded="false" aria-controls="morePanel">Filtros<b id="moreN" hidden></b></button>
           </div>
-          <div class="morepanel" id="morePanel" hidden>
-            <div class="tools" id="secs"></div>
-            <div class="tools extras" id="extras" hidden></div>
-            <div class="tools" id="cardf">
-              <label class="binder">Rareza <select id="fRar" aria-label="Rareza"></select></label>
-              <label class="binder">Tipo <select id="fT" aria-label="Tipo"></select></label>
-              <label class="binder">Orden <select id="fOrd" aria-label="Orden"><option value="no">Número</option><option value="nm">Nombre</option><option value="rar">Rareza (comunes primero)</option><option value="rard">Rareza (raras primero)</option></select></label>
-              <label class="binder">Ilustrador <select id="fIl" aria-label="Ilustrador"></select></label>
-            </div>
-            <div class="tools">
-              <label class="binder" id="binderLbl">Carpeta
-                <select id="binder" aria-label="Tamaño de carpeta">
-                  <option value="0">Sin páginas</option>
-                  <option value="2x2">2×2 · 4 bolsillos</option>
-                  <option value="3x3">3×3 · 9 bolsillos</option>
-                  <option value="4x3">4×3 · 12 bolsillos</option>
-                  <option value="4x4">4×4 · 16 bolsillos</option>
-                </select>
-              </label>
-              <button class="chip rep" id="rep" aria-pressed="false" title="Cada toque suma una copia">Modo repes</button>
-              <button class="btn" id="copy">Copiar faltas</button>
-              <button class="btn" id="csv" title="Descargar las que faltan en una hoja de cálculo">⬇ CSV</button>
-            </div>
-          </div>
           <div class="editbar" id="editbar" hidden>
             <span id="edithint">Toca un hueco vacío para añadir una carta. Toca dos cartas para cambiarlas de sitio.</span>
             <button class="btn main" id="addCards">+ Añadir cartas</button>
             <button class="btn" id="editDone">Hecho</button>
+          </div>
+        </div>
+        <div class="morepanel" id="morePanel" hidden>
+          <div class="tools" id="secs"></div>
+          <div class="tools extras" id="extras" hidden></div>
+          <div class="tools" id="cardf">
+            <label class="binder">Rareza <select id="fRar" aria-label="Rareza"></select></label>
+            <label class="binder">Tipo <select id="fT" aria-label="Tipo"></select></label>
+            <label class="binder">Orden <select id="fOrd" aria-label="Orden"><option value="no">Número</option><option value="nm">Nombre</option><option value="rar">Rareza (comunes primero)</option><option value="rard">Rareza (raras primero)</option></select></label>
+            <label class="binder">Ilustrador <select id="fIl" aria-label="Ilustrador"></select></label>
+          </div>
+          <div class="tools">
+            <label class="binder" id="binderLbl">Carpeta
+              <select id="binder" aria-label="Tamaño de carpeta">
+                <option value="0">Sin páginas</option>
+                <option value="2x2">2×2 · 4 bolsillos</option>
+                <option value="3x3">3×3 · 9 bolsillos</option>
+                <option value="4x3">4×3 · 12 bolsillos</option>
+                <option value="4x4">4×4 · 16 bolsillos</option>
+              </select>
+            </label>
+            <button class="chip rep" id="rep" aria-pressed="false" title="Cada toque suma una copia">Modo repes</button>
+            <button class="btn" id="copy">Copiar faltas</button>
+            <button class="btn" id="csv" title="Descargar las que faltan en una hoja de cálculo">⬇ CSV</button>
           </div>
         </div>
         <div class="wrap" id="wrap">
@@ -391,6 +391,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=53"></script>
+<script type="module" src="app.js?v=54"></script>
 </body>
 </html>

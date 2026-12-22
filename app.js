@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=53";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=54";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
 const $ = s => document.querySelector(s);
@@ -56,8 +56,24 @@ const isSpecial = code => sets.some(s => s.code === code && s.kind === "special"
 const isRegular = code => sets.some(s => s.code === code && !s.kind);
 const canon = ref => { const [code, id] = ref.split(":"), i = id ? id.indexOf("-") : -1; return i > 0 && isSpecial(code) && isRegular(id.slice(0, i)) ? id.slice(0, i) + ":" + id.slice(i + 1) : ref };
 const countOf = (ref, o = owner) => { const [code, id] = canon(ref).split(":"); return ((counts[o] || {})[code] || {})[id] || 0 };
+// la misma carta en otro idioma (sets/links.json, lo genera mklinks.py): si no tienes la inglesa, ocupa su hueco en la colección especial.
+// Solo cambia lo que se enseña; cada marca sigue guardada en su set.
+const fills = {}, loose = {}; // id del hueco → cartas de otros idiomas · colección → cartas de ese tipo sin versión inglesa
+async function loadLinks() {
+  try {
+    const d = await (await fetch("sets/links.json", { cache: "no-cache" })).json();
+    for (const [code, m] of Object.entries(d)) for (const [id, to] of Object.entries(m)) {
+      const r = code + ":" + id;
+      if (to[0] === "+") for (const s of to.slice(1).split(",")) (loose[s] ??= []).push(r); else (fills[to] ??= []).push(r);
+    }
+  } catch { } // sin este archivo, las especiales cuentan solo las inglesas
+}
+const rawCount = (ref, o = owner) => { const [code, id] = ref.split(":"); return counts[o]?.[code]?.[id] || 0 };
+const twinOf = (ref, o = owner) => { const [code, id] = ref.split(":"); return fills[id] && isSpecial(code) ? fills[id].find(r => rawCount(r, o) > 0) : undefined };
+const slotRef = ref => countOf(ref) > 0 ? ref : twinOf(ref) || ref; // carta que se enseña en ese hueco: la inglesa o la que tienes en otro idioma
+const looseOf = code => isSpecial(code) ? (loose[code] || []).filter(r => rawCount(r) > 0) : [];
 // cartas distintas que tienes de un set; en las especiales cuenta también las guardadas en su set (si sus datos están cargados)
-const haveIn = (code, o = owner) => { const d = setData[code]; return d && isSpecial(code) ? d.cards.reduce((n, c) => n + (countOf(code + ":" + c.id, o) > 0), 0) : Object.keys(setCounts(code, o)).length };
+const haveIn = (code, o = owner) => { const d = setData[code]; return d && isSpecial(code) ? d.cards.reduce((n, c) => n + (countOf(code + ":" + c.id, o) > 0 || !!twinOf(code + ":" + c.id, o)), 0) : Object.keys(setCounts(code, o)).length };
 // pasa a su set lo que se marcó en una colección especial (versiones anteriores a la 1.16.0)
 function foldAliases(o, sync = true) {
   const all = counts[o]; if (!all) return false; let moved = false;
@@ -128,7 +144,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.21.1", APP_BUILD = 53;
+const APP_VERSION = "1.22.0", APP_BUILD = 54;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -151,7 +167,7 @@ async function boot() {
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => { });
   $("#ver").textContent = "Versión " + APP_VERSION; checkVersion(); setInterval(checkVersion, 5 * 60e3);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) checkVersion() });
-  sets = await (await fetch("sets/index.json", { cache: "no-cache" })).json();
+  [sets] = await Promise.all([fetch("sets/index.json", { cache: "no-cache" }).then(r => r.json()), loadLinks()]);
   if (SERVER) {
     const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
     sb = createClient(SERVER.url, SERVER.key);
@@ -509,8 +525,9 @@ async function showArtist(k) {
 // la misma ilustración sale en el set japonés, en su versión inglesa (con otro número) y en la coreana (mismo número que la japonesa)
 const FAMILY = { sv8a: "sv8pt5", sv9jp: "sv9", sv10jp: "sv10", sv11b: "zsv10pt5", sv11w: "rsv10pt5", m1l: "me1", m1s: "me1", m2: "me2", m2a: "me2pt5", m3: "me3", m4: "me4", m5: "me5", m6: "me6", m6a: "me55", sv1s: "sv1", sv1v: "sv1", sv2p: "sv2", sv2d: "sv2", sv2a: "sv3pt5", sv3jp: "sv3", sv3a: "sv4", sv4m: "sv4", sv5m: "sv5", sv5a: "sv6", sv6jp: "sv6", sv7jp: "sv7", sv7a: "sv8", sv8jp: "sv8" };
 const jpOfKr = code => { const b = code.replace(/kr$/, ""); return sets.some(s => s.code === b && s.lang === "JP") ? b : b + "jp" };
-// números que el set coreano escribe distinto que el japonés (30th Celebration: Mew RGB y energías)
-const KR_ID = { m6akr: { R: "RGB-R", G: "RGB-G", B: "RGB-B", GRA: "E1", FIR: "E2", WAT: "E3", LIG: "E4", PSY: "E5", FIG: "E6", DAR: "E7", MET: "E8" } };
+// números que el set coreano escribe distinto que el japonés (30th Celebration: Mew RGB y energías; Aura Seeker: entrenadores)
+const KR_ID = { m6akr: { R: "RGB-R", G: "RGB-G", B: "RGB-B", GRA: "E1", FIR: "E2", WAT: "E3", LIG: "E4", PSY: "E5", FIG: "E6", DAR: "E7", MET: "E8" },
+  m7kr: { "075": "077", "077": "075", "101": "103", "103": "101", "112": "113", "113": "112" } }; // Aura Seeker: los entrenadores van en otro orden
 const jpIdOfKr = (code, id) => KR_ID[code]?.[id] || id;
 const RGBN = { R: -3, G: -2, B: -1 }; // Mew RGB: rojo, verde, azul, en ese orden en todos los idiomas
 const cardNo = r => { const t = String(r.split(":")[1]).replace(/^.*-/, ""); return RGBN[t] ?? (parseInt(t.replace(/\D/g, "")) || 0) };
@@ -808,6 +825,7 @@ async function openSet(code, who) {
   if (cur?.code !== code) { cf.rar = ""; cf.t = ""; cf.il = "" }
   cur = { kind: "set", code, set: s }; show("album");
   await pull(owner);
+  if (s.kind === "special") await Promise.all([...new Set([...s.cards.map(c => slotRef(code + ":" + c.id)), ...looseOf(code)].map(r => r.split(":")[0]))].map(loadSet)); // datos de tus cartas en otros idiomas
   setHead(ownerName ? `Set · de ${ownerName}` : s.kind === "dex" ? "Tu lista de Pokémon" : s.kind === "special" ? "Colección especial" : `Set · ${flag(s.lang)} ${s.lang} · ${abbr(sets.find(x => x.code === s.code) || s)}${s.released ? " · " + s.released.slice(0, 4) : ""}`, s.name, s.note || "");
   $("#src").innerHTML = esc(s.src || "Ilustraciones de la base de datos oficial japonesa (pokemon-card.com) y de la web oficial del 30 aniversario.") + " Lo que no tenga ilustración se ve con el color de su tipo.";
   if (!activeSecs(s).some(x => x.k === view.sec)) view.sec = "all";
@@ -885,12 +903,15 @@ function renderAlbum() {
       const th = isDex ? themeOf(view.th) : null; if (th) cs = cs.filter(c => th.has(c.dex?.[0]));
       if (isDex && view.sec === "all") cs = cs.map((c, i) => [c, i]).sort((a, b) => (xo[a[0].x] || 0) - (xo[b[0].x] || 0) || a[1] - b[1]).map(([c]) => c);
       if (ordFn) cs = cs.map((c, i) => [c, i]).sort((a, b) => ordFn(a[0], b[0]) || a[1] - b[1]).map(([c]) => c);
-      const refs = cs.map(c => s.code + ":" + c.id);
+      const refs = cs.map(c => slotRef(s.code + ":" + c.id));
       let body;
       if (bs) { const r = sheetsHTML(refs, bs.cols, bs.rows, 0, false, page); body = r.html; page += r.pages }
       else body = `<div class="grid flow">${refs.map(r => pocketHTML(r, -1)).join("")}</div>`;
       html += x.all ? `<section class="sec" data-s="all">${body}</section>` : `<section class="sec" data-s="${x.k}"><h2>${esc(x.n)}<span data-c="${x.k}"></span></h2>${x.note ? `<p class="note">${esc(x.note)}</p>` : ""}<div class="meter"><i data-m="${x.k}"></i></div>${body}</section>`;
     }
+    // tus cartas de este tipo que no salieron en inglés: se ven aparte y no cuentan en el total
+    const own = looseOf(s.code).filter(cardOf);
+    if (own.length) html += `<section class="sec" data-s="loose"><h2>En otros idiomas<span>${own.length}</span></h2><p class="note">Cartas tuyas de este tipo que no tienen hueco en la edición inglesa. No cuentan en el total.</p>${bs ? sheetsHTML(own, bs.cols, bs.rows, 0, false, page).html : `<div class="grid flow">${own.map(r => pocketHTML(r, -1)).join("")}</div>`}</section>`;
   } else {
     const a = cur.album;
     html = `<section class="sec" data-s="all">${sheetsHTML(a.slots, a.cols, a.rows, 0, editing).html}</section>`;
@@ -898,10 +919,20 @@ function renderAlbum() {
   }
   $("#pages").innerHTML = html;
   $("#pages").style.setProperty("--ncols", bs ? bs.cols : "");
+  if (isSet && cur.set.kind === "special") markLangs();
   $$("#pages [data-ref]").forEach(el => paintEl(el));
   lazyImgs($("#pages"));
   stats(); filter();
   fitNames();
+}
+// en una colección especial, las cartas de otro idioma llevan su bandera y recuerdan de qué hueco inglés son (para buscar y filtrar)
+function markLangs() {
+  const en = {}; for (const c of cur.set.cards) { const r = cur.code + ":" + c.id, x = slotRef(r); if (x !== r) en[x] = r }
+  $$("#pages .pocket[data-ref]").forEach(el => {
+    const r = el.dataset.ref; if (r.startsWith(cur.code + ":")) return;
+    if (en[r]) el.dataset.en = en[r];
+    el.insertAdjacentHTML("beforeend", `<span class="pflag" title="${esc(setOf(r)?.name || "")}">${flag(langOf(r))}</span>`);
+  });
 }
 // solo se cargan (y decodifican) las imágenes cerca de la pantalla; las lejanas se sueltan para no agotar la memoria en iPhone
 const imgIO = "IntersectionObserver" in window ? new IntersectionObserver(es => {
@@ -927,7 +958,7 @@ let extras = LS.get("pa-extras", {});
 const secOn = (s, x) => !x.opt || (extras[s.code] || []).includes(x.k);
 const activeSecs = s => s.sections.filter(x => secOn(s, x));
 const cardOn = (s, c) => !c.x || s.kind === "dex" || (extras[s.code] || []).includes(c.x);
-function curRefs() { return cur.kind === "set" ? (() => { const on = new Set(activeSecs(cur.set).map(x => x.k)), th = cur.set.kind === "dex" ? themeOf(view.th) : null; return cur.set.cards.filter(c => on.has(c.sec) && cardOn(cur.set, c) && (!th || th.has(c.dex?.[0]))) })().map(c => cur.code + ":" + c.id) : [...new Set(cur.album.slots.filter(Boolean))] }
+function curRefs() { return cur.kind === "set" ? (() => { const on = new Set(activeSecs(cur.set).map(x => x.k)), th = cur.set.kind === "dex" ? themeOf(view.th) : null; return cur.set.cards.filter(c => on.has(c.sec) && cardOn(cur.set, c) && (!th || th.has(c.dex?.[0]))) })().map(c => slotRef(cur.code + ":" + c.id)) : [...new Set(cur.album.slots.filter(Boolean))] }
 function stats() {
   if (!cur) return;
   const all = curRefs(), isDex = cur.kind === "set" && cur.set.kind === "dex";
@@ -936,7 +967,7 @@ function stats() {
   $("#pct").textContent = tot ? Math.round(own / tot * 100) + "%" : "–"; $("#frac").textContent = own + "/" + tot;
   $("#arc").style.strokeDashoffset = 314.2 * (1 - (tot ? own / tot : 0));
   if (cur.kind === "set") for (const s of activeSecs(cur.set)) {
-    const cs = cur.set.cards.filter(c => c.sec === s.k && cardOn(cur.set, c)), cn = c => countOf(cur.code + ":" + c.id), h = cs.filter(c => cn(c) > 0).length, reps = cs.reduce((a, c) => a + Math.max(0, cn(c) - 1), 0);
+    const cs = cur.set.cards.filter(c => c.sec === s.k && cardOn(cur.set, c)), cn = c => countOf(slotRef(cur.code + ":" + c.id)), h = cs.filter(c => cn(c) > 0).length, reps = cs.reduce((a, c) => a + Math.max(0, cn(c) - 1), 0);
     const c = document.querySelector(`[data-c="${s.k}"]`); if (c) c.textContent = h + "/" + cs.length + (reps ? ` · ${reps} repes` : "");
     const mm = document.querySelector(`[data-m="${s.k}"]`); if (mm) mm.style.width = (h / cs.length * 100) + "%";
   }
@@ -950,8 +981,8 @@ function filter() {
   $$("#pages .sec").forEach(sec => {
     let vis = 0; const okS = cur.kind !== "set" || view.sec === "all" || view.sec === sec.dataset.s || sec.dataset.s === "all";
     sec.querySelectorAll(".pocket[data-ref]").forEach(el => {
-      const c = cardOf(el.dataset.ref), n = countOf(el.dataset.ref);
-      const ok = !c || ((cur.kind !== "set" || cfOk(c)) && (view.f === "all" || (view.f === "have" ? n > 0 : n === 0)) && (!q || norm(c.nm + " " + c.no + " " + (c.sub || "") + " " + c.rar + " " + rgShort(c.rg) + " " + (c.il || "")).includes(norm(q))));
+      const own = cardOf(el.dataset.ref), en = el.dataset.en && cardOf(el.dataset.en), c = en || own, n = countOf(el.dataset.ref);
+      const ok = !c || ((cur.kind !== "set" || cfOk(c)) && (view.f === "all" || (view.f === "have" ? n > 0 : n === 0)) && (!q || norm((en ? own.nm + " " + own.no + " " : "") + c.nm + " " + c.no + " " + (c.sub || "") + " " + c.rar + " " + rgShort(c.rg) + " " + (c.il || "")).includes(norm(q))));
       el.classList.toggle(paged || editing ? "dim" : "hide", !ok); el.classList.remove(paged || editing ? "hide" : "dim");
       if (ok) vis++;
     });
@@ -1019,9 +1050,22 @@ for (const root of [$("#pages"), $("#dexCards"), $("#ilSets"), $("#rarBody")]) {
 $("#secs").addEventListener("change", async e => { if (e.target.id === "thSel") { view.th = e.target.value; saveView(); if (view.th) await loadDex(); renderAlbum(); return } if (e.target.id !== "secSel") return; view.sec = e.target.value; saveView(); cur?.set?.kind === "dex" ? renderAlbum() : filter(); $("#pages").scrollIntoView({ block: "start" }) });
 $$("[data-f]").forEach(b => b.onclick = () => { view.f = b.dataset.f; saveView(); filter() });
 $("#rep").onclick = () => { view.rep = !view.rep; saveView(); filter() };
+// panel de filtros: se recuerda abierto o cerrado (pa-more). Va debajo de la barra fija y se queda arriba al bajar, para no tapar las cartas;
+// si se pulsa «Filtros» a media página, se asoma bajo la barra (clase peek) hasta que se sigue bajando
+let peekY = null;
 const setMore = on => { $("#morePanel").hidden = !on; $("#moreBtn").setAttribute("aria-expanded", on); LS.set("pa-more", on) };
+const setPeek = on => {
+  const p = $("#morePanel"); p.classList.toggle("peek", on); peekY = null; if (!on) return;
+  p.style.setProperty("--peek", (parseFloat(getComputedStyle($("#bar")).top) || 0) + $("#bar").offsetHeight + "px");
+  setTimeout(() => { if (p.classList.contains("peek")) peekY = scrollY }, 150); // al abrirse, el navegador puede recolocar la página
+};
 setMore(LS.get("pa-more", false));
-$("#moreBtn").onclick = () => setMore($("#morePanel").hidden);
+$("#moreBtn").onclick = () => {
+  const p = $("#morePanel"), edge = $("#bar").getBoundingClientRect().bottom, away = () => p.getBoundingClientRect().top < edge - 8;
+  if (!p.hidden && (p.classList.contains("peek") || !away())) { setPeek(false); return setMore(false) }
+  setMore(true); setPeek(away());
+};
+addEventListener("scroll", () => { if (peekY !== null && Math.abs(scrollY - peekY) > 120) setPeek(false) }, { passive: true });
 $("#cvSeg").addEventListener("click", e => { const b = e.target.closest("[data-cv]"); if (!b || cv.v === b.dataset.cv) return; cv.v = b.dataset.cv; LS.set("pa-cardview", cv); renderAlbum() });
 $("#szSeg").addEventListener("click", e => { const b = e.target.closest("[data-sz]"); if (!b) return; cv.sz = b.dataset.sz; LS.set("pa-cardview", cv); $("#wrap").dataset.sz = cv.sz; $$("#szSeg [data-sz]").forEach(x => x.setAttribute("aria-pressed", x === b)) });
 $("#q").oninput = e => { view.q = e.target.value; saveView(); filter() };
