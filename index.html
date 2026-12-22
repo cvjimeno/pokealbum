@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=54">
+<link rel="stylesheet" href="style.css?v=55">
 </head>
 <body>
 <div class="app" id="app">
@@ -288,6 +288,7 @@
             </div>
             <div class="seg" id="cvSeg" role="group" aria-label="Vista de las cartas"><button type="button" data-cv="binder" aria-pressed="true" title="Hojas de carpeta con bolsillos">Carpeta</button><button type="button" data-cv="grid" aria-pressed="false" title="Cartas grandes con nombre y número">Cuadrícula</button></div>
             <div class="seg" id="szSeg" role="group" aria-label="Tamaño de las cartas" hidden><button type="button" data-sz="s" aria-pressed="false" title="Pequeñas">S</button><button type="button" data-sz="m" aria-pressed="true" title="Medianas">M</button><button type="button" data-sz="l" aria-pressed="false" title="Grandes">L</button></div>
+            <button class="chip peekbtn" id="peekBtn" type="button" aria-pressed="false" aria-label="Ver en color" title="Ver todas las cartas en color sin marcarlas"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg><span>Ver en color</span></button>
             <button class="chip" id="moreBtn" type="button" aria-expanded="false" aria-controls="morePanel">Filtros<b id="moreN" hidden></b></button>
           </div>
           <div class="editbar" id="editbar" hidden>
@@ -391,6 +392,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=54"></script>
+<script type="module" src="app.js?v=55"></script>
 </body>
 </html>

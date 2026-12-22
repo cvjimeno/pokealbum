@@ -599,6 +599,18 @@ body[data-cols="2"]{--dc:2}body[data-cols="3"]{--dc:3}body[data-cols="4"]{--dc:4
 #wrap.gridv .pocket.own .cap b{color:var(--ink)}
 #wrap.gridv .pocket:not(.own) .cap{opacity:.75}
 #wrap.gridv .pocket.hide{display:none}
+.peekbtn{display:inline-flex;align-items:center;gap:6px}
+.peekbtn[aria-pressed=true]{background:var(--ink);color:var(--page);border-color:var(--ink)}
+/* «Ver en color»: todo a color sin marcar; las que tienes llevan borde verde y ✓ */
+#wrap.peek .pocket .art{filter:none;opacity:1}
+#wrap.peek .pocket:not(.own):not(.pic) .pk{border:2px solid transparent;background:linear-gradient(155deg,var(--c1),var(--c2))}
+#wrap.peek .pocket:not(.own):not(.pic) :is(.no,.nm,.sub){color:var(--tx)}
+#wrap.peek .pocket.own .pk{outline:3px solid #1fae5b;outline-offset:1px}
+#wrap.peek .pocket.own::after{content:"✓";position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;background:#1fae5b;color:#fff;border:2px solid var(--page);font:700 13px/20px Rubik,sans-serif;text-align:center;z-index:3;pointer-events:none}
+#wrap.peek .pocket.own .ct{right:20px}
+#wrap.peek .minus{display:none}
+#wrap.gridv.peek .pocket:not(.own) .cap{opacity:1}
+@media (max-width:599px){.peekbtn{padding:0 11px}.peekbtn span{display:none}}
 .side .ball circle:first-of-type{stroke:#1d1a1a;stroke-width:2.4}
 .side .ball path:first-of-type{fill:var(--red)}
 .mbar .ball{filter:none}

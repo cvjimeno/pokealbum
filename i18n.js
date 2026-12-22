@@ -36,7 +36,7 @@ const EN = {
   "Crear un álbum": "Create an album", "Tu propia carpeta, con las cartas que quieras": "Your own binder, with any cards you like", "Todavía no tiene álbumes.": "No albums yet.",
   "Progreso por idioma": "Progress by language", "Casi completos": "Almost complete", "Últimas cartas marcadas": "Latest cards marked",
   "Todavía no has marcado ninguna carta.": "You haven't marked any cards yet.", "Marca cartas en algún set y aquí verás los que tienes más cerca de completar.": "Mark cards in a set and you'll see here the ones closest to complete.",
-  "Idioma de los sets": "Set language", "🌐 Todos los idiomas": "🌐 All languages", "🌐 Todos": "🌐 All", "🇬🇧 Inglés": "🇬🇧 English", "🇯🇵 Japonés": "🇯🇵 Japanese", "🇰🇷 Coreano": "🇰🇷 Korean", "🇨🇳 Chino": "🇨🇳 Chinese", "Chino": "Chinese", "🇪🇸 Español": "🇪🇸 Spanish",
+  "Idioma de los sets": "Set language", "🌐 Todos los idiomas": "🌐 All languages", "🌐 Todos": "🌐 All", "🇬🇧 Inglés": "🇬🇧 English", "🇯🇵 Japonés": "🇯🇵 Japanese", "🇰🇷 Coreano": "🇰🇷 Korean", "🇨🇳 Chino": "🇨🇳 Chinese", "Chino": "Chinese", "Ver en color": "View in color", "Ver todas las cartas en color sin marcarlas": "See every card in color without marking them", "Modo ver: tocar una carta la abre en grande, sin marcarla": "View mode: tapping a card opens it large, without marking it", "🇪🇸 Español": "🇪🇸 Spanish",
   "Inglés": "English", "Japonés": "Japanese", "Coreano": "Korean", "Español": "Spanish", "No hay sets en ese idioma.": "No sets in that language.",
   // pokédex
   "Busca por nombre o número (p. ej. 537)…": "Search by name or number (e.g. 537)…", "Buscar Pokémon": "Search Pokémon", "Tipo": "Type", "Todos los tipos": "All types",
