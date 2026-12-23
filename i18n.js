@@ -47,7 +47,12 @@ const EN = {
   "1 Pokémon": "1 Pokémon", "Ningún Pokémon coincide.": "No Pokémon match.", "En cartas especiales": "On special cards", "Evoluciones": "Evolutions", "Formas": "Forms",
   "Todas las generaciones": "All generations", "Todos los temas": "All themes", "Tema": "Theme", "Generación o forma": "Generation or form", "Tu lista de Pokémon": "Your Pokémon list",
   "Iniciales": "Starters", "Legendarios": "Legendaries", "Singulares (míticos)": "Mythicals", "Pseudolegendarios": "Pseudo-legendaries", "Ultraentes": "Ultra Beasts",
-  "Pokémon paradoja": "Paradox Pokémon", "Fósiles": "Fossils", "Bebés": "Babies", "Eevee y sus evoluciones": "Eevee and its evolutions", "Teselia": "Unova",
+  "Pokémon paradoja": "Paradox Pokémon", "Fósiles": "Fossils", "Bebés": "Babies", "Eevee y sus evoluciones": "Eevee and its evolutions", "Teselia": "Unova", "30th Celebration: iniciales": "30th Celebration: starters", "Iniciales": "Starters",
+  "Una fila por región: Kanto, Johto, Hoenn, Sinnoh, Teselia, Kalos, Alola, Galar, Paldea.": "One row per region: Kanto, Johto, Hoenn, Sinnoh, Unova, Kalos, Alola, Galar, Paldea.",
+  "Una fila por región: Kanto, Sinnoh, Alola, Johto, Teselia, Galar, Hoenn, Kalos, Paldea.": "One row per region: Kanto, Sinnoh, Alola, Johto, Unova, Galar, Hoenn, Kalos, Paldea.",
+  "Las 27 promos de los 30th CELEBRATION Card Set coreanos: tres iniciales por región.": "The 27 promos from the Korean 30th CELEBRATION Card Sets: three starters per region.",
+  "Las 27 promos de los 30th CELEBRATION Card Set japoneses: tres iniciales por región.": "The 27 promos from the Japanese 30th CELEBRATION Card Sets: three starters per region.",
+  "Las 27 promos de First Partner Illustration Collection (series 1, 2 y 3): tres iniciales por región.": "The 27 promos from the First Partner Illustration Collection (series 1, 2 and 3): three starters per region.",
   "Megaevoluciones": "Mega Evolutions", "Gigamax": "Gigantamax", "EX (antiguas)": "EX (old)", "ex (nuevas)": "ex (new)", "Mega (cartas)": "Mega (cards)",
   "Radiantes": "Radiant", "Prisma ◇": "Prism Star ◇", "V-UNIÓN": "V-UNION", "Todos los Pokémon": "All Pokémon",
   // tipos (Pokédex y cartas)
