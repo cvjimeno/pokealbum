@@ -2,6 +2,9 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.24.0 · 23 dic 2026
+- **Estadísticas sin los de casa**: los navegadores conectados a un servidor propio dejan de contar como visita, y siguen sin contar aunque luego se desconecten. En «Compartir y ajustes → Estadísticas» se puede marcar «No contar mis visitas» en cualquier otro navegador.
+
 ## 1.23.0 · 22 dic 2026
 - **Ver en color** (botón del ojo, dentro de un set o de un álbum): todas las cartas se ven a todo color sin marcarlas, y las que tienes llevan borde verde y ✓. En este modo, tocar una carta la abre en grande y no marca nada.
 

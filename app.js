@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=55";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=56";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
 const $ = s => document.querySelector(s);
@@ -129,7 +129,11 @@ const connectLink = () => `${location.origin}${location.pathname}#/conectar?u=${
 async function disconnect() { try { await sb?.auth.signOut({ scope: "local" }) } catch { } localStorage.removeItem("pa-server"); location.hash = "#/"; location.reload() }
 
 /* ---------- estadísticas anónimas (GoatCounter, sin cookies ni datos personales; no cuenta en localhost) ---------- */
-if (/^[a-z0-9-]+$/.test(GOATCOUNTER)) {
+// «pa-nocount»: este navegador no cuenta. Se pone solo al conectar un servidor propio (los de casa) y sigue puesto
+// aunque se desconecte; se cambia a mano en Ajustes → Estadísticas. Los navegadores automáticos tampoco cuentan.
+if (SERVER && !SERVER.fixed && LS.get("pa-nocount", null) === null) LS.set("pa-nocount", true);
+const noCount = () => LS.get("pa-nocount", false) === true || navigator.webdriver === true;
+if (/^[a-z0-9-]+$/.test(GOATCOUNTER) && !noCount()) {
   const s = document.createElement("script");
   s.async = true; s.src = "https://gc.zgo.at/count.js";
   s.dataset.goatcounter = `https://${GOATCOUNTER}.goatcounter.com/count`;
@@ -138,14 +142,14 @@ if (/^[a-z0-9-]+$/.test(GOATCOUNTER)) {
 }
 // solo la sección (#/s/151, #/dex…): sin ids de usuarios ni de álbumes, sin parámetros
 function trackView() {
-  if (!window.goatcounter?.count) return;
+  if (!window.goatcounter?.count || noCount()) return;
   const h = location.hash.replace(/^#\/?/, "").split("?")[0].split("@")[0].replace(/^(a|u)\/.+$/, "$1/:id").replace(/^dex\/\d+$/, "dex/:n");
   try { goatcounter.count({ path: "/" + h, title: "PokeAlbum" }) } catch { }
 }
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.23.0", APP_BUILD = 55;
+const APP_VERSION = "1.24.0", APP_BUILD = 56;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -749,6 +753,7 @@ async function showShare() {
   setHead("Ajustes", "Compartir y ajustes", sb ? "Decide quién puede ver o marcar tu colección." : "Modo local: tus cartas se guardan solo en este navegador.");
   const on = !!(sb && user);
   renderServer();
+  $("#statCard").hidden = !GOATCOUNTER; $("#noCount").checked = LS.get("pa-nocount", false) === true;
   $("#shareForm").closest(".card").hidden = !on; $("#nameForm").closest(".card").hidden = !on; $("#passCard").hidden = !on; if (on) $("#passUser").value = user.email;
   if (!on) return;
   renderShares();
@@ -770,6 +775,7 @@ $("#srvForm").addEventListener("submit", e => {
 });
 $("#srvCopy").onclick = async () => { try { await navigator.clipboard.writeText(connectLink()); toast("Enlace copiado. Ábrelo en el otro móvil o navegador y entra con tu cuenta.", false) } catch { prompt(tr("Copia este enlace:"), connectLink()) } };
 $("#srvOff").onclick = () => disconnect();
+$("#noCount").onchange = e => { LS.set("pa-nocount", e.target.checked); toast(e.target.checked ? "Este navegador ya no cuenta en las estadísticas" : "Este navegador vuelve a contar desde la próxima vez que abras la app", false) };
 async function renderShares() {
   const { data } = await selectAll(() => sb.from("shares").select("viewer_email,can_edit").eq("owner_id", user.id).order("created_at").order("viewer_email"));
   $("#myShares").innerHTML = (data || []).map(r => `<li><span>${esc(r.viewer_email)} · ${r.can_edit ? "puede marcar" : "solo ver"}</span><button class="btn" data-unshare="${esc(r.viewer_email)}">Quitar</button></li>`).join("");
