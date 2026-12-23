@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=65";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=66";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
 const $ = s => document.querySelector(s);
@@ -152,7 +152,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.28.1", APP_BUILD = 65;
+const APP_VERSION = "1.29.0", APP_BUILD = 66;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -205,10 +205,20 @@ function show(id) {
   document.body.classList.remove("open"); $("#menu").setAttribute("aria-expanded", "false");
   renderNav();
 }
-function setHead(kicker, title, sub) {
+// barra de arriba (móvil): marca al principio de la página y, cuando el título ya no se ve, el nombre de la página
+function setHead(kicker, title, sub, short = title) {
   $("#kicker").textContent = kicker || ""; $("#title").textContent = title; $("#subtitle").textContent = sub || "";
-  $("#mtitle").textContent = title; document.title = title === "PokeAlbum" ? title : `${title} · PokeAlbum`;
+  $("#mtitle").textContent = short; document.title = title === "PokeAlbum" ? title : `${title} · PokeAlbum`;
 }
+
+let headIO = null;
+function watchTitle() {
+  const bar = $(".mbar").offsetHeight; headIO?.disconnect(); headIO = null; if (!bar) return;
+  headIO = new IntersectionObserver(es => { const e = es[es.length - 1]; document.body.classList.toggle("scrolled", !e.isIntersecting && e.boundingClientRect.top < bar) }, { rootMargin: `-${bar}px 0px 0px 0px` });
+  headIO.observe($("#title"));
+}
+watchTitle(); addEventListener("resize", watchTitle);
+$(".mfind").addEventListener("click", e => { if ($("#search").hidden) return; e.preventDefault(); window.scrollTo(0, 0); $("#sQ").focus({ preventScroll: true }) });
 
 let navDepth = -1;
 function backTarget() { const h = location.hash; return h.startsWith("#/dex/") ? "#/dex" : h.startsWith("#/il/") ? "#/ilustradores" : "#/" }
@@ -415,6 +425,7 @@ async function useOwner(o) {
     if (!so) { await loadShared(); so = sharedOwners.find(x => x.id === owner) }
     canEdit = !!so?.canEdit; ownerName = so?.name || "otra persona";
   }
+  paintToggles();
 }
 
 /* ---------- página de sets ---------- */
@@ -741,7 +752,7 @@ async function showHome(o) {
   await Promise.all([...new Set(albums.flatMap(a => a.slots.filter(Boolean).map(r => r.split(":")[0])))].filter(c => sets.some(s => s.code === c)).map(loadSet));
   await Promise.all(albums.map(fixSlots));
   const name = user?.email ? (mine ? "" : ownerName) : "";
-  setHead(mine ? "Tu colección" : "Compartido contigo", mine ? "Hola 👋" : `La colección de ${name}`, mine ? "Elige un set o uno de tus álbumes." : (canEdit ? "Puedes marcar cartas en su colección." : "Solo puedes verla."));
+  setHead(mine ? "Tu colección" : "Compartido contigo", mine ? "Hola 👋" : `La colección de ${name}`, mine ? "Elige un set o uno de tus álbumes." : (canEdit ? "Puedes marcar cartas en su colección." : "Solo puedes verla."), mine ? "Inicio" : undefined);
   const all = ownCounts(), distinct = Object.values(all).reduce((a, m) => a + Object.keys(m).length, 0), copies = Object.values(all).reduce((a, m) => a + Object.values(m).reduce((x, y) => x + y, 0), 0);
   const total = sets.reduce((a, s) => a + s.count, 0);
   $("#stats").innerHTML = [[distinct, "cartas distintas"], [copies - distinct, "repetidas"], [albums.length, albums.length === 1 ? "álbum" : "álbumes"], [Math.round(distinct / total * 100) + "%", "de todos los sets"]].map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
@@ -976,7 +987,7 @@ function renderAlbum() {
   $("#wrap").classList.toggle("gridv", grid); $("#wrap").dataset.sz = cv.sz;
   $("#cvSeg").hidden = !isSet; $("#szSeg").hidden = !grid; $("#binderLbl").hidden = grid;
   $$("#cvSeg [data-cv]").forEach(b => b.setAttribute("aria-pressed", b.dataset.cv === cv.v)); $$("#szSeg [data-sz]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sz === cv.sz));
-  $("#editbar").hidden = !editing; paintLock();
+  $("#editbar").hidden = !editing;
   // acciones de cabecera
   const act = [];
   if (!isSet && canEdit && !lock) act.push(`<button class="btn" id="toggleEdit">${editing ? "Terminar" : "✎ Organizar"}</button>`);
@@ -1108,7 +1119,7 @@ function filter() {
   fitNames();
   $$("[data-sec]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sec === view.sec));
   $$("[data-f]").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === view.f));
-  $("#rep").setAttribute("aria-pressed", view.rep); $("#wrap").classList.toggle("repmode", view.rep && !editing); paintPeek();
+  $("#rep").setAttribute("aria-pressed", view.rep); $("#wrap").classList.toggle("repmode", view.rep && !editing);
   // número de filtros activos en el botón «Filtros»
   const nf = cur.kind === "set" ? [cf.rar, cf.t, cf.il, view.sec !== "all", cf.o !== "no", view.rep, cur.set?.kind === "dex" && view.th].filter(Boolean).length : view.rep ? 1 : 0;
   $("#moreN").hidden = !nf; $("#moreN").textContent = nf;
@@ -1144,7 +1155,7 @@ function onPocketClick(e) {
   }
   if (!ref) { if (canEdit && cur.kind === "album") locked ? toast(LOCKMSG, false) : openPicker(slot); return }
   const c = cardOf(ref); if (!c) return;
-  if (peek && el.closest("#wrap")) return lbOpen(ref); // mirando en color no se marca nada
+  if (peek) return lbOpen(ref); // mirando en color no se marca nada
   const n = countOf(ref);
   if (performance.now() - lastScroll < 300) return; // un toque para frenar el scroll no marca ni desmarca
   if (canEdit && locked) return lbOpen(ref);
@@ -1171,17 +1182,23 @@ for (const root of [$("#pages"), $("#dexCards"), $("#ilSets"), $("#rarBody"), $(
 }
 $("#secs").addEventListener("change", async e => { if (e.target.id === "thSel") { view.th = e.target.value; saveView(); if (view.th) await loadDex(); renderAlbum(); return } if (e.target.id !== "secSel") return; view.sec = e.target.value; saveView(); cur?.set?.kind === "dex" ? renderAlbum() : filter(); $("#pages").scrollIntoView({ block: "start" }) });
 $$("[data-f]").forEach(b => b.onclick = () => { view.f = b.dataset.f; saveView(); filter() });
-const paintPeek = () => { $("#wrap").classList.toggle("peek", peek && !editing); $("#peekBtn").setAttribute("aria-pressed", peek) };
-$("#peekBtn").onclick = () => { peek = !peek; LS.set("pa-peek", peek); paintPeek(); if (peek) toast("Modo ver: tocar una carta la abre en grande, sin marcarla", false) };
-const paintLock = () => {
-  const b = $("#lockBtn"); b.hidden = !canEdit; b.setAttribute("aria-pressed", locked);
-  b.title = tr(locked ? "Desbloquear para poder marcar cartas" : "Bloquear para no marcar cartas sin querer");
-  b.querySelector("span").textContent = tr(locked ? "Bloqueado" : "Bloquear");
-};
-$("#lockBtn").onclick = () => {
+// ojo y candado: valen para toda la app. Están dos veces, en la barra de arriba (móvil) y en el menú lateral (ordenador)
+function paintToggles() {
+  document.body.classList.toggle("peek", peek);
+  $$(".peekbtn").forEach(b => b.setAttribute("aria-pressed", peek));
+  $$(".lockbtn").forEach(b => {
+    b.hidden = !canEdit; b.setAttribute("aria-pressed", locked);
+    b.title = tr(locked ? "Desbloquear para poder marcar cartas" : "Bloquear para no marcar cartas sin querer");
+    const t = b.querySelector("span"); if (t) t.textContent = tr(locked ? "Bloqueado" : "Bloquear");
+  });
+}
+paintToggles();
+$$(".peekbtn").forEach(b => b.onclick = () => { peek = !peek; LS.set("pa-peek", peek); paintToggles(); if (peek) toast("Modo ver: tocar una carta la abre en grande, sin marcarla", false) });
+$$(".lockbtn").forEach(b => b.onclick = () => {
   locked = !locked; LS.set("pa-lockall", locked); if (locked) { editing = false; selSlot = null }
-  renderAlbum(); toast(locked ? "Todo bloqueado en este dispositivo: tocar una carta la abre en grande, sin marcarla" : "Desbloqueado: ya puedes marcar cartas", false);
-};
+  paintToggles(); if (cur && !$("#album").hidden) renderAlbum();
+  toast(locked ? "Todo bloqueado en este dispositivo: tocar una carta la abre en grande, sin marcarla" : "Desbloqueado: ya puedes marcar cartas", false);
+});
 $("#rep").onclick = () => { view.rep = !view.rep; saveView(); filter() };
 // panel de filtros: se recuerda abierto o cerrado (pa-more). Va debajo de la barra fija y se queda arriba al bajar, para no tapar las cartas;
 // si se pulsa «Filtros» a media página, se asoma bajo la barra (clase peek) hasta que se sigue bajando

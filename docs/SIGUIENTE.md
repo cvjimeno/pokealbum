@@ -13,7 +13,8 @@ Cada set lleva `lang` ("EN"/"JP") en `sets/index.json`; la web muestra la bander
 `mkdexfill.py` (scripts del proyecto) pone `dex` por el nombre de la especie (PokeAPI, `pokemon_species_names.csv`) en las cartas que no lo traen, sobre todo KR. Pásalo al añadir sets; de paso compara con las que ya lo tenían.
 
 ## Bloqueo, búsqueda y copia (1.25.0)
-- **Bloquear** (`pa-lock`, solo en ese navegador): lista de `s:<set>` y `a:<id de álbum>`. `change()` no marca si está bloqueado el set donde se guarda la carta (`canon`) o lo que se está viendo; un álbum bloqueado tampoco se organiza.
+- **Bloquear** (`pa-lockall`, uno para todo, solo en ese navegador): `change()` no marca y los álbumes no se organizan. Desde la 1.29.0 el candado y el ojo (`pa-peek`, clase `peek` en `body`) están en la barra de arriba (móvil) y en el menú lateral (ordenador); `paintToggles()` pinta las dos copias.
+- **Barra de arriba** (1.29.0): `watchTitle()` pone `scrolled` en `body` cuando el título de la página queda tapado; solo entonces la barra enseña el nombre de la página.
 - **Buscar** (`#/buscar`): busca por palabras en nombre, número, set, código, rareza, ilustrador y especie en es/en/ja (por `dex`). La consulta no va en la URL para que no acabe en las estadísticas.
 - **Colección por defecto**: `pa-viewing` guarda de quién se ve («me» = la propia). Sin elección, si tienes menos de 10 cartas y te comparten una sola colección, se abre esa.
 - **Copia de seguridad**: JSON con `counts` y álbumes propios. Importar solo en modo local, suma y no borra.
