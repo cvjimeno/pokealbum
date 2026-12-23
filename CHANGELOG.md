@@ -2,6 +2,12 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.33.0 · 23 dic 2026
+- **Histórico de sets**: página nueva con todos los sets publicados en inglés y japonés desde 1996, estén o no en la app, con su nombre, código, fecha, número de cartas y logo. Van por época (de Base a Megaevolución) y, dentro, por idioma; cada época se abre y se cierra.
+- **Lo que ya está en la app** sale marcado en verde y se abre al tocarlo. En los japoneses se ve también el nombre original y su equivalente en inglés.
+- Se busca por nombre (también en japonés), código o año. Se entra desde el menú lateral o desde «Sets».
+- **Fechas corregidas**: Journey Together y Destined Rivals (y sus versiones en español) tenían la fecha de salida japonesa; ahora llevan la suya, 28 de marzo y 30 de mayo de 2025.
+
 ## 1.32.0 · 23 dic 2026
 - **Cartas coreanas mucho más ligeras**: usan ahora la versión comprimida de la web oficial, con la misma resolución. Cada carta pasa de 1,7 MB a unos 0,3 MB de media.
 - **Las miniaturas ya vistas se guardan en tu móvil u ordenador**, hasta 1.500, y siguen ahí al actualizar la app. Si una web de imágenes falla o te quedas sin conexión, las sigues viendo. Vale para inglés, español y japonés.

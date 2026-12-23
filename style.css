@@ -747,3 +747,41 @@ body:has(#login:not([hidden])) :is(.mname,.mbar .peekbtn,.mbar .lockbtn,.sidetg)
   .setlangs{gap:4px}.setlangs a{padding:0 7px;gap:4px}.setlangs a:not([aria-current]) small{display:none}
 }
 @media (max-width:899px){body:has(.lb:not([hidden])) .toast{bottom:calc(18px + env(safe-area-inset-bottom))}}
+/* ---------- histórico de sets ---------- */
+.setsline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:4px 0}
+.setsline p{margin:0 auto 0 0}
+.setsline a{font-size:14px;font-weight:600;color:var(--red);text-decoration:none;padding:8px 0}
+.setsline a:hover{text-decoration:underline}
+#hQ{flex:0 1 280px;min-height:40px;font-size:16px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+#hLang button{min-height:36px;padding:0 14px}
+#hAll{min-height:36px;padding:0 14px;font-size:14px}
+.hera{border-top:1px solid var(--line)}
+.hera:last-child{border-bottom:1px solid var(--line)}
+.hera>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;padding:16px 34px 16px 2px;cursor:pointer;list-style:none;position:relative;color:var(--mute);font-size:14px}
+.hera>summary::-webkit-details-marker{display:none}
+.hera>summary b{font:700 20px/1.2 Rubik,sans-serif;color:var(--ink)}
+.hera>summary::after{content:"";position:absolute;right:10px;top:22px;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+.hera:not([open])>summary::after{transform:rotate(-45deg)}
+.hin{color:light-dark(#1c7a3d,#6fd08f);font-size:13px;font-weight:600}
+.hgroup{margin:0 0 0 7px;padding:0 0 20px 18px;border-left:2px solid var(--line);position:relative}
+.hgroup:last-child{margin-bottom:18px;padding-bottom:4px}
+.hgroup h3{font:700 16px/1.2 Rubik,sans-serif;margin:0 0 10px}
+.hgroup h3::before{content:"";position:absolute;left:-6px;top:4px;width:10px;height:10px;border-radius:99px;background:var(--red)}
+.hgroup h3 small{color:var(--mute);font-weight:500}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:10px}
+.htile{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:inherit;text-decoration:none;min-width:0;overflow-wrap:anywhere}
+a.htile:hover{border-color:color-mix(in srgb,var(--ink) 30%,var(--line))}
+.htile .hmeta{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;min-height:20px;font-size:12px;color:var(--mute)}
+.htile .hmeta span:last-child{margin-left:auto}
+.hcode{font-size:11px;font-weight:700;color:var(--page);background:var(--ink);border-radius:99px;padding:1px 7px;line-height:1.5}
+.htile .logobox{height:64px;width:100%;margin:6px 0 8px}
+.htile .cover.logo{max-width:100%;max-height:64px;object-fit:contain;filter:drop-shadow(0 1px 2px light-dark(rgba(0,0,0,.3),rgba(255,255,255,.65)))}
+.htile b{font-size:14.5px;line-height:1.25}
+.htile small{font-size:12.5px;color:var(--mute);line-height:1.35}
+.htile .hin{margin-top:auto;padding-top:4px}
+@media (max-width:599px){
+  #history .setsline p{flex:1 0 100%}#history .setsline .btn{margin-left:auto}
+  #hLang,#hQ{flex:1 1 100%}#hLang button{flex:1;padding:0 8px;white-space:nowrap}
+  .hgroup{margin-left:5px;padding-left:12px}.hgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .htile{padding:8px}.htile .logobox,.htile .cover.logo{height:auto;max-height:52px}.htile .logobox{height:52px}
+}
