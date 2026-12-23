@@ -2,6 +2,14 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.25.0 · 23 dic 2026
+- **Buscar** (menú y lupa de arriba en el móvil): busca una carta en todos los sets y en todos los idiomas a la vez. «Gengar» encuentra también las japonesas y coreanas, y se puede combinar con set, número, ilustrador o rareza: «gengar 151». Con filtro de idioma y de las que tienes o te faltan.
+- **Bloquear** un set o un álbum: con el candado puesto, tocar una carta la abre en grande y no marca nada, y el álbum no se puede reorganizar. Se guarda en cada dispositivo.
+- **Pokédex completa**: casi 3.000 cartas (2.632 coreanas, 307 japonesas y alguna más) no tenían número de Pokédex y no salían en la ficha de su Pokémon ni contaban como «las que tengo». Ya salen todas.
+- **Copia de seguridad** en «Compartir y ajustes»: guarda tus cartas y álbumes en un archivo y recupéralos en otro navegador. Recuperar suma, no borra nada.
+- **Colección compartida por defecto**: si te comparten una colección y tú apenas tienes cartas, la app abre directamente esa. Se cambia en «Ver la colección de». La página Sets también la respeta, y al volver a la app se actualiza sola.
+- **Inicio más corto**: enseña los sets fijados, los empezados y los últimos, con un botón para ver todos. La primera vez sale una bienvenida en vez de los contadores a cero.
+
 ## 1.24.0 · 23 dic 2026
 - **Estadísticas sin los de casa**: los navegadores conectados a un servidor propio dejan de contar como visita, y siguen sin contar aunque luego se desconecten. En «Compartir y ajustes → Estadísticas» se puede marcar «No contar mis visitas» en cualquier otro navegador.
 

@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=56">
+<link rel="stylesheet" href="style.css?v=57">
 </head>
 <body>
 <div class="app" id="app">
@@ -25,7 +25,7 @@
     </a>
     <nav class="nav">
       <a href="#/" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</a>
-
+      <a href="#/buscar" data-nav="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>Buscar</a>
       <a href="#/dex" data-nav="dex"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm7 5a4 4 0 0 0-3.9 3H5v2h3.1a4 4 0 0 0 7.8 0H19v-2h-3.1A4 4 0 0 0 12 8zm0 2.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z"/></svg>Pokédex</a>
       <a href="#/s/dexalbum" data-nav="dexalbum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h7v8H4zM13 3h7v8h-7zM4 13h7v8H4zM13 13h7v8h-7z" opacity=".9"/><path d="M15 17.2l-1.6-1.6-1 1 2.6 2.6 4.6-4.6-1-1z" fill="#fff"/></svg>Álbum Pokédex</a>
       <a href="#/sets" data-nav="sets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Sets</a>
@@ -69,6 +69,7 @@
     <header class="mbar">
       <button class="iconbtn" id="menu" aria-label="Abrir menú" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
       <b id="mtitle">PokeAlbum</b>
+      <a class="iconbtn mfind" href="#/buscar" aria-label="Buscar cartas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></a>
     </header>
 
     <!-- Cabecera de la vista -->
@@ -106,18 +107,38 @@
 
       <!-- Inicio -->
       <section id="home" hidden>
+        <div class="card welcome" id="welcome">
+          <h2>Empieza tu álbum</h2>
+          <p class="muted">Abre un set y toca las cartas que tienes. Se guardan en este navegador, sin cuenta.</p>
+          <form id="homeQ" class="form"><input id="homeQi" type="search" placeholder="Busca una carta: Gengar, Pikachu 151…" aria-label="Buscar cartas"><button class="btn main" type="submit">Buscar</button></form>
+          <div class="formrow"><a class="btn" href="#/sets">Ver todos los sets</a><a class="btn" href="#/dex">Explorar la Pokédex</a><a class="btn" href="#/compartir">Recuperar una copia</a></div>
+        </div>
+        <p class="note bknote" id="bkNote" hidden>Tu colección vive solo en este navegador. <a href="#/compartir">Guarda una copia de seguridad</a></p>
         <div class="stats" id="stats"></div>
         <div class="dash" id="dash"></div>
-        <div class="blockh"><h2>Mis álbumes</h2><button class="btn" id="newAlbum">+ Nuevo álbum</button></div>
+        <div class="blockh h-alb"><h2>Mis álbumes</h2><button class="btn" id="newAlbum">+ Nuevo álbum</button></div>
         <div class="tiles" id="albumTiles"></div>
         <div class="blockh"><h2>Sets</h2><select id="langSel" aria-label="Idioma de los sets"><option value="">🌐 Todos los idiomas</option><option value="EN">🇬🇧 Inglés</option><option value="ES">🇪🇸 Español</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option><option value="CN">🇨🇳 Chino</option></select></div>
         <div class="tiles sets" id="setTiles"></div>
+        <button class="btn more" id="setsMore" type="button" hidden></button>
         <div class="blockh"><h2>Colecciones especiales</h2></div>
         <div class="tiles sets" id="specialTiles"></div>
         <div id="sharedHome" hidden>
           <div class="blockh"><h2>Compartidos conmigo</h2></div>
           <div class="tiles" id="sharedTiles"></div>
         </div>
+      </section>
+
+      <!-- Buscador general -->
+      <section id="search" hidden>
+        <div class="bar"><div class="tools">
+          <input id="sQ" type="search" placeholder="Gengar, Pikachu 151, Jerky…" aria-label="Buscar cartas" autocomplete="off">
+          <select id="sLang" aria-label="Idioma"><option value="">🌐 Todos los idiomas</option><option value="EN">🇬🇧 Inglés</option><option value="ES">🇪🇸 Español</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option><option value="CN">🇨🇳 Chino</option></select>
+          <select id="sHave" aria-label="Filtro"><option value="">Todas</option><option value="have">Tengo</option><option value="miss">Me faltan</option></select>
+        </div></div>
+        <p class="muted small" id="sInfo" role="status"></p>
+        <div class="grid flow" id="sGrid"></div>
+        <button class="btn more" id="sMore" type="button" hidden></button>
       </section>
 
       <!-- Pokédex -->
@@ -255,6 +276,15 @@
           <h2>Idioma de la app</h2>
           <p class="muted small">La app se recarga al cambiarlo. Los nombres de las cartas siguen en el idioma de cada set.</p>
           <select id="uiLang" aria-label="Idioma de la app"><option value="es">🇪🇸 Español</option><option value="en">🇬🇧 English</option></select>
+        </div>
+        <div class="card" id="bkCard">
+          <h2>Copia de seguridad</h2>
+          <p class="muted small">Guarda tus cartas y tus álbumes en un archivo. Sirve para no perderlos si borras los datos del navegador y para llevarlos a otro móvil u ordenador.</p>
+          <div class="formrow">
+            <button class="btn" id="bkSave" type="button">Guardar copia</button>
+            <label class="btn" id="bkImport">Recuperar copia<input id="bkFile" type="file" accept=".json,application/json"></label>
+          </div>
+          <p class="muted small" id="bkMsg" role="status"></p>
         </div>
         <div class="card" id="statCard" hidden>
           <h2>Estadísticas</h2>
@@ -397,6 +427,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=56"></script>
+<script type="module" src="app.js?v=57"></script>
 </body>
 </html>

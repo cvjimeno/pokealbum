@@ -1,13 +1,22 @@
 # Notas de trabajo
 
 ## Estado (13 dic 2026, 1.7.0)
-La web pública (GitHub Pages, publicada con `.github/workflows/pages.yml`) va **sin servidor**: modo local para todos. `config.js` está vacío en el repo y no debe llevar la URL ni la clave del Supabase de Carlos. Carlos y su hermano conectan su servidor desde «Compartir y ajustes → Servidor» (se guarda en su navegador). El Supabase `pokealbum` es privado: `supabase/05_privado.sql` (lista `members` + registros cerrados).
+La web pública (GitHub Pages, publicada con `.github/workflows/pages.yml`) va **sin servidor**: modo local para todos. `config.js` está vacío en el repo y no debe llevar la URL ni la clave de ningún Supabase. Quien tenga servidor propio lo conecta desde «Compartir y ajustes → Servidor» (se guarda en su navegador). Para que un servidor sea privado: `supabase/05_privado.sql` (lista `members` + registros cerrados).
 
 ## Idiomas (1.8.0)
 Cada set lleva `lang` ("EN"/"JP") en `sets/index.json`; la web muestra la bandera (🇬🇧/🇯🇵) y hay un desplegable «Idioma» en Inicio (guardado en `pa-lang`) que filtra también el menú lateral. Sets EN de dic 2024 a nov 2026 desde pokemon-tcg-data (`mkseten.py`) y JP desde tcgdex/cards-database (`mkjp.py`, sin imágenes: la ruta assets.tcgdex.net/ja/... no funcionó). Los scripts están en la carpeta de scripts del proyecto, no en el repo. Coreanos (🇰🇷, códigos `<id>kr`, 15 sets 2025-2026): datos del repo ce-dric/pokecard-kr (`mkkr.py`) e imágenes enlazadas de pokemoncard.co.kr/public-assets/.../images/{SV|MEGA}/<COD>/<COD>_<nnn>.png (no se copian sus imágenes con marca de agua).
 
 ## Sets de la colección física (1.20.0)
 `mknew.py` + `mkfix.py` (scripts del proyecto): EN sv1–sv8 y swsh12/swsh12tg, JP SV/S, KR SV5–SV8 y 151C chino (`lang` CN, datos e imágenes de duanxr/PTCG-CHS-Datasets). Los JP cuyo código choca con el inglés llevan `jp` (sv3jp, sv6jp…). Orden: mknew, mkes, mkkroff, mkfix, mkartist, mkrar, mklogo. Los coreanos de SV1–SV4 y serie S salen de las fichas oficiales (`mkkroff.py`; ce-dric no los tiene).
+
+## Pokédex en todas las cartas (1.25.0)
+`mkdexfill.py` (scripts del proyecto) pone `dex` por el nombre de la especie (PokeAPI, `pokemon_species_names.csv`) en las cartas que no lo traen, sobre todo KR. Pásalo al añadir sets; de paso compara con las que ya lo tenían.
+
+## Bloqueo, búsqueda y copia (1.25.0)
+- **Bloquear** (`pa-lock`, solo en ese navegador): lista de `s:<set>` y `a:<id de álbum>`. `change()` no marca si está bloqueado el set donde se guarda la carta (`canon`) o lo que se está viendo; un álbum bloqueado tampoco se organiza.
+- **Buscar** (`#/buscar`): busca por palabras en nombre, número, set, código, rareza, ilustrador y especie en es/en/ja (por `dex`). La consulta no va en la URL para que no acabe en las estadísticas.
+- **Colección por defecto**: `pa-viewing` guarda de quién se ve («me» = la propia). Sin elección, si tienes menos de 10 cartas y te comparten una sola colección, se abre esa.
+- **Copia de seguridad**: JSON con `counts` y álbumes propios. Importar solo en modo local, suma y no borra.
 
 ## Código impreso (1.21.0)
 `sets/index.json` lleva `abbr` (lo pone `mkabbr.py`, scripts del proyecto); pásalo al añadir sets.
@@ -40,7 +49,7 @@ Las colecciones especiales van por la edición inglesa. `sets/links.json` (lo ge
 `sets/index.json` lleva `logo`: lista que la app prueba en orden; cada entrada es `"url"` o `["url", "EN"]` (logo de otro idioma, se marca con la bandera `.lflag`). ES salen de WikiDex (tabla `WIKIDEX` en `mklogo.py`, con el sello de subida de cada archivo); KR usan el inglés del set equivalente (`FAMILY`) o el japonés. El listener de `error` de los logos va antes del que oculta imágenes rotas y corta la propagación. Antes: (`coverImg` y el listener de `error` con `data-fb`); si ninguna carga, usa `cover`. Lo genera `mklogo.py` (carpeta de scripts del proyecto) con `sets/en.json` de pokemon-tcg-data. Al añadir sets, vuelve a pasarlo.
 
 ## Rarezas (1.17.0)
-Cada carta guarda su rareza tal cual (`rar`); `loadSet` le añade `rg`, el grupo común a todos los idiomas (`rgKey`, `RGRP` en `app.js`), con la nomenclatura japonesa: en EN/ES IR→AR, UR→SR, SIR→SAR, HR→UR (dorada), MHR→MUR, MAR→MA. Los JP usan ya códigos japoneses: `mkrar.py` (carpeta de scripts del proyecto) los copia del gemelo coreano; vuelve a pasarlo al añadir sets JP/KR. Página `#/rarezas` y `#/rarezas/<grupo>`, solo sets normales. Con «Idioma: Todos» cada carta cuenta una vez en cualquier idioma (decidido por Carlos): `loadTwins()` une las versiones con los grupos de Ilustradores más ES↔EN y KR↔JP por id.
+Cada carta guarda su rareza tal cual (`rar`); `loadSet` le añade `rg`, el grupo común a todos los idiomas (`rgKey`, `RGRP` en `app.js`), con la nomenclatura japonesa: en EN/ES IR→AR, UR→SR, SIR→SAR, HR→UR (dorada), MHR→MUR, MAR→MA. Los JP usan ya códigos japoneses: `mkrar.py` (carpeta de scripts del proyecto) los copia del gemelo coreano; vuelve a pasarlo al añadir sets JP/KR. Página `#/rarezas` y `#/rarezas/<grupo>`, solo sets normales. Con «Idioma: Todos» cada carta cuenta una vez en cualquier idioma (decidido): `loadTwins()` une las versiones con los grupos de Ilustradores más ES↔EN y KR↔JP por id.
 
 ## Promos Mega y Mega Attack (1.19.0)
 `mkmep.py` (scripts del proyecto) añade a `megacards` las promos Mega de MEP Black Star Promos (tcgdex/cards-database, `data/Mega Evolution/MEP Black Star Promos`; pokemon-tcg-data no tiene ese set) y saca a `megaattack` las `MEGA_ATTACK_RARE` y las promos de ese estilo (`MA_PROMOS`). Pásalo siempre después de `mkmech.py`, que rehace `megacards` sin MEP.
@@ -55,21 +64,8 @@ Barra lateral clara (el rojo solo en lo activo). Sets: pestañas `#fLangTabs` y 
 - **Sets**: ☆ fija un set arriba (`pa-setfav`) y ⊘ lo oculta (`pa-sethide`), también en Inicio; «Ver ocultos» los enseña atenuados. Se guarda en el navegador, no en Supabase.
 - Siguientes ideas pendientes: variantes (normal/reverse/holo, cambia la tabla `collection`) y precios para sets EN (pokemontcg.io trae Cardmarket).
 
-## Histórico: conectar Supabase
-
-Estado (8 dic 2026): app publicada en https://cvjimeno.github.io/pokealbum/ y conectada al proyecto de Supabase `pokealbum` (ref muozomurzaoyfwrqklfu, eu-west-1). Pasos 1-4 hechos.
-
-## Tareas para Claude (con el conector de Supabase activo)
-1. Listar las organizaciones y proyectos de Supabase de Carlos y comprobar si el plan gratuito permite crear uno más. Si está en el límite, preguntarle si pausar uno viejo o usar un proyecto existente (las tablas `profiles`, `shares` y `collection` no chocan con nada; si ya existen, avisar antes).
-2. Crear el proyecto `pokealbum` (región europea, p. ej. eu-west) y ejecutar `supabase/schema.sql`.
-3. Auth → URL Configuration: Site URL `https://cvjimeno.github.io/pokealbum/` y añadir esa URL a las Redirect URLs. Email (enlace mágico) activado.
-4. Rellenar `config.js` con la URL del proyecto y la **clave publicable** (`sb_publishable_…`), nunca la secreta. Commit y push a `main`.
-5. Cuando Carlos (cvjimeno@gmail.com) haya entrado una vez en la app, importar a su colección (set `m6a`) las cartas que tenía marcadas en el álbum provisional de Claude: 019, 083, 084, 089, 092, 095 (×1 cada una). Volver a leerlas antes del artifact `c2f04f01-6341-4ef6-9c54-ad4698f96822` (colección `cards`) por si ha marcado más.
-6. Probar: login, marcar, compartir con otro email.
-
-## Después
-- Email del hermano para compartirle el álbum.
-- Más colecciones (sets/*.json + imágenes), incluidas coreanas; subir foto propia cuando no haya ilustración oficial.
+## Regla: nada personal en el repo
+El repo es público. No pongas aquí correos, nombres de usuario, ids de cuentas, ni la URL, la referencia o las claves del Supabase de nadie. El servidor se conecta desde Ajustes y se guarda solo en el navegador; la lista de miembros vive en Supabase.
 
 ## Regla: nada de límites de 1000 filas
 Supabase (PostgREST) devuelve como mucho 1000 filas por consulta. En `app.js`:
