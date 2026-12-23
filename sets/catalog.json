@@ -131,7 +131,8 @@
 "series": "Escarlata y Púrpura",
 "date": "2024-11-08",
 "count": 252,
-"logo": "https://images.pokemontcg.io/sv8/logo.png"
+"logo": "https://images.pokemontcg.io/sv8/logo.png",
+"have": "sv8"
 },
 {
 "id": "sv7",
@@ -139,7 +140,8 @@
 "series": "Escarlata y Púrpura",
 "date": "2024-09-13",
 "count": 175,
-"logo": "https://images.pokemontcg.io/sv7/logo.png"
+"logo": "https://images.pokemontcg.io/sv7/logo.png",
+"have": "sv7"
 },
 {
 "id": "sv6pt5",
@@ -147,7 +149,8 @@
 "series": "Escarlata y Púrpura",
 "date": "2024-08-02",
 "count": 99,
-"logo": "https://images.pokemontcg.io/sv6pt5/logo.png"
+"logo": "https://images.pokemontcg.io/sv6pt5/logo.png",
+"have": "sv6pt5"
 },
 {
 "id": "sv6",
@@ -155,7 +158,8 @@
 "series": "Escarlata y Púrpura",
 "date": "2024-05-24",
 "count": 226,
-"logo": "https://images.pokemontcg.io/sv6/logo.png"
+"logo": "https://images.pokemontcg.io/sv6/logo.png",
+"have": "sv6"
 },
 {
 "id": "sv5",
@@ -163,7 +167,8 @@
 "series": "Escarlata y Púrpura",
 "date": "2024-03-22",
 "count": 218,
-"logo": "https://images.pokemontcg.io/sv5/logo.png"
+"logo": "https://images.pokemontcg.io/sv5/logo.png",
+"have": "sv5"
 },
 {
 "id": "sv4pt5",
@@ -171,7 +176,8 @@
 "series": "Escarlata y Púrpura",
 "date": "2024-01-26",
 "count": 245,
-"logo": "https://images.pokemontcg.io/sv4pt5/logo.png"
+"logo": "https://images.pokemontcg.io/sv4pt5/logo.png",
+"have": "sv4pt5"
 },
 {
 "id": "sv4",
@@ -179,7 +185,8 @@
 "series": "Escarlata y Púrpura",
 "date": "2023-11-03",
 "count": 266,
-"logo": "https://images.pokemontcg.io/sv4/logo.png"
+"logo": "https://images.pokemontcg.io/sv4/logo.png",
+"have": "sv4"
 },
 {
 "id": "sv3pt5",
@@ -196,7 +203,8 @@
 "series": "Escarlata y Púrpura",
 "date": "2023-08-11",
 "count": 230,
-"logo": "https://images.pokemontcg.io/sv3/logo.png"
+"logo": "https://images.pokemontcg.io/sv3/logo.png",
+"have": "sv3"
 },
 {
 "id": "sv2",
@@ -204,7 +212,8 @@
 "series": "Escarlata y Púrpura",
 "date": "2023-06-09",
 "count": 279,
-"logo": "https://images.pokemontcg.io/sv2/logo.png"
+"logo": "https://images.pokemontcg.io/sv2/logo.png",
+"have": "sv2"
 },
 {
 "id": "sv1",
@@ -212,7 +221,8 @@
 "series": "Escarlata y Púrpura",
 "date": "2023-03-31",
 "count": 258,
-"logo": "https://images.pokemontcg.io/sv1/logo.png"
+"logo": "https://images.pokemontcg.io/sv1/logo.png",
+"have": "sv1"
 },
 {
 "id": "swsh12pt5",
@@ -220,7 +230,8 @@
 "series": "Espada y Escudo",
 "date": "2023-01-20",
 "count": 160,
-"logo": "https://images.pokemontcg.io/swsh12pt5/logo.png"
+"logo": "https://images.pokemontcg.io/swsh12pt5/logo.png",
+"have": "swsh12pt5"
 },
 {
 "id": "swsh12pt5gg",
@@ -228,7 +239,8 @@
 "series": "Espada y Escudo",
 "date": "2023-01-20",
 "count": 70,
-"logo": "https://images.pokemontcg.io/swsh12pt5gg/logo.png"
+"logo": "https://images.pokemontcg.io/swsh12pt5gg/logo.png",
+"have": "swsh12pt5gg"
 },
 {
 "id": "swsh12",
@@ -236,7 +248,8 @@
 "series": "Espada y Escudo",
 "date": "2022-11-11",
 "count": 215,
-"logo": "https://images.pokemontcg.io/swsh12/logo.png"
+"logo": "https://images.pokemontcg.io/swsh12/logo.png",
+"have": "swsh12"
 },
 {
 "id": "swsh12tg",
@@ -244,7 +257,8 @@
 "series": "Espada y Escudo",
 "date": "2022-11-11",
 "count": 30,
-"logo": "https://images.pokemontcg.io/swsh12tg/logo.png"
+"logo": "https://images.pokemontcg.io/swsh12tg/logo.png",
+"have": "swsh12tg"
 },
 {
 "id": "swsh11",
