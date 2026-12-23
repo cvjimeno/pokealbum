@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=73";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=74";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
 const $ = s => document.querySelector(s);
@@ -159,7 +159,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.35.1", APP_BUILD = 73;
+const APP_VERSION = "1.36.0", APP_BUILD = 74;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -1667,7 +1667,7 @@ function lbRender(fast) {
   const ptid = en ? ptcgId(ref) : ""; // la ficha exacta en Cardmarket, por el enlace de precios de pokemontcg.io; si no, búsqueda por nombre
   $("#lbcm").hidden = !en; if (en) { $("#lbcm").href = ptid ? "https://prices.pokemontcg.io/cardmarket/" + ptid : "https://www.cardmarket.com/es/Pokemon/Products/Search?searchString=" + encodeURIComponent(enNm); $("#lbcm").textContent = tr(ptid ? "Ver en Cardmarket" : "Buscar en Cardmarket") }
   const a = $("#lblink"); if (c.jp) { a.href = "https://www.pokemon-card.com/card-search/details.php/card/" + c.jp; a.hidden = false } else a.hidden = true;
-  lbSync();
+  lbSync(); lbFlags();
 }
 function closeModals() { if (!$("#lb").hidden) lbClose(true); if (!$("#cv").hidden) cvClose(true) }
 function modalPush() { if (!history.state?.modal) history.pushState({ modal: 1 }, "") }
@@ -1681,7 +1681,7 @@ function lbOpen(ref, list) {
 }
 function lbClose(fromPop) { if (fromPop !== true) return modalBack(), lbClose(true); $("#lb").hidden = true; document.body.style.overflow = ""; document.querySelector(`main > section:not([hidden]) [data-ref="${CSS.escape(lbRef)}"] .zoom`)?.focus(); clearTimeout(lbT); lbRef = null }
 let lbT;
-/* ---------- ordenador: a los lados de la carta, la misma en otros idiomas y más cartas de ese Pokémon ---------- */
+/* ---------- la misma carta en otros idiomas (debajo) y, en el ordenador, más cartas de ese Pokémon a los lados ---------- */
 const wideLb = matchMedia("(min-width:1180px) and (min-height:560px)");
 let kin = null; // { find, by: raíz → refs, dex: nº → raíces }
 async function loadKin() {
@@ -1697,18 +1697,28 @@ async function loadKin() {
   return kin = { find, by, dx };
 }
 const sideTile = r => { const [code] = r.split(":"), c = cardOf(r), s = setOf(r), u = imgUrl(code, c); return `<button type="button" data-side="${esc(r)}" class="${countOf(r) > 0 ? "own" : ""}" title="${esc(c.nm + " · " + s.name + " · " + c.no)}"${r === canon(lbRef) ? ' aria-current="true"' : ""}>${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : `<em>${esc(c.nm)}</em>`}<small>${s.kind ? "" : flag(s.lang) + " "}${esc(s.name)}</small></button>` };
+const sameArt = ref => (kin.by[kin.find(canon(ref))] || []).slice().sort((a, b) => LANG_ORD.indexOf(langOf(a)) - LANG_ORD.indexOf(langOf(b)));
+// debajo de la carta, también en el móvil: en qué idiomas existe esta ilustración, en cuáles la tienes, y un toque para saltar a esa
+function lbFlags() {
+  const box = $("#lbLangs"), all = kin && lbRef ? sameArt(lbRef) : [], me = lbRef && canon(lbRef);
+  $$("#lb .lbside [data-side]").forEach(b => b.classList.toggle("own", countOf(b.dataset.side) > 0));
+  box.innerHTML = all.length < 2 ? "" : all.map(r => { const s = setOf(r), c = cardOf(r), own = countOf(r) > 0, l = langOf(r), many = all.some(x => x !== r && langOf(x) === l);
+    return `<button type="button" data-side="${esc(r)}" class="${own ? "own" : ""}"${r === me ? ' aria-current="true"' : ""} title="${esc(`${s.name} · ${c.no}`)}" aria-label="${esc(`${LANGS[l]?.[1] || l} · ${s.name} · ${c.no}`)}"><i>${flag(l)}</i>${many ? `<b>${esc(abbr(s))}</b>` : ""}${own ? "<em>✓</em>" : ""}</button>` }).join("");
+}
+// a los lados: a la izquierda las ilustraciones especiales de ese Pokémon, de más a menos rara; a la derecha las demás, primero las que tienes
 async function lbSides() {
-  const L = $("#lbL"), R = $("#lbR"), ref = lbRef; if (!wideLb.matches) { L.hidden = R.hidden = true; return }
+  const L = $("#lbL"), R = $("#lbR"), ref = lbRef; L.hidden = R.hidden = !wideLb.matches || (L.hidden && R.hidden);
   const { find, by, dx } = await loadKin(); if (lbRef !== ref || $("#lb").hidden) return;
-  const c = cardOf(ref), key = find(canon(ref)), same = (by[key] || []).slice().sort((a, b) => LANG_ORD.indexOf(langOf(a)) - LANG_ORD.indexOf(langOf(b)));
-  L.hidden = same.length < 2; L.innerHTML = L.hidden ? "" : `<h3>En otros idiomas</h3><div>${same.map(sideTile).join("")}</div>`;
-  const n = c.dex?.[0], more = [...(n && dx[n] || [])].filter(k => k !== key).map(k => by[k].find(r => countOf(r) > 0) || pick(by[k], langOf(ref)));
-  const rel = r => setOf(r).released || String(setOf(r).year || "");
-  more.sort((a, b) => (countOf(b) > 0) - (countOf(a) > 0) || rel(b).localeCompare(rel(a)));
-  R.hidden = !more.length; if (R.hidden) { R.innerHTML = ""; return }
+  lbFlags(); if (!wideLb.matches) return;
+  const c = cardOf(ref), key = find(canon(ref)), n = c.dex?.[0], rel = r => setOf(r).released || String(setOf(r).year || "");
+  const more = [...(n && dx[n] || [])].filter(k => k !== key).map(k => by[k].find(r => countOf(r) > 0) || pick(by[k], langOf(ref))), own = (a, b) => (countOf(b) > 0) - (countOf(a) > 0);
+  const top = more.filter(r => rareRank(r) < 99).sort((a, b) => rareRank(a) - rareRank(b) || own(a, b) || rel(b).localeCompare(rel(a)));
+  const rest = more.filter(r => rareRank(r) === 99).sort((a, b) => own(a, b) || rel(b).localeCompare(rel(a)));
+  L.hidden = !top.length; R.hidden = !more.length; if (R.hidden) { L.innerHTML = R.innerHTML = ""; return }
   await loadDex(); if (lbRef !== ref) return;
-  const nm = dex.byN[n]?.es || c.nm;
-  R.innerHTML = `<h3>${esc(`Más de ${nm}`)}</h3><div>${more.slice(0, 12).map(sideTile).join("")}</div>${`<a href="#/dex/${n}">${esc(`Ver ficha de ${nm} ›`)}</a>`}`;
+  const nm = dex.byN[n]?.es || c.nm, grid = l => `<div>${l.slice(0, 12).map(sideTile).join("")}</div>`;
+  L.innerHTML = top.length ? `<h3>Ilustraciones especiales</h3>${grid(top)}` : "";
+  R.innerHTML = `<h3>${esc(`Más de ${nm}`)}</h3>${grid(rest)}<a href="#/dex/${n}">${esc(`Ver ficha de ${nm} ›`)}</a>`;
 }
 // una carta del lateral ocupa el sitio de la que miras: las flechas y el slider siguen por donde ibas
 $("#lb").addEventListener("click", e => {
