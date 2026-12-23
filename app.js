@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=63";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=64";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
 const $ = s => document.querySelector(s);
@@ -49,13 +49,9 @@ let last = null, tt, lbRef = null, lbList = [];
 
 const myId = () => user ? user.id : "local";
 const defOwner = () => { const v = LS.get("pa-viewing", ""); /* «me» = la mía, elegida a mano */ return v && sharedOwners.some(o => o.id === v) ? v : myId() };
-// candado: sets («s:código») y álbumes («a:id») que no se pueden marcar en este navegador
-let locks = LS.get("pa-lock", []);
-const lockKey = () => !cur ? "" : cur.kind === "set" ? "s:" + cur.code : "a:" + cur.album.id;
-const curLocked = () => locks.includes(lockKey());
-const lockedBy = ref => locks.includes("s:" + canon(ref).split(":")[0]) ? canon(ref).split(":")[0] : curLocked() ? (cur.kind === "set" ? cur.code : "*") : ""; // set (o «*» = este álbum) que impide marcarla
-const lockName = k => k === "*" ? cur.album.name : sets.find(s => s.code === k)?.name || k;
-const lockIco = k => locks.includes(k) ? `<i class="lk" title="Bloqueado">🔒</i>` : "";
+// candado único: bloquea todos los sets y álbumes en este navegador hasta que se quite.
+// Hasta la 1.27 había uno por set o álbum (pa-lock): quien tuviera alguno puesto empieza con todo bloqueado
+let locked = LS.get("pa-lockall", LS.get("pa-lock", []).length > 0);
 const ownCounts = (o = owner) => (counts[o] ??= {});
 const setCounts = (code, o = owner) => (ownCounts(o)[code] ??= {});
 // una carta de una colección especial que también está en un set de la app («megacards:me2pt5-272» = «me2pt5:272»)
@@ -156,7 +152,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.27.1", APP_BUILD = 63;
+const APP_VERSION = "1.28.0", APP_BUILD = 64;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -285,8 +281,8 @@ $("#scrim").onclick = () => { document.body.classList.remove("open"); $("#menu")
 function renderNav() {
   const h = location.hash || "#/", me = defOwner();
   const link = (href, label, extra = "", icon = "") => `<a href="${href}"${h === href || h.startsWith(href + "@") ? ' aria-current="page"' : ""}>${icon}<span class="lbl">${esc(label)}</span>${extra}</a>`;
-  $("#navAlbums").innerHTML = myAlbums.map(a => link(`#/a/${a.id}`, a.name, `${lockIco("a:" + a.id)}<small>${a.slots.filter(Boolean).length}</small>`, `<i class="dot alb"></i>`)).join("") || `<p class="navempty">Aún no tienes álbumes</p>`;
-  const navSet = s => { const h2 = haveIn(s.code, me); return link(`#/s/${s.code}`, s.name, `${lockIco("s:" + s.code)}<small>${Math.round(h2 / s.count * 100)}%</small>`, `<img src="${esc(s.cover)}" alt="" loading="lazy">`) };
+  $("#navAlbums").innerHTML = myAlbums.map(a => link(`#/a/${a.id}`, a.name, `<small>${a.slots.filter(Boolean).length}</small>`, `<i class="dot alb"></i>`)).join("") || `<p class="navempty">Aún no tienes álbumes</p>`;
+  const navSet = s => { const h2 = haveIn(s.code, me); return link(`#/s/${s.code}`, s.name, `<small>${Math.round(h2 / s.count * 100)}%</small>`, `<img src="${esc(s.cover)}" alt="" loading="lazy">`) };
   $("#navSpecial").innerHTML = sets.filter(s => s.kind === "special").map(navSet).join("");
   $("#navShared").innerHTML = sharedOwners.map(o => link(`#/u/${o.id}`, o.name, o.canEdit ? "" : `<small>ver</small>`, `<i class="dot ava">${esc(o.name[0]?.toUpperCase() || "?")}</i>`)).join("");
   $("#navSharedBox").hidden = !sharedOwners.length;
@@ -447,13 +443,13 @@ function renderSets() {
   if (tb) {
     $("#setsTable").innerHTML = `<table><thead><tr><th></th>${[["name", "Set"], ["code", "Código"], ["serie", "Serie"], ["date", "Fecha"], ["count", "Cartas", "n"], ["prog", "Progreso"]].map(([k, n, c]) => `<th${c ? ` class="${c}"` : ""} aria-sort="${sk === k ? (sd === "asc" ? "ascending" : "descending") : "none"}"><button type="button" class="thsort${sk === k ? " on" : ""}" data-sort="${k}">${n}<i aria-hidden="true">${sk === k ? (sd === "asc" ? "▲" : "▼") : "↕"}</i></button></th>`).join("")}</tr></thead><tbody>` + list.map(s => {
       const h = Object.keys(setCounts(s.code)).length, pc = Math.round(h / s.count * 100);
-      return `<tr class="${hid.includes(s.code) ? "hidd" : ""}" onclick="location.hash='#/s/${s.code}'"><td><img src="${esc(s.cover)}" alt="" loading="lazy"></td><td><a href="#/s/${s.code}"><b>${flag(s.lang)} ${esc(s.name)}${lockIco("s:" + s.code)}</b></a>${pinBtns(s.code, fav, hid)}</td><td>${esc(abbr(s))}</td><td>${esc(s.series || "")}</td><td>${esc(s.released || s.year)}</td><td class="n">${s.count}</td><td class="pg"><span>${h}/${s.count} · ${pc}%</span>${meter(h, s.count)}</td></tr>`;
+      return `<tr class="${hid.includes(s.code) ? "hidd" : ""}" onclick="location.hash='#/s/${s.code}'"><td><img src="${esc(s.cover)}" alt="" loading="lazy"></td><td><a href="#/s/${s.code}"><b>${flag(s.lang)} ${esc(s.name)}</b></a>${pinBtns(s.code, fav, hid)}</td><td>${esc(abbr(s))}</td><td>${esc(s.series || "")}</td><td>${esc(s.released || s.year)}</td><td class="n">${s.count}</td><td class="pg"><span>${h}/${s.count} · ${pc}%</span>${meter(h, s.count)}</td></tr>`;
     }).join("") + `</tbody></table>`;
     return;
   }
   $("#setsGrid").innerHTML = list.map(s => {
     const h = Object.keys(setCounts(s.code)).length;
-    return `<a class="tile set${s.logo ? " haslogo" : ""}${hid.includes(s.code) ? " hidd" : ""}" href="#/s/${s.code}" title="${esc(abbr(s))}"><span class="shead"><span class="sdate">${esc(fmtDay(s.released) || s.year)}</span><span class="scode">${esc(abbr(s))}</span></span>${coverImg(s)}<div class="tinfo"><b>${esc(s.name)}${lockIco("s:" + s.code)}</b><small>${flag(s.lang)} ${esc(LANGS[s.lang]?.[1] || s.lang)}${s.series ? " · " + esc(s.series) : ""}</small><small>${h} de ${s.count} cartas</small>${meter(h, s.count)}</div>${pinBtns(s.code, fav, hid)}</a>`;
+    return `<a class="tile set${s.logo ? " haslogo" : ""}${hid.includes(s.code) ? " hidd" : ""}" href="#/s/${s.code}" title="${esc(abbr(s))}"><span class="shead"><span class="sdate">${esc(fmtDay(s.released) || s.year)}</span><span class="scode">${esc(abbr(s))}</span></span>${coverImg(s)}<div class="tinfo"><b>${esc(s.name)}</b><small>${flag(s.lang)} ${esc(LANGS[s.lang]?.[1] || s.lang)}${s.series ? " · " + esc(s.series) : ""}</small><small>${h} de ${s.count} cartas</small>${meter(h, s.count)}</div>${pinBtns(s.code, fav, hid)}</a>`;
   }).join("") || `<p class="muted">Ningún set con esos filtros.</p>`;
 }
 $("#sets").addEventListener("change", renderSets);
@@ -700,7 +696,7 @@ const meter = (h, t) => `<div class="meter"><i style="width:${t ? h / t * 100 : 
 function albumTile(a, href) {
   const refs = a.slots.filter(Boolean), have = refs.filter(r => countOf(r) > 0).length, per = a.cols * a.rows;
   const prev = Array.from({ length: per }, (_, i) => { const r = a.slots[i], c = r && cardOf(r), u = c ? imgUrl(r.split(":")[0], c) : ""; return `<i${r && countOf(r) ? ' class="on"' : ""}>${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : ""}</i>` }).join("");
-  return `<a class="tile album" href="${href}"><div class="minisheet" style="--c:${a.cols}">${prev}</div><div class="tinfo"><b>${esc(a.name)}${lockIco("a:" + a.id)}</b><small>Carpeta ${a.cols}×${a.rows} · ${refs.length} cartas · ${have} tengo</small>${meter(have, refs.length)}</div></a>`;
+  return `<a class="tile album" href="${href}"><div class="minisheet" style="--c:${a.cols}">${prev}</div><div class="tinfo"><b>${esc(a.name)}</b><small>Carpeta ${a.cols}×${a.rows} · ${refs.length} cartas · ${have} tengo</small>${meter(have, refs.length)}</div></a>`;
 }
 const LANGS = { EN: ["🇬🇧", "Inglés"], ES: ["🇪🇸", "Español"], JP: ["🇯🇵", "Japonés"], KR: ["🇰🇷", "Coreano"], CN: ["🇨🇳", "Chino"] };
 const flag = l => LANGS[l]?.[0] || "";
@@ -724,7 +720,7 @@ document.addEventListener("error", e => {
 }, true);
 function setTile(s, href) {
   const h = haveIn(s.code);
-  return `<a class="tile set${s.logo ? " haslogo" : ""}" href="${href}">${coverImg(s)}<div class="tinfo"><span class="tag">${s.kind === "dex" ? "Pokédex" : s.kind === "special" ? "Especial" : flag(s.lang) + " " + esc(s.lang) + " · " + esc(s.year || "")}</span>${s.kind ? "" : `<span class="scode">${esc(abbr(s))}</span>`}<b>${esc(s.name)}${lockIco("s:" + s.code)}</b><small>${h} de ${s.count} cartas</small>${meter(h, s.count)}</div></a>`;
+  return `<a class="tile set${s.logo ? " haslogo" : ""}" href="${href}">${coverImg(s)}<div class="tinfo"><span class="tag">${s.kind === "dex" ? "Pokédex" : s.kind === "special" ? "Especial" : flag(s.lang) + " " + esc(s.lang) + " · " + esc(s.year || "")}</span>${s.kind ? "" : `<span class="scode">${esc(abbr(s))}</span>`}<b>${esc(s.name)}</b><small>${h} de ${s.count} cartas</small>${meter(h, s.count)}</div></a>`;
 }
 let homeSfx = "", homeAll = false;
 function renderSetTiles() {
@@ -964,11 +960,11 @@ async function openAlbum(id) {
   $("#src").textContent = albumsLocal && owner === myId() ? "Este álbum se guarda solo en este dispositivo hasta que se active la tabla de álbumes en Supabase." : "";
   view.sec = "all";
   renderAlbum();
-  if (!a.slots.length && canEdit && !curLocked()) setEditing(true);
+  if (!a.slots.length && canEdit && !locked) setEditing(true);
 }
 
 function renderAlbum() {
-  const isSet = cur.kind === "set", bs = binderOf(), lock = curLocked();
+  const isSet = cur.kind === "set", bs = binderOf(), lock = locked;
   $("#album").classList.toggle("ro", !canEdit || lock); $("#rep").hidden = !canEdit || lock;
   $("#secs").hidden = !isSet; $("#cardf").hidden = !isSet;
   if (!isSet) $("#extras").hidden = true;
@@ -980,17 +976,12 @@ function renderAlbum() {
   $("#wrap").classList.toggle("gridv", grid); $("#wrap").dataset.sz = cv.sz;
   $("#cvSeg").hidden = !isSet; $("#szSeg").hidden = !grid; $("#binderLbl").hidden = grid;
   $$("#cvSeg [data-cv]").forEach(b => b.setAttribute("aria-pressed", b.dataset.cv === cv.v)); $$("#szSeg [data-sz]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sz === cv.sz));
-  $("#editbar").hidden = !editing;
+  $("#editbar").hidden = !editing; paintLock();
   // acciones de cabecera
   const act = [];
-  if (canEdit) act.push(`<button class="btn lockbtn" id="lockBtn" aria-pressed="${lock}" title="${lock ? "Desbloquear para poder marcar cartas" : "Bloquear para no marcar cartas sin querer"}">${lock ? "🔒 Bloqueado" : "🔓 Bloquear"}</button>`);
   if (!isSet && canEdit && !lock) act.push(`<button class="btn" id="toggleEdit">${editing ? "Terminar" : "✎ Organizar"}</button>`);
   if (!isSet && owner === myId() && !lock) act.push(`<button class="btn" id="albumSettings">Ajustes</button>`);
   $("#headact").innerHTML = act.join("");
-  $("#lockBtn")?.addEventListener("click", () => {
-    const k = lockKey(), on = !locks.includes(k); locks = on ? [...locks, k] : locks.filter(x => x !== k); LS.set("pa-lock", locks); if (on) { editing = false; selSlot = null }
-    renderAlbum(); renderNav(); toast(on ? "Bloqueado en este dispositivo: tocar una carta la abre en grande, sin marcarla" : "Desbloqueado: ya puedes marcar cartas", false);
-  });
   $("#toggleEdit")?.addEventListener("click", () => setEditing(!editing));
   $("#albumSettings")?.addEventListener("click", () => openAlbumDlg(cur.album));
 
@@ -1123,9 +1114,10 @@ function filter() {
   $("#moreN").hidden = !nf; $("#moreN").textContent = nf;
 }
 let persisted = false;
+const LOCKMSG = "🔒 Está bloqueado: quita el candado, junto al ojo, para hacer cambios";
 function change(ref, n, label) {
   if (!canEdit) return toast(`Solo puedes ver la colección de ${ownerName}`, false);
-  const lk = lockedBy(ref); if (lk) return toast(`🔒 «${lockName(lk)}» está bloqueado: quita el candado para marcar`, false);
+  if (locked) return toast(LOCKMSG, false);
   const [code, id] = canon(ref).split(":"), m = setCounts(code), prev = m[id] || 0; n = Math.max(0, Math.min(99, n)); if (n === prev) return;
   if (n) m[id] = n; else delete m[id];
   if (!sb && n > prev && !persisted) { persisted = true; navigator.storage?.persist?.().catch(() => { }) } // que el navegador no borre la colección por falta de espacio
@@ -1150,12 +1142,12 @@ function onPocketClick(e) {
     if (selSlot === slot) { selSlot = null; el.classList.remove("sel"); return }
     const t = a.slots[selSlot] ?? null; a.slots[selSlot] = a.slots[slot] ?? null; a.slots[slot] = t; selSlot = null; saveSoon(); return renderAlbum();
   }
-  if (!ref) { if (canEdit && cur.kind === "album" && !curLocked()) openPicker(slot); return }
+  if (!ref) { if (canEdit && cur.kind === "album") locked ? toast(LOCKMSG, false) : openPicker(slot); return }
   const c = cardOf(ref); if (!c) return;
   if (peek && el.closest("#wrap")) return lbOpen(ref); // mirando en color no se marca nada
   const n = countOf(ref);
   if (performance.now() - lastScroll < 300) return; // un toque para frenar el scroll no marca ni desmarca
-  if (canEdit && lockedBy(ref)) return lbOpen(ref);
+  if (canEdit && locked) return lbOpen(ref);
   if (e.target.closest(".minus")) return change(ref, n - 1, `${c.nm}: quedan ${n - 1}`);
   if (view.rep) change(ref, n + 1, n ? `${c.nm} repetida (×${n + 1})` : `¡${c.nm} ${c.no} al álbum!`);
   else change(ref, n ? 0 : 1, n ? `${c.nm} quitada` : `¡${c.nm} ${c.no} al álbum!`);
@@ -1181,6 +1173,15 @@ $("#secs").addEventListener("change", async e => { if (e.target.id === "thSel") 
 $$("[data-f]").forEach(b => b.onclick = () => { view.f = b.dataset.f; saveView(); filter() });
 const paintPeek = () => { $("#wrap").classList.toggle("peek", peek && !editing); $("#peekBtn").setAttribute("aria-pressed", peek) };
 $("#peekBtn").onclick = () => { peek = !peek; LS.set("pa-peek", peek); paintPeek(); if (peek) toast("Modo ver: tocar una carta la abre en grande, sin marcarla", false) };
+const paintLock = () => {
+  const b = $("#lockBtn"); b.hidden = !canEdit; b.setAttribute("aria-pressed", locked);
+  b.title = tr(locked ? "Desbloquear para poder marcar cartas" : "Bloquear para no marcar cartas sin querer");
+  b.querySelector("span").textContent = tr(locked ? "Bloqueado" : "Bloquear");
+};
+$("#lockBtn").onclick = () => {
+  locked = !locked; LS.set("pa-lockall", locked); if (locked) { editing = false; selSlot = null }
+  renderAlbum(); toast(locked ? "Todo bloqueado en este dispositivo: tocar una carta la abre en grande, sin marcarla" : "Desbloqueado: ya puedes marcar cartas", false);
+};
 $("#rep").onclick = () => { view.rep = !view.rep; saveView(); filter() };
 // panel de filtros: se recuerda abierto o cerrado (pa-more). Va debajo de la barra fija y se queda arriba al bajar, para no tapar las cartas;
 // si se pulsa «Filtros» a media página, se asoma bajo la barra (clase peek) hasta que se sigue bajando
@@ -1469,7 +1470,7 @@ function lbRender(fast) {
   else { box.dataset.src = ""; box.innerHTML = `<div class="txt">${esc(c.nm)}<small>${esc(c.no + (c.sub ? " · " + c.sub : "") + " · " + c.rar)}</small><small>Sin ilustración todavía</small></div>` }
   $("#lbcap").innerHTML = `${esc(c.nm)}<span>${esc((setData[code]?.name || "") + " · " + c.no + (c.sub ? " · " + c.sub : "") + (c.art ? "" : " · " + c.rar))}${n > 1 ? " · ×" + n : ""}</span>${c.il ? `<span class="lbil">🖌 ${ilsOf(c).map(a => `<a href="#/il/${encodeURIComponent(ilKey(a))}">${esc(a)}</a>`).join(" + ")}</span>` : ""}`;
   const t = $("#lbtog"); t.textContent = n ? "✓ La tengo" : "¡La tengo!"; t.classList.toggle("on", n > 0);
-  const lk = canEdit && lockedBy(ref), ro = !canEdit || !!lk; if (lk) $("#lbcap").insertAdjacentHTML("beforeend", `<span>🔒 ${esc(lockName(lk))} · Bloqueado</span>`);
+  const ro = !canEdit || locked; if (canEdit && locked) $("#lbcap").insertAdjacentHTML("beforeend", `<span>🔒 Bloqueado</span>`);
   $("#lbminus").disabled = !n || ro; $("#lbplus").disabled = $("#lbtog").disabled = ro;
   const st = setData[code], en = st?.lang === "EN" || st?.lang === "ES", enNm = st?.lang === "ES" ? (cardOf(code.replace(/es$/, "") + ":" + ref.split(":")[1])?.nm || c.nm) : c.nm;
   const ptid = en ? ptcgId(ref) : ""; // la ficha exacta en Cardmarket, por el enlace de precios de pokemontcg.io; si no, búsqueda por nombre

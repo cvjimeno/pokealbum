@@ -2,6 +2,10 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.28.0 · 23 dic 2026
+- **Un solo candado para todo**: al bloquear, quedan bloqueados todos los sets y álbumes, y sigue así al cambiar de set y al volver a abrir la app, hasta que lo quites. Se guarda en cada dispositivo. Sustituye al candado de cada set: si tenías alguno puesto, empiezas con todo bloqueado.
+- **El candado, junto al ojo**: «Ver en color» y «Bloquear» están ahora uno al lado del otro. «Ver en color» también se mantiene entre sets y sesiones.
+
 ## 1.27.1 · 23 dic 2026
 - **Código del set en Inicio**: las tarjetas de «Sets» de la portada enseñan también el código impreso en las cartas (M6, SV8, PAL…), junto al idioma y el año. Antes solo salía en la página Sets.
 
