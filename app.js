@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=59";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=60";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
 const $ = s => document.querySelector(s);
@@ -156,7 +156,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.26.0", APP_BUILD = 59;
+const APP_VERSION = "1.26.1", APP_BUILD = 60;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -276,6 +276,12 @@ $("#viewing").onchange = e => { LS.set("pa-viewing", e.target.value === myId() ?
   $("#dexCols").onchange = e => { LS.set("pa-dexcols", +e.target.value); apply() } }
 $("#menu").onclick = () => { const o = document.body.classList.toggle("open"); $("#menu").setAttribute("aria-expanded", o) };
 $("#scrim").onclick = () => { document.body.classList.remove("open"); $("#menu").setAttribute("aria-expanded", "false") };
+/* red de seguridad para iPhone: si el dedo se mueve y el menú no se desplaza solo, se desplaza a mano */
+{ const side = $("#side"); let y = null, top = 0, box = null, manual = false;
+  side.addEventListener("touchstart", e => { box = [$("#side .nav"), side].find(n => n.scrollHeight > n.clientHeight + 1 && getComputedStyle(n).overflowY === "auto" && n.contains(e.target)) || null; y = e.touches[0].clientY; top = box?.scrollTop ?? 0; manual = false }, { passive: true });
+  side.addEventListener("touchmove", e => { if (!box || e.touches.length > 1) return; const d = y - e.touches[0].clientY;
+    if (!manual && Math.abs(d) > 40 && box.scrollTop === top && (d > 0 ? top + box.clientHeight < box.scrollHeight - 1 : top > 0)) manual = true;
+    if (manual) box.scrollTop = top + d }, { passive: true }) }
 function renderNav() {
   const h = location.hash || "#/", me = defOwner();
   const link = (href, label, extra = "", icon = "") => `<a href="${href}"${h === href || h.startsWith(href + "@") ? ' aria-current="page"' : ""}>${icon}<span class="lbl">${esc(label)}</span>${extra}</a>`;
