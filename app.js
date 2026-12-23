@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=74";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=75";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
 const $ = s => document.querySelector(s);
@@ -159,7 +159,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.36.0", APP_BUILD = 74;
+const APP_VERSION = "1.36.1", APP_BUILD = 75;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -1659,9 +1659,11 @@ function lbRender(fast) {
   const full = imgUrl(code, c, true), src = full && fast && imgUrl(code, c) || full; // pasando rápido, solo la miniatura
   if (src) { if (box.dataset.src !== src) { const th = imgUrl(code, c); box.innerHTML = `<img src="${esc(src)}" alt=""${th && th !== src ? ` style="background-image:url('${esc(th)}')"` : ""}><i class="shine"></i><i class="glare"></i>`; box.dataset.src = src } }
   else { box.dataset.src = ""; box.innerHTML = `<div class="txt">${esc(c.nm)}<small>${esc(c.no + (c.sub ? " · " + c.sub : "") + " · " + c.rar)}</small><small>Sin ilustración todavía</small></div>` }
-  $("#lbcap").innerHTML = `${esc(c.nm)}<span><a class="lbset" href="#/s/${code}${owner !== defOwner() ? "@" + owner : ""}">${esc(setData[code]?.name || "")}</a>${esc(" · " + c.no + (c.sub ? " · " + c.sub : "") + (c.art ? "" : " · " + c.rar))}${n > 1 ? " · ×" + n : ""}</span>${c.il ? `<span class="lbil">🖌 ${ilsOf(c).map(a => `<a href="#/il/${encodeURIComponent(ilKey(a))}">${esc(a)}</a>`).join(" + ")}</span>` : ""}`;
-  const t = $("#lbtog"); t.textContent = n ? "✓ La tengo" : "¡La tengo!"; t.classList.toggle("on", n > 0);
-  const ro = !canEdit || locked; if (canEdit && locked) $("#lbcap").insertAdjacentHTML("beforeend", `<span>🔒 Bloqueado</span>`);
+  // todo en una línea: set · número · rareza · ilustrador. El set solo enlaza si la carta es de otro (desde Buscar, la Pokédex, un álbum, los lados…)
+  const here = cur?.kind === "set" && cur.code === code && !$("#album").hidden, sn = esc(setData[code]?.name || "");
+  $("#lbcap").innerHTML = `${esc(c.nm)}<span class="lbinfo">${here ? `<span class="lbset" title="${sn}">${sn}</span>` : `<a class="lbset" title="${sn}" href="#/s/${code}${owner !== defOwner() ? "@" + owner : ""}">${sn}</a>`}<span>${esc("· " + c.no + (c.sub ? " · " + c.sub : "") + (c.art ? "" : " · " + c.rar))}${n > 1 ? " · ×" + n : ""}</span>${c.il ? `<span class="lbil">🖌 ${ilsOf(c).map(a => `<a href="#/il/${encodeURIComponent(ilKey(a))}">${esc(a)}</a>`).join(" + ")}</span>` : ""}</span>`;
+  const ro = !canEdit || locked, lk = canEdit && locked, t = $("#lbtog"); // con el candado puesto, su icono va en el propio botón, que está apagado
+  t.innerHTML = `${lk ? '<i aria-hidden="true">🔒</i> ' : ""}<span>${n ? "✓ La tengo" : "¡La tengo!"}</span>`; t.title = lk ? tr("Bloqueado") : ""; t.classList.toggle("on", n > 0); t.classList.toggle("lk", lk);
   $("#lbminus").disabled = !n || ro; $("#lbplus").disabled = $("#lbtog").disabled = ro;
   const st = setData[code], en = st?.lang === "EN" || st?.lang === "ES", enNm = st?.lang === "ES" ? (cardOf(code.replace(/es$/, "") + ":" + ref.split(":")[1])?.nm || c.nm) : c.nm;
   const ptid = en ? ptcgId(ref) : ""; // la ficha exacta en Cardmarket, por el enlace de precios de pokemontcg.io; si no, búsqueda por nombre
