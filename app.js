@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=65";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=66";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
 const $ = s => document.querySelector(s);
@@ -152,7 +152,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.29.0", APP_BUILD = 65;
+const APP_VERSION = "1.29.0", APP_BUILD = 66;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -1502,10 +1502,10 @@ window.addEventListener("popstate", () => { if (!$("#lb").hidden) lbClose(true);
 let lbAt = 0;
 function lbOpen(ref) {
   modalPush(); lbAt = Date.now();
-  lbList = [...new Set($$("main section:not([hidden]) .pocket[data-ref]:not(.hide)").filter(el => !el.closest(".sec.hide") && cardOf(el.dataset.ref)).map(el => el.dataset.ref))];
+  lbList = [...new Set($$("main > section:not([hidden]) .pocket[data-ref]:not(.hide)").filter(el => !el.closest(".sec.hide") && cardOf(el.dataset.ref)).map(el => el.dataset.ref))];
   lbRef = ref; lbRender(); $("#lb").hidden = false; document.body.style.overflow = "hidden"; $("#lbtog").focus();
 }
-function lbClose(fromPop) { if (fromPop !== true) return modalBack(), lbClose(true); $("#lb").hidden = true; document.body.style.overflow = ""; document.querySelector(`main section:not([hidden]) [data-ref="${CSS.escape(lbRef)}"] .zoom`)?.focus(); clearTimeout(lbT); lbRef = null }
+function lbClose(fromPop) { if (fromPop !== true) return modalBack(), lbClose(true); $("#lb").hidden = true; document.body.style.overflow = ""; document.querySelector(`main > section:not([hidden]) [data-ref="${CSS.escape(lbRef)}"] .zoom`)?.focus(); clearTimeout(lbT); lbRef = null }
 let lbT;
 // Ir a la carta i de la lista. La imagen grande se pide al parar, para no descargar todas las que se pasan de largo
 function lbGo(i) {
