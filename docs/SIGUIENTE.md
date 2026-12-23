@@ -45,7 +45,8 @@ Cada set lleva `lang` ("EN"/"JP") en `sets/index.json`; la web muestra la bander
 - **Teclado**: `body.kb` = hay un campo de texto con el foco en un táctil (la barra inferior se aparta). El foco en `#sQ` se pide dentro del toque, porque iOS no abre el teclado si se pide después de un `await`. Los campos de texto van a 16 px en móvil: con menos, iOS amplía la página.
 - **Idiomas del set** (`paintSetLangs`): sale de `FAMILY` + `FAM_CN`; al añadir un set, basta con su pareja en `FAMILY`.
 - **Filtros plegados**: sección `.fcol[data-fcol]`, botón `.filbtn[data-fil]` y `.fx` en lo que se pliega; se recuerda en `pa-fil`.
-- **Paneles de la carta grande** (`lbSides`): solo desde 1180 px; usan `loadTwins()`, que carga todos los sets.
+- **Banderas de la carta grande** (`lbFlags`, 1.36.0): en todos los tamaños.
+- **Paneles de la carta grande** (`lbSides`): solo desde 1180 px; especiales a la izquierda (`rareRank`) y el resto a la derecha; usan `loadTwins()`, que carga todos los sets.
 
 ## Código impreso (1.21.0)
 `sets/index.json` lleva `abbr` (lo pone `mkabbr.py`, scripts del proyecto); pásalo al añadir sets.

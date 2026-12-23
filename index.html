@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=73">
+<link rel="stylesheet" href="style.css?v=74">
 </head>
 <body>
 <div class="app" id="app">
@@ -434,10 +434,11 @@
 
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Carta en grande">
   <button class="lbx" id="lbx" aria-label="Cerrar">×</button>
-  <aside class="lbside l" id="lbL" aria-label="En otros idiomas" hidden></aside>
+  <aside class="lbside l" id="lbL" aria-label="Ilustraciones especiales" hidden></aside>
   <aside class="lbside r" id="lbR" aria-label="Más cartas" hidden></aside>
   <div class="lbimg" id="lbimg"></div>
   <div class="lbcap" id="lbcap"></div>
+  <div class="lblangs" id="lbLangs" role="group" aria-label="En otros idiomas"></div>
   <div class="lbsl" id="lbsl" hidden>
     <div class="lbtrack" id="lbtrack"><input type="range" id="lbrange" min="1" max="1" step="1" aria-label="Pasar cartas"><i></i><b></b></div>
     <span id="lbpos"></span>
@@ -459,6 +460,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=73"></script>
+<script type="module" src="app.js?v=74"></script>
 </body>
 </html>
