@@ -2,6 +2,9 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.34.0 · 23 dic 2026
+- **Logos en coreano**: los 35 sets coreanos enseñan su propio logo, con fondo transparente, en Inicio y en Sets. Antes salía la foto del sobre o, en seis de ellos (de «Cyber Judge» a «Super Electric Breaker»), el logo en inglés con la bandera 🇰🇷. Salen del sobre oficial de pokemoncard.co.kr, porque los logos sueltos no están publicados.
+
 ## 1.33.0 · 23 dic 2026
 - **Histórico de sets**: página nueva con todos los sets publicados en inglés y japonés desde 1996, estén o no en la app, con su nombre, código, fecha, número de cartas y logo. Van por época (de Base a Megaevolución) y, dentro, por idioma; cada época se abre y se cierra.
 - **Lo que ya está en la app** sale marcado en verde y se abre al tocarlo. En los japoneses se ve también el nombre original y su equivalente en inglés.
