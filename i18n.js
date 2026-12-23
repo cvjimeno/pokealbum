@@ -201,7 +201,7 @@ const ADJ = { Alola: "Alolan", Galar: "Galarian", Hisui: "Hisuian", Paldea: "Pal
 const ENERGY = { Planta: "Grass", Fuego: "Fire", Agua: "Water", Rayo: "Lightning", Psíquica: "Psychic", Lucha: "Fighting", Oscura: "Darkness", Metálica: "Metal" };
 const MON = { "Código Cero": "Type: Null", "Colmilargo": "Great Tusk", "Colagrito": "Scream Tail", "Furioseta": "Brute Bonnet", "Melenaleteo": "Flutter Mane", "Reptalada": "Slither Wing", "Pelarena": "Sandy Shocks", "Ferrodada": "Iron Treads", "Ferrosaco": "Iron Bundle", "Ferropalmas": "Iron Hands", "Ferrocuello": "Iron Jugulis", "Ferropolilla": "Iron Moth", "Ferropúas": "Iron Thorns", "Bramaluna": "Roaring Moon", "Ferropaladín": "Iron Valiant", "Ondulagua": "Walking Wake", "Ferroverdor": "Iron Leaves", "Flamariete": "Gouging Fire", "Electrofuria": "Raging Bolt", "Ferromole": "Iron Boulder", "Ferrotesta": "Iron Crown" };
 const SUBS = [
-  [/((?:Mr\. )?[A-ZÀ-Ý][\w’'.é-]*) de (Alola|Galar|Hisui|Paldea)\b/g, (m, n, r) => `${ADJ[r]} ${n}`],
+  [/(?!Destinos )((?:Mr\. )?[A-ZÀ-Ý][\w’'.é-]*) de (Alola|Galar|Hisui|Paldea)\b/g, (m, n, r) => `${ADJ[r]} ${n}`],
   [/(Kyogre|Groudon) Primigenio/g, "Primal $1"], [/\(Modo Daruma\)/g, "(Zen Mode)"], [/\(Combatiente\)/g, "(Combat Breed)"], [/\(Ardiente\)/g, "(Blaze Breed)"],
   [/\(Acuático\)/g, "(Aqua Breed)"], [/\(Lánguida\)/g, "(Droopy)"], [/Energía (Planta|Fuego|Agua|Rayo|Psíquica|Lucha|Oscura|Metálica)/g, (m, t) => `${ENERGY[t]} Energy`],
   [new RegExp(Object.keys(MON).join("|"), "g"), m => MON[m]], [/Escarlata y Púrpura/g, "Scarlet & Violet"], [/Megaevolución/g, "Mega Evolution"],
