@@ -2,6 +2,10 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.37.0 · 24 dic 2026
+- **Desliza la carta grande hacia abajo para cerrarla** y seguir donde estabas. La carta acompaña al dedo; si te arrepientes, súbela o suéltala pronto y vuelve a su sitio. La X sigue ahí.
+- **«Atrás» en Android** cierra la carta grande y también el menú, sin salir de la página.
+
 ## 1.36.1 · 24 dic 2026
 - **La carta grande ocupa más pantalla**: el ilustrador va en la misma línea que el set y el número, y el candado pasa al propio botón «La tengo».
 - **El nombre del set solo va subrayado cuando te lleva a otro sitio**: si ya estás en ese set, es texto normal.
