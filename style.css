@@ -656,7 +656,13 @@ body.peek #wrap.gridv:not(.editing) .pocket:not(.own) .cap{opacity:1}
 #bkImport:focus-within{outline:3px solid var(--gold);outline-offset:2px}
 /* 1.27: slider de la vista grande y toques rápidos sin zoom (el de dos dedos se mantiene) */
 .lb,.lb *{touch-action:manipulation}
-.lb:not(.zoomed) .lbimg,.lb:not(.zoomed) .lbimg *{touch-action:pan-y pinch-zoom}
+.lb:not(.zoomed),.lb:not(.zoomed) *{touch-action:pinch-zoom}
+.lb:not(.zoomed) :is(.lblangs,.lblangs *){touch-action:pan-x pinch-zoom}.lb:not(.zoomed) :is(.lbside,.lbside *){touch-action:pan-y pinch-zoom}
+/* al tirar de la carta hacia abajo: la carta sigue al dedo y lo demás se aclara */
+.lb.pull{background:rgba(10,6,8,calc(.92 - .8*var(--q,0)))}
+.lb.pull>*{opacity:calc(1 - 1.6*var(--q,0))}
+.lb.pull>.lbimg{opacity:1;z-index:1;translate:0 var(--dy,0px);scale:calc(1 - .18*var(--q,0));transform:none;transition:none}
+.lb.drop{transition:background .17s}.lb.drop>*{transition:opacity .17s}.lb.drop>.lbimg{transition:translate .17s ease-out,scale .17s ease-out}
 .lbx{z-index:2;background:rgba(24,16,18,.72);border:1px solid rgba(255,255,255,.3)}
 #lb{--sx:0px}#lb.sl{--sx:58px}
 #lb.sl .lbcap{min-height:44px}

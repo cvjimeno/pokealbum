@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=75";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=76";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
 const $ = s => document.querySelector(s);
@@ -159,7 +159,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.36.1", APP_BUILD = 75;
+const APP_VERSION = "1.37.0", APP_BUILD = 76;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -225,9 +225,10 @@ const behind = () => [$(".main"), $("#tabbar")];
 function openMenu() {
   menuOpen = true; clearTimeout(veilT); document.body.classList.remove("closing"); document.body.classList.add("open"); document.documentElement.classList.add("noscroll");
   behind().forEach(e => { e.inert = true }); $("#menu").setAttribute("aria-expanded", "true"); $("#toast").classList.remove("on");
+  watchBack(closeMenu);
 }
 function closeMenu() {
-  if (!menuOpen) return; menuOpen = false;
+  if (!menuOpen) return; menuOpen = false; unwatch();
   document.body.classList.remove("open"); document.body.classList.add("closing"); document.documentElement.classList.remove("noscroll");
   behind().forEach(e => { e.inert = false }); $("#menu").setAttribute("aria-expanded", "false");
   clearTimeout(veilT); veilT = setTimeout(() => document.body.classList.remove("closing"), 350);
@@ -1673,15 +1674,20 @@ function lbRender(fast) {
 }
 function closeModals() { if (!$("#lb").hidden) lbClose(true); if (!$("#cv").hidden) cvClose(true) }
 function modalPush() { if (!history.state?.modal) history.pushState({ modal: 1 }, "") }
+// «Atrás» de Android cierra lo que esté abierto. El paso del historial de arriba suele bastar, pero Chrome se lo salta si se abrió con una pulsación larga
+// sin haber tocado antes la página, y saldría de la app: CloseWatcher recibe ese «atrás» directamente donde existe
+let watcher = null;
+function watchBack(close) { unwatch(); if (window.CloseWatcher) try { watcher = new CloseWatcher(); watcher.onclose = () => { watcher = null; close() } } catch { } }
+function unwatch() { const w = watcher; watcher = null; w?.destroy() }
 function modalBack() { if (history.state?.modal) history.back() }
 window.addEventListener("popstate", () => { if (!$("#lb").hidden) lbClose(true); if (!$("#cv").hidden) cvClose(true) });
 let lbAt = 0;
 function lbOpen(ref, list) {
   modalPush(); lbAt = Date.now();
   lbList = list || [...new Set($$("main > section:not([hidden]) .pocket[data-ref]:not(.hide)").filter(el => !el.closest(".sec.hide") && cardOf(el.dataset.ref)).map(el => el.dataset.ref))];
-  lbRef = ref; lbRender(); $("#lb").hidden = false; document.body.style.overflow = "hidden"; $("#lbtog").focus(); lbSides(); lbAhead();
+  lbRef = ref; lbRender(); $("#lb").hidden = false; document.body.style.overflow = "hidden"; $("#lbtog").focus(); lbSides(); lbAhead(); watchBack(() => lbClose());
 }
-function lbClose(fromPop) { if (fromPop !== true) return modalBack(), lbClose(true); $("#lb").hidden = true; document.body.style.overflow = ""; document.querySelector(`main > section:not([hidden]) [data-ref="${CSS.escape(lbRef)}"] .zoom`)?.focus(); clearTimeout(lbT); lbRef = null }
+function lbClose(fromPop) { if (fromPop !== true) return modalBack(), lbClose(true); unwatch(); $("#lb").hidden = true; document.body.style.overflow = ""; document.querySelector(`main > section:not([hidden]) [data-ref="${CSS.escape(lbRef)}"] .zoom`)?.focus({ preventScroll: true }); clearTimeout(lbT); lbRef = null }
 let lbT;
 /* ---------- la misma carta en otros idiomas (debajo) y, en el ordenador, más cartas de ese Pokémon a los lados ---------- */
 const wideLb = matchMedia("(min-width:1180px) and (min-height:560px)");
@@ -1750,12 +1756,12 @@ $("#lbcopy").onclick = async () => { const c = cardOf(lbRef), t = `${c.nm} ${c.n
 /* carta suelta (Pokédex → En cartas) */
 function cvOpen(img, big, cap, href, label) {
   modalPush(); $("#cvimg").innerHTML = `<img src="${esc(big || img)}" alt=""><i class="shine"></i><i class="glare"></i>`; $("#cvcap").innerHTML = cap;
-  $("#cvgo").href = href; $("#cvgo").textContent = label; $("#cv").hidden = false; document.body.style.overflow = "hidden"; $("#cvx").focus();
+  $("#cvgo").href = href; $("#cvgo").textContent = label; $("#cv").hidden = false; document.body.style.overflow = "hidden"; $("#cvx").focus(); watchBack(() => cvClose());
 }
-function cvClose(fromPop) { if (fromPop !== true) return modalBack(), cvClose(true); $("#cv").hidden = true; document.body.style.overflow = "" }
+function cvClose(fromPop) { if (fromPop !== true) return modalBack(), cvClose(true); unwatch(); $("#cv").hidden = true; document.body.style.overflow = "" }
 $("#cvx").onclick = () => cvClose();
 $("#cv").addEventListener("click", e => { if (e.target.id === "cv") cvClose() });
-$("#cvgo").addEventListener("click", () => { $("#cv").hidden = true; document.body.style.overflow = "" });
+$("#cvgo").addEventListener("click", () => { unwatch(); $("#cv").hidden = true; document.body.style.overflow = "" });
 // al soltar el dedo tras la pulsación larga, el «click» cae sobre el visor recién abierto: no debe cerrarlo
 $("#lb").addEventListener("click", e => { if (lpFired && Date.now() - lbAt < 900) { lpFired = false; e.preventDefault(); e.stopPropagation() } }, true);
 $("#lb").addEventListener("click", e => { if (e.target.id === "lb") lbClose() });
@@ -1770,12 +1776,39 @@ document.addEventListener("keydown", e => { if (!$("#cv").hidden && e.key === "E
   b.addEventListener("pointerleave", () => { b.classList.remove("live"); set(.5, .5) });
 }
 const zoomed = () => (window.visualViewport?.scale || 1) > 1.05;
-{ // deslizar la carta para pasar; con dos dedos o con la pantalla ampliada no se pasa, se hace zoom o se mueve
-  let x0 = null; const b = $("#lbimg");
-  b.addEventListener("touchstart", e => { x0 = e.touches.length > 1 || zoomed() ? null : e.touches[0].clientX }, { passive: true });
-  b.addEventListener("touchcancel", () => { x0 = null });
-  b.addEventListener("touchend", e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 45) lbStep(dx < 0 ? 1 : -1) });
-  window.visualViewport?.addEventListener("resize", () => $("#lb").classList.toggle("zoomed", zoomed()));
+window.visualViewport?.addEventListener("resize", () => $("#lb").classList.toggle("zoomed", zoomed()));
+/* gestos con un dedo: a los lados se pasa de carta (desde la carta); hacia abajo se cierra, desde cualquier sitio salvo el slider y los paneles.
+   La dirección se decide al empezar y ya no cambia. Con dos dedos o con la pantalla ampliada no hay gesto: se hace zoom o se mueve */
+for (const [box, close] of [[$("#lb"), () => lbClose()], [$("#cv"), () => cvClose()]]) {
+  let g = null, tm;
+  const pull = d => { box.classList.add("pull"); box.style.setProperty("--dy", d + "px"); box.style.setProperty("--q", Math.min(1, d / 420)) };
+  const reset = () => { clearTimeout(tm); box.classList.remove("pull", "drop"); box.style.removeProperty("--dy"); box.style.removeProperty("--q") };
+  const settle = () => { if (!box.classList.contains("pull")) return; box.classList.add("drop"); pull(0); tm = setTimeout(reset, 200) }; // vuelve a su sitio
+  box.addEventListener("touchstart", e => {
+    if (box.classList.contains("drop") && e.touches.length === 1) { g = null; return }
+    if (e.touches.length > 1 || zoomed()) { if (g) settle(); g = null; return }
+    if (e.target.closest(".lbtrack,.lbside")) { g = null; return }
+    const t = e.touches[0]; g = { x: t.clientX, y: t.clientY, dir: "", img: !!e.target.closest("#lbimg"), flags: !!e.target.closest(".lblangs"), last: [[e.timeStamp, t.clientY]] };
+  }, { passive: true });
+  box.addEventListener("touchmove", e => {
+    if (!g || e.touches.length > 1) return;
+    const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
+    if (!g.dir) { if (Math.hypot(dx, dy) < 10) return; g.dir = Math.abs(dy) > Math.abs(dx) * 1.2 ? "y" : "x"; g.y0 = t.clientY }
+    if (e.cancelable && !(g.flags && g.dir === "x")) e.preventDefault(); // ni se mueve la página de detrás ni se recarga al tirar hacia abajo
+    if (g.dir !== "y") return;
+    g.last.push([e.timeStamp, t.clientY]); while (g.last.length > 2 && e.timeStamp - g.last[0][0] > 100) g.last.shift();
+    pull(Math.max(0, t.clientY - g.y0));
+  }, { passive: false });
+  box.addEventListener("touchend", e => {
+    if (!g || e.touches.length) return; const { x, y, dir, img, last } = g, t = e.changedTouches[0]; g = null;
+    if (dir === "x") { const dx = t.clientX - x; if (img && Math.abs(dx) > 45) lbStep(dx < 0 ? 1 : -1); return }
+    if (dir !== "y") return;
+    const d = t.clientY - y, [t0, p0] = last[0], v = (t.clientY - p0) / Math.max(1, e.timeStamp - t0); // px/ms al soltar: si vuelves hacia arriba, no se cierra
+    if (!(d > 90 && v > -.1) && !(d > 35 && v > .3)) return settle();
+    box.classList.add("drop"); box.style.setProperty("--dy", innerHeight + "px"); box.style.setProperty("--q", 1);
+    tm = setTimeout(() => { if (!box.hidden) close(); reset() }, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 170);
+  });
+  box.addEventListener("touchcancel", () => { if (g) settle(); g = null });
 }
 { // dos toques seguidos no amplían la pantalla. touch-action ya lo pide en el CSS; esto lo asegura en iOS
   let t0 = 0, x = 0, y = 0, multi = false; const lb = $("#lb");

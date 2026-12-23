@@ -38,6 +38,7 @@ Cada set lleva `lang` ("EN"/"JP") en `sets/index.json`; la web muestra la bander
 - **Datos**: `getData("nombre")` pide `sets/nombre.json?v=APP_BUILD`. sw.js da de su caché todo lo que lleva `?v=`, así que **cambiar un JSON exige subir la versión**. `pages.yml` crea `sets/all.json`; en local no está y los sets van uno a uno.
 - `pa-cache` guarda álbumes y personas compartidas para pintar al abrir; se borra al cerrar sesión.
 - **Menú**: abrir y cerrar solo con `openMenu()` y `closeMenu()`, que dejan inerte lo de detrás. `body.closing` mantiene el velo 350 ms para que el mismo toque no llegue abajo.
+- **Gestos de la carta grande** (1.37.0): un solo bloque para `#lb` y `#cv` decide la dirección (lados = pasar, abajo = cerrar). `watchBack()` da el «atrás» de Android a lo que esté abierto (CloseWatcher).
 - `setBy(code)` en vez de `sets.find(…)` en lo que se llama por carta.
 
 ## Barra inferior, idiomas del set y paneles (1.31.0)
