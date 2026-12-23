@@ -9,6 +9,9 @@ Cada set lleva `lang` ("EN"/"JP") en `sets/index.json`; la web muestra la bander
 ## Sets de la colección física (1.20.0)
 `mknew.py` + `mkfix.py` (scripts del proyecto): EN sv1–sv8 y swsh12/swsh12tg, JP SV/S, KR SV5–SV8 y 151C chino (`lang` CN, datos e imágenes de duanxr/PTCG-CHS-Datasets). Los JP cuyo código choca con el inglés llevan `jp` (sv3jp, sv6jp…). Orden: mknew, mkes, mkkroff, mkfix, mkartist, mkrar, mklogo. Los coreanos de SV1–SV4 y serie S salen de las fichas oficiales (`mkkroff.py`; ce-dric no los tiene).
 
+## Huecos desde 2023 (1.29.0)
+`mk2023.py` (scripts del proyecto) añade EN Crown Zenith (+ Galería de Galar), Paldean Fates y Shrouded Fable, y JP SV1a, SV4K, SV4a, SV5K y SV6a. Los cuatro ingleses tienen gemelo español (`mkes.py`). TCGdex no trae la rareza de las secretas de SV1a y SV4K: sale del orden de los bloques (AR, SR, SAR, UR). Las cartas normales de SV4a tampoco la traen y van «Sin rareza», como en SV8a. Dos imágenes que no existen en TCGdex (`sv4pt5es` 143 grande y `sv1a` 043 pequeña) usan la del otro tamaño. Al repasar `mklinks.py`, `m2akr` 227 y 238 pierden su pareja: están conservadas a mano.
+
 ## Pokédex en todas las cartas (1.25.0)
 `mkdexfill.py` (scripts del proyecto) pone `dex` por el nombre de la especie (PokeAPI, `pokemon_species_names.csv`) en las cartas que no lo traen, sobre todo KR. Pásalo al añadir sets; de paso compara con las que ya lo tenían.
 

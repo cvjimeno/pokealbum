@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=65";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=66";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
 const $ = s => document.querySelector(s);
@@ -9,10 +9,10 @@ const COL = { G: ["#7cc35b", "#3d8a3a", "#fff"], R: ["#f38a4a", "#c9302c", "#fff
 // rarezas: cada idioma las llama a su manera; se agrupan con la nomenclatura japonesa (AR, SR, SAR, UR…) y se enseñan las dos
 const RGRP = [["C", "C", "Común"], ["U", "U", "Infrecuente"], ["R", "R", "Rara"], ["Holo", "Holo", "Rara holo"], ["RR", "RR", "Doble rara"], ["ACE", "ACE", "ACE SPEC"],
   ["AR", "AR / IR", "Ilustración rara"], ["SR", "SR / UR", "Ultra rara"], ["SAR", "SAR / SIR", "Ilustración especial rara"], ["UR", "UR / HR", "Hiper rara (dorada)"],
-  ["MA", "MA / MAR", "Mega ataque rara"], ["MUR", "MUR / MHR", "Mega hiper rara"], ["BWR", "BWR", "Black White Rare"], ["FUR", "FUR", "FUR"],
+  ["S", "S / Shiny", "Shiny rara"], ["SSR", "SSR / Shiny Ultra", "Shiny ultra rara"], ["MA", "MA / MAR", "Mega ataque rara"], ["MUR", "MUR / MHR", "Mega hiper rara"], ["BWR", "BWR", "Black White Rare"], ["FUR", "FUR", "FUR"],
   ["PIKA", "Pikachu 30.º aniversario", "Pikachu 30.º aniversario"], ["Classic", "Classic", "Classic Collection"], ["Secreta", "Secreta", "Secreta"], ["Promo", "Promo", "Promo"], ["Energía", "Energía", "Energía"], ["—", "—", "Sin rareza"]];
 const RINFO = Object.fromEntries(RGRP.map(([k, s, n], i) => [k, { s, n, i }]));
-const R_EN = { IR: "AR", UR: "SR", SIR: "SAR", HR: "UR", MAR: "MA", MHR: "MUR", Pika: "PIKA",
+const R_EN = { IR: "AR", UR: "SR", SIR: "SAR", HR: "UR", MAR: "MA", MHR: "MUR", Pika: "PIKA", "Shiny Rare": "S", "Shiny Ultra Rare": "SSR",
   // nombres largos de pokemontcg.io (colecciones especiales)
   Common: "C", Uncommon: "U", Rare: "R", "Rare Holo": "Holo", "Double Rare": "RR", "Ultra Rare": "SR", "Illustration Rare": "AR", "Special Illustration Rare": "SAR", "Hyper Rare": "UR", "Black White Rare": "BWR", "ACE SPEC Rare": "ACE", MEGA_ATTACK_RARE: "MA", "Mega Hyper Rare": "MUR" }, R_JP = { "Pikachu 30": "PIKA" };
 const rgKey = (rar, lang) => { const r = rar || "—"; return (lang === "JP" || lang === "KR" || lang === "CN" ? R_JP : R_EN)[r] || r };
@@ -152,7 +152,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.28.1", APP_BUILD = 65;
+const APP_VERSION = "1.29.0", APP_BUILD = 66;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -552,7 +552,7 @@ async function showArtist(k) {
   renderArtist();
 }
 // la misma ilustración sale en el set japonés, en su versión inglesa (con otro número) y en la coreana (mismo número que la japonesa)
-const FAMILY = { sv8a: "sv8pt5", sv9jp: "sv9", sv10jp: "sv10", sv11b: "zsv10pt5", sv11w: "rsv10pt5", m1l: "me1", m1s: "me1", m2: "me2", m2a: "me2pt5", m3: "me3", m4: "me4", m5: "me5", m6: "me6", m6a: "me55", m30p: "me30p", sv1s: "sv1", sv1v: "sv1", sv2p: "sv2", sv2d: "sv2", sv2a: "sv3pt5", sv3jp: "sv3", sv3a: "sv4", sv4m: "sv4", sv5m: "sv5", sv5a: "sv6", sv6jp: "sv6", sv7jp: "sv7", sv7a: "sv8", sv8jp: "sv8" };
+const FAMILY = { sv8a: "sv8pt5", sv9jp: "sv9", sv10jp: "sv10", sv11b: "zsv10pt5", sv11w: "rsv10pt5", m1l: "me1", m1s: "me1", m2: "me2", m2a: "me2pt5", m3: "me3", m4: "me4", m5: "me5", m6: "me6", m6a: "me55", m30p: "me30p", sv1s: "sv1", sv1v: "sv1", sv2p: "sv2", sv2d: "sv2", sv2a: "sv3pt5", sv3jp: "sv3", sv3a: "sv4", sv4m: "sv4", sv5m: "sv5", sv5a: "sv6", sv6jp: "sv6", sv7jp: "sv7", sv7a: "sv8", sv8jp: "sv8", s12a: "swsh12pt5", sv1a: "sv2", sv4k: "sv4", sv4a: "sv4pt5", sv5k: "sv5", sv6a: "sv6pt5" };
 const jpOfKr = code => { const b = code.replace(/kr$/, ""); return sets.some(s => s.code === b && s.lang === "JP") ? b : b + "jp" };
 // números que el set coreano escribe distinto que el japonés (30th Celebration: Mew RGB y energías; Aura Seeker: entrenadores)
 const KR_ID = { m6akr: { R: "RGB-R", G: "RGB-G", B: "RGB-B", GRA: "E1", FIR: "E2", WAT: "E3", LIG: "E4", PSY: "E5", FIG: "E6", DAR: "E7", MET: "E8" },

@@ -2,6 +2,12 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.29.0 · 23 dic 2026
+- **Los sets que faltaban desde 2023**: en inglés y en español, Crown Zenith (Cenit Supremo, con su Galería de Galar), Paldean Fates (Destinos de Paldea) y Shrouded Fable (Fábula Sombría). En japonés, Triplet Beat, Ancient Roar, Shiny Treasure ex, Wild Force y Night Wanderer. Con ellos están todas las expansiones grandes de 2023 a hoy en inglés y japonés.
+- **Tus marcas se conservan**: si tenías marcada una carta de estos sets en una colección especial (V, VSTAR, ex…), ahora aparece también en su set.
+- **Rarezas** tiene dos grupos nuevos: Shiny y Shiny Ultra.
+- **Pedir sets**: los que ya están en la app salen como «Ya está».
+
 ## 1.28.1 · 23 dic 2026
 - **Slider de la vista grande**: ya no mezcla cartas de la página anterior. Si pasabas por Rarezas o Buscar y luego abrías una carta de un set, la posición salía mal («337 / 531» en vez de «6 / 207») y al pasar cartas aparecían las de la otra página.
 
