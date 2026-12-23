@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=68";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=69";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
 const $ = s => document.querySelector(s);
@@ -100,10 +100,12 @@ function toast(msg, undo = true) { $("#tmsg").textContent = msg; $("#undo").hidd
 
 async function loadSet(code) {
   if (setData[code]) return setData[code];
-  const s = await (await fetch(`sets/${code}.json`, { cache: "no-cache" })).json();
+  return setData[code] ??= prepSet(await (await fetch(`sets/${code}.json`, { cache: "no-cache" })).json());
+}
+function prepSet(s) {
   s.byId = Object.fromEntries(s.cards.map(c => [c.id, c]));
   for (const c of s.cards) c.rg = RGB30.test(s.code) && /^(RGB-)?[RGB]$/.test(c.id) ? "Secreta" : rgKey(c.rar, s.lang); // los Mew RGB del 30th: cada idioma les pone una rareza distinta (C, —, Secreta); van juntos
-  return setData[code] = s;
+  return s;
 }
 // cartas que se cambiaron de colección especial (1.19.0: las Mega Attack salieron de «Mega»): los álbumes las encuentran en la nueva
 const MOVED = { megacards: ["megaattack"] };
@@ -152,7 +154,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.31.0", APP_BUILD = 68;
+const APP_VERSION = "1.32.0", APP_BUILD = 69;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -464,7 +466,7 @@ async function useOwner(o) {
 async function showSets() {
   await useOwner(defOwner()); if (owner !== myId()) await pull(owner); cur = null; show("sets");
   setHead(ownerName ? `Colección de ${ownerName}` : "Colección", "Sets", "Todos los sets de la app, con filtros y orden.");
-  await Promise.all(sets.filter(s => !s.kind).map(s => loadSet(s.code)));
+  await loadAllSets();
   const base = sets.filter(s => !s.kind), v = LS.get("pa-setsview", {});
   const opts = (id, first, vals) => { const el = $(id); el.innerHTML = `<option value="">${first}</option>` + vals.map(x => `<option>${esc(x)}</option>`).join("") };
   opts("#fYear", "Todos", [...new Set(base.map(s => s.year))].sort((x, y) => y - x));
@@ -1383,7 +1385,15 @@ document.addEventListener("error", e => { const i = e.target; if (i.tagName === 
 const pad = n => "#" + String(n).padStart(4, "0");
 const typePills = ts => ts.map(t => `<span class="type t-${t}">${esc(dex.types[t] || t)}</span>`).join("");
 async function loadDex() { dex ??= await (await fetch("sets/pokedex.json", { cache: "no-cache" })).json(); dex.byN ??= Object.fromEntries(dex.species.map(s => [s.n, s])); return dex }
-async function loadAllSets() { await Promise.all(sets.map(s => loadSet(s.code))) }
+// todos los sets de una vez: sets/all.json los trae juntos (lo crea pages.yml al publicar); si no está o le falta alguno, van uno a uno
+let allSets = null;
+const loadAllSets = () => allSets ??= (async () => {
+  if (sets.filter(s => !setData[s.code]).length > 8) try {
+    const r = await fetch("sets/all.json", { cache: "no-cache" });
+    if (r.ok) for (const [code, s] of Object.entries(await r.json())) setData[code] ??= prepSet(s);
+  } catch { }
+  await Promise.all(sets.map(s => loadSet(s.code)));
+})().catch(e => { allSets = null; throw e });
 function ownedDex() { // especies de las que tengo alguna carta
   const own = new Set();
   for (const st of sets) { const d = setData[st.code], m = (counts[owner] || {})[st.code]; if (!d || !m) continue; for (const id of Object.keys(m)) for (const n of d.byId[id]?.dex || []) own.add(n) }
