@@ -10,6 +10,7 @@ export const setUI = l => { localStorage.setItem(KEY, JSON.stringify(l)); locati
 
 const EN = {
   // navegación y general
+  "Volver": "Back", "Secciones": "Sections", "Menú": "Menu", "Pulsa / para buscar": "Press / to search", "Este set en otros idiomas": "This set in other languages", "Más cartas": "More cards",
   "Navegación": "Navigation", "Inicio": "Home", "Álbum Pokédex": "Pokédex Album", "Ilustradores": "Illustrators", "Mis álbumes": "My albums",
   "Nuevo álbum": "New album", "+ Nuevo álbum": "+ New album", "Colecciones especiales": "Special collections", "Compartidos conmigo": "Shared with me",
   "Pedir sets": "Request sets", "Compartir y ajustes": "Sharing & settings", "Ver la colección de": "Viewing the collection of",
@@ -183,7 +184,7 @@ const RULES = [
   [/^¡(.+) al álbum!$/, "$1 added!"], [/^(.+) repetida \(×(\d+)\)$/, "$1 duplicate (×$2)"], [/^(.+) quitada$/, "$1 removed"], [/^(.+): quedan (\d+)$/, "$1: $2 left"],
   [/^Me faltan \((\d+)\)/, "Missing ($1)"], [/^Nombre copiado: (.+)$/, "Name copied: $1"], [/^Cartas · tienes (\d+) de (\d+)$/, "Cards · you have $1 of $2"],
   [/^(\d+) repes$/, "$1 duplicates"], [/^· (\d+) repes$/, "· $1 duplicates"], [/^(\d+) Pokémon$/, "$1 Pokémon"], [/^Ver más \((\d+)\)$/, "Show more ($1)"],
-  [/^Ver ficha de (.+) ›$/, "View $1 ›"], [/^Ver colección (.+) ›$/, "View $1 collection ›"], [/^Todas las de (.+)$/, "All of $1"], [/^Tú y (\d+) más$/, "You and $1 more"],
+  [/^Más de (.+)$/, "More $1"], [/^Ver ficha de (.+) ›$/, "View $1 ›"], [/^Ver colección (.+) ›$/, "View $1 collection ›"], [/^Todas las de (.+)$/, "All of $1"], [/^Tú y (\d+) más$/, "You and $1 more"],
   [/^Ver (.+) en grande$/, "View $1 large"], [/^Gen (\d+) · Teselia$/, "Gen $1 · Unova"],
   [/^Set (inglés|español|japonés|coreano|chino simplificado)( [^·]+)? · (\d+) cartas numeradas(.*)$/, (m, l, c, n, rest) => `${{ inglés: "English", español: "Spanish", japonés: "Japanese", coreano: "Korean", "chino simplificado": "Simplified Chinese" }[l]} set${c || ""} · ${n} numbered cards${rest.replace(/ \+ (\d+) secretas/, " + $1 secret").replace(/ \+ (\d+) energías/, " + $1 Energy")}`],
   [/^Por encima del (\d+): ilustraciones especiales(, doradas|, shiny)? y demás\.$/, (m, n, x) => `Above ${n}: special illustrations${x ? (x.includes("shiny") ? ", shinies" : ", golds") : ""} and more.`],

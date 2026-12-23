@@ -22,6 +22,13 @@ Cada set lleva `lang` ("EN"/"JP") en `sets/index.json`; la web muestra la bander
 ## Iniciales del 30 aniversario (1.26.0)
 `m30p` (JP), `m30pkr` (KR) y `me30p` (EN) salen de `mkm30p.py` (scripts del proyecto). Son promos, no parte del M6a, así que van en su propio set y no cambian el total del M6a. Las coreanas llevan otra numeración (`KR_ID`) y sus imágenes están en `cards/m30pkr/`, recortadas de las páginas de producto porque pokemoncard.co.kr aún no publica las fichas. Falta el español: TCGdex no tiene las imágenes.
 
+## Barra inferior, idiomas del set y paneles (1.30.0)
+- `#tabbar` solo se ve por debajo de 900 px; `renderNav()` marca la pestaña. `#menu` vive ahí y el menú lateral entra por la derecha. `#mback` es el «Volver» del móvil.
+- **Teclado**: `body.kb` = hay un campo de texto con el foco en un táctil (la barra inferior se aparta). El foco en `#sQ` se pide dentro del toque, porque iOS no abre el teclado si se pide después de un `await`. Los campos de texto van a 16 px en móvil: con menos, iOS amplía la página.
+- **Idiomas del set** (`paintSetLangs`): sale de `FAMILY` + `FAM_CN`; al añadir un set, basta con su pareja en `FAMILY`.
+- **Filtros plegados**: sección `.fcol[data-fcol]`, botón `.filbtn[data-fil]` y `.fx` en lo que se pliega; se recuerda en `pa-fil`.
+- **Paneles de la carta grande** (`lbSides`): solo desde 1180 px; usan `loadTwins()`, que carga todos los sets.
+
 ## Código impreso (1.21.0)
 `sets/index.json` lleva `abbr` (lo pone `mkabbr.py`, scripts del proyecto); pásalo al añadir sets.
 

@@ -2,6 +2,15 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.30.0 · 23 dic 2026
+- **Barra inferior en el móvil**: Inicio, Sets, Buscar, Pokédex y Menú, siempre a mano. Tocar la pestaña en la que ya estás te sube arriba. La lupa y el botón de menú dejan la barra de arriba, donde ahora hay una flecha para volver.
+- **El teclado se esconde solo**: al pulsar «Buscar» en el teclado, al desplazarte por los resultados o al tocar una carta. Si vuelves a Buscar con algo ya escrito, ves los resultados sin que salte el teclado; toca Buscar otra vez para escribir. Escribir en un buscador ya no amplía la pantalla en el iPhone.
+- **El mismo set en otros idiomas**: dentro de un set, unas banderas arriba cambian entre inglés, español, japonés, coreano y chino, con las cartas que tienes en cada uno. «Volver» te lleva a donde estabas antes de abrir el set.
+- **Filtros plegados en el móvil** en Sets, Pokédex e Ilustradores: quedan tras el botón «Filtros», que dice cuántos hay activos y recuerda si lo dejaste abierto.
+- **Últimas cartas marcadas**: tocar una la abre en grande, y puedes pasar por todas. En la vista grande, el nombre del set lleva a ese set.
+- **En el ordenador, a los lados de la carta en grande**: la misma carta en otros idiomas y más cartas de ese Pokémon. Las que tienes salen en color y con borde verde.
+- **Tecla «/»** en el ordenador para abrir el buscador.
+
 ## 1.29.0 · 23 dic 2026
 - **El ojo y el candado, siempre a mano**: «Ver en color» y «Bloquear» pasan a la barra de arriba, junto a la lupa, y siguen ahí al bajar y al cambiar de página. En ordenador están en el menú lateral, encima de «Inicio». Ya no ocupan sitio en la barra de cada set.
 - **También en el buscador**, en la ficha de cada Pokémon, en Ilustradores y en Rarezas: el ojo enseña a color las cartas que te faltan y marca en verde las que tienes. Antes solo funcionaba dentro de un set o un álbum.
