@@ -2,6 +2,12 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.29.0 · 23 dic 2026
+- **El ojo y el candado, siempre a mano**: «Ver en color» y «Bloquear» pasan a la barra de arriba, junto a la lupa, y siguen ahí al bajar y al cambiar de página. En ordenador están en el menú lateral, encima de «Inicio». Ya no ocupan sitio en la barra de cada set.
+- **También en el buscador**, en la ficha de cada Pokémon, en Ilustradores y en Rarezas: el ojo enseña a color las cartas que te faltan y marca en verde las que tienes. Antes solo funcionaba dentro de un set o un álbum.
+- **La barra de arriba ya no repite el título**: al principio de cada página enseña PokeAlbum (tócalo para ir a Inicio) y, cuando bajas y el título deja de verse, el nombre de la página. Los nombres largos caben en dos líneas.
+- **La lupa dentro del buscador** te devuelve arriba, lista para escribir otra búsqueda.
+
 ## 1.28.0 · 23 dic 2026
 - **Un solo candado para todo**: al bloquear, quedan bloqueados todos los sets y álbumes, y sigue así al cambiar de set y al volver a abrir la app, hasta que lo quites. Se guarda en cada dispositivo. Sustituye al candado de cada set: si tenías alguno puesto, empiezas con todo bloqueado.
 - **El candado, junto al ojo**: «Ver en color» y «Bloquear» están ahora uno al lado del otro. «Ver en color» también se mantiene entre sets y sesiones.
