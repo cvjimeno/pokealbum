@@ -49,13 +49,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 
 @media (max-width:899px){
   .app{grid-template-columns:minmax(0,1fr)}
-  .side{position:fixed;z-index:40;left:0;top:0;bottom:0;width:min(86vw,var(--sidew));transform:translateX(-102%);transition:transform .25s ease;box-shadow:8px 0 30px rgba(0,0,0,.3)}
+  .side{position:fixed;z-index:40;left:0;top:0;bottom:0;width:min(86vw,var(--sidew));transform:translateX(-102%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s;box-shadow:8px 0 30px rgba(0,0,0,.3)}
   /* 100vh en el móvil incluye lo que tapan las barras del navegador: 100dvh es lo que se ve */
-  .side{height:100vh;height:100dvh;bottom:auto;overscroll-behavior:contain;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
-  .open .side{transform:none}
-  body.open{overflow:hidden}
+  .side{height:100vh;height:100dvh;bottom:auto;overflow:hidden;padding-bottom:0}
+  /* solo se desplaza la lista; el pie (actualizar, versión, idioma) está siempre a la vista */
+  .side .nav{flex:1 1 0;min-height:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;margin:0 -14px;padding:0 14px 14px}
+  .side .nav>*{flex:none}
+  .side .brand,.side .me{flex:none}
+  .side .me{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+  .open .side{transform:none;visibility:visible;transition:transform .25s ease,visibility 0s}
   .scrim{display:block;position:fixed;inset:0;z-index:39;background:rgba(10,4,6,.45);opacity:0;pointer-events:none;transition:opacity .25s}
-  .open .scrim{opacity:1;pointer-events:auto}
+  .open .scrim{opacity:1;pointer-events:auto;touch-action:none}
   .mbar{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:20;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;background:var(--red);color:#fff}
   .mbar b{font:700 18px/1.2 Rubik,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   html{scroll-padding-top:200px}
@@ -63,6 +67,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .iconbtn{width:44px;height:44px;border-radius:12px;border:0;background:transparent;color:inherit;display:grid;place-items:center;padding:0;font:700 24px/1 Rubik,sans-serif;flex:none}
 .iconbtn svg{width:24px;height:24px}
 .mbar .iconbtn:hover{background:rgba(255,255,255,.12)}
+
+/* móvil apaisado: no hay alto para dejar el pie fijo, así que se desplaza con la lista */
+@media (max-width:899px) and (max-height:480px){
+  .side{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+  .side .nav{flex:none;overflow:visible;touch-action:auto}
+}
 
 /* ---------- cabecera ---------- */
 .head{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:30px clamp(16px,4vw,44px) 18px;max-width:1400px;width:100%;margin:0 auto}

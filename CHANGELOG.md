@@ -2,6 +2,9 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.26.1 · 23 dic 2026
+- **Menú lateral en el iPhone**: el pie del menú («Actualizar», versión e idioma) queda siempre a la vista, y solo se desplaza la lista de encima. El arreglo de la 1.25.1 no bastaba en un iPhone real.
+
 ## 1.26.0 · 23 dic 2026
 - **Los iniciales del 30 aniversario**: las 27 promos ilustradas por Saboteri, tres por región, de Kanto a Paldea. Están en japonés (101–127/M-P), en coreano (058–084/M-P) y en inglés (First Partner Illustration Collection, MEP 037–063). En Sets, busca «iniciales».
 - **Rarezas** tiene un grupo nuevo, Promo.
