@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=72";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=73";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
 const $ = s => document.querySelector(s);
@@ -159,7 +159,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.35.0", APP_BUILD = 72;
+const APP_VERSION = "1.35.1", APP_BUILD = 73;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -1110,7 +1110,7 @@ async function openSet(code, who) {
   renderAlbum();
 }
 // el mismo set en otros idiomas: ES y EN comparten código, KR cuelga del japonés y el japonés del inglés (FAMILY).
-// Un set inglés puede salir de dos japoneses (Escarlata ex y Púrpura ex): entonces salen los dos, con su código
+// Un set inglés puede salir de dos japoneses (Escarlata ex y Púrpura ex): entonces salen los dos. Todos enseñan lo mismo: bandera, código y progreso
 const FAM_CN = { "151c": "sv3pt5" };
 const langFam = s => { const jp = s.lang === "KR" ? jpOfKr(s.code) : s.lang === "ES" ? s.code.replace(/es$/, "") : s.code; return FAMILY[jp] || FAM_CN[jp] || jp };
 const LANG_ORD = ["EN", "ES", "JP", "KR", "CN"];
@@ -1118,9 +1118,9 @@ function paintSetLangs() {
   const s = cur?.kind === "set" && sets.find(x => x.code === cur.code), box = $("#setLangs");
   const fam = s && !s.kind ? sets.filter(x => !x.kind && langFam(x) === langFam(s)).sort((a, b) => LANG_ORD.indexOf(a.lang) - LANG_ORD.indexOf(b.lang) || a.code.localeCompare(b.code)) : [];
   box.hidden = fam.length < 2; if (box.hidden) { box.innerHTML = ""; return }
-  const who = location.hash.split("@")[1], many = fam.filter(x => fam.some(y => y !== x && y.lang === x.lang));
+  const who = location.hash.split("@")[1];
   box.innerHTML = fam.map(x => { const h = haveIn(x.code), n = LANGS[x.lang]?.[1] || x.lang;
-    return `<a href="#/s/${x.code}${who ? "@" + who : ""}"${x === s ? ' aria-current="page"' : ""} title="${esc(x.name)}" aria-label="${esc(`${n} · ${x.name} · ${h} / ${x.count}`)}"><i>${flag(x.lang)}</i>${many.includes(x) ? `<b>${esc(abbr(x))}</b>` : ""}<span>${h}<small>/${x.count}</small></span></a>` }).join("");
+    return `<a href="#/s/${x.code}${who ? "@" + who : ""}"${x === s ? ' aria-current="page"' : ""} title="${esc(x.name)}" aria-label="${esc(`${n} · ${x.name} · ${abbr(x)} · ${h} / ${x.count}`)}"><i>${flag(x.lang)}</i><b>${esc(abbr(x))}</b><span>${h}<small>/${x.count}</small></span></a>` }).join("");
 }
 // cambia de idioma sin sumar un paso atrás: «Volver» sigue llevando a donde estabas antes de abrir el set
 $("#setLangs").addEventListener("click", e => { const a = e.target.closest("a"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); if (a.hasAttribute("aria-current")) return; navDepth--; location.replace(a.getAttribute("href")) });
@@ -1228,7 +1228,7 @@ function markLangs() {
 }
 // solo se cargan (y decodifican) las imágenes cerca de la pantalla; las lejanas se sueltan para no agotar la memoria en iPhone
 const imgIO = "IntersectionObserver" in window ? new IntersectionObserver(es => {
-  for (const e of es) { const i = e.target; if (e.isIntersecting) { if (i.getAttribute("src") !== i.dataset.src) i.src = i.dataset.src } else if (i.hasAttribute("src")) i.removeAttribute("src") }
+  for (const e of es) { const i = e.target; if (e.isIntersecting) { if (i.getAttribute("src") !== i.dataset.src || i.dataset.bad) { imgTry.delete(i); delete i.dataset.bad; i.src = i.dataset.src } } else if (i.hasAttribute("src")) i.removeAttribute("src") }
 }, { rootMargin: "1200px 0px" }) : null;
 function lazyImgs(root) { root.querySelectorAll("img.art[data-src]").forEach(i => imgIO ? imgIO.observe(i) : (i.src = i.dataset.src)) }
 // ancho real de un bolsillo → tamaño de letra para que el nombre quepa en una línea
@@ -1497,7 +1497,7 @@ const themeName = k => THEMES.find(t => t[0] === k)?.[1] || "";
 const themeOpts = (all) => `<option value="">${all}</option>` + THEMES.map(([k, n]) => `<option value="${k}">${n}</option>`).join("");
 const ART = id => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
 const THUMB = id => `cards/dexalbum/thumb/${id > 10000 ? "f" + id : id}.webp`; // miniatura ligera (200px)
-document.addEventListener("error", e => { const i = e.target; if (i.tagName === "IMG" && i.dataset.full && i.src !== i.dataset.full) i.src = i.dataset.full }, true);
+document.addEventListener("error", e => { const i = e.target; if (i.tagName === "IMG" && i.dataset.full && !i.dataset.fell) { i.dataset.fell = 1; i.src = i.dataset.full; e.stopImmediatePropagation() } }, true);
 const pad = n => "#" + String(n).padStart(4, "0");
 const typePills = ts => ts.map(t => `<span class="type t-${t}">${esc(dex.types[t] || t)}</span>`).join("");
 async function loadDex() { dex ??= await getData("pokedex"); dex.byN ??= Object.fromEntries(dex.species.map(s => [s.n, s])); return dex }
@@ -1801,5 +1801,23 @@ const zoomed = () => (window.visualViewport?.scale || 1) > 1.05;
   }, { passive: false });
 }
 
-document.addEventListener("error", e => { if (e.target.tagName === "IMG") e.target.style.visibility = "hidden" }, true);
+/* imágenes que fallan: casi siempre es un corte de un momento. Se esconde el hueco, se repite la petición, se prueba con la grande de esa carta y se
+   repite una última vez. En cuanto una carga, se enseña. Si al final no hay manera, vuelve a intentarse al recuperar la conexión o al volver a pasar por ella */
+const imgTry = new WeakMap(); // img → { n: intentos, url: la que se pidió primero, last: la última }
+const bigFor = i => { const r = i.closest("[data-ref],[data-side]"), ref = r && (r.dataset.ref || r.dataset.side), c = ref && cardOf(ref); return c ? imgUrl(ref.split(":")[0], c, true) : "" };
+document.addEventListener("error", e => {
+  const i = e.target; if (i.tagName !== "IMG" || !i.getAttribute("src")) return;
+  i.style.visibility = "hidden";
+  let t = imgTry.get(i); if (!t || i.src !== t.last) imgTry.set(i, t = { n: 0, url: i.src });
+  t.last = i.src; const n = t.n++;
+  if (n > 2) {
+    const c = i.closest("#lbimg") && lbRef && cardOf(lbRef), th = c && imgUrl(lbRef.split(":")[0], c); // la grande no llega: al menos, la pequeña
+    if (th && new URL(th, location.href).href !== t.url) i.src = th; else i.dataset.bad = t.url;
+    return;
+  }
+  const next = n === 1 && bigFor(i) || t.url;
+  setTimeout(() => { if (!i.isConnected || !i.hasAttribute("src") || i.src !== t.last) return; i.src = next; t.last = i.src }, [1200, 300, 8000][n]);
+}, true);
+document.addEventListener("load", e => { const i = e.target; if (i.tagName !== "IMG") return; i.style.visibility = ""; delete i.dataset.bad; imgTry.delete(i) }, true);
+window.addEventListener("online", () => $$("img[data-bad]").forEach(i => { const u = i.dataset.bad; delete i.dataset.bad; imgTry.delete(i); i.src = u }));
 boot();
