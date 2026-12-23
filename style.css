@@ -690,7 +690,7 @@ body:has(#login:not([hidden])) :is(.mname,.mbar .peekbtn,.mbar .lockbtn,.sidetg)
 .sidetg svg{flex:none;width:18px;height:18px}
 @media (max-width:899px){.sidetg{display:none}}
 
-/* ---------- 1.30: barra inferior, idiomas del set, filtros plegados y paneles de la carta grande ---------- */
+/* ---------- 1.31: barra inferior, idiomas del set, filtros plegados y paneles de la carta grande ---------- */
 .tabbar,.filbtn,.nav kbd{display:none}
 @media (max-width:899px){
   .tabbar{--tab:56px;position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 max(6px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(6px,env(safe-area-inset-left));background:color-mix(in srgb,var(--page) 95%,transparent);border-top:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
