@@ -2,6 +2,9 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.26.2 · 23 dic 2026
+- **Botón amarillo cortado abajo en el iPhone**: no era del menú, sino el aviso «Deshacer», que estando oculto asomaba por el borde inferior en los móviles sin botón de inicio. Ahora se esconde del todo y solo sale al marcar o quitar una carta.
+
 ## 1.26.1 · 23 dic 2026
 - **Menú lateral en el iPhone**: el pie del menú («Actualizar», versión e idioma) queda siempre a la vista, y solo se desplaza la lista de encima. El arreglo de la 1.25.1 no bastaba en un iPhone real.
 
