@@ -50,7 +50,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 @media (max-width:899px){
   .app{grid-template-columns:minmax(0,1fr)}
   .side{position:fixed;z-index:40;left:0;top:0;bottom:0;width:min(86vw,var(--sidew));transform:translateX(-102%);transition:transform .25s ease;box-shadow:8px 0 30px rgba(0,0,0,.3)}
+  /* 100vh en el móvil incluye lo que tapan las barras del navegador: 100dvh es lo que se ve */
+  .side{height:100vh;height:100dvh;bottom:auto;overscroll-behavior:contain;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
   .open .side{transform:none}
+  body.open{overflow:hidden}
   .scrim{display:block;position:fixed;inset:0;z-index:39;background:rgba(10,4,6,.45);opacity:0;pointer-events:none;transition:opacity .25s}
   .open .scrim{opacity:1;pointer-events:auto}
   .mbar{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:20;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;background:var(--red);color:#fff}

@@ -6,6 +6,9 @@ Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.
 - **Los iniciales del 30 aniversario**: las 27 promos ilustradas por Saboteri, tres por región, de Kanto a Paldea. Están en japonés (101–127/M-P), en coreano (058–084/M-P) y en inglés (First Partner Illustration Collection, MEP 037–063). En Sets, busca «iniciales».
 - **Rarezas** tiene un grupo nuevo, Promo.
 
+## 1.25.1 · 23 dic 2026
+- **Menú lateral en el móvil**: ya llega hasta abajo. Antes su parte final (el botón amarillo «Actualizar», la versión y el idioma) quedaba tapada por la barra del navegador y no se podía bajar hasta ella. Con el menú abierto, la página de detrás ya no se mueve.
+
 ## 1.25.0 · 23 dic 2026
 - **Buscar** (menú y lupa de arriba en el móvil): busca una carta en todos los sets y en todos los idiomas a la vez. «Gengar» encuentra también las japonesas y coreanas, y se puede combinar con set, número, ilustrador o rareza: «gengar 151». Con filtro de idioma y de las que tienes o te faltan.
 - **Bloquear** un set o un álbum: con el candado puesto, tocar una carta la abre en grande y no marca nada, y el álbum no se puede reorganizar. Se guarda en cada dispositivo.
