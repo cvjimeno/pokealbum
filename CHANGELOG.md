@@ -2,6 +2,9 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.27.1 · 23 dic 2026
+- **Código del set en Inicio**: las tarjetas de «Sets» de la portada enseñan también el código impreso en las cartas (M6, SV8, PAL…), junto al idioma y el año. Antes solo salía en la página Sets.
+
 ## 1.27.0 · 23 dic 2026
 - **Slider en la vista grande**: una barra bajo la carta para saltar a cualquier punto del set o del álbum, con la posición al lado («9 / 142»). Respeta los filtros: si ves solo las que te faltan, recorre solo esas.
 - **Botón de cerrar** siempre por encima de la carta: en algunos móviles quedaba medio tapado.
