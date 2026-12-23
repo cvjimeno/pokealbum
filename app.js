@@ -886,17 +886,19 @@ async function showSearch() {
   $("#sQ").value = sq; $("#sQ").focus({ preventScroll: true }); $("#sInfo").textContent = "Cargando cartas…"; $("#sGrid").innerHTML = "";
   await searchIndex(); if (!$("#search").hidden) renderSearch();
 }
+let sHits = [];
+const searchCount = () => { $("#sInfo").textContent = sHits.length ? `Tienes ${sHits.filter(r => countOf(r) > 0).length} de ${sHits.length} cartas` : "Ninguna carta coincide con esa búsqueda." };
 function renderSearch() {
   const q = norm(sq.trim()), toks = q.split(/\s+/).filter(Boolean), lang = $("#sLang").value, have = $("#sHave").value;
   if (!sIdx) return;
   if (q.length < 2 && !/[^\x00-\x7f]/.test(q)) { $("#sInfo").textContent = "Escribe un Pokémon, un entrenador, un ilustrador, un set o un número. También puedes combinarlos: «gengar 151»."; $("#sGrid").innerHTML = ""; $("#sMore").hidden = true; return }
   const okTok = (x, t) => /^#?\d+$/.test(t) ? x.nums.includes(t.replace(/^#?0*(?=\d)/, "")) || x.st.split(/[^\p{L}\p{N}]+/u).includes(t) : x.hay.includes(t);
-  let list = sIdx.filter(x => (!lang || x.lang === lang) && toks.every(t => okTok(x, t))); const total = list.length, own = list.filter(x => countOf(x.ref) > 0).length;
+  let list = sIdx.filter(x => (!lang || x.lang === lang) && toks.every(t => okTok(x, t))); sHits = list.map(x => x.ref);
   if (have) list = list.filter(x => (countOf(x.ref) > 0) === (have === "have"));
   // primero el Pokémon que se llama justo así (Mew antes que Mewtwo), luego las que tienes y las más nuevas
   const k = new Map(list.map(x => [x, (x.names.includes(q) ? 2 : 0) + (countOf(x.ref) > 0 ? 1 : 0)]));
   list.sort((a, b) => k.get(b) - k.get(a) || b.rel.localeCompare(a.rel));
-  $("#sInfo").textContent = total ? `Tienes ${own} de ${total} cartas` : "Ninguna carta coincide con esa búsqueda.";
+  searchCount();
   $("#sGrid").innerHTML = list.slice(0, sShown).map(({ ref }) => { const s = setOf(ref); return pocketHTML(ref, -1).replace('<span class="ct', `<span class="from">${s.kind ? "" : flag(s.lang) + " "}${esc(s.name)}</span><span class="ct`) }).join("");
   $("#sMore").hidden = list.length <= sShown; $("#sMore").textContent = `Ver más (${list.length - sShown})`;
   $$("#sGrid [data-ref]").forEach(el => paintEl(el)); lazyImgs($("#sGrid"));
@@ -1067,7 +1069,7 @@ function paintEl(el, fresh) {
   el.querySelector(".pk")?.setAttribute("aria-pressed", n > 0);
   if (fresh && n > 0) { el.classList.remove("fresh"); void el.offsetWidth; el.classList.add("fresh") }
 }
-function paintRef(ref, fresh) { const k = canon(ref); $$("main [data-ref]").forEach(el => { const r = el.dataset.ref; if (r === ref || canon(r) === k) paintEl(el, fresh) }); if (lbRef && canon(lbRef) === k) lbRender() }
+function paintRef(ref, fresh) { if (sHits.length && !$("#search").hidden) searchCount(); const k = canon(ref); $$("main [data-ref]").forEach(el => { const r = el.dataset.ref; if (r === ref || canon(r) === k) paintEl(el, fresh) }); if (lbRef && canon(lbRef) === k) lbRender() }
 
 let extras = LS.get("pa-extras", {});
 const secOn = (s, x) => !x.opt || (extras[s.code] || []).includes(x.k);
