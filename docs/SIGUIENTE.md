@@ -33,8 +33,15 @@ Cada set lleva `lang` ("EN"/"JP") en `sets/index.json`; la web muestra la bander
 ## Iniciales del 30 aniversario (1.26.0)
 `m30p` (JP), `m30pkr` (KR) y `me30p` (EN) salen de `mkm30p.py` (scripts del proyecto). Son promos, no parte del M6a, así que van en su propio set y no cambian el total del M6a. Las coreanas llevan otra numeración (`KR_ID`) y sus imágenes están en `cards/m30pkr/`, recortadas de las páginas de producto porque pokemoncard.co.kr aún no publica las fichas. Falta el español: TCGdex no tiene las imágenes.
 
+## Fluidez y menú (1.35.0)
+- **Ninguna página espera a la red si ya hay algo guardado**: usa `await fresh(owner)`, no `pull(owner)`. `fresh` repite la descarga por detrás si hace más de un minuto de la última y `repaint()` repinta solo si algo cambió. `touched` evita que una descarga pise lo marcado mientras llegaba.
+- **Datos**: `getData("nombre")` pide `sets/nombre.json?v=APP_BUILD`. sw.js da de su caché todo lo que lleva `?v=`, así que **cambiar un JSON exige subir la versión**. `pages.yml` crea `sets/all.json`; en local no está y los sets van uno a uno.
+- `pa-cache` guarda álbumes y personas compartidas para pintar al abrir; se borra al cerrar sesión.
+- **Menú**: abrir y cerrar solo con `openMenu()` y `closeMenu()`, que dejan inerte lo de detrás. `body.closing` mantiene el velo 350 ms para que el mismo toque no llegue abajo.
+- `setBy(code)` en vez de `sets.find(…)` en lo que se llama por carta.
+
 ## Barra inferior, idiomas del set y paneles (1.31.0)
-- `#tabbar` solo se ve por debajo de 900 px; `renderNav()` marca la pestaña. `#menu` vive ahí y el menú lateral entra por la derecha. `#mback` es el «Volver» del móvil.
+- `#tabbar` solo se ve por debajo de 900 px; `renderNav()` marca la pestaña. `#menu` vive ahí, el primero, y el menú lateral entra por la izquierda (1.35.0). `#mback` es el «Volver» del móvil.
 - **Teclado**: `body.kb` = hay un campo de texto con el foco en un táctil (la barra inferior se aparta). El foco en `#sQ` se pide dentro del toque, porque iOS no abre el teclado si se pide después de un `await`. Los campos de texto van a 16 px en móvil: con menos, iOS amplía la página.
 - **Idiomas del set** (`paintSetLangs`): sale de `FAMILY` + `FAM_CN`; al añadir un set, basta con su pareja en `FAMILY`.
 - **Filtros plegados**: sección `.fcol[data-fcol]`, botón `.filbtn[data-fil]` y `.fx` en lo que se pliega; se recuerda en `pa-fil`.
