@@ -2,6 +2,9 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.25.1 · 23 dic 2026
+- **Menú lateral en el móvil**: ya llega hasta abajo. Antes su parte final (el botón amarillo «Actualizar», la versión y el idioma) quedaba tapada por la barra del navegador y no se podía bajar hasta ella. Con el menú abierto, la página de detrás ya no se mueve.
+
 ## 1.25.0 · 23 dic 2026
 - **Buscar** (menú y lupa de arriba en el móvil): busca una carta en todos los sets y en todos los idiomas a la vez. «Gengar» encuentra también las japonesas y coreanas, y se puede combinar con set, número, ilustrador o rareza: «gengar 151». Con filtro de idioma y de las que tienes o te faltan.
 - **Bloquear** un set o un álbum: con el candado puesto, tocar una carta la abre en grande y no marca nada, y el álbum no se puede reorganizar. Se guarda en cada dispositivo.
