@@ -2,6 +2,10 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.36.1 · 24 dic 2026
+- **La carta grande ocupa más pantalla**: el ilustrador va en la misma línea que el set y el número, y el candado pasa al propio botón «La tengo».
+- **El nombre del set solo va subrayado cuando te lleva a otro sitio**: si ya estás en ese set, es texto normal.
+
 ## 1.36.0 · 24 dic 2026
 - **Idiomas debajo de la carta grande**: unas banderas dicen en qué idiomas existe esa misma ilustración y en cuáles la tienes (✓). Al tocar una, saltas a esa versión. Ahora también en el móvil.
 - **Los dos lados de la carta, en el ordenador, son para otras ilustraciones**: a la izquierda las especiales de ese Pokémon, de más a menos rara, y a la derecha las demás, primero las que tienes.

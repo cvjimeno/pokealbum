@@ -20,8 +20,8 @@ async function image(e) {
   } catch (err) { if (!hit) return fetch(e.request) }
   return hit; // la grande no llega: al menos, la pequeña que ya viste
 }
-const V = "pa-v75";
-const SHELL = ["./", "index.html", "style.css?v=74", "app.js?v=74", "i18n.js?v=74", "config.js", "manifest.webmanifest", "sets/index.json?v=74", "sets/links.json?v=74", "icons/icon-192.png"];
+const V = "pa-v76";
+const SHELL = ["./", "index.html", "style.css?v=75", "app.js?v=75", "i18n.js?v=75", "config.js", "manifest.webmanifest", "sets/index.json?v=75", "sets/links.json?v=75", "icons/icon-192.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "no-cache" }))))); self.skipWaiting() });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== IMG).map(k => caches.delete(k))))); self.clients.claim() });
 self.addEventListener("fetch", e => {
