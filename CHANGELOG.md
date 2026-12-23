@@ -2,6 +2,13 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.35.0 · 23 dic 2026
+- **Pasar de una página a otra es mucho más rápido**: antes, cada página volvía a descargar la colección entera antes de enseñarse. Ahora sale al momento con lo que ya tiene guardado y se pone al día por detrás, sin moverte de donde estás. Al abrir la app pasa lo mismo.
+- **Los sets, la Pokédex, Rarezas e Ilustradores** se descargan una vez por versión, cuando el móvil está libre, y luego abren sin esperar a la red. Con el ahorro de datos activado, solo cuando entras.
+- **En la carta grande**, la siguiente y la anterior se van descargando mientras miras la actual.
+- **El menú del móvil entra por la izquierda** y su botón es el primero de la barra inferior. También se cierra deslizándolo hacia la izquierda.
+- **Con el menú abierto, lo de detrás se queda quieto**: ni se desplaza al mover el dedo ni recibe el toque con el que eliges algo o cierras el menú.
+
 ## 1.34.0 · 23 dic 2026
 - **Logos en coreano**: los 35 sets coreanos enseñan su propio logo, con fondo transparente, en Inicio y en Sets. Antes salía la foto del sobre o, en seis de ellos (de «Cyber Judge» a «Super Electric Breaker»), el logo en inglés con la bandera 🇰🇷. Salen del sobre oficial de pokemoncard.co.kr, porque los logos sueltos no están publicados.
 

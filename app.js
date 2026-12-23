@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=71";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=72";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
 const $ = s => document.querySelector(s);
@@ -56,8 +56,11 @@ const ownCounts = (o = owner) => (counts[o] ??= {});
 const setCounts = (code, o = owner) => (ownCounts(o)[code] ??= {});
 // una carta de una colección especial que también está en un set de la app («megacards:me2pt5-272» = «me2pt5:272»)
 // se guarda una sola vez, en su set: marcarla en cualquiera de los dos sitios es lo mismo
-const isSpecial = code => sets.some(s => s.code === code && s.kind === "special");
-const isRegular = code => sets.some(s => s.code === code && !s.kind);
+// código → set. canon() y langOf() se llaman miles de veces por página: recorrer los 140 sets en cada una se notaba en el móvil
+let byCode = new Map(), byCodeOf = null;
+const setBy = code => { if (byCodeOf !== sets) { byCode = new Map(sets.map(s => [s.code, s])); byCodeOf = sets } return byCode.get(code) };
+const isSpecial = code => setBy(code)?.kind === "special";
+const isRegular = code => { const s = setBy(code); return !!s && !s.kind };
 const canon = ref => { const [code, id] = ref.split(":"), i = id ? id.indexOf("-") : -1; return i > 0 && isSpecial(code) && isRegular(id.slice(0, i)) ? id.slice(0, i) + ":" + id.slice(i + 1) : ref };
 const countOf = (ref, o = owner) => { const [code, id] = canon(ref).split(":"); return ((counts[o] || {})[code] || {})[id] || 0 };
 // la misma carta en otro idioma (sets/links.json, lo genera mklinks.py): si no tienes la inglesa, ocupa su hueco en la colección especial.
@@ -65,7 +68,7 @@ const countOf = (ref, o = owner) => { const [code, id] = canon(ref).split(":"); 
 const fills = {}, loose = {}; // id del hueco → cartas de otros idiomas · colección → cartas de ese tipo sin versión inglesa
 async function loadLinks() {
   try {
-    const d = await (await fetch("sets/links.json", { cache: "no-cache" })).json();
+    const d = await getData("links");
     for (const [code, m] of Object.entries(d)) for (const [id, to] of Object.entries(m)) {
       const r = code + ":" + id;
       if (to[0] === "+") for (const s of to.slice(1).split(",")) (loose[s] ??= []).push(r); else (fills[to] ??= []).push(r);
@@ -98,9 +101,11 @@ const saveView = () => LS.set("pa-view", view);
 const setSync = t => $("#sync").textContent = t;
 function toast(msg, undo = true) { $("#tmsg").textContent = msg; $("#undo").hidden = !undo; $("#toast").classList.add("on"); clearTimeout(tt); tt = setTimeout(() => $("#toast").classList.remove("on"), 3500) }
 
+// los datos llevan la versión en la dirección: dentro de una versión no cambian, y sw.js los da de su caché sin esperar a la red
+const getData = async name => { const r = await fetch(`sets/${name}.json?v=${APP_BUILD}`, { cache: "no-cache" }); if (!r.ok) throw new Error(name + ": " + r.status); return r.json() };
 async function loadSet(code) {
   if (setData[code]) return setData[code];
-  return setData[code] ??= prepSet(await (await fetch(`sets/${code}.json`, { cache: "no-cache" })).json());
+  return setData[code] ??= prepSet(await getData(code));
 }
 function prepSet(s) {
   s.byId = Object.fromEntries(s.cards.map(c => [c.id, c]));
@@ -154,7 +159,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.34.0", APP_BUILD = 71;
+const APP_VERSION = "1.35.0", APP_BUILD = 72;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -177,7 +182,7 @@ async function boot() {
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => { });
   $("#ver").textContent = "Versión " + APP_VERSION; checkVersion(); setInterval(checkVersion, 5 * 60e3);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) checkVersion() });
-  [sets] = await Promise.all([fetch("sets/index.json", { cache: "no-cache" }).then(r => r.json()), loadLinks()]);
+  [sets] = await Promise.all([getData("index"), loadLinks()]);
   if (SERVER) {
     const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
     sb = createClient(SERVER.url, SERVER.key);
@@ -193,18 +198,44 @@ async function start() {
   $("#logout").hidden = !user;
   if (sb && !user) return showLogin();
   owner = myId();
-  await Promise.all([pull(myId()), loadMyAlbums(), loadShared()]);
+  // si ya has entrado antes en este dispositivo, se pinta con lo guardado y se pone al día por detrás
+  const c = user && LS.get("pa-cache", null), warm = !!(c?.uid === user?.id && c?.albums && counts[myId()]);
+  const load = () => Promise.all([pull(myId()), loadMyAlbums(), loadShared()]);
+  if (warm) {
+    myAlbums = c.albums; albumsLocal = false; sharedOwners = c.shared || []; albSeen = c.alb || {};
+    const was = JSON.stringify([myAlbums, sharedOwners]), uid = user.id;
+    load().then(([changed]) => {
+      if (user?.id !== uid) return; saveCache(); renderNav();
+      if (JSON.stringify([myAlbums, sharedOwners]) !== was && !editing && $("#lb").hidden && !typing()) route(); else if (changed && owner === myId()) repaint();
+    }).catch(() => { });
+  } else { await load(); saveCache() }
   // si nunca has elegido de quién ver la colección, casi no tienes cartas y te comparten una sola, se abre esa
   if (!LS.get("pa-viewing", "") && sharedOwners.length === 1 && Object.values(counts[myId()] || {}).reduce((n, m) => n + Object.keys(m).length, 0) < 10) LS.set("pa-viewing", sharedOwners[0].id);
   renderNav(); route();
+  // el resto de sets, por detrás y cuando el móvil está libre: Sets, Buscar, Rarezas e Ilustradores abren al momento. No con «ahorro de datos»
+  if (!navigator.connection?.saveData) setTimeout(() => (window.requestIdleCallback || setTimeout)(() => loadAllSets().then(loadDex).catch(() => { })), 1500);
   // las colecciones especiales que comparten cartas con sets de la app necesitan sus datos para contar bien su progreso
   Promise.all(sets.filter(s => s.links).map(s => loadSet(s.code))).then(() => { renderNav(); if (!$("#home").hidden) $("#specialTiles").innerHTML = sets.filter(s => s.kind).map(s => setTile(s, `#/s/${s.code}${homeSfx}`)).join("") }).catch(() => { });
 }
 
+// menú lateral en móvil. Abierto, lo de detrás queda inerte (ni toques ni foco) y sin desplazamiento. Al cerrarse, el velo sigue
+// parando toques un momento, para que el mismo toque (o uno doble) no llegue a lo que aparece debajo
+let menuOpen = false, veilT;
+const behind = () => [$(".main"), $("#tabbar")];
+function openMenu() {
+  menuOpen = true; clearTimeout(veilT); document.body.classList.remove("closing"); document.body.classList.add("open"); document.documentElement.classList.add("noscroll");
+  behind().forEach(e => { e.inert = true }); $("#menu").setAttribute("aria-expanded", "true"); $("#toast").classList.remove("on");
+}
+function closeMenu() {
+  if (!menuOpen) return; menuOpen = false;
+  document.body.classList.remove("open"); document.body.classList.add("closing"); document.documentElement.classList.remove("noscroll");
+  behind().forEach(e => { e.inert = false }); $("#menu").setAttribute("aria-expanded", "false");
+  clearTimeout(veilT); veilT = setTimeout(() => document.body.classList.remove("closing"), 350);
+}
 function show(id) {
   for (const s of ["login", "home", "sets", "history", "artists", "artist", "rarity", "share", "album", "wish", "dex", "mon", "search"]) $("#" + s).hidden = s !== id;
   $("#ring").hidden = id !== "album"; $("#headact").innerHTML = ""; $("#setLangs").hidden = true;
-  document.body.classList.remove("open"); $("#menu").setAttribute("aria-expanded", "false");
+  closeMenu();
   renderNav();
 }
 // barra de arriba (móvil): marca al principio de la página y, cuando el título ya no se ve, el nombre de la página
@@ -224,11 +255,12 @@ watchTitle(); addEventListener("resize", watchTitle);
 // El foco va dentro del propio toque: iOS no enseña el teclado si se pide después
 $("#tabbar").addEventListener("click", e => {
   const a = e.target.closest("a"); if (!a) return;
-  document.body.classList.remove("open"); $("#menu").setAttribute("aria-expanded", "false");
+  closeMenu();
   const here = a.getAttribute("href") === (location.hash || "#/"), find = a.dataset.tab === "search";
   if (here) { e.preventDefault(); window.scrollTo(0, 0); if (find) { $("#sQ").focus({ preventScroll: true }); $("#sQ").select() } }
-  else if (find && !sq && (!sb || user)) { show("search"); $("#sQ").focus({ preventScroll: true }) }
+  else if (find) focusFind();
 });
+function focusFind() { if (touch.matches && !sq && (!sb || user)) { show("search"); $("#sQ").focus({ preventScroll: true }) } }
 $("#mback").onclick = () => $("#back").click();
 /* ---------- teclado del móvil ---------- */
 // se esconde solo: con «Buscar» en el teclado, al empezar a desplazarse y al tocar una carta o cualquier otra cosa.
@@ -301,7 +333,7 @@ $("#loginForm").addEventListener("submit", async e => {
   const { error } = await sb.auth.signInWithPassword({ email, password: pass });
   $("#loginMsg").textContent = error ? (/invalid/i.test(error.message) ? "Email o contraseña incorrectos. Si aún no tienes contraseña, pide un enlace." : "No se pudo entrar: " + error.message) : "";
 });
-$("#logout").addEventListener("click", async e => { e.preventDefault(); if (sb) await sb.auth.signOut(); location.hash = "" });
+$("#logout").addEventListener("click", async e => { e.preventDefault(); if (sb) await sb.auth.signOut(); localStorage.removeItem("pa-cache"); location.hash = "" });
 $("#goLocal").addEventListener("click", e => { e.preventDefault(); disconnect() });
 
 /* ---------- menú lateral ---------- */
@@ -312,14 +344,26 @@ $("#viewing").onchange = e => { LS.set("pa-viewing", e.target.value === myId() ?
   const h = location.hash, h2 = h.startsWith("#/u/") ? "#/" : h.split("@")[0]; if (h2 !== h) location.hash = h2; else route() };
 { const apply = () => { const c = String(LS.get("pa-dexcols", 0)); if (c === "0") delete document.body.dataset.cols; else document.body.dataset.cols = c; $("#dexCols").value = c }; apply();
   $("#dexCols").onchange = e => { LS.set("pa-dexcols", +e.target.value); apply() } }
-$("#menu").onclick = () => { const o = document.body.classList.toggle("open"); $("#menu").setAttribute("aria-expanded", o) };
-$("#scrim").onclick = () => { document.body.classList.remove("open"); $("#menu").setAttribute("aria-expanded", "false") };
-/* red de seguridad para iPhone: si el dedo se mueve y el menú no se desplaza solo, se desplaza a mano */
-{ const side = $("#side"); let y = null, top = 0, box = null, manual = false;
-  side.addEventListener("touchstart", e => { box = [$("#side .nav"), side].find(n => n.scrollHeight > n.clientHeight + 1 && getComputedStyle(n).overflowY === "auto" && n.contains(e.target)) || null; y = e.touches[0].clientY; top = box?.scrollTop ?? 0; manual = false }, { passive: true });
-  side.addEventListener("touchmove", e => { if (!box || e.touches.length > 1) return; const d = y - e.touches[0].clientY;
-    if (!manual && Math.abs(d) > 40 && box.scrollTop === top && (d > 0 ? top + box.clientHeight < box.scrollHeight - 1 : top > 0)) manual = true;
-    if (manual) box.scrollTop = top + d }, { passive: true }) }
+$("#menu").onclick = () => menuOpen ? closeMenu() : openMenu();
+$("#scrim").onclick = () => { if (menuOpen) closeMenu() };
+document.addEventListener("keydown", e => { if (e.key === "Escape" && menuOpen) closeMenu() });
+matchMedia("(min-width:900px)").addEventListener("change", closeMenu);
+$("#side").addEventListener("click", e => { const a = e.target.closest("a"); if (!a) return; if (menuOpen && a.getAttribute("href") === (location.hash || "#/")) closeMenu(); else if (menuOpen && a.dataset.nav === "search") { closeMenu(); focusFind() } });
+/* el dedo sobre el menú solo mueve la lista del menú. iOS pasa el gesto a la página de detrás si la zona tocada no se desplaza
+   (el logo, el pie, una lista que cabe entera) o si la lista está en un extremo: en esos casos se anula. Deslizar a la izquierda lo cierra */
+{ const side = $("#side"); let x = 0, y = 0, top = 0, box = null, dir = "", manual = false;
+  $("#scrim").addEventListener("touchmove", e => { if (e.cancelable) e.preventDefault() }, { passive: false });
+  side.addEventListener("touchstart", e => { box = [$("#side .nav"), side].find(n => n.scrollHeight > n.clientHeight + 1 && getComputedStyle(n).overflowY === "auto" && n.contains(e.target)) || null; x = e.touches[0].clientX; y = e.touches[0].clientY; top = box?.scrollTop ?? 0; dir = ""; manual = false }, { passive: true });
+  side.addEventListener("touchmove", e => {
+    if (!menuOpen || e.touches.length > 1) return;
+    const dx = e.touches[0].clientX - x, d = y - e.touches[0].clientY;
+    dir ||= Math.hypot(dx, d) < 6 ? "" : Math.abs(dx) > Math.abs(d) * 1.3 ? "x" : "y";
+    const room = box && (d > 0 ? top + box.clientHeight < box.scrollHeight - 1 : top > 0);
+    if (e.cancelable && (dir === "x" || !room)) e.preventDefault();
+    if (dir !== "y" || !room) return;
+    if (!manual && Math.abs(d) > 40 && box.scrollTop === top) manual = true; // red de seguridad para iPhone: si no se desplaza sola, se desplaza a mano
+    if (manual) box.scrollTop = top + d }, { passive: false });
+  side.addEventListener("touchend", e => { if (menuOpen && dir === "x" && e.changedTouches[0].clientX - x < -60) closeMenu() }) }
 function renderNav() {
   const h = location.hash || "#/", me = defOwner();
   const link = (href, label, extra = "", icon = "") => `<a href="${href}"${h === href || h.startsWith(href + "@") ? ' aria-current="page"' : ""}>${icon}<span class="lbl">${esc(label)}</span>${extra}</a>`;
@@ -354,13 +398,36 @@ async function upsertAll(o, m) { // m = { set_code: { card_id: n } }, solo n > 0
   setSync("Sincronizado ✓");
 }
 let channel = null, channelOwner = null;
-async function pull(o = owner) {
-  if (!sb || !user) { foldAliases(o, false); setSync("Guardado en este dispositivo"); return }
-  setSync("Sincronizando…");
+// Cambiar de página no espera a la red: fresh() deja pintar ya con lo guardado y, si hace más de un minuto de la última descarga, la repite por detrás
+const pulled = {}, pulling = {}, touched = {}; // por dueño: última descarga y la que está en marcha · por carta: última vez que cambió aquí
+const syncMsg = o => setSync(o === user.id || canEdit ? "Sincronizado ✓" : "Solo lectura ✓");
+async function fresh(o = owner) {
+  if (!sb || !user || !counts[o]) return pull(o);
+  listen(o);
+  if (Date.now() - (pulled[o] || 0) < 60e3) { syncMsg(o); return }
+  pull(o).then(changed => { if (changed && owner === o) repaint() }).catch(() => { });
+}
+const sameCounts = (a, b) => { const ks = m => Object.keys(m).filter(k => Object.keys(m[k]).length), x = ks(a), y = ks(b); return x.length === y.length && x.every(k => { const p = a[k], q = b[k]; if (!q) return false; const i = Object.keys(p); return i.length === Object.keys(q).length && i.every(c => p[c] === q[c]) }) };
+function repaint() { // la colección que se ve ha cambiado fuera: se repinta la página sin moverla
+  const on = id => !$("#" + id).hidden;
+  if (on("home")) showHome(owner); else if (on("sets")) renderSets(); else if (on("artists") && artists) renderArtists();
+  else if (on("album") && cur?.set?.kind === "special" && !editing) renderAlbum();
+  else { $$("main [data-ref]").forEach(el => paintEl(el)); if (cur) { stats(); filter() } if (on("search")) searchCount() }
+  if (lbRef) lbRender(); renderNav();
+}
+const pull = (o = owner) => pulling[o] ??= pullNow(o).finally(() => { delete pulling[o] });
+async function pullNow(o) { // → true si ha cambiado algo
+  if (!sb || !user) { foldAliases(o, false); setSync("Guardado en este dispositivo"); return false }
+  setSync("Sincronizando…"); const t0 = Date.now(), before = counts[o] && structuredClone(counts[o]);
   const { data, error } = await selectAll(() => sb.from("collection").select("set_code,card_id,count").eq("user_id", o).order("set_code").order("card_id"));
-  if (error) { setSync("Sin conexión: guardado aquí"); return }
+  if (error) { setSync("Sin conexión: guardado aquí"); return false }
   const remote = {};
   for (const r of data) (remote[r.set_code] ??= {})[r.card_id] = r.count;
+  // lo que se ha marcado o ha llegado mientras se descargaba es más nuevo que la descarga
+  for (const [k, t] of Object.entries(touched)) {
+    const [w, code, id] = k.split(":"); if (w !== o || (t < t0 && !busy[k] && !pend[k])) continue;
+    const n = counts[o]?.[code]?.[id] || 0; if (n) (remote[code] ??= {})[id] = n; else if (remote[code]) delete remote[code][id];
+  }
   const local = counts.local || {};
   if (o === user.id && !data.length && Object.values(local).some(m => Object.keys(m).length)) {
     counts[o] = local; delete counts.local;               // primera vez: subir lo marcado sin cuenta
@@ -368,8 +435,8 @@ async function pull(o = owner) {
   } else counts[o] = remote;
   foldAliases(o);
   saveCounts();
-  setSync(o === user.id || canEdit ? "Sincronizado ✓" : "Solo lectura ✓");
-  listen(o);
+  pulled[o] = Date.now(); syncMsg(o); if (o === owner || !channelOwner) listen(o);
+  return !before || !sameCounts(before, counts[o]);
 }
 function listen(o) {
   if (!sb || channelOwner === o) return;
@@ -380,14 +447,14 @@ function listen(o) {
     const k = o + ":" + r.set_code + ":" + r.card_id; if (busy[k] || pend[k]) return;
     const n = p.eventType === "DELETE" ? 0 : (p.new.count | 0);
     const m = setCounts(r.set_code, o); if ((m[r.card_id] || 0) === n) return;
-    if (n) m[r.card_id] = n; else delete m[r.card_id];
+    if (n) m[r.card_id] = n; else delete m[r.card_id]; touched[k] = Date.now();
     foldAliases(o); saveCounts();
     if (o === owner) { paintRef(r.set_code + ":" + r.card_id, n > 0); if (cur) stats(); if (view.f !== "all") filter(); if (!$("#home").hidden) { clearTimeout(homeT); homeT = setTimeout(() => { if (!$("#home").hidden && owner === o) showHome(o) }, 1500) } }
   }).subscribe();
 }
 async function push(code, id, o = owner) {
   if (!sb || !user || (o !== user.id && !canEdit)) return;
-  const k = o + ":" + code + ":" + id; if (busy[k]) { pend[k] = true; return }
+  const k = o + ":" + code + ":" + id; touched[k] = Date.now(); if (busy[k]) { pend[k] = true; return }
   busy[k] = true;
   try {
     const n = ((counts[o] || {})[code] || {})[id] || 0;
@@ -395,17 +462,14 @@ async function push(code, id, o = owner) {
                     : sb.from("collection").delete().match({ user_id: o, set_code: code, card_id: id });
     const { error } = await q; setSync(error ? "No se pudo guardar (" + error.message + ")" : "Sincronizado ✓");
   } catch { setSync("Sin conexión: guardado aquí") }
-  busy[k] = false; if (pend[k]) { pend[k] = false; push(code, id, o) }
+  busy[k] = false; touched[k] = Date.now(); if (pend[k]) { pend[k] = false; push(code, id, o) }
 }
 // al volver a la app (el móvil corta la conexión en segundo plano) se traen los cambios de la colección que estás viendo
 let homeT = null, hidAt = 0;
 document.addEventListener("visibilitychange", async () => {
   if (document.hidden) { hidAt = Date.now(); return }
   if (!sb || !user || !hidAt || Date.now() - hidAt < 15e3 || Object.values(busy).some(Boolean)) return;
-  const o = owner; await pull(o); if (owner !== o) return;
-  if (!$("#home").hidden) return showHome(o);
-  if (!$("#sets").hidden) return renderSets();
-  $$("main [data-ref]").forEach(el => paintEl(el)); if (cur) { stats(); filter() } if (lbRef) lbRender();
+  const o = owner; pulled[o] = 0; delete sharedAlb[o]; if (await pull(o) && owner === o) repaint();
 });
 window.addEventListener("online", () => { if (sb && user && (owner === user.id || canEdit)) upsertAll(owner, counts[owner] || {}) });
 
@@ -419,7 +483,16 @@ async function fetchAlbums(o) {
   }
   return { list: localAlbums(), local: true };
 }
-async function loadMyAlbums() { const r = await fetchAlbums(myId()); myAlbums = r.list; albumsLocal = r.local }
+async function loadMyAlbums() { const r = await fetchAlbums(myId()); if (r.local && sb && user && myAlbums.length && !albumsLocal) return; /* sin conexión: se quedan los guardados */ myAlbums = r.list; albumsLocal = r.local }
+// álbumes de otra persona: los de la última vez al momento, y al día por detrás
+const sharedAlb = {}; let albSeen = {};
+async function albumsOf(o) {
+  const get = async () => { const l = (await fetchAlbums(o)).list; sharedAlb[o] = Date.now(); const ch = JSON.stringify(l) !== JSON.stringify(albSeen[o]); albSeen[o] = l; if (ch) saveCache(); return ch };
+  if (!albSeen[o]) await get(); else if (Date.now() - (sharedAlb[o] || 0) > 60e3) { sharedAlb[o] = Date.now(); get().then(ch => { if (ch && owner === o && !$("#home").hidden) showHome(o) }).catch(() => { }) }
+  return albSeen[o];
+}
+// con cuenta, lo necesario para pintar al abrir sin esperar al servidor
+const saveCache = () => { if (user) LS.set("pa-cache", { uid: user.id, albums: albumsLocal ? null : myAlbums, shared: sharedOwners, alb: albSeen }) };
 async function saveAlbum(a, isNew) {
   const clean = { name: a.name, cols: a.cols, rows: a.rows, slots: trimSlots(a.slots) };
   if (albumsLocal || a.local || !sb || !user) {
@@ -446,10 +519,10 @@ function saveSoon() { const a = cur?.album; if (!a) return; clearTimeout(saveT);
 
 /* ---------- compartidos ---------- */
 async function loadShared() {
-  sharedOwners = [];
-  if (!sb || !user) return;
-  const { data: inc } = await selectAll(() => sb.from("shares").select("owner_id,can_edit").eq("viewer_email", user.email.toLowerCase()).order("owner_id"));
-  const others = (inc || []).filter(r => r.owner_id !== user.id); if (!others.length) return;
+  if (!sb || !user) { sharedOwners = []; return }
+  const { data: inc, error } = await selectAll(() => sb.from("shares").select("owner_id,can_edit").eq("viewer_email", user.email.toLowerCase()).order("owner_id"));
+  if (error) return; // sin conexión: se quedan los que había
+  const others = (inc || []).filter(r => r.owner_id !== user.id); if (!others.length) { sharedOwners = []; return }
   const { data: profs } = await selectAll(() => sb.from("profiles").select("id,name,email").in("id", others.map(r => r.owner_id)).order("id"));
   sharedOwners = others.map(r => { const p = (profs || []).find(x => x.id === r.owner_id); return { id: r.owner_id, name: p?.name || p?.email?.split("@")[0] || "Alguien", canEdit: r.can_edit } });
 }
@@ -465,9 +538,8 @@ async function useOwner(o) {
 
 /* ---------- página de sets ---------- */
 async function showSets() {
-  await useOwner(defOwner()); if (owner !== myId()) await pull(owner); cur = null; show("sets");
+  await useOwner(defOwner()); await fresh(owner); cur = null; show("sets");
   setHead(ownerName ? `Colección de ${ownerName}` : "Colección", "Sets", "Todos los sets de la app, con filtros y orden.");
-  await loadAllSets();
   const base = sets.filter(s => !s.kind), v = LS.get("pa-setsview", {});
   const opts = (id, first, vals) => { const el = $(id); el.innerHTML = `<option value="">${first}</option>` + vals.map(x => `<option>${esc(x)}</option>`).join("") };
   opts("#fYear", "Todos", [...new Set(base.map(s => s.year))].sort((x, y) => y - x));
@@ -533,11 +605,11 @@ $("#sets").addEventListener("click", e => {
 let history_ = null, histOpen = null;
 const inApp = s => sets.find(x => x.lang === s.lang && (x.code === s.id || (s.lang === "JP" && x.code === s.id + "jp")));
 async function showHistory() {
-  await useOwner(defOwner()); if (owner !== myId()) await pull(owner); cur = null; show("history");
+  await useOwner(defOwner()); await fresh(owner); cur = null; show("history");
   setHead("Sets", "Histórico", "Todos los sets publicados en inglés y japonés desde 1996, estén o no en la app.");
   if (!history_) {
     $("#hInfo").textContent = "Cargando…";
-    try { const r = await fetch("sets/history.json"); if (!r.ok) throw 0; history_ = await r.json() } catch { $("#hInfo").textContent = "No se pudo cargar el histórico. Comprueba la conexión y vuelve a entrar."; return }
+    try { history_ = await getData("history") } catch { $("#hInfo").textContent = "No se pudo cargar el histórico. Comprueba la conexión y vuelve a entrar."; return }
   }
   histOpen ??= new Set([history_[0].name]);
   $("#hMinor").checked = LS.get("pa-histview", {}).minor !== false; paintHistLang(LS.get("pa-histview", {}).lang || "");
@@ -591,7 +663,7 @@ async function loadArtists() {
   for (const k in A) { A[k].n = Object.entries(spell[k]).sort((a, b) => b[1] - a[1])[0][0]; A[k].groups = artGroups(A[k].refs) }
   return artists = A;
 }
-const setOf = r => sets.find(s => s.code === r.split(":")[0]);
+const setOf = r => setBy(r.split(":")[0]);
 const langOf = r => setOf(r)?.lang || "EN";
 const LORDER = { EN: 0, ES: 1, JP: 2, KR: 3 };
 const RARE = ["SAR", "MUR", "UR", "AR", "MA", "SR"];
@@ -599,7 +671,7 @@ const rareRank = r => { const x = RARE.indexOf(cardOf(r)?.rg); return x < 0 ? 99
 const pick = (g, lang) => g.find(r => langOf(r) === lang) || g[0]; // la versión que se enseña (inglés por defecto)
 const gHave = g => g.some(r => countOf(r) > 0);
 async function showArtists() {
-  await useOwner(defOwner()); if (owner !== myId()) await pull(owner); cur = null; show("artists"); renderNav();
+  await useOwner(defOwner()); await fresh(owner); cur = null; show("artists"); renderNav();
   setHead("Explorar", "Ilustradores", "Elige un ilustrador para ver todas sus ilustraciones.");
   $("#ilInfo").textContent = "Cargando cartas…"; $("#ilGrid").innerHTML = ""; $("#ilTable").innerHTML = "";
   const v = LS.get("pa-ilview", {}); $("#ilLang").value = v.lang || ""; $("#ilSort").value = v.sort || "n"; $("#ilQ").value = v.q || ""; $("#ilView").value = v.view === "table" ? "table" : "grid";
@@ -632,7 +704,7 @@ $("#ilTable").addEventListener("click", e => {
 }, true);
 let curArtist = null, curGroups = [], curPick = {};
 async function showArtist(k) {
-  await useOwner(defOwner()); if (owner !== myId()) await pull(owner); cur = null; show("artist"); renderNav();
+  await useOwner(defOwner()); await fresh(owner); cur = null; show("artist"); renderNav();
   setHead("Ilustrador", "…", ""); $("#ilSets").innerHTML = `<p class="muted">Cargando cartas…</p>`;
   await loadArtists(); const a = artists[ilKey(k)];
   if (!a) { setHead("Ilustrador", k, ""); $("#ilSets").innerHTML = `<p class="muted">No hay cartas de este ilustrador en la app.</p>`; return }
@@ -719,7 +791,7 @@ async function loadTwins() {
   return twins = find;
 }
 async function showRarity(k) {
-  await useOwner(defOwner()); if (owner !== myId()) await pull(owner); cur = null; show("rarity"); renderNav();
+  await useOwner(defOwner()); await fresh(owner); cur = null; show("rarity"); renderNav();
   const v = LS.get("pa-rarview", {}); $("#rLang").value = ["", "EN", "ES", "JP", "KR"].includes(v.lang) ? v.lang : ""; $("#rShow").value = v.show || "all";
   setHead("Explorar", k ? rgName(k) : "Rarezas", "Cargando cartas…"); $("#rarBody").innerHTML = "";
   await loadAllSets(); await loadTwins(); renderRarity();
@@ -825,8 +897,8 @@ function renderSetTiles() {
 async function showHome(o) {
   await useOwner(o); cur = null; show("home");
   const mine = owner === myId();
-  if (!mine) await pull(owner);
-  const albums = mine ? myAlbums : (await fetchAlbums(owner)).list;
+  await fresh(owner);
+  const albums = mine ? myAlbums : await albumsOf(owner); if (owner !== (o || myId()) || $("#home").hidden) return;
   await Promise.all([...new Set(albums.flatMap(a => a.slots.filter(Boolean).map(r => r.split(":")[0])))].filter(c => sets.some(s => s.code === c)).map(loadSet));
   await Promise.all(albums.map(fixSlots));
   const name = user?.email ? (mine ? "" : ownerName) : "";
@@ -974,7 +1046,7 @@ async function searchIndex() {
   return sIdx = out;
 }
 async function showSearch() {
-  await useOwner(defOwner()); if (owner !== myId()) await pull(owner); cur = null; show("search");
+  await useOwner(defOwner()); await fresh(owner); cur = null; show("search");
   setHead(ownerName ? `Colección de ${ownerName}` : "Explorar", "Buscar cartas", "En todos los sets y en todos los idiomas a la vez.");
   if (document.activeElement !== $("#sQ")) { $("#sQ").value = sq; if (!touch.matches || !sq) $("#sQ").focus({ preventScroll: true }) } $("#sInfo").textContent = "Cargando cartas…"; $("#sGrid").innerHTML = "";
   await searchIndex(); if (!$("#search").hidden) renderSearch();
@@ -1029,7 +1101,7 @@ async function openSet(code, who) {
   const s = await loadSet(code);
   if (cur?.code !== code) { cf.rar = ""; cf.t = ""; cf.il = "" }
   cur = { kind: "set", code, set: s }; show("album");
-  await pull(owner);
+  await fresh(owner);
   if (s.kind === "special") await Promise.all([...new Set([...s.cards.map(c => slotRef(code + ":" + c.id)), ...looseOf(code)].map(r => r.split(":")[0]))].map(loadSet)); // datos de tus cartas en otros idiomas
   setHead(ownerName ? `Set · de ${ownerName}` : s.kind === "dex" ? "Tu lista de Pokémon" : s.kind === "special" ? "Colección especial" : `Set · ${flag(s.lang)} ${s.lang} · ${abbr(sets.find(x => x.code === s.code) || s)}${s.released ? " · " + s.released.slice(0, 4) : ""}`, s.name, s.note || "");
   $("#src").innerHTML = esc(s.src || "Ilustraciones de la base de datos oficial japonesa (pokemon-card.com) y de la web oficial del 30 aniversario.") + " Lo que no tenga ilustración se ve con el color de su tipo.";
@@ -1053,14 +1125,14 @@ function paintSetLangs() {
 // cambia de idioma sin sumar un paso atrás: «Volver» sigue llevando a donde estabas antes de abrir el set
 $("#setLangs").addEventListener("click", e => { const a = e.target.closest("a"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); if (a.hasAttribute("aria-current")) return; navDepth--; location.replace(a.getAttribute("href")) });
 async function openAlbum(id) {
-  let a = myAlbums.find(x => x.id === id);
+  let a = myAlbums.find(x => x.id === id) || Object.values(albSeen).flat().find(x => x?.id === id);
   if (!a && sb && user) { const { data } = await sb.from("albums").select("*").eq("id", id).maybeSingle(); a = data }
   if (!a) { toast("Ese álbum no existe o no tienes acceso", false); return showHome(myId()) }
   await useOwner(a.user_id || myId());
   await Promise.all([...new Set(a.slots.filter(Boolean).map(r => r.split(":")[0]))].filter(c => sets.some(s => s.code === c)).map(loadSet));
   await fixSlots(a);
   cur = { kind: "album", album: a }; show("album");
-  if (owner !== myId()) await pull(owner);
+  await fresh(owner);
   setHead(ownerName ? `Álbum de ${ownerName}` : "Mi álbum", a.name, `Carpeta ${a.cols}×${a.rows} · ${a.slots.filter(Boolean).length} cartas`);
   $("#src").textContent = albumsLocal && owner === myId() ? "Este álbum se guarda solo en este dispositivo hasta que se active la tabla de álbumes en Supabase." : "";
   view.sec = "all";
@@ -1428,13 +1500,12 @@ const THUMB = id => `cards/dexalbum/thumb/${id > 10000 ? "f" + id : id}.webp`; /
 document.addEventListener("error", e => { const i = e.target; if (i.tagName === "IMG" && i.dataset.full && i.src !== i.dataset.full) i.src = i.dataset.full }, true);
 const pad = n => "#" + String(n).padStart(4, "0");
 const typePills = ts => ts.map(t => `<span class="type t-${t}">${esc(dex.types[t] || t)}</span>`).join("");
-async function loadDex() { dex ??= await (await fetch("sets/pokedex.json", { cache: "no-cache" })).json(); dex.byN ??= Object.fromEntries(dex.species.map(s => [s.n, s])); return dex }
+async function loadDex() { dex ??= await getData("pokedex"); dex.byN ??= Object.fromEntries(dex.species.map(s => [s.n, s])); return dex }
 // todos los sets de una vez: sets/all.json los trae juntos (lo crea pages.yml al publicar); si no está o le falta alguno, van uno a uno
 let allSets = null;
 const loadAllSets = () => allSets ??= (async () => {
   if (sets.filter(s => !setData[s.code]).length > 8) try {
-    const r = await fetch("sets/all.json", { cache: "no-cache" });
-    if (r.ok) for (const [code, s] of Object.entries(await r.json())) setData[code] ??= prepSet(s);
+    for (const [code, s] of Object.entries(await getData("all"))) setData[code] ??= prepSet(s);
   } catch { }
   await Promise.all(sets.map(s => loadSet(s.code)));
 })().catch(e => { allSets = null; throw e });
@@ -1444,7 +1515,7 @@ function ownedDex() { // especies de las que tengo alguna carta
   return own;
 }
 async function showDex() {
-  await useOwner(defOwner()); if (owner !== myId()) await pull(owner); cur = null; show("dex");
+  await useOwner(defOwner()); await fresh(owner); cur = null; show("dex");
   setHead("Pokédex nacional", "Pokédex", "Los 1025 Pokémon y sus formas regionales, megaevoluciones y Gigamax. Toca uno para ver sus evoluciones y tus cartas.");
   await loadDex();
   if (!$("#dexType").options[1]) $("#dexType").innerHTML += Object.entries(dex.types).filter(([k]) => k !== "stellar").map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("");
@@ -1498,7 +1569,7 @@ $("#dexType").onchange = () => { dexShown = 200; renderDex() };
 $("#dexMine").onchange = async () => { if ($("#dexMine").checked) await loadAllSets(); dexShown = 200; renderDex() };
 
 async function showMon(n) {
-  await useOwner(defOwner()); if (owner !== myId()) await pull(owner); cur = null; await loadDex();
+  await useOwner(defOwner()); await fresh(owner); cur = null; await loadDex();
   const s = dex.byN[n]; if (!s) return showDex();
   show("mon"); renderNav();
   setHead(`${pad(n)} · Generación ${s.g}${s.leg ? " · Legendario" : s.myth ? " · Singular" : ""}`, s.es, UI === "en" ? "" : s.gen || "");
@@ -1545,7 +1616,7 @@ async function loadWishes() {
 async function showWish() {
   await useOwner(myId()); cur = null; show("wish");
   setHead("Lista de deseos", "Pedir sets", "Marca con ★ los sets que te gustaría tener en la app. Los más pedidos se añaden antes.");
-  catalog ??= await (await fetch("sets/catalog.json", { cache: "no-cache" })).json();
+  catalog ??= await getData("catalog");
   await loadWishes(); renderWish();
 }
 function renderWish() {
@@ -1606,7 +1677,7 @@ let lbAt = 0;
 function lbOpen(ref, list) {
   modalPush(); lbAt = Date.now();
   lbList = list || [...new Set($$("main > section:not([hidden]) .pocket[data-ref]:not(.hide)").filter(el => !el.closest(".sec.hide") && cardOf(el.dataset.ref)).map(el => el.dataset.ref))];
-  lbRef = ref; lbRender(); $("#lb").hidden = false; document.body.style.overflow = "hidden"; $("#lbtog").focus(); lbSides();
+  lbRef = ref; lbRender(); $("#lb").hidden = false; document.body.style.overflow = "hidden"; $("#lbtog").focus(); lbSides(); lbAhead();
 }
 function lbClose(fromPop) { if (fromPop !== true) return modalBack(), lbClose(true); $("#lb").hidden = true; document.body.style.overflow = ""; document.querySelector(`main > section:not([hidden]) [data-ref="${CSS.escape(lbRef)}"] .zoom`)?.focus(); clearTimeout(lbT); lbRef = null }
 let lbT;
@@ -1648,7 +1719,12 @@ wideLb.addEventListener("change", () => { if (lbRef) lbSides() });
 // Ir a la carta i de la lista. La imagen grande se pide al parar, para no descargar todas las que se pasan de largo
 function lbGo(i) {
   if (!lbList[i] || lbList[i] === lbRef) return;
-  lbRef = lbList[i]; lbRender(true); clearTimeout(lbT); lbT = setTimeout(() => { if (lbRef) { lbRender(); lbSides() } }, 160);
+  lbRef = lbList[i]; lbRender(true); clearTimeout(lbT); lbT = setTimeout(() => { if (lbRef) { lbRender(); lbSides(); lbAhead() } }, 160);
+}
+let aheadT, ahead = []; // se guardan para que el navegador no cancele la descarga
+function lbAhead() { // con la carta quieta, se piden en grande la siguiente y la anterior
+  clearTimeout(aheadT); if (navigator.connection?.saveData) return;
+  aheadT = setTimeout(() => { const n = lbList.length, i = lbList.indexOf(lbRef); if (i < 0 || n < 2) return; ahead = [i + 1, i - 1].map(x => { const r = lbList[(x + n) % n], c = cardOf(r), u = imgUrl(r.split(":")[0], c, true); if (!u) return null; const im = new Image(); im.src = u; return im }) }, 350);
 }
 function lbStep(d, wrap = true) { const n = lbList.length, i = Math.max(0, lbList.indexOf(lbRef)) + d; lbGo(wrap ? (i + n) % n : Math.min(n - 1, Math.max(0, i))) }
 function lbSync() {

@@ -701,8 +701,9 @@ body:has(#login:not([hidden])) :is(.mname,.mbar .peekbtn,.mbar .lockbtn,.sidetg)
   body.kb .tabbar,body:has(#login:not([hidden])) .tabbar{display:none}
   .view{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   .toast{bottom:calc(68px + env(safe-area-inset-bottom));transform:translate(-50%,calc(100% + 90px + env(safe-area-inset-bottom)))}
-  /* el botón de menú está abajo a la derecha: el menú entra por ese lado */
-  .side{left:auto;right:0;transform:translateX(102%);box-shadow:-8px 0 30px rgba(0,0,0,.3)}
+  .side{touch-action:none}
+  html.noscroll,.noscroll body{overflow:hidden;overscroll-behavior:none}
+  .closing .scrim{pointer-events:auto}
   .back{display:none}
   .mbar{min-height:57px}
   input:is([type=search],[type=text],[type=email],[type=password],[type=url]),#fQ{font-size:16px} /* por debajo de 16 px, iOS amplía la página al escribir */
