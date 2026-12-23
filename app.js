@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=62";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=63";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
 const $ = s => document.querySelector(s);
@@ -156,7 +156,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.27.0", APP_BUILD = 62;
+const APP_VERSION = "1.27.1", APP_BUILD = 63;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -724,7 +724,7 @@ document.addEventListener("error", e => {
 }, true);
 function setTile(s, href) {
   const h = haveIn(s.code);
-  return `<a class="tile set${s.logo ? " haslogo" : ""}" href="${href}">${coverImg(s)}<div class="tinfo"><span class="tag">${s.kind === "dex" ? "Pokédex" : s.kind === "special" ? "Especial" : flag(s.lang) + " " + esc(s.lang) + " · " + esc(s.year || "")}</span><b>${esc(s.name)}${lockIco("s:" + s.code)}</b><small>${h} de ${s.count} cartas</small>${meter(h, s.count)}</div></a>`;
+  return `<a class="tile set${s.logo ? " haslogo" : ""}" href="${href}">${coverImg(s)}<div class="tinfo"><span class="tag">${s.kind === "dex" ? "Pokédex" : s.kind === "special" ? "Especial" : flag(s.lang) + " " + esc(s.lang) + " · " + esc(s.year || "")}</span>${s.kind ? "" : `<span class="scode">${esc(abbr(s))}</span>`}<b>${esc(s.name)}${lockIco("s:" + s.code)}</b><small>${h} de ${s.count} cartas</small>${meter(h, s.count)}</div></a>`;
 }
 let homeSfx = "", homeAll = false;
 function renderSetTiles() {
