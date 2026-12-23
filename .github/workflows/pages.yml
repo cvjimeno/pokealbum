@@ -41,6 +41,16 @@ jobs:
           printf 'export const SUPABASE_URL = "%s";\nexport const SUPABASE_KEY = "%s";\nexport const GOATCOUNTER = "%s";\n' "$SUPABASE_URL" "$SUPABASE_KEY" "$GOATCOUNTER" > _site/config.js
           echo "config.js publicado:"; cat _site/config.js
 
+      - name: Juntar todos los sets en sets/all.json (una descarga en vez de una por set)
+        run: |
+          python3 - <<'PY'
+          import json
+          S = "_site/sets/"
+          al = {x["code"]: json.load(open(f"{S}{x['code']}.json", encoding="utf-8")) for x in json.load(open(S + "index.json", encoding="utf-8"))}
+          json.dump(al, open(S + "all.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+          print(len(al), "sets")
+          PY
+
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

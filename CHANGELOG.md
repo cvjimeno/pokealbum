@@ -2,6 +2,11 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.32.0 · 23 dic 2026
+- **Cartas coreanas mucho más ligeras**: usan ahora la versión comprimida de la web oficial, con la misma resolución. Cada carta pasa de 1,7 MB a unos 0,3 MB de media.
+- **Las miniaturas ya vistas se guardan en tu móvil u ordenador**, hasta 1.500, y siguen ahí al actualizar la app. Si una web de imágenes falla o te quedas sin conexión, las sigues viendo. Vale para inglés, español y japonés.
+- **Buscar, Rarezas e Ilustradores** descargan los datos de todos los sets de una vez, no uno a uno.
+
 ## 1.31.0 · 23 dic 2026
 - **Barra inferior en el móvil**: Inicio, Sets, Buscar, Pokédex y Menú, siempre a mano. Tocar la pestaña en la que ya estás te sube arriba. La lupa y el botón de menú dejan la barra de arriba, donde ahora hay una flecha para volver.
 - **El teclado se esconde solo**: al pulsar «Buscar» en el teclado, al desplazarte por los resultados o al tocar una carta. Si vuelves a Buscar con algo ya escrito, ves los resultados sin que salte el teclado; toca Buscar otra vez para escribir. Escribir en un buscador ya no amplía la pantalla en el iPhone.

@@ -9,6 +9,11 @@ Cada set lleva `lang` ("EN"/"JP") en `sets/index.json`; la web muestra la bander
 ## Sets de la colección física (1.20.0)
 `mknew.py` + `mkfix.py` (scripts del proyecto): EN sv1–sv8 y swsh12/swsh12tg, JP SV/S, KR SV5–SV8 y 151C chino (`lang` CN, datos e imágenes de duanxr/PTCG-CHS-Datasets). Los JP cuyo código choca con el inglés llevan `jp` (sv3jp, sv6jp…). Orden: mknew, mkes, mkkroff, mkfix, mkartist, mkrar, mklogo. Los coreanos de SV1–SV4 y serie S salen de las fichas oficiales (`mkkroff.py`; ce-dric no los tiene).
 
+## Datos juntos, caché de imágenes y coreanas en WebP (1.32.0)
+- **`sets/all.json`** no está en el repo: lo crea `pages.yml` al publicar, con todos los sets. `loadAllSets()` lo usa y, si no está (en local) o le falta alguno, pide los sets uno a uno.
+- **`sw.js`** guarda en `pa-img-1` las miniaturas de TCGdex, pokemontcg.io y Scrydex (máx. 1.500, fuera las más antiguas). Esa caché no se borra al subir de versión. Las coreanas no van: su web no da CORS y el navegador las contaría como mucho más grandes, con riesgo de quedarse sin sitio para las marcas del modo local.
+- **`mkkrwebp.py`** (scripts del proyecto) cambia las coreanas al WebP de la web oficial (`wmimages/…webp`). Pásalo después de `mkkr.py`, `mkkroff.py` o `mkm7.py`. El 23 dic faltaba el WebP de M7 079–114 y SV11B 109 (siguen en PNG); M6 072, 074 y 076, y M6a 152 y energía de metal, no cargan en ningún formato.
+
 ## Huecos desde 2023 (1.30.0)
 `mk2023.py` (scripts del proyecto) añade EN Crown Zenith (+ Galería de Galar), Paldean Fates y Shrouded Fable, y JP SV1a, SV4K, SV4a, SV5K y SV6a. Los cuatro ingleses tienen gemelo español (`mkes.py`). TCGdex no trae la rareza de las secretas de SV1a y SV4K: sale del orden de los bloques (AR, SR, SAR, UR). Las cartas normales de SV4a tampoco la traen y van «Sin rareza», como en SV8a. Dos imágenes que no existen en TCGdex (`sv4pt5es` 143 grande y `sv1a` 043 pequeña) usan la del otro tamaño. Al repasar `mklinks.py`, `m2akr` 227 y 238 pierden su pareja: están conservadas a mano.
 
