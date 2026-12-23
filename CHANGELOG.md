@@ -2,6 +2,10 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.35.1 · 24 dic 2026
+- **Miniaturas que no salían**: si la imagen de una carta fallaba una sola vez, su hueco se quedaba vacío hasta recargar la página, aunque en grande sí se viera. Ahora se vuelve a pedir sola y, si hace falta, se usa la grande.
+- **Idiomas del set**: todas las banderas enseñan lo mismo, el código del set y cuántas cartas tienes de cuántas, también en el móvil.
+
 ## 1.35.0 · 23 dic 2026
 - **Pasar de una página a otra es mucho más rápido**: antes, cada página volvía a descargar la colección entera antes de enseñarse. Ahora sale al momento con lo que ya tiene guardado y se pone al día por detrás, sin moverte de donde estás. Al abrir la app pasa lo mismo.
 - **Los sets, la Pokédex, Rarezas e Ilustradores** se descargan una vez por versión, cuando el móvil está libre, y luego abren sin esperar a la red. Con el ahorro de datos activado, solo cuando entras.
