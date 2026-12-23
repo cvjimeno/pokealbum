@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=56";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=57";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
 const $ = s => document.querySelector(s);
@@ -48,7 +48,14 @@ const busy = {}, pend = {};
 let last = null, tt, lbRef = null, lbList = [];
 
 const myId = () => user ? user.id : "local";
-const defOwner = () => { const v = LS.get("pa-viewing", ""); return v && sharedOwners.some(o => o.id === v) ? v : myId() };
+const defOwner = () => { const v = LS.get("pa-viewing", ""); /* «me» = la mía, elegida a mano */ return v && sharedOwners.some(o => o.id === v) ? v : myId() };
+// candado: sets («s:código») y álbumes («a:id») que no se pueden marcar en este navegador
+let locks = LS.get("pa-lock", []);
+const lockKey = () => !cur ? "" : cur.kind === "set" ? "s:" + cur.code : "a:" + cur.album.id;
+const curLocked = () => locks.includes(lockKey());
+const lockedBy = ref => locks.includes("s:" + canon(ref).split(":")[0]) ? canon(ref).split(":")[0] : curLocked() ? (cur.kind === "set" ? cur.code : "*") : ""; // set (o «*» = este álbum) que impide marcarla
+const lockName = k => k === "*" ? cur.album.name : sets.find(s => s.code === k)?.name || k;
+const lockIco = k => locks.includes(k) ? `<i class="lk" title="Bloqueado">🔒</i>` : "";
 const ownCounts = (o = owner) => (counts[o] ??= {});
 const setCounts = (code, o = owner) => (ownCounts(o)[code] ??= {});
 // una carta de una colección especial que también está en un set de la app («megacards:me2pt5-272» = «me2pt5:272»)
@@ -149,7 +156,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.24.0", APP_BUILD = 56;
+const APP_VERSION = "1.25.0", APP_BUILD = 57;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -189,13 +196,15 @@ async function start() {
   if (sb && !user) return showLogin();
   owner = myId();
   await Promise.all([pull(myId()), loadMyAlbums(), loadShared()]);
+  // si nunca has elegido de quién ver la colección, casi no tienes cartas y te comparten una sola, se abre esa
+  if (!LS.get("pa-viewing", "") && sharedOwners.length === 1 && Object.values(counts[myId()] || {}).reduce((n, m) => n + Object.keys(m).length, 0) < 10) LS.set("pa-viewing", sharedOwners[0].id);
   renderNav(); route();
   // las colecciones especiales que comparten cartas con sets de la app necesitan sus datos para contar bien su progreso
   Promise.all(sets.filter(s => s.links).map(s => loadSet(s.code))).then(() => { renderNav(); if (!$("#home").hidden) $("#specialTiles").innerHTML = sets.filter(s => s.kind).map(s => setTile(s, `#/s/${s.code}${homeSfx}`)).join("") }).catch(() => { });
 }
 
 function show(id) {
-  for (const s of ["login", "home", "sets", "artists", "artist", "rarity", "share", "album", "wish", "dex", "mon"]) $("#" + s).hidden = s !== id;
+  for (const s of ["login", "home", "sets", "artists", "artist", "rarity", "share", "album", "wish", "dex", "mon", "search"]) $("#" + s).hidden = s !== id;
   $("#ring").hidden = id !== "album"; $("#headact").innerHTML = "";
   document.body.classList.remove("open"); $("#menu").setAttribute("aria-expanded", "false");
   renderNav();
@@ -217,13 +226,14 @@ async function route() {
   $("#back").hidden = !/^#\/(dex\/|s\/|a\/|u\/|il\/)/.test(location.hash);
   if (sb && !user) return showLogin();
   let h = location.hash.replace(/^#\/?/, "");
-  if (h && !/^(s|a|u|sets|compartir|pedir|dex|ilustradores|il|rarezas)(\/|$)/.test(h)) { const [code, who] = h.split("@"); if (sets.some(s => s.code === code)) { location.replace(`#/s/${code}${who ? "@" + who : ""}`); return } h = "" }
+  if (h && !/^(s|a|u|sets|compartir|pedir|dex|ilustradores|il|rarezas|buscar)(\/|$)/.test(h)) { const [code, who] = h.split("@"); if (sets.some(s => s.code === code)) { location.replace(`#/s/${code}${who ? "@" + who : ""}`); return } h = "" }
   const [kind, arg = ""] = h.split("/");
   editing = false; selSlot = null;
   if (kind === "s") { const [code, who] = arg.split("@"); if (sets.some(s => s.code === code)) return openSet(code, who) }
   if (kind === "a" && arg) return openAlbum(arg);
   if (kind === "u" && arg) return showHome(arg);
   if (kind === "sets") return showSets();
+  if (kind === "buscar") return showSearch();
   if (kind === "ilustradores") return showArtists();
   if (kind === "il" && arg) return showArtist(decodeURIComponent(arg));
   if (kind === "rarezas") return showRarity(decodeURIComponent(arg));
@@ -259,7 +269,9 @@ $("#goLocal").addEventListener("click", e => { e.preventDefault(); disconnect() 
 /* ---------- menú lateral ---------- */
 { const g = LS.get("pa-navg", {}); $$(".navg").forEach(d => { if (g[d.dataset.g] === false) d.open = false; if (g[d.dataset.g] === true) d.open = true; /* «Colecciones especiales» empieza plegado */ d.addEventListener("toggle", () => { const x = LS.get("pa-navg", {}); x[d.dataset.g] = d.open; LS.set("pa-navg", x) }) }) }
 $("#newAlbumSide").addEventListener("click", e => e.preventDefault(), true);
-$("#viewing").onchange = e => { LS.set("pa-viewing", e.target.value === myId() ? "" : e.target.value); route() };
+$("#viewing").onchange = e => { LS.set("pa-viewing", e.target.value === myId() ? "me" : e.target.value);
+  // si la dirección fija de quién es (…@id o #/u/id), se quita para que mande lo elegido
+  const h = location.hash, h2 = h.startsWith("#/u/") ? "#/" : h.split("@")[0]; if (h2 !== h) location.hash = h2; else route() };
 { const apply = () => { const c = String(LS.get("pa-dexcols", 0)); if (c === "0") delete document.body.dataset.cols; else document.body.dataset.cols = c; $("#dexCols").value = c }; apply();
   $("#dexCols").onchange = e => { LS.set("pa-dexcols", +e.target.value); apply() } }
 $("#menu").onclick = () => { const o = document.body.classList.toggle("open"); $("#menu").setAttribute("aria-expanded", o) };
@@ -267,14 +279,14 @@ $("#scrim").onclick = () => { document.body.classList.remove("open"); $("#menu")
 function renderNav() {
   const h = location.hash || "#/", me = defOwner();
   const link = (href, label, extra = "", icon = "") => `<a href="${href}"${h === href || h.startsWith(href + "@") ? ' aria-current="page"' : ""}>${icon}<span class="lbl">${esc(label)}</span>${extra}</a>`;
-  $("#navAlbums").innerHTML = myAlbums.map(a => link(`#/a/${a.id}`, a.name, `<small>${a.slots.filter(Boolean).length}</small>`, `<i class="dot alb"></i>`)).join("") || `<p class="navempty">Aún no tienes álbumes</p>`;
-  const navSet = s => { const h2 = haveIn(s.code, me); return link(`#/s/${s.code}`, s.name, `<small>${Math.round(h2 / s.count * 100)}%</small>`, `<img src="${esc(s.cover)}" alt="" loading="lazy">`) };
+  $("#navAlbums").innerHTML = myAlbums.map(a => link(`#/a/${a.id}`, a.name, `${lockIco("a:" + a.id)}<small>${a.slots.filter(Boolean).length}</small>`, `<i class="dot alb"></i>`)).join("") || `<p class="navempty">Aún no tienes álbumes</p>`;
+  const navSet = s => { const h2 = haveIn(s.code, me); return link(`#/s/${s.code}`, s.name, `${lockIco("s:" + s.code)}<small>${Math.round(h2 / s.count * 100)}%</small>`, `<img src="${esc(s.cover)}" alt="" loading="lazy">`) };
   $("#navSpecial").innerHTML = sets.filter(s => s.kind === "special").map(navSet).join("");
   $("#navShared").innerHTML = sharedOwners.map(o => link(`#/u/${o.id}`, o.name, o.canEdit ? "" : `<small>ver</small>`, `<i class="dot ava">${esc(o.name[0]?.toUpperCase() || "?")}</i>`)).join("");
   $("#navSharedBox").hidden = !sharedOwners.length;
   $("#viewingBox").hidden = !sharedOwners.length;
   const v = defOwner(); $("#viewing").innerHTML = `<option value="${esc(myId())}">Mía</option>` + sharedOwners.map(o => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join(""); $("#viewing").value = v;
-  $$("[data-nav]").forEach(a => a.toggleAttribute("aria-current", (a.dataset.nav === "home" && (h === "#/" || h === "#" || h === "")) || (a.dataset.nav === "sets" && h === "#/sets") || (a.dataset.nav === "artists" && /^#\/il/.test(h)) || (a.dataset.nav === "rarity" && h.startsWith("#/rarezas")) || (a.dataset.nav === "share" && h === "#/compartir") || (a.dataset.nav === "wish" && h === "#/pedir") || (a.dataset.nav === "dex" && h.startsWith("#/dex")) || (a.dataset.nav === "dexalbum" && h.startsWith("#/s/dexalbum"))));
+  $$("[data-nav]").forEach(a => a.toggleAttribute("aria-current", (a.dataset.nav === "home" && (h === "#/" || h === "#" || h === "")) || (a.dataset.nav === "sets" && h === "#/sets") || (a.dataset.nav === "search" && h === "#/buscar") || (a.dataset.nav === "artists" && /^#\/il/.test(h)) || (a.dataset.nav === "rarity" && h.startsWith("#/rarezas")) || (a.dataset.nav === "share" && h === "#/compartir") || (a.dataset.nav === "wish" && h === "#/pedir") || (a.dataset.nav === "dex" && h.startsWith("#/dex")) || (a.dataset.nav === "dexalbum" && h.startsWith("#/s/dexalbum"))));
 }
 
 /* ---------- datos remotos: colección ---------- */
@@ -323,7 +335,7 @@ function listen(o) {
     const m = setCounts(r.set_code, o); if ((m[r.card_id] || 0) === n) return;
     if (n) m[r.card_id] = n; else delete m[r.card_id];
     foldAliases(o); saveCounts();
-    if (o === owner) { paintRef(r.set_code + ":" + r.card_id, n > 0); if (cur) stats(); if (view.f !== "all") filter() }
+    if (o === owner) { paintRef(r.set_code + ":" + r.card_id, n > 0); if (cur) stats(); if (view.f !== "all") filter(); if (!$("#home").hidden) { clearTimeout(homeT); homeT = setTimeout(() => { if (!$("#home").hidden && owner === o) showHome(o) }, 1500) } }
   }).subscribe();
 }
 async function push(code, id, o = owner) {
@@ -338,6 +350,16 @@ async function push(code, id, o = owner) {
   } catch { setSync("Sin conexión: guardado aquí") }
   busy[k] = false; if (pend[k]) { pend[k] = false; push(code, id, o) }
 }
+// al volver a la app (el móvil corta la conexión en segundo plano) se traen los cambios de la colección que estás viendo
+let homeT = null, hidAt = 0;
+document.addEventListener("visibilitychange", async () => {
+  if (document.hidden) { hidAt = Date.now(); return }
+  if (!sb || !user || !hidAt || Date.now() - hidAt < 15e3 || Object.values(busy).some(Boolean)) return;
+  const o = owner; await pull(o); if (owner !== o) return;
+  if (!$("#home").hidden) return showHome(o);
+  if (!$("#sets").hidden) return renderSets();
+  $$("main [data-ref]").forEach(el => paintEl(el)); if (cur) { stats(); filter() } if (lbRef) lbRender();
+});
 window.addEventListener("online", () => { if (sb && user && (owner === user.id || canEdit)) upsertAll(owner, counts[owner] || {}) });
 
 /* ---------- datos remotos: álbumes ---------- */
@@ -395,8 +417,8 @@ async function useOwner(o) {
 
 /* ---------- página de sets ---------- */
 async function showSets() {
-  await useOwner(myId()); cur = null; show("sets");
-  setHead("Colección", "Sets", "Todos los sets de la app, con filtros y orden.");
+  await useOwner(defOwner()); if (owner !== myId()) await pull(owner); cur = null; show("sets");
+  setHead(ownerName ? `Colección de ${ownerName}` : "Colección", "Sets", "Todos los sets de la app, con filtros y orden.");
   await Promise.all(sets.filter(s => !s.kind).map(s => loadSet(s.code)));
   const base = sets.filter(s => !s.kind), v = LS.get("pa-setsview", {});
   const opts = (id, first, vals) => { const el = $(id); el.innerHTML = `<option value="">${first}</option>` + vals.map(x => `<option>${esc(x)}</option>`).join("") };
@@ -419,13 +441,13 @@ function renderSets() {
   if (tb) {
     $("#setsTable").innerHTML = `<table><thead><tr><th></th>${[["name", "Set"], ["code", "Código"], ["serie", "Serie"], ["date", "Fecha"], ["count", "Cartas", "n"], ["prog", "Progreso"]].map(([k, n, c]) => `<th${c ? ` class="${c}"` : ""} aria-sort="${sk === k ? (sd === "asc" ? "ascending" : "descending") : "none"}"><button type="button" class="thsort${sk === k ? " on" : ""}" data-sort="${k}">${n}<i aria-hidden="true">${sk === k ? (sd === "asc" ? "▲" : "▼") : "↕"}</i></button></th>`).join("")}</tr></thead><tbody>` + list.map(s => {
       const h = Object.keys(setCounts(s.code)).length, pc = Math.round(h / s.count * 100);
-      return `<tr class="${hid.includes(s.code) ? "hidd" : ""}" onclick="location.hash='#/s/${s.code}'"><td><img src="${esc(s.cover)}" alt="" loading="lazy"></td><td><a href="#/s/${s.code}"><b>${flag(s.lang)} ${esc(s.name)}</b></a>${pinBtns(s.code, fav, hid)}</td><td>${esc(abbr(s))}</td><td>${esc(s.series || "")}</td><td>${esc(s.released || s.year)}</td><td class="n">${s.count}</td><td class="pg"><span>${h}/${s.count} · ${pc}%</span>${meter(h, s.count)}</td></tr>`;
+      return `<tr class="${hid.includes(s.code) ? "hidd" : ""}" onclick="location.hash='#/s/${s.code}'"><td><img src="${esc(s.cover)}" alt="" loading="lazy"></td><td><a href="#/s/${s.code}"><b>${flag(s.lang)} ${esc(s.name)}${lockIco("s:" + s.code)}</b></a>${pinBtns(s.code, fav, hid)}</td><td>${esc(abbr(s))}</td><td>${esc(s.series || "")}</td><td>${esc(s.released || s.year)}</td><td class="n">${s.count}</td><td class="pg"><span>${h}/${s.count} · ${pc}%</span>${meter(h, s.count)}</td></tr>`;
     }).join("") + `</tbody></table>`;
     return;
   }
   $("#setsGrid").innerHTML = list.map(s => {
     const h = Object.keys(setCounts(s.code)).length;
-    return `<a class="tile set${s.logo ? " haslogo" : ""}${hid.includes(s.code) ? " hidd" : ""}" href="#/s/${s.code}" title="${esc(abbr(s))}"><span class="shead"><span class="sdate">${esc(fmtDay(s.released) || s.year)}</span><span class="scode">${esc(abbr(s))}</span></span>${coverImg(s)}<div class="tinfo"><b>${esc(s.name)}</b><small>${flag(s.lang)} ${esc(LANGS[s.lang]?.[1] || s.lang)}${s.series ? " · " + esc(s.series) : ""}</small><small>${h} de ${s.count} cartas</small>${meter(h, s.count)}</div>${pinBtns(s.code, fav, hid)}</a>`;
+    return `<a class="tile set${s.logo ? " haslogo" : ""}${hid.includes(s.code) ? " hidd" : ""}" href="#/s/${s.code}" title="${esc(abbr(s))}"><span class="shead"><span class="sdate">${esc(fmtDay(s.released) || s.year)}</span><span class="scode">${esc(abbr(s))}</span></span>${coverImg(s)}<div class="tinfo"><b>${esc(s.name)}${lockIco("s:" + s.code)}</b><small>${flag(s.lang)} ${esc(LANGS[s.lang]?.[1] || s.lang)}${s.series ? " · " + esc(s.series) : ""}</small><small>${h} de ${s.count} cartas</small>${meter(h, s.count)}</div>${pinBtns(s.code, fav, hid)}</a>`;
   }).join("") || `<p class="muted">Ningún set con esos filtros.</p>`;
 }
 $("#sets").addEventListener("change", renderSets);
@@ -615,7 +637,7 @@ function renderRarity() {
   LS.set("pa-rarview", { lang: $("#rLang").value, show });
   // el desplegable de idioma solo vale para el resumen; dentro de una rareza se elige con las banderas de cada set
   const L = k ? "" : $("#rLang").value; $("#rLang").parentElement.hidden = !!k;
-  const one = !L, // sin idioma elegido, cada carta cuenta una vez aunque esté en varios idiomas (decidido por Carlos)
+  const one = !L, // sin idioma elegido, cada carta cuenta una vez aunque esté en varios idiomas
   base = sets.filter(s => !s.kind && (!L || s.lang === L)), raw = {};
   for (const st of base) for (const c of setData[st.code].cards) (raw[c.rg] ??= []).push(st.code + ":" + c.id);
   // «una vez»: cada carta cuenta una sola vez aunque esté en varios idiomas; se enseña la que tienes o, si no, la del primer idioma
@@ -671,7 +693,7 @@ const meter = (h, t) => `<div class="meter"><i style="width:${t ? h / t * 100 : 
 function albumTile(a, href) {
   const refs = a.slots.filter(Boolean), have = refs.filter(r => countOf(r) > 0).length, per = a.cols * a.rows;
   const prev = Array.from({ length: per }, (_, i) => { const r = a.slots[i], c = r && cardOf(r), u = c ? imgUrl(r.split(":")[0], c) : ""; return `<i${r && countOf(r) ? ' class="on"' : ""}>${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : ""}</i>` }).join("");
-  return `<a class="tile album" href="${href}"><div class="minisheet" style="--c:${a.cols}">${prev}</div><div class="tinfo"><b>${esc(a.name)}</b><small>Carpeta ${a.cols}×${a.rows} · ${refs.length} cartas · ${have} tengo</small>${meter(have, refs.length)}</div></a>`;
+  return `<a class="tile album" href="${href}"><div class="minisheet" style="--c:${a.cols}">${prev}</div><div class="tinfo"><b>${esc(a.name)}${lockIco("a:" + a.id)}</b><small>Carpeta ${a.cols}×${a.rows} · ${refs.length} cartas · ${have} tengo</small>${meter(have, refs.length)}</div></a>`;
 }
 const LANGS = { EN: ["🇬🇧", "Inglés"], ES: ["🇪🇸", "Español"], JP: ["🇯🇵", "Japonés"], KR: ["🇰🇷", "Coreano"], CN: ["🇨🇳", "Chino"] };
 const flag = l => LANGS[l]?.[0] || "";
@@ -695,13 +717,18 @@ document.addEventListener("error", e => {
 }, true);
 function setTile(s, href) {
   const h = haveIn(s.code);
-  return `<a class="tile set${s.logo ? " haslogo" : ""}" href="${href}">${coverImg(s)}<div class="tinfo"><span class="tag">${s.kind === "dex" ? "Pokédex" : s.kind === "special" ? "Especial" : flag(s.lang) + " " + esc(s.lang) + " · " + esc(s.year || "")}</span><b>${esc(s.name)}</b><small>${h} de ${s.count} cartas</small>${meter(h, s.count)}</div></a>`;
+  return `<a class="tile set${s.logo ? " haslogo" : ""}" href="${href}">${coverImg(s)}<div class="tinfo"><span class="tag">${s.kind === "dex" ? "Pokédex" : s.kind === "special" ? "Especial" : flag(s.lang) + " " + esc(s.lang) + " · " + esc(s.year || "")}</span><b>${esc(s.name)}${lockIco("s:" + s.code)}</b><small>${h} de ${s.count} cartas</small>${meter(h, s.count)}</div></a>`;
 }
-let homeSfx = "";
+let homeSfx = "", homeAll = false;
 function renderSetTiles() {
   const lg = LS.get("pa-lang", "");
   const fav = favSets(), hid = hiddenSets();
-  $("#setTiles").innerHTML = sets.filter(s => !s.kind && (!lg || s.lang === lg) && !hid.includes(s.code)).sort((a, b) => fav.includes(b.code) - fav.includes(a.code)).map(s => setTile(s, `#/s/${s.code}${homeSfx}`)).join("") || `<p class="muted">No hay sets en ese idioma.</p>`;
+  const all = sets.filter(s => !s.kind && (!lg || s.lang === lg) && !hid.includes(s.code)).sort((a, b) => fav.includes(b.code) - fav.includes(a.code));
+  // de entrada, los fijados, los empezados y los más nuevos hasta llegar a 12; el resto, con el botón
+  const must = s => fav.includes(s.code) || haveIn(s.code) > 0; let room = Math.max(0, 12 - all.filter(must).length);
+  const list = homeAll ? all : all.filter(s => must(s) || room-- > 0);
+  $("#setsMore").hidden = list.length === all.length; $("#setsMore").textContent = `Ver los ${all.length} sets`;
+  $("#setTiles").innerHTML = list.map(s => setTile(s, `#/s/${s.code}${homeSfx}`)).join("") || `<p class="muted">No hay sets en ese idioma.</p>`;
 }
 async function showHome(o) {
   await useOwner(o); cur = null; show("home");
@@ -716,6 +743,8 @@ async function showHome(o) {
   const total = sets.reduce((a, s) => a + s.count, 0);
   $("#stats").innerHTML = [[distinct, "cartas distintas"], [copies - distinct, "repetidas"], [albums.length, albums.length === 1 ? "álbum" : "álbumes"], [Math.round(distinct / total * 100) + "%", "de todos los sets"]].map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
   const sfx = mine ? "" : "@" + owner;
+  $("#home").classList.toggle("fresh", mine && !user && !distinct && !albums.length); // primera visita: bienvenida en vez de contadores a cero
+  const bk = LS.get("pa-backup", null); $("#bkNote").hidden = !!user || !mine || distinct < 20 || (bk && distinct - bk.n < 30);
   renderDash(sfx);
   $("#albumTiles").innerHTML = albums.map(a => albumTile(a, `#/a/${a.id}`)).join("") + (mine ? `<button class="tile newtile" id="newAlbumTile"><span>+</span>Crear un álbum<small>Tu propia carpeta, con las cartas que quieras</small></button>` : "") || `<p class="muted">Todavía no tiene álbumes.</p>`;
   $("#newAlbum").hidden = !mine;
@@ -744,6 +773,7 @@ async function renderDash(sfx) {
   $("#dRecent").innerHTML = refs.map(r => { const [code] = r.split(":"), c = cardOf(r); if (!c) return ""; const u = imgUrl(code, c); return `<a href="#/s/${code}${sfx}" title="${esc(c.nm + " · " + c.no + " · " + (setData[code]?.name || ""))}">${u ? `<img src="${esc(u)}" alt="${esc(c.nm)}" loading="lazy">` : `<span>${esc(c.nm)}</span>`}</a>` }).join("") || `<p class="muted small">Todavía no has marcado ninguna carta.</p>`;
 }
 $("#newAlbum").onclick = () => openAlbumDlg();
+$("#setsMore").onclick = () => { homeAll = true; renderSetTiles() };
 $("#langSel").onchange = e => { LS.set("pa-lang", e.target.value); renderSetTiles(); renderNav() };
 $("#newAlbumSide").onclick = () => openAlbumDlg();
 
@@ -753,6 +783,7 @@ async function showShare() {
   setHead("Ajustes", "Compartir y ajustes", sb ? "Decide quién puede ver o marcar tu colección." : "Modo local: tus cartas se guardan solo en este navegador.");
   const on = !!(sb && user);
   renderServer();
+  $("#bkImport").hidden = !!sb; $("#bkMsg").textContent = "";
   $("#statCard").hidden = !GOATCOUNTER; $("#noCount").checked = LS.get("pa-nocount", false) === true;
   $("#shareForm").closest(".card").hidden = !on; $("#nameForm").closest(".card").hidden = !on; $("#passCard").hidden = !on; if (on) $("#passUser").value = user.email;
   if (!on) return;
@@ -803,6 +834,80 @@ $("#nameForm").addEventListener("submit", async e => {
   toast(error ? "No se pudo guardar" : "Nombre guardado", false);
 });
 
+/* ---------- copia de seguridad ---------- */
+const nCards = m => Object.values(m || {}).reduce((n, x) => n + Object.keys(x).length, 0);
+$("#bkSave").onclick = async () => {
+  const c = counts[myId()] || {}, d = new Date().toISOString().slice(0, 10);
+  const body = JSON.stringify({ app: "pokealbum", v: 1, date: d, counts: c, albums: myAlbums.map(({ id, name, cols, rows, slots }) => ({ id, name, cols, rows, slots })) });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([body], { type: "application/json" })); a.download = `pokealbum-copia-${d}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  LS.set("pa-backup", { d, n: nCards(c) }); toast(`Copia guardada: ${nCards(c)} cartas`, false);
+};
+// recuperar: suma lo del archivo a lo que ya hay (se queda la cantidad mayor) y no borra nada. El archivo puede venir de cualquiera: solo entra lo que tiene la forma esperada
+function readBackup(txt) {
+  const d = JSON.parse(txt); if (d?.app !== "pokealbum" || typeof d.counts !== "object" || !d.counts) throw new Error("formato");
+  const okId = x => typeof x === "string" && /^[A-Za-z0-9_-]{1,60}$/.test(x) && x !== "__proto__", c = {};
+  for (const s of sets) { const m = Object.hasOwn(d.counts, s.code) && d.counts[s.code]; if (m && typeof m === "object") for (const [id, n] of Object.entries(m)) if (okId(id) && Number.isInteger(n) && n > 0) (c[s.code] ??= {})[id] = Math.min(99, n) }
+  const dim = n => Number.isInteger(n) && n >= 2 && n <= 5, ref = r => typeof r === "string" && r.length < 90 && r.split(":").length === 2 && r.split(":").every(okId) ? r : null;
+  const albums = (Array.isArray(d.albums) ? d.albums : []).filter(a => a && okId(a.id) && typeof a.name === "string" && a.name.trim() && dim(a.cols) && dim(a.rows) && Array.isArray(a.slots))
+    .map(a => ({ id: a.id, user_id: "local", local: true, name: a.name.trim().slice(0, 60), cols: a.cols, rows: a.rows, slots: a.slots.slice(0, 20000).map(ref) }));
+  return { c, albums };
+}
+$("#bkFile").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f || sb) return;
+  try {
+    const { c, albums } = readBackup(await f.text()), before = nCards(counts.local);
+    for (const [code, m] of Object.entries(c)) { const t = setCounts(code, "local"); for (const [id, n] of Object.entries(m)) t[id] = Math.max(t[id] || 0, n) }
+    foldAliases("local", false); saveCounts();
+    const have = localAlbums(), add = albums.filter(a => !have.some(x => x.id === a.id)); LS.set("pa-albums", [...have, ...add]); myAlbums = localAlbums();
+    renderNav(); $("#bkMsg").textContent = `Recuperado: ${nCards(counts.local) - before} cartas nuevas y ${add.length} álbumes.`;
+  } catch { $("#bkMsg").textContent = "Ese archivo no es una copia de PokéAlbum." }
+};
+
+/* ---------- buscador general ---------- */
+let sq = "", sShown = 60, sT = null, sIdx = null;
+async function searchIndex() {
+  if (sIdx) return sIdx;
+  await Promise.all([loadAllSets(), loadDex()]); const out = [];
+  for (const st of sets) {
+    if (st.kind === "dex") continue;
+    for (const c of setData[st.code].cards) {
+      const ref = st.code + ":" + c.id; if (canon(ref) !== ref) continue; // la de la colección especial que ya sale en su set
+      const sp = (c.dex || []).map(n => dex.byN[n]).filter(Boolean), names = sp.flatMap(s => [s.es, s.en, s.ja]).map(x => norm(x || ""));
+      const no = String(c.no || ""), first = no.split("/")[0].replace(/^0+(?=\d)/, "");
+      out.push({ ref, names, st: norm(st.name), nums: [first, ...(c.dex || []).map(String)], rel: st.released || String(st.year || ""), lang: st.kind ? "SP" : st.lang,
+        hay: [norm(c.nm), ...names, norm(st.name), norm(abbr(st)), no.toLowerCase(), norm(c.sub || ""), norm(rgShort(c.rg) + " " + rgName(c.rg)), norm(c.il || "")].join(" | ") });
+    }
+  }
+  return sIdx = out;
+}
+async function showSearch() {
+  await useOwner(defOwner()); if (owner !== myId()) await pull(owner); cur = null; show("search");
+  setHead(ownerName ? `Colección de ${ownerName}` : "Explorar", "Buscar cartas", "En todos los sets y en todos los idiomas a la vez.");
+  $("#sQ").value = sq; $("#sQ").focus({ preventScroll: true }); $("#sInfo").textContent = "Cargando cartas…"; $("#sGrid").innerHTML = "";
+  await searchIndex(); if (!$("#search").hidden) renderSearch();
+}
+let sHits = [];
+const searchCount = () => { $("#sInfo").textContent = sHits.length ? `Tienes ${sHits.filter(r => countOf(r) > 0).length} de ${sHits.length} cartas` : "Ninguna carta coincide con esa búsqueda." };
+function renderSearch() {
+  const q = norm(sq.trim()), toks = q.split(/\s+/).filter(Boolean), lang = $("#sLang").value, have = $("#sHave").value;
+  if (!sIdx) return;
+  if (q.length < 2 && !/[^\x00-\x7f]/.test(q)) { $("#sInfo").textContent = "Escribe un Pokémon, un entrenador, un ilustrador, un set o un número. También puedes combinarlos: «gengar 151»."; $("#sGrid").innerHTML = ""; $("#sMore").hidden = true; return }
+  const okTok = (x, t) => /^#?\d+$/.test(t) ? x.nums.includes(t.replace(/^#?0*(?=\d)/, "")) || x.st.split(/[^\p{L}\p{N}]+/u).includes(t) : x.hay.includes(t);
+  let list = sIdx.filter(x => (!lang || x.lang === lang) && toks.every(t => okTok(x, t))); sHits = list.map(x => x.ref);
+  if (have) list = list.filter(x => (countOf(x.ref) > 0) === (have === "have"));
+  // primero el Pokémon que se llama justo así (Mew antes que Mewtwo), luego las que tienes y las más nuevas
+  const k = new Map(list.map(x => [x, (x.names.includes(q) ? 2 : 0) + (countOf(x.ref) > 0 ? 1 : 0)]));
+  list.sort((a, b) => k.get(b) - k.get(a) || b.rel.localeCompare(a.rel));
+  searchCount();
+  $("#sGrid").innerHTML = list.slice(0, sShown).map(({ ref }) => { const s = setOf(ref); return pocketHTML(ref, -1).replace('<span class="ct', `<span class="from">${s.kind ? "" : flag(s.lang) + " "}${esc(s.name)}</span><span class="ct`) }).join("");
+  $("#sMore").hidden = list.length <= sShown; $("#sMore").textContent = `Ver más (${list.length - sShown})`;
+  $$("#sGrid [data-ref]").forEach(el => paintEl(el)); lazyImgs($("#sGrid"));
+}
+$("#sQ").oninput = e => { sq = e.target.value; clearTimeout(sT); sT = setTimeout(() => { sShown = 60; renderSearch() }, 180) };
+$("#sLang").onchange = $("#sHave").onchange = () => { sShown = 60; renderSearch() };
+$("#sMore").onclick = () => { sShown += 120; renderSearch() };
+$("#homeQ").addEventListener("submit", e => { e.preventDefault(); sq = $("#homeQi").value; sShown = 60; location.hash = "#/buscar" });
+
 /* ---------- vista de álbum (set o personalizado) ---------- */
 function pocketHTML(ref, slot) {
   if (!ref) return `<div class="pocket empty" data-slot="${slot}"><button class="pk add" aria-label="Añadir carta en este hueco"><span>+</span></button></div>`;
@@ -852,17 +957,17 @@ async function openAlbum(id) {
   $("#src").textContent = albumsLocal && owner === myId() ? "Este álbum se guarda solo en este dispositivo hasta que se active la tabla de álbumes en Supabase." : "";
   view.sec = "all";
   renderAlbum();
-  if (!a.slots.length && canEdit) setEditing(true);
+  if (!a.slots.length && canEdit && !curLocked()) setEditing(true);
 }
 
 function renderAlbum() {
-  const isSet = cur.kind === "set", bs = binderOf();
-  $("#album").classList.toggle("ro", !canEdit); $("#rep").hidden = !canEdit;
+  const isSet = cur.kind === "set", bs = binderOf(), lock = curLocked();
+  $("#album").classList.toggle("ro", !canEdit || lock); $("#rep").hidden = !canEdit || lock;
   $("#secs").hidden = !isSet; $("#cardf").hidden = !isSet;
   if (!isSet) $("#extras").hidden = true;
   $("#binder").value = bs ? `${bs.cols}x${bs.rows}` : "0";
   $("#binder").querySelector('[value="0"]').hidden = !isSet;
-  $("#binder").disabled = !isSet && !canEdit;
+  $("#binder").disabled = !isSet && (!canEdit || lock);
   const grid = isSet && cv.v === "grid"; // la cuadrícula solo en sets; los álbumes propios siempre son carpeta
   $("#wrap").classList.toggle("paged", !!bs && !grid); $("#wrap").classList.toggle("editing", editing);
   $("#wrap").classList.toggle("gridv", grid); $("#wrap").dataset.sz = cv.sz;
@@ -871,9 +976,14 @@ function renderAlbum() {
   $("#editbar").hidden = !editing;
   // acciones de cabecera
   const act = [];
-  if (!isSet && canEdit) act.push(`<button class="btn" id="toggleEdit">${editing ? "Terminar" : "✎ Organizar"}</button>`);
-  if (!isSet && owner === myId()) act.push(`<button class="btn" id="albumSettings">Ajustes</button>`);
+  if (canEdit) act.push(`<button class="btn lockbtn" id="lockBtn" aria-pressed="${lock}" title="${lock ? "Desbloquear para poder marcar cartas" : "Bloquear para no marcar cartas sin querer"}">${lock ? "🔒 Bloqueado" : "🔓 Bloquear"}</button>`);
+  if (!isSet && canEdit && !lock) act.push(`<button class="btn" id="toggleEdit">${editing ? "Terminar" : "✎ Organizar"}</button>`);
+  if (!isSet && owner === myId() && !lock) act.push(`<button class="btn" id="albumSettings">Ajustes</button>`);
   $("#headact").innerHTML = act.join("");
+  $("#lockBtn")?.addEventListener("click", () => {
+    const k = lockKey(), on = !locks.includes(k); locks = on ? [...locks, k] : locks.filter(x => x !== k); LS.set("pa-lock", locks); if (on) { editing = false; selSlot = null }
+    renderAlbum(); renderNav(); toast(on ? "Bloqueado en este dispositivo: tocar una carta la abre en grande, sin marcarla" : "Desbloqueado: ya puedes marcar cartas", false);
+  });
   $("#toggleEdit")?.addEventListener("click", () => setEditing(!editing));
   $("#albumSettings")?.addEventListener("click", () => openAlbumDlg(cur.album));
 
@@ -959,7 +1069,7 @@ function paintEl(el, fresh) {
   el.querySelector(".pk")?.setAttribute("aria-pressed", n > 0);
   if (fresh && n > 0) { el.classList.remove("fresh"); void el.offsetWidth; el.classList.add("fresh") }
 }
-function paintRef(ref, fresh) { const k = canon(ref); $$("main [data-ref]").forEach(el => { const r = el.dataset.ref; if (r === ref || canon(r) === k) paintEl(el, fresh) }); if (lbRef && canon(lbRef) === k) lbRender() }
+function paintRef(ref, fresh) { if (sHits.length && !$("#search").hidden) searchCount(); const k = canon(ref); $$("main [data-ref]").forEach(el => { const r = el.dataset.ref; if (r === ref || canon(r) === k) paintEl(el, fresh) }); if (lbRef && canon(lbRef) === k) lbRender() }
 
 let extras = LS.get("pa-extras", {});
 const secOn = (s, x) => !x.opt || (extras[s.code] || []).includes(x.k);
@@ -1005,10 +1115,13 @@ function filter() {
   const nf = cur.kind === "set" ? [cf.rar, cf.t, cf.il, view.sec !== "all", cf.o !== "no", view.rep, cur.set?.kind === "dex" && view.th].filter(Boolean).length : view.rep ? 1 : 0;
   $("#moreN").hidden = !nf; $("#moreN").textContent = nf;
 }
+let persisted = false;
 function change(ref, n, label) {
   if (!canEdit) return toast(`Solo puedes ver la colección de ${ownerName}`, false);
+  const lk = lockedBy(ref); if (lk) return toast(`🔒 «${lockName(lk)}» está bloqueado: quita el candado para marcar`, false);
   const [code, id] = canon(ref).split(":"), m = setCounts(code), prev = m[id] || 0; n = Math.max(0, Math.min(99, n)); if (n === prev) return;
   if (n) m[id] = n; else delete m[id];
+  if (!sb && n > prev && !persisted) { persisted = true; navigator.storage?.persist?.().catch(() => { }) } // que el navegador no borre la colección por falta de espacio
   if (n > prev && !(sb && user)) LS.set("pa-recent", [ref, ...LS.get("pa-recent", []).filter(r => r !== ref)].slice(0, 12));
   last = { ref, owner, prev }; paintRef(ref, n > prev); stats(); saveCounts(); push(code, id);
   if (view.f !== "all") filter();
@@ -1030,11 +1143,12 @@ function onPocketClick(e) {
     if (selSlot === slot) { selSlot = null; el.classList.remove("sel"); return }
     const t = a.slots[selSlot] ?? null; a.slots[selSlot] = a.slots[slot] ?? null; a.slots[slot] = t; selSlot = null; saveSoon(); return renderAlbum();
   }
-  if (!ref) { if (canEdit && cur.kind === "album") openPicker(slot); return }
+  if (!ref) { if (canEdit && cur.kind === "album" && !curLocked()) openPicker(slot); return }
   const c = cardOf(ref); if (!c) return;
   if (peek && el.closest("#wrap")) return lbOpen(ref); // mirando en color no se marca nada
   const n = countOf(ref);
   if (performance.now() - lastScroll < 300) return; // un toque para frenar el scroll no marca ni desmarca
+  if (canEdit && lockedBy(ref)) return lbOpen(ref);
   if (e.target.closest(".minus")) return change(ref, n - 1, `${c.nm}: quedan ${n - 1}`);
   if (view.rep) change(ref, n + 1, n ? `${c.nm} repetida (×${n + 1})` : `¡${c.nm} ${c.no} al álbum!`);
   else change(ref, n ? 0 : 1, n ? `${c.nm} quitada` : `¡${c.nm} ${c.no} al álbum!`);
@@ -1043,9 +1157,10 @@ $("#pages").addEventListener("click", onPocketClick, true);
 $("#dexCards").addEventListener("click", onPocketClick, true);
 $("#ilSets").addEventListener("click", onPocketClick, true);
 $("#rarBody").addEventListener("click", onPocketClick, true);
+$("#sGrid").addEventListener("click", onPocketClick, true);
 // Mantener pulsado (o clic derecho) = ver en grande. Un toque = marcar/desmarcar.
 let lpT = null, lpFired = false, lpX = 0, lpY = 0;
-for (const root of [$("#pages"), $("#dexCards"), $("#ilSets"), $("#rarBody")]) {
+for (const root of [$("#pages"), $("#dexCards"), $("#ilSets"), $("#rarBody"), $("#sGrid")]) {
   root.addEventListener("pointerdown", e => {
     const el = e.target.closest(".pocket[data-ref]"); lpFired = false; if (!el || e.button > 0 || editing) return;
     lpX = e.clientX; lpY = e.clientY; clearTimeout(lpT);
@@ -1347,7 +1462,8 @@ function lbRender() {
   else { box.dataset.src = ""; box.innerHTML = `<div class="txt">${esc(c.nm)}<small>${esc(c.no + (c.sub ? " · " + c.sub : "") + " · " + c.rar)}</small><small>Sin ilustración todavía</small></div>` }
   $("#lbcap").innerHTML = `${esc(c.nm)}<span>${esc((setData[code]?.name || "") + " · " + c.no + (c.sub ? " · " + c.sub : "") + (c.art ? "" : " · " + c.rar))}${n > 1 ? " · ×" + n : ""}</span>${c.il ? `<span class="lbil">🖌 ${ilsOf(c).map(a => `<a href="#/il/${encodeURIComponent(ilKey(a))}">${esc(a)}</a>`).join(" + ")}</span>` : ""}`;
   const t = $("#lbtog"); t.textContent = n ? "✓ La tengo" : "¡La tengo!"; t.classList.toggle("on", n > 0);
-  $("#lbminus").disabled = !n || !canEdit; $("#lbplus").disabled = $("#lbtog").disabled = !canEdit;
+  const lk = canEdit && lockedBy(ref), ro = !canEdit || !!lk; if (lk) $("#lbcap").insertAdjacentHTML("beforeend", `<span>🔒 ${esc(lockName(lk))} · Bloqueado</span>`);
+  $("#lbminus").disabled = !n || ro; $("#lbplus").disabled = $("#lbtog").disabled = ro;
   const st = setData[code], en = st?.lang === "EN" || st?.lang === "ES", enNm = st?.lang === "ES" ? (cardOf(code.replace(/es$/, "") + ":" + ref.split(":")[1])?.nm || c.nm) : c.nm;
   const ptid = en ? ptcgId(ref) : ""; // la ficha exacta en Cardmarket, por el enlace de precios de pokemontcg.io; si no, búsqueda por nombre
   $("#lbcm").hidden = !en; if (en) { $("#lbcm").href = ptid ? "https://prices.pokemontcg.io/cardmarket/" + ptid : "https://www.cardmarket.com/es/Pokemon/Products/Search?searchString=" + encodeURIComponent(enNm); $("#lbcm").textContent = tr(ptid ? "Ver en Cardmarket" : "Buscar en Cardmarket") }
