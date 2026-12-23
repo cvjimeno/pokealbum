@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=55">
+<link rel="stylesheet" href="style.css?v=56">
 </head>
 <body>
 <div class="app" id="app">
@@ -256,6 +256,11 @@
           <p class="muted small">La app se recarga al cambiarlo. Los nombres de las cartas siguen en el idioma de cada set.</p>
           <select id="uiLang" aria-label="Idioma de la app"><option value="es">🇪🇸 Español</option><option value="en">🇬🇧 English</option></select>
         </div>
+        <div class="card" id="statCard" hidden>
+          <h2>Estadísticas</h2>
+          <p class="muted small">La web cuenta visitas de forma anónima, sin cookies ni datos personales. Al conectar un servidor propio, ese navegador deja de contar.</p>
+          <label class="check"><input type="checkbox" id="noCount"> No contar mis visitas</label>
+        </div>
         <div class="card" id="srvCard">
           <h2>Servidor</h2>
           <div id="srvLocal">
@@ -392,6 +397,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=55"></script>
+<script type="module" src="app.js?v=56"></script>
 </body>
 </html>
