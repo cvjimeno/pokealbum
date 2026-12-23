@@ -13,6 +13,11 @@ const EN = {
   "Volver": "Back", "Secciones": "Sections", "Menú": "Menu", "Pulsa / para buscar": "Press / to search", "Este set en otros idiomas": "This set in other languages", "Más cartas": "More cards",
   "Navegación": "Navigation", "Inicio": "Home", "Álbum Pokédex": "Pokédex Album", "Ilustradores": "Illustrators", "Mis álbumes": "My albums",
   "Nuevo álbum": "New album", "+ Nuevo álbum": "+ New album", "Colecciones especiales": "Special collections", "Compartidos conmigo": "Shared with me",
+  "Histórico": "History", "Histórico de todos los sets ›": "History of every set ›", "Todos los sets publicados en inglés y japonés desde 1996, estén o no en la app.": "Every set released in English and Japanese since 1996, in the app or not.",
+  "Nombre, código o año…": "Name, code or year…", "Promos y otros": "Promos and others", "Abrir todo": "Open all", "Cerrar todo": "Close all", "✓ En la app": "✓ In the app",
+  "No se pudo cargar el histórico. Comprueba la conexión y vuelve a entrar.": "The history could not be loaded. Check your connection and come back.",
+  "Cartas de cada set según el número impreso, sin contar las secretas. No están los mazos ni las promos japonesas. Datos de pokemontcg.io, TCGdex y Bulbapedia.": "Card counts use the printed number, without secret cards. Decks and Japanese promos are not listed. Data from pokemontcg.io, TCGdex and Bulbapedia.",
+  "Negro y Blanco": "Black & White", "Platino": "Platinum", "Diamante y Perla": "Diamond & Pearl", "e-Card, VS y web": "e-Card, VS and web", "Base y Gym": "Base and Gym",
   "Pedir sets": "Request sets", "Compartir y ajustes": "Sharing & settings", "Ver la colección de": "Viewing the collection of",
   "Colección que ves": "Collection you are viewing", "Cargando…": "Loading…", "Versión de la app": "App version", "Salir": "Sign out",
   "Abrir menú": "Open menu", "‹ Volver": "‹ Back", "Progreso": "Progress", "Aún no tienes álbumes": "You have no albums yet", "Mía": "Mine",
@@ -160,6 +165,7 @@ const EN = {
 };
 // frases con números o nombres
 const RULES = [
+  [/^En inglés: (.+)$/, "In English: $1"], [/^✓ (\d+) en la app$/, "✓ $1 in the app"], [/^(\d+) (sets?) · (\d+) en la app$/, "$1 $2 · $3 in the app"],
   [/^(\S+) (Inglés|Español|Japonés|Coreano|Chino)(?: · (.+))?$/, (m, f, l, se) => `${f} ${tr(l)}${se ? " · " + tr(se) : ""}`],
   [/^Serie (.+)$/, (m, s) => "Series " + s], [/^No hay cartas de esta rareza(?: en (.+))?\.$/, (m, l) => `No cards of this rarity${l ? " in " + tr(l[0].toUpperCase() + l.slice(1)) : ""}.`],
   [/^(\d+) cartas de (\d+) sets \(cada carta una vez, en cualquier idioma\)\. Toca una rareza para ver sus cartas\. Cada idioma la llama a su manera: se juntan \(AR = IR, SAR = SIR…\)\.$/, "$1 cards from $2 sets (each card once, in any language). Tap a rarity to see its cards. Each language names them its own way: they are merged (AR = IR, SAR = SIR…)."],

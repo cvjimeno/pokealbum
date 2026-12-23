@@ -9,6 +9,9 @@ Cada set lleva `lang` ("EN"/"JP") en `sets/index.json`; la web muestra la bander
 ## Sets de la colección física (1.20.0)
 `mknew.py` + `mkfix.py` (scripts del proyecto): EN sv1–sv8 y swsh12/swsh12tg, JP SV/S, KR SV5–SV8 y 151C chino (`lang` CN, datos e imágenes de duanxr/PTCG-CHS-Datasets). Los JP cuyo código choca con el inglés llevan `jp` (sv3jp, sv6jp…). Orden: mknew, mkes, mkkroff, mkfix, mkartist, mkrar, mklogo. Los coreanos de SV1–SV4 y serie S salen de las fichas oficiales (`mkkroff.py`; ce-dric no los tiene).
 
+## Histórico (1.33.0)
+`sets/history.json` lo genera `mkhist.py` (scripts del proyecto) desde pokemon-tcg-data (EN) y tcgdex data-asia (JP), más una tabla propia con el nombre y el equivalente inglés de cada set japonés. Pásalo cuando salga un set nuevo; al añadir a la app uno que ya está en la lista no hace falta: `inApp()` lo reconoce por el código. Los logos japoneses son de Scrydex, que responde 200 con un «?» si no existe (md5 3ac99084…): el script lo descarta y pone el inglés con su bandera.
+
 ## Datos juntos, caché de imágenes y coreanas en WebP (1.32.0)
 - **`sets/all.json`** no está en el repo: lo crea `pages.yml` al publicar, con todos los sets. `loadAllSets()` lo usa y, si no está (en local) o le falta alguno, pide los sets uno a uno.
 - **`sw.js`** guarda en `pa-img-1` las miniaturas de TCGdex, pokemontcg.io y Scrydex (máx. 1.500, fuera las más antiguas). Esa caché no se borra al subir de versión. Las coreanas no van: su web no da CORS y el navegador las contaría como mucho más grandes, con riesgo de quedarse sin sitio para las marcas del modo local.

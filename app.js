@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=69";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=70";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
 const $ = s => document.querySelector(s);
@@ -154,7 +154,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.32.0", APP_BUILD = 69;
+const APP_VERSION = "1.33.0", APP_BUILD = 70;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -202,7 +202,7 @@ async function start() {
 }
 
 function show(id) {
-  for (const s of ["login", "home", "sets", "artists", "artist", "rarity", "share", "album", "wish", "dex", "mon", "search"]) $("#" + s).hidden = s !== id;
+  for (const s of ["login", "home", "sets", "history", "artists", "artist", "rarity", "share", "album", "wish", "dex", "mon", "search"]) $("#" + s).hidden = s !== id;
   $("#ring").hidden = id !== "album"; $("#headact").innerHTML = ""; $("#setLangs").hidden = true;
   document.body.classList.remove("open"); $("#menu").setAttribute("aria-expanded", "false");
   renderNav();
@@ -252,7 +252,7 @@ $$("[data-fil]").forEach(b => b.onclick = () => { filOpen[b.dataset.fil] = !filO
 paintFil();
 
 let navDepth = -1;
-function backTarget() { const h = location.hash; return h.startsWith("#/dex/") ? "#/dex" : h.startsWith("#/il/") ? "#/ilustradores" : "#/" }
+function backTarget() { const h = location.hash; return h.startsWith("#/dex/") ? "#/dex" : h.startsWith("#/il/") ? "#/ilustradores" : h === "#/historico" ? "#/sets" : "#/" }
 $("#back").onclick = () => { if (navDepth > 0) history.back(); else location.hash = backTarget() };
 let linkNav = false;
 document.addEventListener("click", e => { const a = e.target.closest('a[href^="#/"]'); if (a && !e.defaultPrevented) linkNav = true });
@@ -260,16 +260,17 @@ async function route() {
   if (/^#\/?conectar\?/.test(location.hash)) { takeConnectLink(); return location.reload() }
   navDepth++; closeModals(); trackView();
   if (linkNav) { linkNav = false; requestAnimationFrame(() => window.scrollTo(0, 0)) }
-  $("#back").hidden = $("#mback").hidden = !/^#\/(dex\/|s\/|a\/|u\/|il\/)/.test(location.hash);
+  $("#back").hidden = $("#mback").hidden = !/^#\/(dex\/|s\/|a\/|u\/|il\/|historico)/.test(location.hash);
   if (sb && !user) return showLogin();
   let h = location.hash.replace(/^#\/?/, "");
-  if (h && !/^(s|a|u|sets|compartir|pedir|dex|ilustradores|il|rarezas|buscar)(\/|$)/.test(h)) { const [code, who] = h.split("@"); if (sets.some(s => s.code === code)) { location.replace(`#/s/${code}${who ? "@" + who : ""}`); return } h = "" }
+  if (h && !/^(s|a|u|sets|historico|compartir|pedir|dex|ilustradores|il|rarezas|buscar)(\/|$)/.test(h)) { const [code, who] = h.split("@"); if (sets.some(s => s.code === code)) { location.replace(`#/s/${code}${who ? "@" + who : ""}`); return } h = "" }
   const [kind, arg = ""] = h.split("/");
   editing = false; selSlot = null;
   if (kind === "s") { const [code, who] = arg.split("@"); if (sets.some(s => s.code === code)) return openSet(code, who) }
   if (kind === "a" && arg) return openAlbum(arg);
   if (kind === "u" && arg) return showHome(arg);
   if (kind === "sets") return showSets();
+  if (kind === "historico") return showHistory();
   if (kind === "buscar") return showSearch();
   if (kind === "ilustradores") return showArtists();
   if (kind === "il" && arg) return showArtist(decodeURIComponent(arg));
@@ -329,7 +330,7 @@ function renderNav() {
   $("#navSharedBox").hidden = !sharedOwners.length;
   $("#viewingBox").hidden = !sharedOwners.length;
   const v = defOwner(); $("#viewing").innerHTML = `<option value="${esc(myId())}">Mía</option>` + sharedOwners.map(o => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join(""); $("#viewing").value = v;
-  $$("[data-nav]").forEach(a => a.toggleAttribute("aria-current", (a.dataset.nav === "home" && (h === "#/" || h === "#" || h === "")) || (a.dataset.nav === "sets" && h === "#/sets") || (a.dataset.nav === "search" && h === "#/buscar") || (a.dataset.nav === "artists" && /^#\/il/.test(h)) || (a.dataset.nav === "rarity" && h.startsWith("#/rarezas")) || (a.dataset.nav === "share" && h === "#/compartir") || (a.dataset.nav === "wish" && h === "#/pedir") || (a.dataset.nav === "dex" && h.startsWith("#/dex")) || (a.dataset.nav === "dexalbum" && h.startsWith("#/s/dexalbum"))));
+  $$("[data-nav]").forEach(a => a.toggleAttribute("aria-current", (a.dataset.nav === "home" && (h === "#/" || h === "#" || h === "")) || (a.dataset.nav === "sets" && h === "#/sets") || (a.dataset.nav === "history" && h === "#/historico") || (a.dataset.nav === "search" && h === "#/buscar") || (a.dataset.nav === "artists" && /^#\/il/.test(h)) || (a.dataset.nav === "rarity" && h.startsWith("#/rarezas")) || (a.dataset.nav === "share" && h === "#/compartir") || (a.dataset.nav === "wish" && h === "#/pedir") || (a.dataset.nav === "dex" && h.startsWith("#/dex")) || (a.dataset.nav === "dexalbum" && h.startsWith("#/s/dexalbum"))));
   const code = h.startsWith("#/s/") ? h.slice(4).split("@")[0] : "";
   const tab = /^#?\/?$/.test(h) || h.startsWith("#/u/") ? "home" : h === "#/sets" || h.startsWith("#/historico") || (code && isRegular(code)) ? "sets" : h === "#/buscar" ? "search" : h.startsWith("#/dex") ? "dex" : "menu";
   $$("#tabbar [data-tab]").forEach(a => a.dataset.tab === tab ? a.setAttribute("aria-current", a.tagName === "A" ? "page" : "true") : a.removeAttribute("aria-current"));
@@ -526,6 +527,49 @@ $("#sets").addEventListener("click", e => {
   const nm = sets.find(x => x.code === code)?.name || code;
   toast(b.dataset.fav ? (on ? `${nm} fijado arriba` : `${nm} ya no está fijado`) : (on ? `${nm} oculto. Márcalo en «Ver ocultos» para recuperarlo` : `${nm} vuelve a verse`), false);
 }, true);
+
+/* ---------- histórico: todos los sets publicados en inglés y japonés, estén o no en la app ---------- */
+// sets/history.json lo genera mkhist.py; si un set ya está en la app se sabe por su código, sin tocar ese archivo
+let history_ = null, histOpen = null;
+const inApp = s => sets.find(x => x.lang === s.lang && (x.code === s.id || (s.lang === "JP" && x.code === s.id + "jp")));
+async function showHistory() {
+  await useOwner(defOwner()); if (owner !== myId()) await pull(owner); cur = null; show("history");
+  setHead("Sets", "Histórico", "Todos los sets publicados en inglés y japonés desde 1996, estén o no en la app.");
+  if (!history_) {
+    $("#hInfo").textContent = "Cargando…";
+    try { const r = await fetch("sets/history.json"); if (!r.ok) throw 0; history_ = await r.json() } catch { $("#hInfo").textContent = "No se pudo cargar el histórico. Comprueba la conexión y vuelve a entrar."; return }
+  }
+  histOpen ??= new Set([history_[0].name]);
+  $("#hMinor").checked = LS.get("pa-histview", {}).minor !== false; paintHistLang(LS.get("pa-histview", {}).lang || "");
+  if (!$("#history").hidden) renderHistory();
+}
+const paintHistLang = l => $$("#hLang [data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === l));
+function histTile(s, en) {
+  const app = inApp(s), eq = s.eq && en[s.eq], [u, l] = logoOf(s.logo[0]), tag = app ? "a" : "div";
+  const logo = `<span class="logobox"><img class="cover logo" src="${esc(u)}" alt="" loading="lazy">${l ? `<i class="lflag" title="${LOGO_TIP}">${flag(l)}</i>` : ""}</span>`;
+  return `<${tag} class="htile${app ? " in" : ""}"${app ? ` href="#/s/${app.code}"` : ""}><span class="hmeta">${s.code ? `<span class="hcode">${esc(s.code)}</span>` : ""}<span>${esc(fmtDay(s.date) || s.date.slice(0, 4))}</span></span>${logo}<b>${esc(s.name)}</b>${s.ja ? `<small lang="ja">${esc(s.ja)}</small>` : ""}${eq ? `<small>En inglés: ${esc(eq)}</small>` : ""}${s.n ? `<small>${s.n} cartas</small>` : ""}${app ? `<span class="hin">✓ En la app</span>` : ""}</${tag}>`;
+}
+function renderHistory() {
+  const lang = $("#hLang [aria-pressed=true]").dataset.lang, minor = $("#hMinor").checked, q = norm($("#hQ").value.trim());
+  LS.set("pa-histview", { lang, minor });
+  const en = {}; for (const e of history_) for (const s of e.sets) if (s.lang === "EN") en[s.id] = s.name;
+  const pass = s => (!lang || s.lang === lang) && (minor || !s.minor) && (!q || norm([s.name, s.ja, s.code, s.id, s.eq && en[s.eq], s.date.slice(0, 4)].filter(Boolean).join(" ")).includes(q));
+  let total = 0, totalIn = 0;
+  $("#hTree").innerHTML = history_.map(e => {
+    const list = e.sets.filter(pass).sort((a, b) => b.date.localeCompare(a.date)), nIn = list.filter(inApp).length; if (!list.length) return "";
+    total += list.length; totalIn += nIn;
+    const y = list.map(s => s.date.slice(0, 4)), y0 = y[y.length - 1], y1 = y[0];
+    const group = (t, l) => l.length ? `<div class="hgroup"><h3>${t} <small>${l.length}</small></h3><div class="hgrid">${l.map(s => histTile(s, en)).join("")}</div></div>` : "";
+    return `<details class="hera" data-era="${esc(e.name)}"${q || histOpen.has(e.name) ? " open" : ""}><summary><b>${esc(e.name)}</b><span>${y0 === y1 ? y0 : y0 + "–" + y1}</span><span>${list.length} ${list.length === 1 ? "set" : "sets"}</span>${nIn ? `<span class="hin">✓ ${nIn} en la app</span>` : ""}</summary>${group("🇬🇧 Inglés", list.filter(s => s.lang === "EN" && !s.minor))}${group("🇯🇵 Japonés", list.filter(s => s.lang === "JP"))}${group("Promos y otros", list.filter(s => s.minor))}</details>`;
+  }).join("") || `<p class="muted">Ningún set con esos filtros.</p>`;
+  $("#hInfo").textContent = `${total} ${total === 1 ? "set" : "sets"} · ${totalIn} en la app`;
+  $("#hAll").hidden = !!q || !total; paintHistAll();
+}
+const paintHistAll = () => { $("#hAll").textContent = $("#hTree .hera:not([open])") ? "Abrir todo" : "Cerrar todo" };
+$("#hTree").addEventListener("toggle", e => { const d = e.target; if (!d.isConnected || $("#hQ").value.trim()) return; histOpen[d.open ? "add" : "delete"](d.dataset.era); paintHistAll() }, true);
+$("#hAll").onclick = () => { const o = !!$("#hTree .hera:not([open])"); $$("#hTree .hera").forEach(d => { d.open = o }) };
+$("#hLang").addEventListener("click", e => { const b = e.target.closest("[data-lang]"); if (b) { paintHistLang(b.dataset.lang); renderHistory() } });
+$("#hQ").addEventListener("input", renderHistory); $("#hMinor").addEventListener("change", renderHistory);
 
 /* ---------- ilustradores ---------- */
 let artists = null; // clave → { n: nombre más usado, refs: ["set:id", …], groups: [[EN, JP, KR], …] }
