@@ -296,8 +296,8 @@ p.empty{padding:40px 10px;text-align:center;color:var(--mute)}
 .lbbar button:disabled{opacity:.35}
 .lbx{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font:700 24px/1 Rubik,sans-serif}
 .lb a{color:#fff;opacity:.7;font-size:13px}
-.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,160%);background:#1d1a1a;color:#fff;border-radius:14px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;font-size:15px;transition:transform .25s;z-index:60;max-width:calc(100vw - 24px);width:max-content}
-.toast.on{transform:translate(-50%,0)}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,calc(100% + 40px + env(safe-area-inset-bottom)));visibility:hidden;background:#1d1a1a;color:#fff;border-radius:14px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;font-size:15px;transition:transform .25s,visibility 0s .25s;z-index:60;max-width:calc(100vw - 24px);width:max-content}
+.toast.on{transform:translate(-50%,0);visibility:visible;transition:transform .25s,visibility 0s}
 .toast span{flex:1}.toast button{flex:none;min-height:40px;border:0;border-radius:10px;background:var(--gold);color:#1d1a1a;font-weight:700;padding:0 14px}
 @media (min-width:900px){.toast{left:calc(50% + var(--sidew)/2)}}
 .lbbar button{display:inline-flex;align-items:center;justify-content:center}
