@@ -18,6 +18,9 @@ Cada set lleva `lang` ("EN"/"JP") en `sets/index.json`; la web muestra la bander
 - **Colección por defecto**: `pa-viewing` guarda de quién se ve («me» = la propia). Sin elección, si tienes menos de 10 cartas y te comparten una sola colección, se abre esa.
 - **Copia de seguridad**: JSON con `counts` y álbumes propios. Importar solo en modo local, suma y no borra.
 
+## Iniciales del 30 aniversario (1.26.0)
+`m30p` (JP), `m30pkr` (KR) y `me30p` (EN) salen de `mkm30p.py` (scripts del proyecto). Son promos, no parte del M6a, así que van en su propio set y no cambian el total del M6a. Las coreanas llevan otra numeración (`KR_ID`) y sus imágenes están en `cards/m30pkr/`, recortadas de las páginas de producto porque pokemoncard.co.kr aún no publica las fichas. Falta el español: TCGdex no tiene las imágenes.
+
 ## Código impreso (1.21.0)
 `sets/index.json` lleva `abbr` (lo pone `mkabbr.py`, scripts del proyecto); pásalo al añadir sets.
 
