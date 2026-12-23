@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=67";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=68";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
 const $ = s => document.querySelector(s);
@@ -152,7 +152,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.30.0", APP_BUILD = 67;
+const APP_VERSION = "1.31.0", APP_BUILD = 68;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -201,7 +201,7 @@ async function start() {
 
 function show(id) {
   for (const s of ["login", "home", "sets", "artists", "artist", "rarity", "share", "album", "wish", "dex", "mon", "search"]) $("#" + s).hidden = s !== id;
-  $("#ring").hidden = id !== "album"; $("#headact").innerHTML = "";
+  $("#ring").hidden = id !== "album"; $("#headact").innerHTML = ""; $("#setLangs").hidden = true;
   document.body.classList.remove("open"); $("#menu").setAttribute("aria-expanded", "false");
   renderNav();
 }
@@ -218,7 +218,36 @@ function watchTitle() {
   headIO.observe($("#title"));
 }
 watchTitle(); addEventListener("resize", watchTitle);
-$(".mfind").addEventListener("click", e => { if ($("#search").hidden) return; e.preventDefault(); window.scrollTo(0, 0); $("#sQ").focus({ preventScroll: true }) });
+// barra inferior (móvil): tocar la pestaña en la que ya estás sube arriba; Buscar abre el teclado si no hay nada escrito.
+// El foco va dentro del propio toque: iOS no enseña el teclado si se pide después
+$("#tabbar").addEventListener("click", e => {
+  const a = e.target.closest("a"); if (!a) return;
+  document.body.classList.remove("open"); $("#menu").setAttribute("aria-expanded", "false");
+  const here = a.getAttribute("href") === (location.hash || "#/"), find = a.dataset.tab === "search";
+  if (here) { e.preventDefault(); window.scrollTo(0, 0); if (find) { $("#sQ").focus({ preventScroll: true }); $("#sQ").select() } }
+  else if (find && !sq && (!sb || user)) { show("search"); $("#sQ").focus({ preventScroll: true }) }
+});
+$("#mback").onclick = () => $("#back").click();
+/* ---------- teclado del móvil ---------- */
+// se esconde solo: con «Buscar» en el teclado, al empezar a desplazarse y al tocar una carta o cualquier otra cosa.
+// Mientras está abierto, la barra inferior se aparta (en Android quedaría pegada encima del teclado)
+const touch = matchMedia("(pointer:coarse)"), typing = () => { const a = document.activeElement; return a?.matches("input:not([type=checkbox],[type=radio],[type=range],[type=file]),textarea") ? a : null };
+document.addEventListener("focusin", () => document.body.classList.toggle("kb", touch.matches && !!typing()));
+document.addEventListener("focusout", () => setTimeout(() => { if (!typing()) document.body.classList.remove("kb") }, 50));
+document.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing && touch.matches && e.target.matches?.("input[type=search]")) e.target.blur() });
+document.addEventListener("touchmove", e => { const a = touch.matches && typing(); if (a?.type === "search" && !a.contains(e.target)) a.blur() }, { passive: true });
+document.addEventListener("click", e => { const a = touch.matches && typing(); if (a?.type === "search" && !e.target.closest("input,label,textarea,#tabbar")) a.blur() }, true);
+// «/» abre el buscador en el ordenador
+document.addEventListener("keydown", e => {
+  if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || typing() || document.activeElement?.matches("select") || !$("#lb").hidden || !$("#cv").hidden || document.querySelector("dialog[open]") || (sb && !user)) return;
+  e.preventDefault(); if (location.hash === "#/buscar") { window.scrollTo(0, 0); $("#sQ").focus({ preventScroll: true }); $("#sQ").select() } else { linkNav = true; location.hash = "#/buscar" }
+});
+/* ---------- filtros plegados en móvil (Sets, Pokédex, Ilustradores) ---------- */
+const filOpen = LS.get("pa-fil", {});
+function paintFil() { $$("[data-fcol]").forEach(s => { const on = !!filOpen[s.dataset.fcol]; s.classList.toggle("fopen", on); s.querySelector(".filbtn").setAttribute("aria-expanded", on) }) }
+function filCount(k, vals) { const n = vals.filter(Boolean).length, b = $(`[data-fil="${k}"] b`); b.hidden = !n; b.textContent = n }
+$$("[data-fil]").forEach(b => b.onclick = () => { filOpen[b.dataset.fil] = !filOpen[b.dataset.fil]; LS.set("pa-fil", filOpen); paintFil() });
+paintFil();
 
 let navDepth = -1;
 function backTarget() { const h = location.hash; return h.startsWith("#/dex/") ? "#/dex" : h.startsWith("#/il/") ? "#/ilustradores" : "#/" }
@@ -229,7 +258,7 @@ async function route() {
   if (/^#\/?conectar\?/.test(location.hash)) { takeConnectLink(); return location.reload() }
   navDepth++; closeModals(); trackView();
   if (linkNav) { linkNav = false; requestAnimationFrame(() => window.scrollTo(0, 0)) }
-  $("#back").hidden = !/^#\/(dex\/|s\/|a\/|u\/|il\/)/.test(location.hash);
+  $("#back").hidden = $("#mback").hidden = !/^#\/(dex\/|s\/|a\/|u\/|il\/)/.test(location.hash);
   if (sb && !user) return showLogin();
   let h = location.hash.replace(/^#\/?/, "");
   if (h && !/^(s|a|u|sets|compartir|pedir|dex|ilustradores|il|rarezas|buscar)(\/|$)/.test(h)) { const [code, who] = h.split("@"); if (sets.some(s => s.code === code)) { location.replace(`#/s/${code}${who ? "@" + who : ""}`); return } h = "" }
@@ -299,6 +328,9 @@ function renderNav() {
   $("#viewingBox").hidden = !sharedOwners.length;
   const v = defOwner(); $("#viewing").innerHTML = `<option value="${esc(myId())}">Mía</option>` + sharedOwners.map(o => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join(""); $("#viewing").value = v;
   $$("[data-nav]").forEach(a => a.toggleAttribute("aria-current", (a.dataset.nav === "home" && (h === "#/" || h === "#" || h === "")) || (a.dataset.nav === "sets" && h === "#/sets") || (a.dataset.nav === "search" && h === "#/buscar") || (a.dataset.nav === "artists" && /^#\/il/.test(h)) || (a.dataset.nav === "rarity" && h.startsWith("#/rarezas")) || (a.dataset.nav === "share" && h === "#/compartir") || (a.dataset.nav === "wish" && h === "#/pedir") || (a.dataset.nav === "dex" && h.startsWith("#/dex")) || (a.dataset.nav === "dexalbum" && h.startsWith("#/s/dexalbum"))));
+  const code = h.startsWith("#/s/") ? h.slice(4).split("@")[0] : "";
+  const tab = /^#?\/?$/.test(h) || h.startsWith("#/u/") ? "home" : h === "#/sets" || h.startsWith("#/historico") || (code && isRegular(code)) ? "sets" : h === "#/buscar" ? "search" : h.startsWith("#/dex") ? "dex" : "menu";
+  $$("#tabbar [data-tab]").forEach(a => a.dataset.tab === tab ? a.setAttribute("aria-current", a.tagName === "A" ? "page" : "true") : a.removeAttribute("aria-current"));
 }
 
 /* ---------- datos remotos: colección ---------- */
@@ -442,7 +474,7 @@ async function showSets() {
 }
 function renderSets() {
   const v = { lang: $("#fLang").value, year: $("#fYear").value, serie: $("#fSerie").value, sort: $("#fSort").value, view: $("#fView").value, hid: $("#fHidden").checked };
-  LS.set("pa-setsview", v);
+  LS.set("pa-setsview", v); filCount("sets", [v.year, v.serie, v.hid, normSort(v.sort) !== "date:desc"]);
   $$("#fLangTabs [data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === v.lang)); $$("#fViewSeg [data-v]").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v.view));
   const fq = norm($("#fQ").value.trim());
   const [sk, sd] = normSort(v.sort).split(":"), cmp = (a, b) => (sd === "desc" ? -1 : 1) * (SORTKEY[sk](a, b) || SORTKEY.date(b, a) * (sd === "desc" ? -1 : 1));
@@ -528,7 +560,7 @@ async function showArtists() {
   await loadArtists(); renderArtists();
 }
 function renderArtists() {
-  const v = { ...LS.get("pa-ilview", {}), lang: $("#ilLang").value, sort: $("#ilSort").value || "n", q: $("#ilQ").value, view: $("#ilView").value }; LS.set("pa-ilview", v);
+  const v = { ...LS.get("pa-ilview", {}), lang: $("#ilLang").value, sort: $("#ilSort").value || "n", q: $("#ilQ").value, view: $("#ilView").value }; LS.set("pa-ilview", v); filCount("il", [v.lang, v.sort !== "n"]);
   const q = norm(v.q.trim());
   let list = Object.entries(artists).map(([k, a]) => { const gs = v.lang ? a.groups.filter(g => g.some(r => langOf(r) === v.lang)) : a.groups, have = gs.filter(gHave).length; return { k, n: a.n, gs, have, pc: gs.length ? have / gs.length : 0, cards: gs.reduce((n, g) => n + g.length, 0) } })
     .filter(a => a.gs.length && (!q || norm(a.n).includes(q)));
@@ -784,8 +816,9 @@ async function renderDash(sfx) {
   refs = refs.filter(r => sets.some(s => s.code === r.split(":")[0]));
   await Promise.all([...new Set(refs.map(r => r.split(":")[0]))].map(loadSet));
   if (owner !== o || !$("#dRecent")) return;
-  $("#dRecent").innerHTML = refs.map(r => { const [code] = r.split(":"), c = cardOf(r); if (!c) return ""; const u = imgUrl(code, c); return `<a href="#/s/${code}${sfx}" title="${esc(c.nm + " · " + c.no + " · " + (setData[code]?.name || ""))}">${u ? `<img src="${esc(u)}" alt="${esc(c.nm)}" loading="lazy">` : `<span>${esc(c.nm)}</span>`}</a>` }).join("") || `<p class="muted small">Todavía no has marcado ninguna carta.</p>`;
+  $("#dRecent").innerHTML = refs.map(r => { const [code] = r.split(":"), c = cardOf(r); if (!c) return ""; const u = imgUrl(code, c); return `<button type="button" data-recent="${esc(r)}" title="${esc(c.nm + " · " + c.no + " · " + (setData[code]?.name || ""))}" aria-label="${esc(c.nm + " · " + c.no + " · " + (setData[code]?.name || ""))}">${u ? `<img src="${esc(u)}" alt="${esc(c.nm)}" loading="lazy">` : `<span>${esc(c.nm)}</span>`}</button>` }).join("") || `<p class="muted small">Todavía no has marcado ninguna carta.</p>`;
 }
+$("#dash").addEventListener("click", e => { const b = e.target.closest("[data-recent]"); if (b) lbOpen(b.dataset.recent, $$("#dRecent [data-recent]").map(x => x.dataset.recent)) });
 $("#newAlbum").onclick = () => openAlbumDlg();
 $("#setsMore").onclick = () => { homeAll = true; renderSetTiles() };
 $("#langSel").onchange = e => { LS.set("pa-lang", e.target.value); renderSetTiles(); renderNav() };
@@ -897,7 +930,7 @@ async function searchIndex() {
 async function showSearch() {
   await useOwner(defOwner()); if (owner !== myId()) await pull(owner); cur = null; show("search");
   setHead(ownerName ? `Colección de ${ownerName}` : "Explorar", "Buscar cartas", "En todos los sets y en todos los idiomas a la vez.");
-  $("#sQ").value = sq; $("#sQ").focus({ preventScroll: true }); $("#sInfo").textContent = "Cargando cartas…"; $("#sGrid").innerHTML = "";
+  if (document.activeElement !== $("#sQ")) { $("#sQ").value = sq; if (!touch.matches || !sq) $("#sQ").focus({ preventScroll: true }) } $("#sInfo").textContent = "Cargando cartas…"; $("#sGrid").innerHTML = "";
   await searchIndex(); if (!$("#search").hidden) renderSearch();
 }
 let sHits = [];
@@ -958,6 +991,21 @@ async function openSet(code, who) {
   if (s.kind === "dex" && view.th) await loadDex();
   renderAlbum();
 }
+// el mismo set en otros idiomas: ES y EN comparten código, KR cuelga del japonés y el japonés del inglés (FAMILY).
+// Un set inglés puede salir de dos japoneses (Escarlata ex y Púrpura ex): entonces salen los dos, con su código
+const FAM_CN = { "151c": "sv3pt5" };
+const langFam = s => { const jp = s.lang === "KR" ? jpOfKr(s.code) : s.lang === "ES" ? s.code.replace(/es$/, "") : s.code; return FAMILY[jp] || FAM_CN[jp] || jp };
+const LANG_ORD = ["EN", "ES", "JP", "KR", "CN"];
+function paintSetLangs() {
+  const s = cur?.kind === "set" && sets.find(x => x.code === cur.code), box = $("#setLangs");
+  const fam = s && !s.kind ? sets.filter(x => !x.kind && langFam(x) === langFam(s)).sort((a, b) => LANG_ORD.indexOf(a.lang) - LANG_ORD.indexOf(b.lang) || a.code.localeCompare(b.code)) : [];
+  box.hidden = fam.length < 2; if (box.hidden) { box.innerHTML = ""; return }
+  const who = location.hash.split("@")[1], many = fam.filter(x => fam.some(y => y !== x && y.lang === x.lang));
+  box.innerHTML = fam.map(x => { const h = haveIn(x.code), n = LANGS[x.lang]?.[1] || x.lang;
+    return `<a href="#/s/${x.code}${who ? "@" + who : ""}"${x === s ? ' aria-current="page"' : ""} title="${esc(x.name)}" aria-label="${esc(`${n} · ${x.name} · ${h} / ${x.count}`)}"><i>${flag(x.lang)}</i>${many.includes(x) ? `<b>${esc(abbr(x))}</b>` : ""}<span>${h}<small>/${x.count}</small></span></a>` }).join("");
+}
+// cambia de idioma sin sumar un paso atrás: «Volver» sigue llevando a donde estabas antes de abrir el set
+$("#setLangs").addEventListener("click", e => { const a = e.target.closest("a"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); if (a.hasAttribute("aria-current")) return; navDepth--; location.replace(a.getAttribute("href")) });
 async function openAlbum(id) {
   let a = myAlbums.find(x => x.id === id);
   if (!a && sb && user) { const { data } = await sb.from("albums").select("*").eq("id", id).maybeSingle(); a = data }
@@ -1086,6 +1134,7 @@ const activeSecs = s => s.sections.filter(x => secOn(s, x));
 const cardOn = (s, c) => !c.x || s.kind === "dex" || (extras[s.code] || []).includes(c.x);
 function curRefs() { return cur.kind === "set" ? (() => { const on = new Set(activeSecs(cur.set).map(x => x.k)), th = cur.set.kind === "dex" ? themeOf(view.th) : null; return cur.set.cards.filter(c => on.has(c.sec) && cardOn(cur.set, c) && (!th || th.has(c.dex?.[0]))) })().map(c => slotRef(cur.code + ":" + c.id)) : [...new Set(cur.album.slots.filter(Boolean))] }
 function stats() {
+  if (cur?.kind === "set") paintSetLangs();
   if (!cur) return;
   const all = curRefs(), isDex = cur.kind === "set" && cur.set.kind === "dex";
   const refs = isDex ? all.filter(r => !cardOf(r)?.x) : all, tot = refs.length, own = refs.filter(r => countOf(r) > 0).length;
@@ -1370,7 +1419,7 @@ function dexList() {
 }
 function renderDex() {
   $$("[data-dc]").forEach(b => b.setAttribute("aria-pressed", b.dataset.dc === dexCat));
-  const list = dexList();
+  const list = dexList(); filCount("dex", [$("#dexType").value, dexCat !== "all", dexTheme, $("#dexMine").checked]);
   $("#dexInfo").textContent = list.length === 1 ? "1 Pokémon" : `${list.length} Pokémon`;
   $("#dexGrid").classList.toggle("cards", dexCat.startsWith("m:"));
   $("#dexGrid").innerHTML = list.slice(0, dexShown).map(x => x.card
@@ -1485,7 +1534,7 @@ function lbRender(fast) {
   const full = imgUrl(code, c, true), src = full && fast && imgUrl(code, c) || full; // pasando rápido, solo la miniatura
   if (src) { if (box.dataset.src !== src) { const th = imgUrl(code, c); box.innerHTML = `<img src="${esc(src)}" alt=""${th && th !== src ? ` style="background-image:url('${esc(th)}')"` : ""}><i class="shine"></i><i class="glare"></i>`; box.dataset.src = src } }
   else { box.dataset.src = ""; box.innerHTML = `<div class="txt">${esc(c.nm)}<small>${esc(c.no + (c.sub ? " · " + c.sub : "") + " · " + c.rar)}</small><small>Sin ilustración todavía</small></div>` }
-  $("#lbcap").innerHTML = `${esc(c.nm)}<span>${esc((setData[code]?.name || "") + " · " + c.no + (c.sub ? " · " + c.sub : "") + (c.art ? "" : " · " + c.rar))}${n > 1 ? " · ×" + n : ""}</span>${c.il ? `<span class="lbil">🖌 ${ilsOf(c).map(a => `<a href="#/il/${encodeURIComponent(ilKey(a))}">${esc(a)}</a>`).join(" + ")}</span>` : ""}`;
+  $("#lbcap").innerHTML = `${esc(c.nm)}<span><a class="lbset" href="#/s/${code}${owner !== defOwner() ? "@" + owner : ""}">${esc(setData[code]?.name || "")}</a>${esc(" · " + c.no + (c.sub ? " · " + c.sub : "") + (c.art ? "" : " · " + c.rar))}${n > 1 ? " · ×" + n : ""}</span>${c.il ? `<span class="lbil">🖌 ${ilsOf(c).map(a => `<a href="#/il/${encodeURIComponent(ilKey(a))}">${esc(a)}</a>`).join(" + ")}</span>` : ""}`;
   const t = $("#lbtog"); t.textContent = n ? "✓ La tengo" : "¡La tengo!"; t.classList.toggle("on", n > 0);
   const ro = !canEdit || locked; if (canEdit && locked) $("#lbcap").insertAdjacentHTML("beforeend", `<span>🔒 Bloqueado</span>`);
   $("#lbminus").disabled = !n || ro; $("#lbplus").disabled = $("#lbtog").disabled = ro;
@@ -1500,17 +1549,52 @@ function modalPush() { if (!history.state?.modal) history.pushState({ modal: 1 }
 function modalBack() { if (history.state?.modal) history.back() }
 window.addEventListener("popstate", () => { if (!$("#lb").hidden) lbClose(true); if (!$("#cv").hidden) cvClose(true) });
 let lbAt = 0;
-function lbOpen(ref) {
+function lbOpen(ref, list) {
   modalPush(); lbAt = Date.now();
-  lbList = [...new Set($$("main > section:not([hidden]) .pocket[data-ref]:not(.hide)").filter(el => !el.closest(".sec.hide") && cardOf(el.dataset.ref)).map(el => el.dataset.ref))];
-  lbRef = ref; lbRender(); $("#lb").hidden = false; document.body.style.overflow = "hidden"; $("#lbtog").focus();
+  lbList = list || [...new Set($$("main > section:not([hidden]) .pocket[data-ref]:not(.hide)").filter(el => !el.closest(".sec.hide") && cardOf(el.dataset.ref)).map(el => el.dataset.ref))];
+  lbRef = ref; lbRender(); $("#lb").hidden = false; document.body.style.overflow = "hidden"; $("#lbtog").focus(); lbSides();
 }
 function lbClose(fromPop) { if (fromPop !== true) return modalBack(), lbClose(true); $("#lb").hidden = true; document.body.style.overflow = ""; document.querySelector(`main > section:not([hidden]) [data-ref="${CSS.escape(lbRef)}"] .zoom`)?.focus(); clearTimeout(lbT); lbRef = null }
 let lbT;
+/* ---------- ordenador: a los lados de la carta, la misma en otros idiomas y más cartas de ese Pokémon ---------- */
+const wideLb = matchMedia("(min-width:1180px) and (min-height:560px)");
+let kin = null; // { find, by: raíz → refs, dex: nº → raíces }
+async function loadKin() {
+  if (kin) return kin;
+  const find = await loadTwins(), by = {}, dx = {};
+  for (const st of sets) {
+    if (st.kind === "dex") continue;
+    for (const c of setData[st.code].cards) {
+      const r = st.code + ":" + c.id; if (canon(r) !== r) continue;
+      const k = find(r); (by[k] ??= []).push(r); for (const n of c.dex || []) (dx[n] ??= new Set()).add(k);
+    }
+  }
+  return kin = { find, by, dx };
+}
+const sideTile = r => { const [code] = r.split(":"), c = cardOf(r), s = setOf(r), u = imgUrl(code, c); return `<button type="button" data-side="${esc(r)}" class="${countOf(r) > 0 ? "own" : ""}" title="${esc(c.nm + " · " + s.name + " · " + c.no)}"${r === canon(lbRef) ? ' aria-current="true"' : ""}>${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : `<em>${esc(c.nm)}</em>`}<small>${s.kind ? "" : flag(s.lang) + " "}${esc(s.name)}</small></button>` };
+async function lbSides() {
+  const L = $("#lbL"), R = $("#lbR"), ref = lbRef; if (!wideLb.matches) { L.hidden = R.hidden = true; return }
+  const { find, by, dx } = await loadKin(); if (lbRef !== ref || $("#lb").hidden) return;
+  const c = cardOf(ref), key = find(canon(ref)), same = (by[key] || []).slice().sort((a, b) => LANG_ORD.indexOf(langOf(a)) - LANG_ORD.indexOf(langOf(b)));
+  L.hidden = same.length < 2; L.innerHTML = L.hidden ? "" : `<h3>En otros idiomas</h3><div>${same.map(sideTile).join("")}</div>`;
+  const n = c.dex?.[0], more = [...(n && dx[n] || [])].filter(k => k !== key).map(k => by[k].find(r => countOf(r) > 0) || pick(by[k], langOf(ref)));
+  const rel = r => setOf(r).released || String(setOf(r).year || "");
+  more.sort((a, b) => (countOf(b) > 0) - (countOf(a) > 0) || rel(b).localeCompare(rel(a)));
+  R.hidden = !more.length; if (R.hidden) { R.innerHTML = ""; return }
+  await loadDex(); if (lbRef !== ref) return;
+  const nm = dex.byN[n]?.es || c.nm;
+  R.innerHTML = `<h3>${esc(`Más de ${nm}`)}</h3><div>${more.slice(0, 12).map(sideTile).join("")}</div>${`<a href="#/dex/${n}">${esc(`Ver ficha de ${nm} ›`)}</a>`}`;
+}
+// una carta del lateral ocupa el sitio de la que miras: las flechas y el slider siguen por donde ibas
+$("#lb").addEventListener("click", e => {
+  const b = e.target.closest("[data-side]"); if (!b) return; const r = b.dataset.side; if (r === canon(lbRef)) return;
+  if (!lbList.includes(r)) { const i = lbList.indexOf(lbRef); if (i < 0) lbList = [r]; else lbList[i] = r; lbRef = r; clearTimeout(lbT); lbRender(); lbSides() } else lbGo(lbList.indexOf(r));
+});
+wideLb.addEventListener("change", () => { if (lbRef) lbSides() });
 // Ir a la carta i de la lista. La imagen grande se pide al parar, para no descargar todas las que se pasan de largo
 function lbGo(i) {
   if (!lbList[i] || lbList[i] === lbRef) return;
-  lbRef = lbList[i]; lbRender(true); clearTimeout(lbT); lbT = setTimeout(() => { if (lbRef) lbRender() }, 160);
+  lbRef = lbList[i]; lbRender(true); clearTimeout(lbT); lbT = setTimeout(() => { if (lbRef) { lbRender(); lbSides() } }, 160);
 }
 function lbStep(d, wrap = true) { const n = lbList.length, i = Math.max(0, lbList.indexOf(lbRef)) + d; lbGo(wrap ? (i + n) % n : Math.min(n - 1, Math.max(0, i))) }
 function lbSync() {
@@ -1578,7 +1662,7 @@ const zoomed = () => (window.visualViewport?.scale || 1) > 1.05;
 { // rueda del ratón o trackpad: una carta por muesca, sin dar la vuelta al llegar al final
   let acc = 0, t0 = 0, first = true;
   $("#lb").addEventListener("wheel", e => {
-    if (e.ctrlKey) return; // pellizco del trackpad: zoom del navegador
+    if (e.target.closest(".lbside") || e.ctrlKey) return; // los paneles se desplazan solos; pellizco del trackpad: zoom del navegador
     e.preventDefault();
     const d = (Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * (e.deltaMode ? 34 : 1);
     if (e.timeStamp - t0 > 200 || d * acc < 0) { acc = 0; first = true } t0 = e.timeStamp; acc += d;

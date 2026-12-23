@@ -2,6 +2,15 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.31.0 · 23 dic 2026
+- **Barra inferior en el móvil**: Inicio, Sets, Buscar, Pokédex y Menú, siempre a mano. Tocar la pestaña en la que ya estás te sube arriba. La lupa y el botón de menú dejan la barra de arriba, donde ahora hay una flecha para volver.
+- **El teclado se esconde solo**: al pulsar «Buscar» en el teclado, al desplazarte por los resultados o al tocar una carta. Si vuelves a Buscar con algo ya escrito, ves los resultados sin que salte el teclado; toca Buscar otra vez para escribir. Escribir en un buscador ya no amplía la pantalla en el iPhone.
+- **El mismo set en otros idiomas**: dentro de un set, unas banderas arriba cambian entre inglés, español, japonés, coreano y chino, con las cartas que tienes en cada uno. «Volver» te lleva a donde estabas antes de abrir el set.
+- **Filtros plegados en el móvil** en Sets, Pokédex e Ilustradores: quedan tras el botón «Filtros», que dice cuántos hay activos y recuerda si lo dejaste abierto.
+- **Últimas cartas marcadas**: tocar una la abre en grande, y puedes pasar por todas. En la vista grande, el nombre del set lleva a ese set.
+- **En el ordenador, a los lados de la carta en grande**: la misma carta en otros idiomas y más cartas de ese Pokémon. Las que tienes salen en color y con borde verde.
+- **Tecla «/»** en el ordenador para abrir el buscador.
+
 ## 1.30.0 · 23 dic 2026
 - **Los sets que faltaban desde 2023**: en inglés y en español, Crown Zenith (Cenit Supremo, con su Galería de Galar), Paldean Fates (Destinos de Paldea) y Shrouded Fable (Fábula Sombría). En japonés, Triplet Beat, Ancient Roar, Shiny Treasure ex, Wild Force y Night Wanderer. Con ellos están todas las expansiones grandes de 2023 a hoy en inglés y japonés.
 - **Tus marcas se conservan**: si tenías marcada una carta de estos sets en una colección especial (V, VSTAR, ex…), ahora aparece también en su set.

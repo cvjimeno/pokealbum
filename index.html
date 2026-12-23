@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=67">
+<link rel="stylesheet" href="style.css?v=68">
 </head>
 <body>
 <div class="app" id="app">
@@ -29,7 +29,7 @@
     </div>
     <nav class="nav">
       <a href="#/" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</a>
-      <a href="#/buscar" data-nav="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>Buscar</a>
+      <a href="#/buscar" data-nav="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>Buscar<kbd title="Pulsa / para buscar">/</kbd></a>
       <a href="#/dex" data-nav="dex"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm7 5a4 4 0 0 0-3.9 3H5v2h3.1a4 4 0 0 0 7.8 0H19v-2h-3.1A4 4 0 0 0 12 8zm0 2.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z"/></svg>Pokédex</a>
       <a href="#/s/dexalbum" data-nav="dexalbum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h7v8H4zM13 3h7v8h-7zM4 13h7v8H4zM13 13h7v8h-7z" opacity=".9"/><path d="M15 17.2l-1.6-1.6-1 1 2.6 2.6 4.6-4.6-1-1z" fill="#fff"/></svg>Álbum Pokédex</a>
       <a href="#/sets" data-nav="sets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Sets</a>
@@ -71,11 +71,10 @@
   <div class="main">
     <!-- Barra superior (móvil) -->
     <header class="mbar">
-      <button class="iconbtn" id="menu" aria-label="Abrir menú" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+      <button class="iconbtn" id="mback" type="button" aria-label="Volver" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="mname"><a class="mbrand" href="#/" aria-label="Inicio"><svg class="ball" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#fff"/><path d="M2 16a14 14 0 0 1 28 0z" fill="#f3c449"/><path d="M2 16h28" stroke="#1d1a1a" stroke-width="2.4"/><circle cx="16" cy="16" r="4.6" fill="#fff" stroke="#1d1a1a" stroke-width="2.4"/></svg><span>PokeAlbum</span></a><b id="mtitle" aria-hidden="true"></b></div>
       <button class="iconbtn peekbtn" type="button" aria-pressed="false" aria-label="Ver en color" title="Ver todas las cartas en color sin marcarlas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></button>
       <button class="iconbtn lockbtn" type="button" aria-pressed="false" aria-label="Bloquear" title="Bloquear para no marcar cartas sin querer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="shut" d="M8 11V7a4 4 0 0 1 8 0v4"/><path class="open" d="M8 11V7a4 4 0 0 1 7.7-1.5"/><rect x="5" y="11" width="14" height="10" rx="2.5" fill="currentColor"/></svg></button>
-      <a class="iconbtn mfind" href="#/buscar" aria-label="Buscar cartas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></a>
     </header>
 
     <!-- Cabecera de la vista -->
@@ -85,6 +84,7 @@
         <p class="kicker" id="kicker"></p>
         <h1 id="title">PokeAlbum</h1>
         <p id="subtitle"></p>
+        <nav class="setlangs" id="setLangs" aria-label="Este set en otros idiomas" hidden></nav>
       </div>
       <div class="headside">
         <div class="ring" id="ring" hidden aria-label="Progreso"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="12"/><circle id="arc" cx="60" cy="60" r="50" fill="none" stroke="var(--gold)" stroke-width="12" stroke-linecap="round" stroke-dasharray="314.2" stroke-dashoffset="314.2"/></svg><b><span id="pct">0</span><small id="frac"></small></b></div>
@@ -116,7 +116,7 @@
         <div class="card welcome" id="welcome">
           <h2>Empieza tu álbum</h2>
           <p class="muted">Abre un set y toca las cartas que tienes. Se guardan en este navegador, sin cuenta.</p>
-          <form id="homeQ" class="form"><input id="homeQi" type="search" placeholder="Busca una carta: Gengar, Pikachu 151…" aria-label="Buscar cartas"><button class="btn main" type="submit">Buscar</button></form>
+          <form id="homeQ" class="form"><input id="homeQi" type="search" enterkeyhint="search" placeholder="Busca una carta: Gengar, Pikachu 151…" aria-label="Buscar cartas"><button class="btn main" type="submit">Buscar</button></form>
           <div class="formrow"><a class="btn" href="#/sets">Ver todos los sets</a><a class="btn" href="#/dex">Explorar la Pokédex</a><a class="btn" href="#/compartir">Recuperar una copia</a></div>
         </div>
         <p class="note bknote" id="bkNote" hidden>Tu colección vive solo en este navegador. <a href="#/compartir">Guarda una copia de seguridad</a></p>
@@ -138,7 +138,7 @@
       <!-- Buscador general -->
       <section id="search" hidden>
         <div class="bar"><div class="tools">
-          <input id="sQ" type="search" placeholder="Gengar, Pikachu 151, Jerky…" aria-label="Buscar cartas" autocomplete="off">
+          <input id="sQ" type="search" enterkeyhint="search" placeholder="Gengar, Pikachu 151, Jerky…" aria-label="Buscar cartas" autocomplete="off">
           <select id="sLang" aria-label="Idioma"><option value="">🌐 Todos los idiomas</option><option value="EN">🇬🇧 Inglés</option><option value="ES">🇪🇸 Español</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option><option value="CN">🇨🇳 Chino</option></select>
           <select id="sHave" aria-label="Filtro"><option value="">Todas</option><option value="have">Tengo</option><option value="miss">Me faltan</option></select>
         </div></div>
@@ -148,12 +148,12 @@
       </section>
 
       <!-- Pokédex -->
-      <section id="dex" hidden>
+      <section id="dex" class="fcol" data-fcol="dex" hidden>
         <div class="bar dexbar">
           <div class="tools">
-            <input id="dexQ" type="search" placeholder="Busca por nombre o número (p. ej. 537)…" aria-label="Buscar Pokémon">
-            <select id="dexType" aria-label="Tipo"><option value="">Todos los tipos</option></select>
-            <label class="binder">Cuadrícula
+            <input id="dexQ" type="search" enterkeyhint="search" placeholder="Busca por nombre o número (p. ej. 537)…" aria-label="Buscar Pokémon"><button class="chip filbtn" type="button" data-fil="dex" aria-expanded="false">Filtros<b hidden></b></button>
+            <select class="fx" id="dexType" aria-label="Tipo"><option value="">Todos los tipos</option></select>
+            <label class="binder fx">Cuadrícula
               <select id="dexCols" aria-label="Columnas de la Pokédex">
                 <option value="0">Automática</option>
                 <option value="2">2 columnas</option>
@@ -163,9 +163,9 @@
                 <option value="6">6 columnas</option>
               </select>
             </label>
-            <label class="check small"><input type="checkbox" id="dexMine"> Solo los que tengo</label>
+            <label class="check small fx"><input type="checkbox" id="dexMine"> Solo los que tengo</label>
           </div>
-          <div class="tools" id="dexCats"></div>
+          <div class="tools fx" id="dexCats"></div>
         </div>
         <p class="muted small" id="dexInfo"></p>
         <div class="dexgrid" id="dexGrid"></div>
@@ -186,7 +186,7 @@
       </section>
 
       <!-- Sets -->
-      <section id="sets" hidden>
+      <section id="sets" class="fcol" data-fcol="sets" hidden>
         <div class="setstop">
           <div class="seg langtabs" id="fLangTabs" role="group" aria-label="Idioma">
             <button type="button" data-lang="" aria-pressed="true">Todos</button>
@@ -196,10 +196,10 @@
             <button type="button" data-lang="KR" aria-pressed="false" title="Coreano">🇰🇷<span> Coreano</span></button>
             <button type="button" data-lang="CN" aria-pressed="false" title="Chino">🇨🇳<span> Chino</span></button>
           </div>
-          <input id="fQ" type="search" placeholder="Buscar set…" aria-label="Buscar set">
+          <input id="fQ" type="search" enterkeyhint="search" placeholder="Buscar set…" aria-label="Buscar set"><button class="chip filbtn" type="button" data-fil="sets" aria-expanded="false">Filtros<b hidden></b></button>
           <select id="fLang" hidden aria-hidden="true"><option value=""></option><option value="EN"></option><option value="ES"></option><option value="JP"></option><option value="KR"></option><option value="CN"></option></select>
         </div>
-        <div class="bar setsbar setsfil">
+        <div class="bar setsbar setsfil fx">
           <label>Año <select id="fYear"></select></label>
           <label>Serie <select id="fSerie"></select></label>
           <label>Ordenar <select id="fSort"></select></label>
@@ -208,18 +208,18 @@
           <label class="check pillchk"><input type="checkbox" id="fHidden"> Ver ocultos</label>
         </div>
         <p class="muted" id="setsInfo"></p>
-        <p class="muted small" id="setsTip">Toca ☆ para fijar un set arriba y ⊘ para ocultarlo.</p>
+        <p class="muted small fx" id="setsTip">Toca ☆ para fijar un set arriba y ⊘ para ocultarlo.</p>
         <div class="tiles sets" id="setsGrid"></div>
         <div class="settable" id="setsTable" hidden></div>
       </section>
 
       <!-- Ilustradores -->
-      <section id="artists" hidden>
+      <section id="artists" class="fcol" data-fcol="il" hidden>
         <div class="bar setsbar">
-          <input id="ilQ" type="search" placeholder="Busca un ilustrador (p. ej. Jerky, Shinji Kanda)…" aria-label="Buscar ilustrador">
-          <label>Con versión en <select id="ilLang"><option value="">🌐 Cualquier idioma</option><option value="EN">🇬🇧 Inglés</option><option value="ES">🇪🇸 Español</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option></select></label>
-          <label>Vista <select id="ilView"><option value="grid">▦ Cuadrícula</option><option value="table">☰ Tabla</option></select></label>
-          <label>Ordenar <select id="ilSort"><option value="n">Más ilustraciones</option><option value="az">Nombre (A-Z)</option><option value="have">Las que más tengo</option><option value="prog">% que tengo</option></select></label>
+          <input id="ilQ" type="search" enterkeyhint="search" placeholder="Busca un ilustrador (p. ej. Jerky, Shinji Kanda)…" aria-label="Buscar ilustrador"><button class="chip filbtn" type="button" data-fil="il" aria-expanded="false">Filtros<b hidden></b></button>
+          <label class="fx">Con versión en <select id="ilLang"><option value="">🌐 Cualquier idioma</option><option value="EN">🇬🇧 Inglés</option><option value="ES">🇪🇸 Español</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option></select></label>
+          <label class="fx">Vista <select id="ilView"><option value="grid">▦ Cuadrícula</option><option value="table">☰ Tabla</option></select></label>
+          <label class="fx">Ordenar <select id="ilSort"><option value="n">Más ilustraciones</option><option value="az">Nombre (A-Z)</option><option value="have">Las que más tengo</option><option value="prog">% que tengo</option></select></label>
         </div>
         <p class="muted" id="ilInfo"></p>
         <div class="ilgrid" id="ilGrid"></div>
@@ -321,7 +321,7 @@
       <section id="album" hidden>
         <div class="bar" id="bar">
           <div class="tools">
-            <input id="q" type="search" placeholder="Buscar por nombre o número…" aria-label="Buscar">
+            <input id="q" type="search" enterkeyhint="search" placeholder="Buscar por nombre o número…" aria-label="Buscar">
             <div class="seg" role="group" aria-label="Filtro">
               <button data-f="all" aria-pressed="true">Todas</button>
               <button data-f="have" aria-pressed="false">Tengo</button>
@@ -372,6 +372,15 @@
   </div>
 </div>
 
+<!-- Barra inferior (móvil) -->
+<nav class="tabbar" id="tabbar" aria-label="Secciones">
+  <a href="#/" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Inicio</span></a>
+  <a href="#/sets" data-tab="sets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Sets</span></a>
+  <a href="#/buscar" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span>Buscar</span></a>
+  <a href="#/dex" data-tab="dex"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm7 5a4 4 0 0 0-3.9 3H5v2h3.1a4 4 0 0 0 7.8 0H19v-2h-3.1A4 4 0 0 0 12 8zm0 2.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z"/></svg><span>Pokédex</span></a>
+  <button type="button" id="menu" data-tab="menu" aria-label="Abrir menú" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Menú</span></button>
+</nav>
+
 <!-- Crear / editar álbum -->
 <dialog id="albumDlg" class="dlg">
   <form method="dialog" id="albumForm">
@@ -404,7 +413,7 @@
   </div>
   <div class="picktools">
     <select id="pickSet" aria-label="Set"></select>
-    <input id="pickQ" type="search" placeholder="Buscar carta…" aria-label="Buscar carta">
+    <input id="pickQ" type="search" enterkeyhint="search" placeholder="Buscar carta…" aria-label="Buscar carta">
     <label class="check small"><input type="checkbox" id="pickOwn"> Solo las que tengo</label>
   </div>
   <p class="muted small" id="pickInfo"></p>
@@ -413,6 +422,8 @@
 
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Carta en grande">
   <button class="lbx" id="lbx" aria-label="Cerrar">×</button>
+  <aside class="lbside l" id="lbL" aria-label="En otros idiomas" hidden></aside>
+  <aside class="lbside r" id="lbR" aria-label="Más cartas" hidden></aside>
   <div class="lbimg" id="lbimg"></div>
   <div class="lbcap" id="lbcap"></div>
   <div class="lbsl" id="lbsl" hidden>
@@ -436,6 +447,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=67"></script>
+<script type="module" src="app.js?v=68"></script>
 </body>
 </html>
