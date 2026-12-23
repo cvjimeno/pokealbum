@@ -2,6 +2,12 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.27.0 · 23 dic 2026
+- **Slider en la vista grande**: una barra bajo la carta para saltar a cualquier punto del set o del álbum, con la posición al lado («9 / 142»). Respeta los filtros: si ves solo las que te faltan, recorre solo esas.
+- **Botón de cerrar** siempre por encima de la carta: en algunos móviles quedaba medio tapado.
+- **Rueda del ratón** en el ordenador: con la carta en grande, la rueda o el trackpad pasan cartas.
+- **Pasar rápido sin zoom**: dos toques seguidos en la flecha pasan dos cartas y ya no amplían la pantalla. Para leer una carta sigue valiendo el zoom con dos dedos, que ahora también funciona encima de la carta y no la cambia.
+
 ## 1.26.2 · 23 dic 2026
 - **Botón amarillo cortado abajo en el iPhone**: no era del menú, sino el aviso «Deshacer», que estando oculto asomaba por el borde inferior en los móviles sin botón de inicio. Ahora se esconde del todo y solo sale al marcar o quitar una carta.
 

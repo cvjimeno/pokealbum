@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=61";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=62";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
 const $ = s => document.querySelector(s);
@@ -156,7 +156,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.26.2", APP_BUILD = 61;
+const APP_VERSION = "1.27.0", APP_BUILD = 62;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -1460,11 +1460,11 @@ const ptcgId = ref => {
   const m = /images\.pokemontcg\.io\/([^/]+)\/([^/_.]+)/.exec(c?.big || c?.img || ""); if (m) return m[1] + "-" + m[2];
   return setData[en]?.lang === "EN" && !setData[en].kind && /^\d+$/.test(id) ? en + "-" + id : "";
 };
-function lbRender() {
+function lbRender(fast) {
   const ref = lbRef, [code] = ref.split(":"), c = cardOf(ref), n = countOf(ref), k = COL[c.t] || COL.C, box = $("#lbimg");
   box.style.cssText = `--c1:${k[0]};--c2:${k[1]};--tx:${k[2]}`; box.classList.toggle("miss", !n && !peek); box.classList.toggle("art", !!c.art);
   box.classList.toggle("holo", !!c.img && !["C", "U", "R", "BWR", "—"].includes(c.rg)); // R normal y Black White Rare no son holo box.classList.toggle("rainbow", ["SAR", "FUR", "UR", "Secreta"].includes(c.rg));
-  const src = imgUrl(code, c, true);
+  const full = imgUrl(code, c, true), src = full && fast && imgUrl(code, c) || full; // pasando rápido, solo la miniatura
   if (src) { if (box.dataset.src !== src) { const th = imgUrl(code, c); box.innerHTML = `<img src="${esc(src)}" alt=""${th && th !== src ? ` style="background-image:url('${esc(th)}')"` : ""}><i class="shine"></i><i class="glare"></i>`; box.dataset.src = src } }
   else { box.dataset.src = ""; box.innerHTML = `<div class="txt">${esc(c.nm)}<small>${esc(c.no + (c.sub ? " · " + c.sub : "") + " · " + c.rar)}</small><small>Sin ilustración todavía</small></div>` }
   $("#lbcap").innerHTML = `${esc(c.nm)}<span>${esc((setData[code]?.name || "") + " · " + c.no + (c.sub ? " · " + c.sub : "") + (c.art ? "" : " · " + c.rar))}${n > 1 ? " · ×" + n : ""}</span>${c.il ? `<span class="lbil">🖌 ${ilsOf(c).map(a => `<a href="#/il/${encodeURIComponent(ilKey(a))}">${esc(a)}</a>`).join(" + ")}</span>` : ""}`;
@@ -1475,6 +1475,7 @@ function lbRender() {
   const ptid = en ? ptcgId(ref) : ""; // la ficha exacta en Cardmarket, por el enlace de precios de pokemontcg.io; si no, búsqueda por nombre
   $("#lbcm").hidden = !en; if (en) { $("#lbcm").href = ptid ? "https://prices.pokemontcg.io/cardmarket/" + ptid : "https://www.cardmarket.com/es/Pokemon/Products/Search?searchString=" + encodeURIComponent(enNm); $("#lbcm").textContent = tr(ptid ? "Ver en Cardmarket" : "Buscar en Cardmarket") }
   const a = $("#lblink"); if (c.jp) { a.href = "https://www.pokemon-card.com/card-search/details.php/card/" + c.jp; a.hidden = false } else a.hidden = true;
+  lbSync();
 }
 function closeModals() { if (!$("#lb").hidden) lbClose(true); if (!$("#cv").hidden) cvClose(true) }
 function modalPush() { if (!history.state?.modal) history.pushState({ modal: 1 }, "") }
@@ -1486,8 +1487,20 @@ function lbOpen(ref) {
   lbList = [...new Set($$("main section:not([hidden]) .pocket[data-ref]:not(.hide)").filter(el => !el.closest(".sec.hide") && cardOf(el.dataset.ref)).map(el => el.dataset.ref))];
   lbRef = ref; lbRender(); $("#lb").hidden = false; document.body.style.overflow = "hidden"; $("#lbtog").focus();
 }
-function lbClose(fromPop) { if (fromPop !== true) return modalBack(), lbClose(true); $("#lb").hidden = true; document.body.style.overflow = ""; document.querySelector(`main section:not([hidden]) [data-ref="${CSS.escape(lbRef)}"] .zoom`)?.focus(); lbRef = null }
-function lbStep(d) { let i = lbList.indexOf(lbRef); if (i < 0) i = 0; lbRef = lbList[(i + d + lbList.length) % lbList.length]; lbRender() }
+function lbClose(fromPop) { if (fromPop !== true) return modalBack(), lbClose(true); $("#lb").hidden = true; document.body.style.overflow = ""; document.querySelector(`main section:not([hidden]) [data-ref="${CSS.escape(lbRef)}"] .zoom`)?.focus(); clearTimeout(lbT); lbRef = null }
+let lbT;
+// Ir a la carta i de la lista. La imagen grande se pide al parar, para no descargar todas las que se pasan de largo
+function lbGo(i) {
+  if (!lbList[i] || lbList[i] === lbRef) return;
+  lbRef = lbList[i]; lbRender(true); clearTimeout(lbT); lbT = setTimeout(() => { if (lbRef) lbRender() }, 160);
+}
+function lbStep(d, wrap = true) { const n = lbList.length, i = Math.max(0, lbList.indexOf(lbRef)) + d; lbGo(wrap ? (i + n) % n : Math.min(n - 1, Math.max(0, i))) }
+function lbSync() {
+  const n = lbList.length, i = lbList.indexOf(lbRef), on = n > 1 && i >= 0, c = cardOf(lbRef);
+  $("#lb").classList.toggle("sl", on); $("#lbsl").hidden = !on; if (!on) return;
+  const r = $("#lbrange"); r.max = n; r.value = i + 1; r.setAttribute("aria-valuetext", `${c.nm} ${c.no}`);
+  $("#lbtrack").style.setProperty("--p", i / (n - 1)); $("#lbpos").style.width = String(n).length * 2 + 3 + "ch"; $("#lbpos").textContent = `${i + 1} / ${n}`;
+}
 $("#lbx").onclick = () => lbClose();
 $("#lbcopy").onclick = async () => { const c = cardOf(lbRef), t = `${c.nm} ${c.no}${setData[lbRef.split(":")[0]]?.name ? " " + setData[lbRef.split(":")[0]].name : ""}`; try { await navigator.clipboard.writeText(t); toast("Nombre copiado: " + t, false) } catch { prompt(tr("Copia el nombre:"), t) } };
 /* carta suelta (Pokédex → En cartas) */
@@ -1506,13 +1519,55 @@ $("#lbprev").onclick = () => lbStep(-1); $("#lbnext").onclick = () => lbStep(1);
 $("#lbtog").onclick = () => { const c = cardOf(lbRef), n = countOf(lbRef); change(lbRef, n ? 0 : 1, n ? `${c.nm} quitada` : `¡${c.nm} ${c.no} al álbum!`) };
 $("#lbplus").onclick = () => { const c = cardOf(lbRef), n = countOf(lbRef); change(lbRef, n + 1, n ? `${c.nm} repetida (×${n + 1})` : `¡${c.nm} ${c.no} al álbum!`) };
 $("#lbminus").onclick = () => { const c = cardOf(lbRef), n = countOf(lbRef); if (n) change(lbRef, n - 1, `${c.nm}: quedan ${n - 1}`) };
-document.addEventListener("keydown", e => { if (!$("#cv").hidden && e.key === "Escape") return cvClose(); if ($("#lb").hidden) return; if (e.key === "Escape") lbClose(); else if (e.key === "ArrowLeft") lbStep(-1); else if (e.key === "ArrowRight") lbStep(1) });
+document.addEventListener("keydown", e => { if (!$("#cv").hidden && e.key === "Escape") return cvClose(); if ($("#lb").hidden) return; if (e.key === "Escape") lbClose(); else if (e.key === "ArrowLeft") { e.preventDefault(); lbStep(-1) } else if (e.key === "ArrowRight") { e.preventDefault(); lbStep(1) } });
 { // brillo holo: sigue al dedo o al ratón
   const b = $("#lbimg"), set = (x, y) => { b.style.setProperty("--mx", (x * 100).toFixed(1) + "%"); b.style.setProperty("--my", (y * 100).toFixed(1) + "%"); b.style.setProperty("--rx", ((0.5 - y) * 14).toFixed(2) + "deg"); b.style.setProperty("--ry", ((x - 0.5) * 18).toFixed(2) + "deg") };
   b.addEventListener("pointermove", e => { const r = b.getBoundingClientRect(); b.classList.add("live"); set((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height) });
   b.addEventListener("pointerleave", () => { b.classList.remove("live"); set(.5, .5) });
 }
-{ let x0 = null; const b = $("#lbimg"); b.addEventListener("touchstart", e => { x0 = e.touches[0].clientX }, { passive: true }); b.addEventListener("touchend", e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 45) lbStep(dx < 0 ? 1 : -1) }) }
+const zoomed = () => (window.visualViewport?.scale || 1) > 1.05;
+{ // deslizar la carta para pasar; con dos dedos o con la pantalla ampliada no se pasa, se hace zoom o se mueve
+  let x0 = null; const b = $("#lbimg");
+  b.addEventListener("touchstart", e => { x0 = e.touches.length > 1 || zoomed() ? null : e.touches[0].clientX }, { passive: true });
+  b.addEventListener("touchcancel", () => { x0 = null });
+  b.addEventListener("touchend", e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 45) lbStep(dx < 0 ? 1 : -1) });
+  window.visualViewport?.addEventListener("resize", () => $("#lb").classList.toggle("zoomed", zoomed()));
+}
+{ // dos toques seguidos no amplían la pantalla. touch-action ya lo pide en el CSS; esto lo asegura en iOS
+  let t0 = 0, x = 0, y = 0, multi = false; const lb = $("#lb");
+  lb.addEventListener("touchstart", e => { multi = e.touches.length > 1; x = e.touches[0].clientX; y = e.touches[0].clientY }, { passive: true });
+  lb.addEventListener("touchend", e => {
+    if (multi || e.touches.length || e.target.closest("#lbtrack")) return;
+    const t = e.changedTouches[0], quick = e.timeStamp - t0 < 400; t0 = e.timeStamp;
+    if (!quick || !e.cancelable) return;
+    e.preventDefault(); // también anula el «click», así que se lanza a mano
+    if (Math.hypot(t.clientX - x, t.clientY - y) < 10) e.target.closest("button,a")?.click();
+  }, { passive: false });
+}
+{ // slider: tocar la barra salta a ese punto; agarrar el botón lo arrastra desde donde está
+  const tk = $("#lbtrack"), W = 28; let off = null;
+  const at = e => { const r = tk.getBoundingClientRect(); return (e.clientX - r.left - W / 2) / (r.width - W) };
+  const go = e => lbGo(Math.round(Math.min(1, Math.max(0, at(e) - off)) * (lbList.length - 1)));
+  tk.addEventListener("pointerdown", e => {
+    if (e.button || !e.isPrimary) return;
+    const d = at(e) - lbList.indexOf(lbRef) / (lbList.length - 1);
+    off = Math.abs(d) * (tk.clientWidth - W) < 24 ? d : 0; tk.setPointerCapture(e.pointerId); tk.classList.add("drag"); go(e);
+  });
+  tk.addEventListener("pointermove", e => { if (off != null && e.isPrimary) go(e) });
+  for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) tk.addEventListener(ev, () => { off = null; tk.classList.remove("drag") });
+  $("#lbrange").addEventListener("input", e => lbGo(e.target.value - 1)); // teclado y lectores de pantalla
+}
+{ // rueda del ratón o trackpad: una carta por muesca, sin dar la vuelta al llegar al final
+  let acc = 0, t0 = 0, first = true;
+  $("#lb").addEventListener("wheel", e => {
+    if (e.ctrlKey) return; // pellizco del trackpad: zoom del navegador
+    e.preventDefault();
+    const d = (Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * (e.deltaMode ? 34 : 1);
+    if (e.timeStamp - t0 > 200 || d * acc < 0) { acc = 0; first = true } t0 = e.timeStamp; acc += d;
+    if (Math.abs(acc) < (first ? 4 : 100)) return; // el primer gesto responde al momento; luego, una cada 100 px
+    first = false; acc = 0; lbStep(Math.sign(d), false);
+  }, { passive: false });
+}
 
 document.addEventListener("error", e => { if (e.target.tagName === "IMG") e.target.style.visibility = "hidden" }, true);
 boot();
