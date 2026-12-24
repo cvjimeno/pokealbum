@@ -2,6 +2,12 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.40.0 · 24 dic 2026
+- **Barra de abajo nueva en el móvil**: Menú, Escanear, Sets, Buscar y Pokédex, con Sets en el centro.
+- **Inicio, arriba a la izquierda**: toca la bola de PokéAlbum. Sigue ahí al bajar por la página y dentro de un set. También es lo primero del menú.
+- **El escáner tiene su propio icono**, cuatro esquinas con una línea, en vez de una cámara. En el móvil está solo abajo; arriba quedan solo el ojo y el candado.
+- En el escáner, «‹» vuelve a la página en la que estabas, no siempre a Inicio.
+
 ## 1.39.3 · 24 dic 2026
 - **Escáner: mejor con cartas repetidas en varios sets.** Si el mismo dibujo salió en dos sets (como Aroa 139/142 y 114/131), ahora mira el número y el código del pie. Si no lo ve claro, te avisa.
 - **Menos avisos de «comprueba el idioma» o «el set»**: si varias imágenes seguidas coinciden, se da por bueno. Las imágenes movidas se descartan y se espera a una nítida.

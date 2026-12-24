@@ -46,7 +46,7 @@ Cada set lleva `lang` ("EN"/"JP") en `sets/index.json`; la web muestra la bander
 - `setBy(code)` en vez de `sets.find(…)` en lo que se llama por carta.
 
 ## Barra inferior, idiomas del set y paneles (1.31.0)
-- `#tabbar` solo se ve por debajo de 900 px; `renderNav()` marca la pestaña. `#menu` vive ahí, el primero, y el menú lateral entra por la izquierda (1.35.0). `#mback` es el «Volver» del móvil.
+- `#tabbar` solo se ve por debajo de 900 px; `renderNav()` marca la pestaña. `#menu` vive ahí, el primero, y el menú lateral entra por la izquierda (1.35.0). `#mback` es el «Volver» del móvil. Desde la 1.40.0 la barra es Menú, Escanear, Sets, Buscar y Pokédex; Inicio es la bola de `.mbrand`, que no se esconde al bajar.
 - **Teclado**: `body.kb` = hay un campo de texto con el foco en un táctil (la barra inferior se aparta). El foco en `#sQ` se pide dentro del toque, porque iOS no abre el teclado si se pide después de un `await`. Los campos de texto van a 16 px en móvil: con menos, iOS amplía la página.
 - **Idiomas del set** (`paintSetLangs`): sale de `FAMILY` + `FAM_CN`; al añadir un set, basta con su pareja en `FAMILY`.
 - **Filtros plegados**: sección `.fcol[data-fcol]`, botón `.filbtn[data-fil]` y `.fx` en lo que se pliega; se recuerda en `pa-fil`.

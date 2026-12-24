@@ -163,7 +163,7 @@ const EN = {
   "🌐 Cualquier idioma": "🌐 Any language", "Ver en": "Show in", "Nombres de TCGdex (cards-database); imágenes de assets.tcgdex.net.": "Names from TCGdex (cards-database); images from assets.tcgdex.net.", "🌐 Todos (inglés primero)": "🌐 All (English first)", "Más ilustraciones": "Most artworks", "% que tengo": "% owned", "Ilustraciones": "Artworks",
   "Tienes": "Owned", "Idioma de la carta": "Card language",
   // escáner
-  "Escanear cartas": "Scan cards", "Escanear cartas con la cámara": "Scan cards with the camera", "Revisar cartas escaneadas": "Review scanned cards", "Escáner": "Scanner", "Prueba": "Beta",
+  "Escanear": "Scan", "Escanear cartas": "Scan cards", "Escanear cartas con la cámara": "Scan cards with the camera", "Revisar cartas escaneadas": "Review scanned cards", "Escáner": "Scanner", "Prueba": "Beta",
   "Escanear más": "Scan more", "Acercar la cámara": "Zoom the camera in", "Nada se guarda hasta que pulses el botón de abajo.": "Nothing is saved until you press the button below.",
   "No hay cartas escaneadas. Pulsa «Escanear más» y ponlas delante de la cámara.": "No scanned cards. Tap «Scan more» and hold them in front of the camera.",
   "Las cartas están bloqueadas con el candado.": "Cards are locked with the padlock.", "Quitar el candado": "Unlock", "Nueva": "New", "Corregir": "Fix", "Descartar": "Discard",

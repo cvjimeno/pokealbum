@@ -686,7 +686,9 @@ body.peek #wrap.gridv:not(.editing) .pocket:not(.own) .cap{opacity:1}
 .mbrand .ball{width:26px;height:26px}
 #mtitle{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:700 16px/1.15 Rubik,sans-serif;overflow-wrap:anywhere}
 body:not(.scrolled) #mtitle{opacity:0;visibility:hidden;transform:translateY(8px)}
-body.scrolled .mbrand{opacity:0;visibility:hidden;transform:translateY(-8px)}
+.mbrand span{transition:opacity .18s,transform .18s,visibility 0s}
+body.scrolled .mbrand span{opacity:0;visibility:hidden;transform:translateY(-8px)} /* la bola se queda: es el botón de Inicio */
+#mtitle{margin-left:34px}
 .mbar :is(.peekbtn,.lockbtn){border:3px solid transparent;background-clip:padding-box;border-radius:14px}
 .mbar :is(.peekbtn,.lockbtn)[aria-pressed=true]{background-clip:padding-box;border-color:transparent}
 body:has(#login:not([hidden])) :is(.mname,.mbar .peekbtn,.mbar .lockbtn,.sidetg){visibility:hidden}
@@ -816,5 +818,5 @@ a.htile:hover{border-color:color-mix(in srgb,var(--ink) 30%,var(--line))}
 .scanqty{margin-left:auto;display:flex;align-items:center;gap:2px;font-variant-numeric:tabular-nums}.scanqty button{width:40px;height:44px;border:1px solid var(--line);border-radius:10px;background:none;font-size:20px}.scanqty b{min-width:24px;text-align:center}.scanqty button:disabled{opacity:.35}
 .scanopts{flex-basis:100%;min-width:0;display:flex;gap:8px;overflow-x:auto;padding:4px 2px}.scanopts button{flex:none;width:104px;padding:6px;border:1px solid var(--line);border-radius:10px;background:none;font-size:12px;line-height:1.3}.scanopts img{width:100%;aspect-ratio:63/88;object-fit:cover;border-radius:4px;background:var(--pocket)}
 .scanbar{position:sticky;bottom:0;z-index:5;display:flex;gap:10px;margin-top:14px;padding:12px 0;background:var(--bg)}.scanbar .main{flex:1;white-space:normal}.scanbar .main:disabled{opacity:.55;cursor:default}
-@media(max-width:899px){.scanbar{bottom:calc(56px + env(safe-area-inset-bottom))}}
+@media(max-width:899px){.scanbtn{display:none} .scanbar{bottom:calc(56px + env(safe-area-inset-bottom))}}
 @media(max-width:420px){.scanrow{gap:8px}.scanact{gap:12px}.scanrow label{gap:6px}.scanrow label img,.scanrow .foto img{width:46px}.scanqty button{width:34px}}

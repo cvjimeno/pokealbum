@@ -201,3 +201,7 @@ $("#shot").onclick = async () => sharePhoto(lastShot && (!run || performance.now
 $("#lang").value = (() => { try { return localStorage.getItem(LS + "-lang") || "" } catch { return "" } })();
 $("#lang").onchange = e => { try { localStorage.setItem(LS + "-lang", e.target.value) } catch { } };
 paint(); if (list.length) save(); tidyPhotos();
+// «‹» vuelve a la página de la app desde la que se entró; si se abrió directamente, va a Inicio
+document.querySelector("header .home").addEventListener("click", e => {
+  if (history.length > 1 && document.referrer.startsWith(new URL("..", location.href).href) && !e.ctrlKey && !e.metaKey) { e.preventDefault(); history.back() }
+});
