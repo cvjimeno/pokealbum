@@ -2,6 +2,11 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.38.0 · 24 dic 2026
+- **Los entrenadores también tienen bandera entre inglés, español y japonés**: más de 650 entrenadores, objetos y energías que salían como si solo existieran en un idioma. En Ilustradores y Rarezas ya cuentan como una sola carta.
+- **VSTAR Universe y la Galería de Galar**: las cartas de la galería también quedan enlazadas con su versión japonesa y coreana.
+- **Black Bolt**: el Fósil Tapa Antiguo es la 080 y no la 060; al marcar a Escavalier se marcaban los dos.
+
 ## 1.37.3 · 24 dic 2026
 - **Las banderas llevan a la misma ilustración**: algunas cartas doradas y shiny, como Chien-Pao ex de Paldean Fates, saltaban a la versión normal japonesa. Ahora van a la suya (357/190).
 - **Entrenadores coreanos**: unos 450 entrenadores, objetos y estadios enlazaban con otra carta japonesa, porque cada idioma los numera en otro orden. Corregidos comparando las ilustraciones. De paso se arreglan rarezas de unos 60 entrenadores japoneses y la de Archen en White Flare.
