@@ -1,36 +1,75 @@
 <!doctype html>
 <html lang="es">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<link rel="apple-touch-icon" href="../icons/icon-192.png">
+<meta name="theme-color" content="#8f1224">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Escáner · PokéAlbum</title>
 <link rel="icon" href="../icons/icon-192.png">
-<link rel="stylesheet" href="escaner.css?v=5">
-<header><a class="home" href="../#/" aria-label="PokéAlbum">‹</a><b>Escáner</b><span class="tag">Prueba</span>
-  <label>Idioma <select id="lang"><option value="">Todos</option><option value="ES">Español</option><option value="EN">Inglés</option><option value="JP">Japonés</option><option value="KR">Coreano</option><option value="CN">Chino</option></select></label></header>
+<link rel="apple-touch-icon" href="../icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=86">
+<link rel="stylesheet" href="escaner.css?v=6">
+</head>
+<body data-s="home">
+<!-- La barra de arriba, la de abajo, los botones y las filas usan el estilo de la app (../style.css); escaner.css solo añade lo propio -->
+<header class="mbar">
+  <a class="iconbtn" id="mback" href="../#/" aria-label="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  <div class="mname"><a class="mbrand" href="../#/" aria-label="Inicio"><svg class="ball" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#fff"/><path d="M2 16a14 14 0 0 1 28 0z" fill="#f3c449"/><path d="M2 16h28" stroke="#1d1a1a" stroke-width="2.4"/><circle cx="16" cy="16" r="4.6" fill="#fff" stroke="#1d1a1a" stroke-width="2.4"/></svg><span>PokeAlbum</span></a></div>
+</header>
 <main>
-  <section id="stage" aria-label="Cámara">
-    <video id="video" playsinline muted autoplay></video>
-    <canvas id="still" hidden></canvas>
-    <svg id="ov" viewBox="0 0 328 423" aria-hidden="true"><path class="mask" fill-rule="evenodd" d="M0 0H328V423H0Z M56 44H272A12 12 0 0 1 284 56V367A12 12 0 0 1 272 379H56A12 12 0 0 1 44 367V56A12 12 0 0 1 56 44Z"/><rect class="gd" x="44" y="44" width="240" height="335" rx="12"/><polygon id="quad" points=""/></svg>
-    <div id="intro">
-      <p>Pon la carta dentro del marco. Se reconoce sola y se añade a la lista; luego pasa a la siguiente.</p>
-      <button id="start" class="main">Abrir la cámara</button>
-      <label class="alt">Usar una foto<input id="file" type="file" accept="image/*"></label>
-      <p class="fine">Todo se calcula en tu móvil: las imágenes no se envían a ningún sitio.</p>
+  <section id="intro">
+    <svg id="art" viewBox="0 0 240 236" aria-hidden="true">
+      <g transform="rotate(-5 120 118)"><rect class="c0" x="62" y="37" width="116" height="162" rx="9"/><rect class="c1" x="70" y="58" width="100" height="70" rx="5"/>
+        <g transform="translate(120 93)"><circle r="23" fill="#fff"/><path d="M-23 0a23 23 0 0 1 46 0z" fill="#b3192e"/><path d="M-23 0h46" stroke="#1d1a1a" stroke-width="4"/><circle r="23" fill="none" stroke="#1d1a1a" stroke-width="3"/><circle r="7.5" fill="#fff" stroke="#1d1a1a" stroke-width="4"/></g>
+        <path class="c2" d="M71 48h44M154 48h15M71 143h58M71 155h98M71 167h82M71 186h26"/></g>
+      <path class="c3" d="M28 58V34a16 16 0 0 1 16-16h24M172 18h24a16 16 0 0 1 16 16v24M212 178v24a16 16 0 0 1-16 16h-24M68 218H44a16 16 0 0 1-16-16v-24"/><path class="c4" d="M20 118h200"/>
+    </svg>
+    <div class="itxt">
+      <p class="kicker">Escáner · en pruebas</p>
+      <h1>Escanea tus cartas</h1>
+      <p class="lead">Ponlas de una en una delante de la cámara y se apuntan solas.</p>
+      <button id="start" class="btn main" type="button">Abrir la cámara</button>
+      <label class="btn">Usar una foto<input id="file" type="file" accept="image/*"></label>
+      <p id="note" role="status" hidden></p>
+      <p class="fine">Las imágenes no salen de tu dispositivo.</p>
     </div>
-    <button id="zoom" type="button" aria-label="Acercar la cámara" hidden>1×</button>
-    <p id="msg" role="status" hidden></p>
   </section>
-  <div id="bar" hidden><button id="pause">Pausar</button><label class="btn">Foto<input id="file2" type="file" accept="image/*"></label><button id="shot">Guardar foto</button></div>
+  <section id="cam" aria-label="Cámara">
+    <div id="stage">
+      <video id="video" playsinline muted autoplay></video>
+      <canvas id="still" hidden></canvas>
+      <svg id="ov" viewBox="0 0 328 423" aria-hidden="true"><path class="mask" fill-rule="evenodd" d="M0 0H328V423H0Z M56 44H272A12 12 0 0 1 284 56V367A12 12 0 0 1 272 379H56A12 12 0 0 1 44 367V56A12 12 0 0 1 56 44Z"/><path class="gd" d="M44 84V56A12 12 0 0 1 56 44H84M244 44H272A12 12 0 0 1 284 56V84M284 339V367A12 12 0 0 1 272 379H244M84 379H56A12 12 0 0 1 44 367V339"/><polygon id="quad" points=""/></svg>
+      <button id="close" class="round" type="button" aria-label="Cerrar la cámara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+      <button id="zoom" class="round" type="button" aria-label="Acercar la cámara" hidden>1×</button>
+      <p id="msg" role="status" hidden></p>
+    </div>
+    <div id="bar"><label class="btn">Usar una foto<input id="file2" type="file" accept="image/*"></label><button id="pause" class="btn" type="button">Pausar</button><button id="shot" class="btn" type="button">Guardar foto</button></div>
+  </section>
   <section id="res">
-    <div class="rh"><h1><span id="total">0</span> <span id="unit">cartas</span></h1><button id="copy" disabled>Copiar lista</button><button id="clear" disabled>Vaciar</button></div>
-    <a id="review" class="main btn" href="../#/escaneadas" hidden>Revisar y guardar</a>
-    <ul id="list"></ul>
-    <p id="empty">Aún no hay cartas. Nada entra en tu colección hasta que lo revises y lo guardes.</p>
-    <details><summary>Qué sets reconoce</summary><p id="sets"></p></details>
+    <div id="some" hidden>
+      <h2><span id="total">0</span> <span id="unit">cartas</span> <small>sin guardar</small></h2>
+      <a id="review" class="btn main" href="../#/escaneadas">Revisar y guardar</a>
+      <ul id="list" class="scanlist"></ul>
+      <p class="scanact"><button id="copy" type="button">Copiar lista</button><button id="clear" type="button">Vaciar</button></p>
+    </div>
+    <p id="empty">Aquí irán saliendo las cartas. Nada entra en tu colección hasta que lo guardes.</p>
+    <details id="opts"><summary>Idioma y sets que reconoce</summary>
+      <label>Idioma de las cartas <select id="lang"><option value="">Todos</option><option value="ES">Español</option><option value="EN">Inglés</option><option value="JP">Japonés</option><option value="KR">Coreano</option><option value="CN">Chino</option></select></label>
+      <p id="sets"></p></details>
   </section>
 </main>
-<script type="module" src="escaner.js?v=8"></script>
+<nav class="tabbar" id="tabbar" aria-label="Secciones">
+  <a href="../#/" id="menu" data-tab="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Menú</span></a>
+  <a href="./" data-tab="scan" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5V5a2 2 0 0 1 2-2h2.5M16.5 3H19a2 2 0 0 1 2 2v2.5M21 16.5V19a2 2 0 0 1-2 2h-2.5M7.5 21H5a2 2 0 0 1-2-2v-2.5M7 12h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Escanear</span></a>
+  <a href="../#/sets" data-tab="sets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Sets</span></a>
+  <a href="../#/buscar" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span>Buscar</span></a>
+  <a href="../#/dex" data-tab="dex"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm7 5a4 4 0 0 0-3.9 3H5v2h3.1a4 4 0 0 0 7.8 0H19v-2h-3.1A4 4 0 0 0 12 8zm0 2.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z"/></svg><span>Pokédex</span></a>
+</nav>
+<script type="module" src="escaner.js?v=9"></script>
+</body>
 </html>

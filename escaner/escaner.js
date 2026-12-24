@@ -1,7 +1,7 @@
 // Escáner: apunta las cartas en pa-escaner. No toca la colección: se revisan y guardan en la app (#/escaneadas).
 import { CW, CH, GW } from "./core.js?v=4";
 import { comparePhoto, fillPhotos, photoBtn, putPhoto, sharePhoto, tidyPhotos } from "./fotos.js?v=1";
-import { startI18n } from "../i18n.js";
+import { startI18n } from "../i18n.js?v=86";
 startI18n();
 const $ = s => document.querySelector(s), LS = "pa-escaner", FLAG = { ES: "🇪🇸 ES", EN: "🇬🇧 EN", JP: "🇯🇵 JP", KR: "🇰🇷 KR", CN: "🇨🇳 CN" };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -17,11 +17,11 @@ try { list = JSON.parse(localStorage.getItem(LS) || "[]").filter(x => byKey.has(
 const save = () => { try { localStorage.setItem(LS, JSON.stringify(list.map(x => ({ ...x, opts: [...new Set([...same(x.k).map(c => keyOf(c.i)), ...x.alts])] })))) } catch { } };
 const name = c => `${c.nm} · ${c.no}`;
 function paint(fresh = -1) {
-  $("#total").textContent = list.reduce((n, x) => n + x.n, 0); $("#unit").textContent = list.length === 1 && list[0].n === 1 ? "carta" : "cartas"; $("#empty").hidden = !!list.length; $("#review").hidden = !list.length; $("#copy").disabled = $("#clear").disabled = !list.length;
+  $("#total").textContent = list.reduce((n, x) => n + x.n, 0); $("#unit").textContent = list.length === 1 && list[0].n === 1 ? "carta" : "cartas"; $("#empty").hidden = !!list.length; $("#some").hidden = !list.length;
   $("#list").innerHTML = list.map((x, j) => {
     const c = card(byKey.get(x.k)), tw = same(x.k);
-    return `<li data-j="${j}" class="${j === fresh ? "new" : ""}"><img src="${esc(c.img)}" alt="" loading="lazy">${photoBtn(x)}<div><b>${esc(name(c))}</b><small>${FLAG[c.lang]} · ${esc(c.set)}${c.rar ? " · " + esc(c.rar) : ""}</small>${x.doubt ? `<small class="warn">${x.doubt === "lang" ? "No lo veo claro: comprueba el idioma" : "Hay otra casi igual: comprueba el set"}</small>` : ""}<button class="lnk" data-a="fix" aria-expanded="${open === j}">Corregir</button></div>
-      <div class="qty"><button data-a="less" aria-label="Quitar una">−</button><span>${x.n}</span><button data-a="more" aria-label="Añadir una">+</button></div>
+    return `<li data-j="${j}" class="scanrow${j === fresh ? " new" : ""}"><img src="${esc(c.img)}" alt="" loading="lazy">${photoBtn(x)}<div class="scantxt"><b>${esc(name(c))}</b><small>${FLAG[c.lang]} · ${esc(c.set)}${c.rar ? " · " + esc(c.rar) : ""}</small>${x.doubt ? `<small class="scandoubt">${x.doubt === "lang" ? "No lo veo claro: comprueba el idioma" : "Hay otra casi igual: comprueba el set"}</small>` : ""}<span class="scanact"><button type="button" data-a="fix" aria-expanded="${open === j}">Corregir</button></span></div>
+      <div class="scanqty"><button data-a="less" aria-label="Quitar una">−</button><b>${x.n}</b><button data-a="more" aria-label="Añadir una">+</button></div>
       ${open === j ? `<div class="fix">${tw.length > 1 ? tw.map(t => `<button data-k="${esc(keyOf(t.i))}" aria-pressed="${t.i === c.i}">${FLAG[t.lang]}${tw.filter(o => o.lang === t.lang).length > 1 ? ` · ${esc(t.code)} ${esc(t.no)}` : ""}</button>`).join("") : ""}${x.alts.map(k => card(byKey.get(k))).filter(a => DB.cards[a.i][6] !== DB.cards[c.i][6]).map(a => `<button class="alti" data-k="${esc(keyOf(a.i))}" data-alt="1"><img src="${esc(a.img)}" alt="">${esc(name(a))}</button>`).join("")}</div>` : ""}</li>`;
   }).join(""); fillPhotos($("#list"));
 }
@@ -52,7 +52,13 @@ $("#copy").onclick = async () => {
 };
 
 /* ---------- avisos ---------- */
-let msgT; function say(t, ms, undo) { const m = $("#msg"); clearTimeout(msgT); m.textContent = t; m.hidden = !t; if (undo) { const b = document.createElement("button"); b.textContent = "Deshacer"; b.style.cssText = "margin-left:10px;color:#fff;background:none"; b.onclick = () => { undo(); say("") }; m.append(b) } if (ms) { held = performance.now() + ms; msgT = setTimeout(() => m.hidden = true, ms) } }
+// Dos pantallas: «home» (presentación) y «cam» (cámara, o la foto elegida). Los avisos salen en la que se ve
+const view = v => { for (const m of [$("#msg"), $("#note")]) m.hidden = true; if (document.body.dataset.s !== v) { document.body.dataset.s = v; scrollTo(0, 0) } };
+let msgT; function say(t, ms, undo) {
+  const m = $(document.body.dataset.s === "cam" ? "#msg" : "#note"); clearTimeout(msgT); m.textContent = t; m.hidden = !t;
+  if (undo) { const b = document.createElement("button"); b.type = "button"; b.className = "undo"; b.textContent = "Deshacer"; b.onclick = () => { undo(); say("") }; m.append(b) }
+  if (ms) { held = performance.now() + ms; msgT = setTimeout(() => m.hidden = true, ms) }
+}
 let held = 0; const hint = t => { if (performance.now() > held) say(t) };
 let ac; const beep = () => { try { ac ||= new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(.12, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .16); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + .17) } catch { } navigator.vibrate?.(40) };
 
@@ -86,12 +92,14 @@ const put = (r, v, c) => { add(v.i, altsOf(r), !v.lang ? "lang" : !v.set ? "art"
 
 /* ---------- cámara ---------- */
 const V = $("#video"); let stream, run = false, loopId = 0;
-async function start() {
+let opening = false; // un segundo toque mientras el navegador pide permiso no abre otra cámara
+async function start() { if (opening) return; opening = true; try { await open1() } finally { opening = false } }
+async function open1() {
   beepUnlock(); held = 0; say("Abriendo la cámara…");
   if (!navigator.mediaDevices?.getUserMedia) return say("Este navegador no deja usar la cámara. Usa «Usar una foto».", 6000);
   let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 24, max: 30 } } }) }
-  catch (e) { return say(e.name === "NotAllowedError" ? "Sin permiso para la cámara. Actívalo en los ajustes del navegador o usa una foto." : "No se ha podido abrir la cámara. Puedes usar una foto.", 7000) }
-  $("#intro").hidden = true; $("#bar").hidden = false; live.hidden = false; stream?.getTracks().forEach(t => t.stop()); stream = st;
+  catch (e) { if (e.name === "NotAllowedError") try { localStorage.removeItem(LS + "-cam") } catch { } return say(e.name === "NotAllowedError" ? "Sin permiso para la cámara. Actívalo en los ajustes del navegador o usa una foto." : "No se ha podido abrir la cámara. Puedes usar una foto.", 7000) }
+  view("cam"); try { localStorage.setItem(LS + "-cam", 1) } catch { } live.hidden = false; stream?.getTracks().forEach(t => t.stop()); stream = st;
   if (document.hidden) return pause(OFF); // se ha salido mientras se abría
   st.getVideoTracks()[0].addEventListener("ended", () => { if (stream === st) pause(OFF) });
   V.srcObject = st; await V.play().catch(() => { }); if (stream !== st) return; setupZoom(); held = 0; resume();
@@ -177,6 +185,8 @@ function why(r, ms) {
 const tick = ms => new Promise(r => setTimeout(r, ms));
 $("#start").onclick = start;
 $("#pause").onclick = () => run ? pause() : start();
+$("#close").onclick = () => { pause(); view("home") };
+addEventListener("pointerdown", () => beepUnlock(), { once: true }); // si la cámara se abrió sola, el pitido necesita un primer toque
 // Al salir (otra app, otra pestaña, bloquear el móvil, volver a PokéAlbum) la cámara se apaga y no se vuelve a encender sola
 document.addEventListener("visibilitychange", () => { if (document.hidden && stream) pause(OFF) });
 addEventListener("pagehide", () => { if (stream) pause(OFF) });
@@ -187,7 +197,7 @@ async function photo(e) {
   if (run) pause(); let b; try { b = await createImageBitmap(f, { imageOrientation: "from-image" }) } catch { return say("No se ha podido leer la foto.", 5000) }
   const w = b.width, h = b.height, fit = Math.min(w / GW, h / 335), crops = [], geo = [];
   for (const z of [1, .84, .7, .58, .48, .4, .33]) { const k = fit * z, x = (w - CW * k) / 2, y = (h - CH * k) / 2; geo.push([x, y, CW * k, CH * k]); crops.push(crop(b, x, y, CW * k, CH * k)) }
-  const c = $("#still"); c.hidden = false; $("#intro").hidden = true; $("#bar").hidden = false; held = 0; say("Buscando la carta…");
+  const c = $("#still"); c.hidden = false; view("cam"); held = 0; say("Buscando la carta…");
   const cx = c.getContext("2d"), show = n => { cx.fillStyle = "#171214"; cx.fillRect(0, 0, CW * 2, CH * 2); cx.drawImage(b, ...geo[n], 0, 0, CW * 2, CH * 2) }; show(0); showQuad();
   const { r } = await ask(crops); show(r.n);
   if (!sure(r)) return say("No la reconozco. Prueba con la carta más centrada y sin reflejos, o puede que su set no esté en la app.", 8000);
@@ -200,8 +210,14 @@ $("#shot").onclick = async () => sharePhoto(lastShot && (!run || performance.now
 
 $("#lang").value = (() => { try { return localStorage.getItem(LS + "-lang") || "" } catch { return "" } })();
 $("#lang").onchange = e => { try { localStorage.setItem(LS + "-lang", e.target.value) } catch { } };
+$("#menu").onclick = () => { try { sessionStorage.setItem("pa-menu", 1) } catch { } }; // la app lo abre al cargar
 paint(); if (list.length) save(); tidyPhotos();
+// Si la cámara ya se ha usado aquí, se abre directamente al entrar en «Escanear»; no al volver atrás ni al recargar
+if (performance.getEntriesByType("navigation")[0]?.type === "navigate") {
+  const st = await navigator.permissions?.query({ name: "camera" }).then(p => p.state).catch(() => ""); let used; try { used = localStorage.getItem(LS + "-cam") } catch { }
+  if (st !== "denied" && (st === "granted" || used) && !document.hidden) start();
+}
 // «‹» vuelve a la página de la app desde la que se entró; si se abrió directamente, va a Inicio
-document.querySelector("header .home").addEventListener("click", e => {
+document.querySelector("#mback").addEventListener("click", e => {
   if (history.length > 1 && document.referrer.startsWith(new URL("..", location.href).href) && !e.ctrlKey && !e.metaKey) { e.preventDefault(); history.back() }
 });
