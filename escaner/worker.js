@@ -1,13 +1,14 @@
 // Compara fuera del hilo principal para que la cámara no se congele.
-import { parseIndex, recognize } from "./core.js";
-let idx, langs;
-const ready = Promise.all([fetch("cartas.json?v=1").then(r => r.json()), fetch("huellas.bin?v=1").then(r => { if (!r.ok) throw new Error("huellas " + r.status); return r.arrayBuffer() })])
-  .then(([c, b]) => { idx = parseIndex(b, c.cards); langs = c.cards.map(([s]) => c.sets[s][1]); postMessage({ ready: true }) })
+import { parseIndex, recognize } from "./core.js?v=2";
+let idx, langs, last = null; // last: recuadro del fotograma anterior, para seguir la carta sin temblores
+const get = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u.split("?")[0] + " " + r.status); return r };
+const ready = Promise.all([get("cartas.json?v=2").then(r => r.json()), get("huellas.bin?v=2").then(r => r.arrayBuffer())])
+  .then(([c, b]) => { idx = parseIndex(b, c.cards.map(x => x[6])); langs = c.cards.map(([s]) => c.sets[s][1]); postMessage({ ready: true }) })
   .catch(e => postMessage({ error: String(e.message || e) }));
-onmessage = async ({ data: { id, crops, lang } }) => {
+onmessage = async ({ data: { id, crops, lang, track } }) => {
   await ready; if (!idx) return;
-  let best = null; const t = performance.now();
-  for (const [n, img] of crops.entries()) { const r = recognize(img, idx, lang ? i => langs[i] === lang : undefined); if (r && !(best?.score >= r.score)) best = { ...r, n } }
-  const tops = best?.top.map(t => ({ ...t, i: idx.twins.get(t.art) }));
-  postMessage({ id, ms: performance.now() - t, r: best && { ...best, top: tops } });
+  let best = null; const t = performance.now(), ok = lang ? i => langs[i] === lang : undefined;
+  for (const [n, img] of crops.entries()) { const r = recognize(img, idx, ok, track ? last : null); if (!best || r.score > best.score) best = { ...r, n } }
+  last = track && best.score > .7 ? best.q : null;
+  postMessage({ id, ms: performance.now() - t, r: best });
 };
