@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=84";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=85";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
@@ -160,7 +160,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.39.3", APP_BUILD = 84;
+const APP_VERSION = "1.40.0", APP_BUILD = 85;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -264,6 +264,7 @@ $("#tabbar").addEventListener("click", e => {
 });
 function focusFind() { if (touch.matches && !sq && (!sb || user)) { show("search"); $("#sQ").focus({ preventScroll: true }) } }
 $("#mback").onclick = () => $("#back").click();
+$(".mbrand").onclick = e => { if (/^#?\/?$/.test(location.hash)) { e.preventDefault(); window.scrollTo(0, 0) } }; // Inicio en el móvil: la bola de arriba, siempre visible
 /* ---------- teclado del móvil ---------- */
 // se esconde solo: con «Buscar» en el teclado, al empezar a desplazarse y al tocar una carta o cualquier otra cosa.
 // Mientras está abierto, la barra inferior se aparta (en Android quedaría pegada encima del teclado)
@@ -379,7 +380,7 @@ function renderNav() {
   const v = defOwner(); $("#viewing").innerHTML = `<option value="${esc(myId())}">Mía</option>` + sharedOwners.map(o => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join(""); $("#viewing").value = v;
   $$("[data-nav]").forEach(a => a.toggleAttribute("aria-current", (a.dataset.nav === "home" && (h === "#/" || h === "#" || h === "")) || (a.dataset.nav === "sets" && h === "#/sets") || (a.dataset.nav === "history" && h === "#/historico") || (a.dataset.nav === "search" && h === "#/buscar") || (a.dataset.nav === "scan" && h === "#/escaneadas") || (a.dataset.nav === "artists" && /^#\/il/.test(h)) || (a.dataset.nav === "rarity" && h.startsWith("#/rarezas")) || (a.dataset.nav === "share" && h === "#/compartir") || (a.dataset.nav === "wish" && h === "#/pedir") || (a.dataset.nav === "dex" && h.startsWith("#/dex")) || (a.dataset.nav === "dexalbum" && h.startsWith("#/s/dexalbum"))));
   const code = h.startsWith("#/s/") ? h.slice(4).split("@")[0] : "";
-  const tab = /^#?\/?$/.test(h) || h.startsWith("#/u/") ? "home" : h === "#/sets" || h.startsWith("#/historico") || (code && isRegular(code)) ? "sets" : h === "#/buscar" ? "search" : h.startsWith("#/dex") ? "dex" : "menu";
+  const tab = /^#?\/?$/.test(h) || h.startsWith("#/u/") ? "" : h === "#/escaneadas" ? "scan" : h === "#/sets" || h.startsWith("#/historico") || (code && isRegular(code)) ? "sets" : h === "#/buscar" ? "search" : h.startsWith("#/dex") ? "dex" : "menu";
   $$("#tabbar [data-tab]").forEach(a => a.dataset.tab === tab ? a.setAttribute("aria-current", a.tagName === "A" ? "page" : "true") : a.removeAttribute("aria-current"));
 }
 
