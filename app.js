@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=79";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=80";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
 const $ = s => document.querySelector(s);
@@ -159,7 +159,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.37.3", APP_BUILD = 79;
+const APP_VERSION = "1.38.0", APP_BUILD = 80;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -727,14 +727,18 @@ const ART_RAR = new Set(["AR", "SR", "SAR", "UR", "S", "SSR", "MA", "MUR", "BWR"
 const artRar = c => c.solo ? "solo" : ART_RAR.has(c.rg) ? c.rg : ""; // "solo": la japonesa tiene una ilustración que no salió en el set inglés
 const RGBN = { R: -3, G: -2, B: -1 }; // Mew RGB: rojo, verde, azul, en ese orden en todos los idiomas
 const cardNo = r => { const t = String(r.split(":")[1]).replace(/^.*-/, ""); return RGBN[t] ?? (parseInt(t.replace(/\D/g, "")) || 0) };
+let enLinks = null; // cartas inglesas a las que apunta alguna japonesa con "en"
 function artGroups(refs) { // [[EN, JP, KR], …]: mismo autor, mismo Pokémon, misma clase de rareza y sets equivalentes; si aún hay varias, por orden de número
-  const buckets = {}, out = [];
+  const buckets = {}, out = [], byArt = {}; enLinks ??= new Set(sets.filter(s => s.lang === "JP" && !s.kind).flatMap(s => setData[s.code].cards.map(c => c.en).filter(Boolean)));
   for (const r of refs) {
     const [code, rid] = r.split(":"), lang = langOf(r), jp = lang === "KR" ? jpOfKr(code) : lang === "ES" ? code.replace(/es$/, "") : code, id = lang === "KR" ? jpIdOfKr(code, rid) : rid;
     const c = lang === "KR" ? cardOf(jp + ":" + id) || cardOf(r) : cardOf(r); // las coreanas no traen Pokédex: se toma de su gemela japonesa
-    if (c?.dex?.length) (buckets[`${FAMILY[jp] || jp}|${c.dex.join(",")}|${artRar(c)}`] ??= []).push(r);
-    else (buckets[`t|${jp}|${id}`] ??= []).push(r); // entrenadores y energías: EN y ES, o JP y KR, con el mismo número
+    const en = c?.en || (lang === "EN" ? r : lang === "ES" ? jp + ":" + id : ""); // pareja sacada comparando ilustraciones (mkenjp.py)
+    if (en && enLinks.has(en)) (byArt[en] ??= []).push(r);
+    else if (c?.dex?.length) (buckets[`${FAMILY[jp] || jp}|${c.dex.join(",")}|${artRar(c)}`] ??= []).push(r);
+    else (buckets[`t|${jp}|${id}`] ??= []).push(r); // entrenadores y energías sin pareja: EN y ES, o JP y KR, con el mismo número
   }
+  for (const g of Object.values(byArt)) out.push(g.sort((a, b) => LORDER[langOf(a)] - LORDER[langOf(b)]));
   for (const rs of Object.values(buckets)) {
     const byLang = {}; for (const r of rs) (byLang[langOf(r)] ??= []).push(r);
     const ls = Object.values(byLang).map(l => l.sort((a, b) => cardNo(a) - cardNo(b))), n = Math.max(...ls.map(l => l.length));
@@ -780,7 +784,7 @@ $("#artist").addEventListener("change", renderArtist);
 
 /* ---------- rarezas ---------- */
 // todas las cartas de los sets normales (las colecciones especiales repiten cartas) agrupadas por rareza
-// la misma carta en varios idiomas: se juntan como en Ilustradores (ES↔EN por número; KR↔JP con jpIdOfKr; JP↔EN por set gemelo, ilustrador, Pokémon y rareza)
+// la misma carta en varios idiomas: se juntan como en Ilustradores (ES↔EN por número; KR↔JP con jpIdOfKr; JP↔EN por set gemelo, ilustrador, Pokémon y rareza, o por "en" si la carta lo trae)
 let twins = null;
 async function loadTwins() {
   if (twins) return twins;
@@ -788,6 +792,7 @@ async function loadTwins() {
   const up = {}, find = r => { up[r] ??= r; while (up[r] !== r) { up[r] = up[up[r]]; r = up[r] } return r }, join = (a, b) => { a = find(a); b = find(b); if (a !== b) up[b] = a };
   for (const a of Object.values(artists)) for (const g of a.groups) for (const r of g.slice(1)) join(g[0], r);
   const has = r => !!cardOf(r);
+  for (const st of sets) if (st.lang === "JP" && !st.kind) for (const c of setData[st.code].cards) if (c.en && has(c.en)) join(c.en, st.code + ":" + c.id);
   for (const st of sets) if (!st.kind && (st.lang === "ES" || st.lang === "KR")) {
     const tw = st.lang === "ES" ? st.code.slice(0, -2) : (sets.some(s => s.code === st.code.slice(0, -2) + "jp") ? st.code.slice(0, -2) + "jp" : st.code.slice(0, -2));
     if (!setData[tw]) continue;
