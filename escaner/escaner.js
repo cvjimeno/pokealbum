@@ -1,5 +1,7 @@
-// Prueba del escáner: página suelta, no está enlazada desde la app ni toca la colección.
+// Escáner: apunta las cartas en pa-escaner. No toca la colección: se revisan y guardan en la app (#/escaneadas).
 import { CW, CH, GW } from "./core.js?v=2";
+import { startI18n } from "../i18n.js";
+startI18n();
 const $ = s => document.querySelector(s), LS = "pa-escaner", FLAG = { ES: "🇪🇸 ES", EN: "🇬🇧 EN", JP: "🇯🇵 JP", KR: "🇰🇷 KR", CN: "🇨🇳 CN" };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const DB = await fetch("cartas.json?v=2").then(r => r.json());
@@ -10,11 +12,11 @@ const groups = new Map(); DB.cards.forEach((c, i) => groups.set(c[6], [...(group
 
 /* ---------- lista ---------- */
 let list = [], open = -1; // [{k, n, alts:[claves], doubt}]
-try { list = JSON.parse(localStorage.getItem(LS) || "[]").filter(x => byKey.has(x.k)).map(x => ({ k: x.k, n: x.n, alts: (x.alts || []).filter(k => byKey.has(k)), doubt: x.doubt })) } catch { }
-const save = () => { try { localStorage.setItem(LS, JSON.stringify(list)) } catch { } };
+try { list = JSON.parse(localStorage.getItem(LS) || "[]").filter(x => byKey.has(x.k)).map(x => ({ k: x.k, n: x.n, alts: (x.alts || x.opts || []).filter(k => byKey.has(k)), doubt: x.doubt, on: x.on })) } catch { }
+const save = () => { try { localStorage.setItem(LS, JSON.stringify(list.map(x => ({ ...x, opts: [...new Set([...same(x.k).map(c => keyOf(c.i)), ...x.alts])] })))) } catch { } };
 const name = c => `${c.nm} · ${c.no}`;
 function paint(fresh = -1) {
-  $("#total").textContent = list.reduce((n, x) => n + x.n, 0); $("#unit").textContent = list.length === 1 && list[0].n === 1 ? "carta" : "cartas"; $("#empty").hidden = !!list.length; $("#copy").disabled = $("#clear").disabled = !list.length;
+  $("#total").textContent = list.reduce((n, x) => n + x.n, 0); $("#unit").textContent = list.length === 1 && list[0].n === 1 ? "carta" : "cartas"; $("#empty").hidden = !!list.length; $("#review").hidden = !list.length; $("#copy").disabled = $("#clear").disabled = !list.length;
   $("#list").innerHTML = list.map((x, j) => {
     const c = card(byKey.get(x.k)), tw = same(x.k);
     return `<li data-j="${j}" class="${j === fresh ? "new" : ""}"><img src="${esc(c.img)}" alt="" loading="lazy"><div><b>${esc(name(c))}</b><small>${FLAG[c.lang]} · ${esc(c.set)}${c.rar ? " · " + esc(c.rar) : ""}</small>${x.doubt ? `<small class="warn">${x.doubt === "lang" ? "No lo veo claro: comprueba el idioma" : "Hay otra casi igual: comprueba el set"}</small>` : ""}<button class="lnk" data-a="fix" aria-expanded="${open === j}">Corregir</button></div>
@@ -140,4 +142,4 @@ $("#shot").onclick = async () => {
 };
 $("#lang").value = (() => { try { return localStorage.getItem(LS + "-lang") || "" } catch { return "" } })();
 $("#lang").onchange = e => { try { localStorage.setItem(LS + "-lang", e.target.value) } catch { } };
-paint();
+paint(); if (list.length) save();

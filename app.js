@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=80";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=81";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
 const $ = s => document.querySelector(s);
@@ -159,7 +159,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.38.0", APP_BUILD = 80;
+const APP_VERSION = "1.39.0", APP_BUILD = 81;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -234,7 +234,7 @@ function closeMenu() {
   clearTimeout(veilT); veilT = setTimeout(() => document.body.classList.remove("closing"), 350);
 }
 function show(id) {
-  for (const s of ["login", "home", "sets", "history", "artists", "artist", "rarity", "share", "album", "wish", "dex", "mon", "search"]) $("#" + s).hidden = s !== id;
+  for (const s of ["login", "home", "sets", "history", "artists", "artist", "rarity", "share", "album", "wish", "dex", "mon", "search", "scan"]) $("#" + s).hidden = s !== id;
   $("#ring").hidden = id !== "album"; $("#headact").innerHTML = ""; $("#setLangs").hidden = true;
   closeMenu();
   renderNav();
@@ -293,10 +293,10 @@ async function route() {
   if (/^#\/?conectar\?/.test(location.hash)) { takeConnectLink(); return location.reload() }
   navDepth++; closeModals(); trackView();
   if (linkNav) { linkNav = false; requestAnimationFrame(() => window.scrollTo(0, 0)) }
-  $("#back").hidden = $("#mback").hidden = !/^#\/(dex\/|s\/|a\/|u\/|il\/|historico)/.test(location.hash);
+  $("#back").hidden = $("#mback").hidden = !/^#\/(dex\/|s\/|a\/|u\/|il\/|historico|escaneadas)/.test(location.hash);
   if (sb && !user) return showLogin();
   let h = location.hash.replace(/^#\/?/, "");
-  if (h && !/^(s|a|u|sets|historico|compartir|pedir|dex|ilustradores|il|rarezas|buscar)(\/|$)/.test(h)) { const [code, who] = h.split("@"); if (sets.some(s => s.code === code)) { location.replace(`#/s/${code}${who ? "@" + who : ""}`); return } h = "" }
+  if (h && !/^(s|a|u|sets|historico|compartir|pedir|dex|ilustradores|il|rarezas|buscar|escaneadas)(\/|$)/.test(h)) { const [code, who] = h.split("@"); if (sets.some(s => s.code === code)) { location.replace(`#/s/${code}${who ? "@" + who : ""}`); return } h = "" }
   const [kind, arg = ""] = h.split("/");
   editing = false; selSlot = null;
   if (kind === "s") { const [code, who] = arg.split("@"); if (sets.some(s => s.code === code)) return openSet(code, who) }
@@ -305,6 +305,7 @@ async function route() {
   if (kind === "sets") return showSets();
   if (kind === "historico") return showHistory();
   if (kind === "buscar") return showSearch();
+  if (kind === "escaneadas") return showScan();
   if (kind === "ilustradores") return showArtists();
   if (kind === "il" && arg) return showArtist(decodeURIComponent(arg));
   if (kind === "rarezas") return showRarity(decodeURIComponent(arg));
@@ -375,7 +376,7 @@ function renderNav() {
   $("#navSharedBox").hidden = !sharedOwners.length;
   $("#viewingBox").hidden = !sharedOwners.length;
   const v = defOwner(); $("#viewing").innerHTML = `<option value="${esc(myId())}">Mía</option>` + sharedOwners.map(o => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join(""); $("#viewing").value = v;
-  $$("[data-nav]").forEach(a => a.toggleAttribute("aria-current", (a.dataset.nav === "home" && (h === "#/" || h === "#" || h === "")) || (a.dataset.nav === "sets" && h === "#/sets") || (a.dataset.nav === "history" && h === "#/historico") || (a.dataset.nav === "search" && h === "#/buscar") || (a.dataset.nav === "artists" && /^#\/il/.test(h)) || (a.dataset.nav === "rarity" && h.startsWith("#/rarezas")) || (a.dataset.nav === "share" && h === "#/compartir") || (a.dataset.nav === "wish" && h === "#/pedir") || (a.dataset.nav === "dex" && h.startsWith("#/dex")) || (a.dataset.nav === "dexalbum" && h.startsWith("#/s/dexalbum"))));
+  $$("[data-nav]").forEach(a => a.toggleAttribute("aria-current", (a.dataset.nav === "home" && (h === "#/" || h === "#" || h === "")) || (a.dataset.nav === "sets" && h === "#/sets") || (a.dataset.nav === "history" && h === "#/historico") || (a.dataset.nav === "search" && h === "#/buscar") || (a.dataset.nav === "scan" && h === "#/escaneadas") || (a.dataset.nav === "artists" && /^#\/il/.test(h)) || (a.dataset.nav === "rarity" && h.startsWith("#/rarezas")) || (a.dataset.nav === "share" && h === "#/compartir") || (a.dataset.nav === "wish" && h === "#/pedir") || (a.dataset.nav === "dex" && h.startsWith("#/dex")) || (a.dataset.nav === "dexalbum" && h.startsWith("#/s/dexalbum"))));
   const code = h.startsWith("#/s/") ? h.slice(4).split("@")[0] : "";
   const tab = /^#?\/?$/.test(h) || h.startsWith("#/u/") ? "home" : h === "#/sets" || h.startsWith("#/historico") || (code && isRegular(code)) ? "sets" : h === "#/buscar" ? "search" : h.startsWith("#/dex") ? "dex" : "menu";
   $$("#tabbar [data-tab]").forEach(a => a.dataset.tab === tab ? a.setAttribute("aria-current", a.tagName === "A" ? "page" : "true") : a.removeAttribute("aria-current"));
@@ -414,6 +415,7 @@ function repaint() { // la colección que se ve ha cambiado fuera: se repinta la
   if (on("home")) showHome(owner); else if (on("sets")) renderSets(); else if (on("artists") && artists) renderArtists();
   else if (on("album") && cur?.set?.kind === "special" && !editing) renderAlbum();
   else { $$("main [data-ref]").forEach(el => paintEl(el)); if (cur) { stats(); filter() } if (on("search")) searchCount() }
+  if (on("scan")) renderScan();
   if (lbRef) lbRender(); renderNav();
 }
 const pull = (o = owner) => pulling[o] ??= pullNow(o).finally(() => { delete pulling[o] });
@@ -925,6 +927,7 @@ async function showHome(o) {
   homeSfx = sfx; $("#langSel").value = LS.get("pa-lang", ""); renderSetTiles();
   $("#specialTiles").innerHTML = sets.filter(s => s.kind).map(s => setTile(s, `#/s/${s.code}${sfx}`)).join("");
   $("#sharedHome").hidden = !mine || !sharedOwners.length;
+  { const q = scanRead().reduce((t, x) => t + x.n, 0), l = $("#scanLeft"); l.hidden = !q; l.textContent = `Tienes ${q} carta${q === 1 ? "" : "s"} escaneada${q === 1 ? "" : "s"} sin revisar ›` }
   $("#sharedTiles").innerHTML = sharedOwners.map(o => `<a class="tile person" href="#/u/${o.id}"><i class="dot ava big">${esc(o.name[0]?.toUpperCase() || "?")}</i><div class="tinfo"><b>${esc(o.name)}</b><small>${o.canEdit ? "Puedes ver y marcar" : "Solo ver"}</small></div></a>`).join("");
   $("#newAlbumTile")?.addEventListener("click", () => openAlbumDlg());
 }
@@ -1062,6 +1065,60 @@ async function showSearch() {
   await searchIndex(); if (!$("#search").hidden) renderSearch();
 }
 let sHits = [];
+
+/* ---------- cartas escaneadas: se revisan aquí antes de guardar ---------- */
+// escaner/ solo apunta lo que ve en pa-escaner: [{k: "set:id", n, opts: [otras posibles], doubt, on}]. Nada entra en la colección hasta «Añadir».
+let scan = [], scanFix = "";
+const scanRead = () => LS.get("pa-escaner", []).filter(x => x?.k && setBy(x.k.split(":")[0]) && x.n > 0);
+const scanPut = () => LS.set("pa-escaner", scan);
+const scanOn = x => x.on ?? !countOf(x.k); // las que ya tienes salen sin marcar: suelen ser la misma, no otra copia
+async function showScan() {
+  await useOwner(defOwner()); await fresh(owner); cur = null; show("scan"); setHead(ownerName ? `Colección de ${ownerName}` : "Tu colección", "Revisar cartas escaneadas", "Nada se guarda hasta que pulses el botón de abajo.");
+  scan = scanRead(); scanFix = "";
+  await Promise.all([...new Set(scan.flatMap(x => [x.k, ...(x.opts || [])]).map(r => r.split(":")[0]))].filter(setBy).map(c => loadSet(c).catch(() => { })));
+  scan = scan.filter(x => cardOf(x.k)); if (!$("#scan").hidden) renderScan();
+}
+function renderScan() {
+  const whose = ownerName ? `a la colección de ${ownerName}` : "a tu colección", n = scan.filter(scanOn).reduce((t, x) => t + x.n, 0), b = $("#scanSave");
+  $("#scanWho").hidden = !scan.length || !ownerName && !locked; $("#scanWho").innerHTML = (ownerName ? `<p>${esc(`Se guardarán en la colección de ${ownerName}`)}</p>` : "") + (canEdit && locked ? `<p>Las cartas están bloqueadas con el candado.</p><button class="btn" type="button" id="scanUnlock">Quitar el candado</button>` : "");
+  $("#scanList").innerHTML = scan.map(x => {
+    const c = cardOf(x.k), [code] = x.k.split(":"), s = setOf(x.k), have = countOf(x.k), on = scanOn(x), opts = scanFix === x.k ? (x.opts || []).filter(r => r !== x.k && cardOf(r)) : [];
+    return `<article class="scanrow${on ? " on" : ""}" data-k="${esc(x.k)}"><label><input type="checkbox"${on ? " checked" : ""} aria-label="${esc(c.nm + " · " + c.no)}"><img src="${esc(imgUrl(code, c))}" alt="" loading="lazy"></label>
+      <div class="scantxt"><b>${esc(c.nm)}</b><small>${flag(s.lang)} ${esc(s.name)} · ${esc(c.no)}</small>${have ? `<small class="muted">${esc(`Ya la tienes ×${have}: márcala si es otra copia`)}</small>` : `<small class="scannew">Nueva</small>`}${x.doubt ? `<small class="scandoubt">${x.doubt === "lang" ? "No lo veo claro: comprueba el idioma" : "Hay otra casi igual: comprueba el set"}</small>` : ""}
+      <span class="scanact"><button type="button" data-s="fix" aria-expanded="${scanFix === x.k}">Corregir</button><button type="button" data-s="del">Descartar</button></span></div>
+      <div class="scanqty"><button type="button" data-s="less" aria-label="Quitar una"${x.n < 2 ? " disabled" : ""}>−</button><b>${x.n}</b><button type="button" data-s="more" aria-label="Añadir una">+</button></div>
+      ${opts.length ? `<div class="scanopts" role="group" aria-label="¿Cuál es?">${opts.map(r => { const o = cardOf(r), so = setOf(r); return `<button type="button" data-to="${esc(r)}"><img src="${esc(imgUrl(r.split(":")[0], o))}" alt="" loading="lazy"><span>${flag(so.lang)} ${esc(o.nm)}<br>${esc(so.abbr || so.name)} ${esc(o.no)}</span></button>` }).join("")}</div>` : ""}</article>`;
+  }).join("") || `<p class="empty">No hay cartas escaneadas. Pulsa «Escanear más» y ponlas delante de la cámara.</p>`;
+  b.hidden = !scan.length; b.disabled = !n || !canEdit || locked;
+  b.textContent = !canEdit ? "Solo puedes ver esta colección" : locked ? "Quitar el candado para guardar" : n ? `Añadir ${n} carta${n === 1 ? "" : "s"} ${whose}` : "Elige las cartas que quieres guardar";
+}
+$("#scan").addEventListener("change", e => { const x = scan.find(y => y.k === e.target.closest("[data-k]")?.dataset.k); if (x) { x.on = e.target.checked; scanPut(); renderScan() } });
+$("#scan").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return; if (b.id === "scanUnlock") return $(".lockbtn").click(); if (b.id === "scanSave") return saveScan();
+  const k = b.closest("[data-k]")?.dataset.k, x = scan.find(y => y.k === k); if (!x) return;
+  if (b.dataset.s === "fix") scanFix = scanFix === k ? "" : k;
+  else if (b.dataset.s === "del") scan = scan.filter(y => y !== x);
+  else if (b.dataset.s) x.n = Math.max(1, Math.min(99, x.n + (b.dataset.s === "more" ? 1 : -1)));
+  else if (b.dataset.to) { // corregida: pasa a ser la otra; si esa ya estaba en la lista, se juntan
+    const to = b.dataset.to, same = scan.find(y => y.k === to); x.opts = [...new Set([x.k, ...(x.opts || [])])]; if (same) { same.n += x.n; scan = scan.filter(y => y !== x) } else { x.k = to; x.doubt = ""; delete x.on } scanFix = "";
+  }
+  scanPut(); renderScan();
+});
+function saveScan() {
+  if (!canEdit || locked) return; const add = scan.filter(scanOn), n = add.reduce((t, x) => t + x.n, 0); if (!n) return;
+  if (ownerName && !confirm(tr(`¿Añadir ${n} carta${n === 1 ? "" : "s"} a la colección de ${ownerName}? No es la tuya.`))) return;
+  const before = scan.map(x => ({ ...x })), prev = {}, up = {};
+  for (const x of add) { const r = canon(x.k), [code, id] = r.split(":"), m = setCounts(code); prev[r] ??= m[id] || 0; m[id] = Math.min(99, (m[id] || 0) + x.n); (up[code] ??= {})[id] = m[id]; touched[owner + ":" + r] = Date.now() }
+  if (!(sb && user)) LS.set("pa-recent", [...new Set([...add.map(x => x.k), ...LS.get("pa-recent", [])])].slice(0, 12));
+  if (!sb && !persisted) { persisted = true; navigator.storage?.persist?.().catch(() => { }) }
+  scan = scan.filter(x => !add.includes(x)); scanPut(); saveCounts(); if (sb && user) upsertAll(owner, up).catch(() => setSync("Sin conexión: guardado aquí"));
+  last = { owner, scan: before, prev }; renderScan(); renderNav(); toast(`${n} carta${n === 1 ? "" : "s"} guardada${n === 1 ? "" : "s"}`);
+}
+function undoScan() {
+  const { scan: before, prev } = last; last = null;
+  for (const [r, n] of Object.entries(prev)) { const [code, id] = r.split(":"), m = setCounts(code); if (n) m[id] = n; else delete m[id]; paintRef(r); push(code, id) }
+  scan = before; scanPut(); saveCounts(); stats(); if (!$("#scan").hidden) renderScan(); renderNav(); $("#toast").classList.remove("on");
+}
 const searchCount = () => { $("#sInfo").textContent = sHits.length ? `Tienes ${sHits.filter(r => countOf(r) > 0).length} de ${sHits.length} cartas` : "Ninguna carta coincide con esa búsqueda." };
 function renderSearch() {
   const q = norm(sq.trim()), toks = q.split(/\s+/).filter(Boolean), lang = $("#sLang").value, have = $("#sHave").value;
@@ -1314,7 +1371,7 @@ function change(ref, n, label) {
   if (view.f !== "all") filter();
   toast(label);
 }
-$("#undo").onclick = () => { if (!last || last.owner !== owner) return; const { ref, prev } = last; last = null; const [code, id] = canon(ref).split(":"), m = setCounts(code); if (prev) m[id] = prev; else delete m[id]; paintRef(ref); stats(); saveCounts(); push(code, id); filter(); $("#toast").classList.remove("on") };
+$("#undo").onclick = () => { if (!last || last.owner !== owner) return; if (last.scan) return undoScan(); const { ref, prev } = last; last = null; const [code, id] = canon(ref).split(":"), m = setCounts(code); if (prev) m[id] = prev; else delete m[id]; paintRef(ref); stats(); saveCounts(); push(code, id); filter(); $("#toast").classList.remove("on") };
 
 let lastScroll = 0; addEventListener("scroll", () => { lastScroll = performance.now() }, { passive: true, capture: true });
 function onPocketClick(e) {
@@ -1373,7 +1430,7 @@ paintToggles();
 $$(".peekbtn").forEach(b => b.onclick = () => { peek = !peek; LS.set("pa-peek", peek); paintToggles(); if (peek) toast("Modo ver: tocar una carta la abre en grande, sin marcarla", false) });
 $$(".lockbtn").forEach(b => b.onclick = () => {
   locked = !locked; LS.set("pa-lockall", locked); if (locked) { editing = false; selSlot = null }
-  paintToggles(); if (cur && !$("#album").hidden) renderAlbum();
+  paintToggles(); if (cur && !$("#album").hidden) renderAlbum(); if (!$("#scan").hidden) renderScan();
   toast(locked ? "Todo bloqueado en este dispositivo: tocar una carta la abre en grande, sin marcarla" : "Desbloqueado: ya puedes marcar cartas", false);
 });
 $("#rep").onclick = () => { view.rep = !view.rep; saveView(); filter() };

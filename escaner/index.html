@@ -3,10 +3,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Escáner (prueba) · PokéAlbum</title>
+<link rel="apple-touch-icon" href="../icons/icon-192.png">
+<title>Escáner · PokéAlbum</title>
 <link rel="icon" href="../icons/icon-192.png">
-<link rel="stylesheet" href="escaner.css?v=2">
-<header><b>Escáner</b><span class="tag">Prueba</span>
+<link rel="stylesheet" href="escaner.css?v=3">
+<header><a class="home" href="../#/" aria-label="PokéAlbum">‹</a><b>Escáner</b><span class="tag">Prueba</span>
   <label>Idioma <select id="lang"><option value="">Todos</option><option value="ES">Español</option><option value="EN">Inglés</option><option value="JP">Japonés</option><option value="KR">Coreano</option><option value="CN">Chino</option></select></label></header>
 <main>
   <section id="stage" aria-label="Cámara">
@@ -24,10 +25,11 @@
   <div id="bar" hidden><button id="pause">Pausar</button><label class="btn">Foto<input id="file2" type="file" accept="image/*"></label><button id="shot">Guardar captura</button></div>
   <section id="res">
     <div class="rh"><h1><span id="total">0</span> <span id="unit">cartas</span></h1><button id="copy" disabled>Copiar lista</button><button id="clear" disabled>Vaciar</button></div>
+    <a id="review" class="main btn" href="../#/escaneadas" hidden>Revisar y guardar</a>
     <ul id="list"></ul>
-    <p id="empty">Aún no hay cartas. Esta prueba no toca tu colección de PokéAlbum.</p>
+    <p id="empty">Aún no hay cartas. Nada entra en tu colección hasta que lo revises y lo guardes.</p>
     <details><summary>Qué sets reconoce</summary><p id="sets"></p></details>
   </section>
 </main>
-<script type="module" src="escaner.js?v=2"></script>
+<script type="module" src="escaner.js?v=3"></script>
 </html>

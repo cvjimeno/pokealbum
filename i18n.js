@@ -162,9 +162,28 @@ const EN = {
   "Elige un ilustrador para ver todas sus ilustraciones.": "Pick an illustrator to see all their artworks.", "Con versión en": "With a version in",
   "🌐 Cualquier idioma": "🌐 Any language", "Ver en": "Show in", "Nombres de TCGdex (cards-database); imágenes de assets.tcgdex.net.": "Names from TCGdex (cards-database); images from assets.tcgdex.net.", "🌐 Todos (inglés primero)": "🌐 All (English first)", "Más ilustraciones": "Most artworks", "% que tengo": "% owned", "Ilustraciones": "Artworks",
   "Tienes": "Owned", "Idioma de la carta": "Card language",
+  // escáner
+  "Escanear cartas": "Scan cards", "Escanear cartas con la cámara": "Scan cards with the camera", "Revisar cartas escaneadas": "Review scanned cards", "Escáner": "Scanner", "Prueba": "Beta",
+  "Escanear más": "Scan more", "Nada se guarda hasta que pulses el botón de abajo.": "Nothing is saved until you press the button below.",
+  "No hay cartas escaneadas. Pulsa «Escanear más» y ponlas delante de la cámara.": "No scanned cards. Tap «Scan more» and hold them in front of the camera.",
+  "Las cartas están bloqueadas con el candado.": "Cards are locked with the padlock.", "Quitar el candado": "Unlock", "Nueva": "New", "Corregir": "Fix", "Descartar": "Discard",
+  "Elige las cartas que quieres guardar": "Pick the cards you want to save", "Quitar el candado para guardar": "Unlock to save", "Solo puedes ver esta colección": "You can only view this collection",
+  "¿Cuál es?": "Which one is it?", "No lo veo claro: comprueba el idioma": "Not sure: check the language", "Hay otra casi igual: comprueba el set": "There is a near-identical one: check the set",
+  "Quitar una": "Remove one", "Añadir una": "Add one", "Tu colección": "Your collection", "Abrir la cámara": "Open the camera", "Usar una foto": "Use a photo", "Foto": "Photo", "Pausar": "Pause", "Seguir": "Resume", "Guardar captura": "Save snapshot",
+  "Copiar lista": "Copy list", "Copiada": "Copied", "Vaciar": "Clear", "Lista vaciada": "List cleared", "Qué sets reconoce": "Which sets it knows", "En pausa": "Paused", "Idioma": "Language", "Revisar y guardar": "Review and save", "‹ PokéAlbum": "‹ PokéAlbum",
+  "Pon la carta dentro del marco. Se reconoce sola y se añade a la lista; luego pasa a la siguiente.": "Place the card inside the frame. It is recognised automatically and added to the list; then move on to the next one.",
+  "Todo se calcula en tu móvil: las imágenes no se envían a ningún sitio.": "Everything runs on your device: images are not sent anywhere.",
+  "Aún no hay cartas. Nada entra en tu colección hasta que lo revises y lo guardes.": "No cards yet. Nothing enters your collection until you review and save it.",
+  "Abriendo la cámara…": "Opening the camera…", "Buscando una carta…": "Looking for a card…", "Casi… no la muevas": "Almost… hold still", "Reconociendo…": "Recognising…", "Añadida. Pasa a la siguiente.": "Added. Next one.", "Buscando la carta…": "Looking for the card…",
+  "Esperando a la cámara…": "Waiting for the camera…", "Cargando las cartas (8 MB la primera vez)…": "Loading cards (8 MB the first time)…",
+  "No veo los bordes de la carta. Ponla entera dentro del marco, sobre un fondo de otro color.": "I can't see the card's edges. Place it fully inside the frame, on a background of a different colour.",
+  "Veo una carta, pero no estoy seguro. Evita el reflejo o acércala un poco.": "I see a card but I'm not sure. Avoid glare or move it closer.",
+  "No la reconozco. Prueba con más luz y sin reflejos; si sigue igual, puede que su set no esté en la app.": "I don't recognise it. Try more light and no glare; if that doesn't help, its set may not be in the app.",
 };
 // frases con números o nombres
 const RULES = [
+  [/^Se guardarán en la colección de (.+)$/, "They will be saved to $1's collection"], [/^Añadir (\d+) cartas? a tu colección$/, (m, n) => `Add ${n} card${n === "1" ? "" : "s"} to your collection`], [/^Añadir (\d+) cartas? a la colección de (.+)$/, (m, n, x) => `Add ${n} card${n === "1" ? "" : "s"} to ${x}'s collection`],
+  [/^¿Añadir (\d+) cartas? a la colección de (.+)\? No es la tuya\.$/, (m, n, x) => `Add ${n} card${n === "1" ? "" : "s"} to ${x}'s collection? It isn't yours.`], [/^Ya la tienes ×(\d+): márcala si es otra copia$/, "You have it ×$1: tick it if it's another copy"], [/^Tienes (\d+) cartas? escaneadas? sin revisar ›$/, (m, n) => `${n} scanned card${n === "1" ? "" : "s"} to review ›`], [/^(\d+) cartas? guardadas?$/, (m, n) => `${n} card${n === "1" ? "" : "s"} saved`],
   [/^En inglés: (.+)$/, "In English: $1"], [/^✓ (\d+) en la app$/, "✓ $1 in the app"], [/^(\d+) (sets?) · (\d+) en la app$/, "$1 $2 · $3 in the app"],
   [/^(\S+) (Inglés|Español|Japonés|Coreano|Chino)(?: · (.+))?$/, (m, f, l, se) => `${f} ${tr(l)}${se ? " · " + tr(se) : ""}`],
   [/^Serie (.+)$/, (m, s) => "Series " + s], [/^No hay cartas de esta rareza(?: en (.+))?\.$/, (m, l) => `No cards of this rarity${l ? " in " + tr(l[0].toUpperCase() + l.slice(1)) : ""}.`],

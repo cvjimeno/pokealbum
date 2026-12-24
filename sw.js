@@ -20,15 +20,24 @@ async function image(e) {
   } catch (err) { if (!hit) return fetch(e.request) }
   return hit; // la grande no llega: al menos, la pequeña que ya viste
 }
-const V = "pa-v81";
-const SHELL = ["./", "index.html", "style.css?v=80", "app.js?v=80", "i18n.js?v=80", "config.js", "manifest.webmanifest", "sets/index.json?v=80", "sets/links.json?v=80", "icons/icon-192.png"];
+// Las huellas del escáner pesan 10 MB: van aparte para no bajarlas en cada versión. Solo se queda la última de cada archivo.
+const SCAN = "pa-scan";
+async function scanData(e) {
+  const c = await caches.open(SCAN), hit = await c.match(e.request); if (hit) return hit;
+  const res = await fetch(e.request);
+  if (res.ok) { const p = new URL(e.request.url).pathname, copy = res.clone(); e.waitUntil((async () => { for (const k of await c.keys()) if (new URL(k.url).pathname === p) await c.delete(k); await c.put(e.request, copy) })().catch(() => { })) }
+  return res;
+}
+const V = "pa-v82";
+const SHELL = ["./", "index.html", "style.css?v=81", "app.js?v=81", "i18n.js?v=81", "config.js", "manifest.webmanifest", "sets/index.json?v=81", "sets/links.json?v=81", "icons/icon-192.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "no-cache" }))))); self.skipWaiting() });
-self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== IMG).map(k => caches.delete(k))))); self.clients.claim() });
+self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== IMG && k !== SCAN).map(k => caches.delete(k))))); self.clients.claim() });
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (e.request.method === "GET" && e.request.destination === "image" && IMG_HOSTS.includes(u.hostname)) return e.respondWith(image(e));
   if (e.request.method !== "GET" || u.origin !== location.origin) return;
-  if (u.pathname.includes("/cards/")) {           // imágenes: primero caché
+  if (/\/escaner\/(huellas\.bin|cartas\.json)$/.test(u.pathname) && u.searchParams.has("v")) e.respondWith(scanData(e));
+  else if (u.pathname.includes("/cards/")) {           // imágenes: primero caché
     e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => { const c = res.clone(); caches.open(V).then(x => x.put(e.request, c)); return res })));
   } else if (u.searchParams.has("v")) {           // con versión en la dirección (código y datos): no cambian, primero caché
     e.respondWith(caches.match(e.request, { cacheName: V }).then(r => r || fetch(e.request, { cache: "no-cache" }).then(res => { if (res.ok) { const c = res.clone(); caches.open(V).then(x => x.put(e.request, c)) } return res })));

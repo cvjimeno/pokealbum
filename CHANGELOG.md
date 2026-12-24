@@ -2,6 +2,10 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.39.0 · 24 dic 2026
+- **Escanear cartas con la cámara** (en pruebas): el botón de cámara está arriba en el móvil, y en Buscar y el menú. Pones la carta en el marco y se apunta sola, en español, inglés, japonés o coreano. Todo se calcula en tu dispositivo: las imágenes no se envían a ningún sitio.
+- **Revisar antes de guardar**: nada entra en la colección hasta que lo confirmas. Puedes corregir la carta o el idioma, cambiar la cantidad y descartar; las que ya tienes salen sin marcar. Respeta el candado, dice en qué colección se va a guardar y se puede deshacer.
+
 ## 1.38.0 · 24 dic 2026
 - **Los entrenadores también tienen bandera entre inglés, español y japonés**: más de 650 entrenadores, objetos y energías que salían como si solo existieran en un idioma. En Ilustradores y Rarezas ya cuentan como una sola carta.
 - **VSTAR Universe y la Galería de Galar**: las cartas de la galería también quedan enlazadas con su versión japonesa y coreana.
