@@ -1,30 +1,31 @@
 // Prueba del escáner: página suelta, no está enlazada desde la app ni toca la colección.
-import { CW, CH, GW } from "./core.js";
-const $ = s => document.querySelector(s), LS = "pa-escaner", FLAG = { ES: "🇪🇸 ES", EN: "🇬🇧 EN", JP: "🇯🇵 JP", KR: "🇰🇷 KR" };
+import { CW, CH, GW } from "./core.js?v=2";
+const $ = s => document.querySelector(s), LS = "pa-escaner", FLAG = { ES: "🇪🇸 ES", EN: "🇬🇧 EN", JP: "🇯🇵 JP", KR: "🇰🇷 KR", CN: "🇨🇳 CN" };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const DB = await fetch("cartas.json?v=1").then(r => r.json());
-const card = i => { const [s, id, nm, no, rar, img] = DB.cards[i]; return { i, s, id, nm, no, rar, img, set: DB.sets[s][0], lang: DB.sets[s][1] } };
+const DB = await fetch("cartas.json?v=2").then(r => r.json());
+const card = i => { const [s, id, nm, no, rar, img] = DB.cards[i]; return { i, s, id, nm, no, rar, img, set: DB.sets[s][0], lang: DB.sets[s][1], code: DB.sets[s][2] || s } };
 const keyOf = i => DB.cards[i][0] + ":" + DB.cards[i][1], byKey = new Map(DB.cards.map((_, i) => [keyOf(i), i]));
-$("#sets").textContent = Object.values(DB.sets).map(([n, l]) => `${n} (${l})`).join(" · ");
+$("#sets").innerHTML = Object.keys(FLAG).map(l => [l, Object.values(DB.sets).filter(s => s[1] === l)]).filter(x => x[1].length).map(([l, x]) => `<b>${FLAG[l]}</b> ${x.map(s => esc(s[0] + (s[2] ? ` (${s[2]})` : ""))).join(" · ")}`).join("<br>");
+const groups = new Map(); DB.cards.forEach((c, i) => groups.set(c[6], [...(groups.get(c[6]) || []), i]));
 
 /* ---------- lista ---------- */
 let list = [], open = -1; // [{k, n, alts:[claves], doubt}]
-try { list = JSON.parse(localStorage.getItem(LS) || "[]").filter(x => byKey.has(x.k)) } catch { }
+try { list = JSON.parse(localStorage.getItem(LS) || "[]").filter(x => byKey.has(x.k)).map(x => ({ k: x.k, n: x.n, alts: (x.alts || []).filter(k => byKey.has(k)), doubt: x.doubt })) } catch { }
 const save = () => { try { localStorage.setItem(LS, JSON.stringify(list)) } catch { } };
 const name = c => `${c.nm} · ${c.no}`;
 function paint(fresh = -1) {
   $("#total").textContent = list.reduce((n, x) => n + x.n, 0); $("#unit").textContent = list.length === 1 && list[0].n === 1 ? "carta" : "cartas"; $("#empty").hidden = !!list.length; $("#copy").disabled = $("#clear").disabled = !list.length;
   $("#list").innerHTML = list.map((x, j) => {
-    const c = card(byKey.get(x.k)), tw = x.tw.map(k => card(byKey.get(k)));
-    return `<li data-j="${j}" class="${j === fresh ? "new" : ""}"><img src="${esc(c.img)}" alt="" loading="lazy"><div><b>${esc(name(c))}</b><small>${FLAG[c.lang]} · ${esc(c.set)}${c.rar ? " · " + esc(c.rar) : ""}</small>${x.doubt ? `<small class="warn">${x.doubt === "lang" ? "Comprueba el idioma" : "Compruébala: hay otra muy parecida"}</small>` : ""}<button class="lnk" data-a="fix" aria-expanded="${open === j}">Corregir</button></div>
+    const c = card(byKey.get(x.k)), tw = same(x.k);
+    return `<li data-j="${j}" class="${j === fresh ? "new" : ""}"><img src="${esc(c.img)}" alt="" loading="lazy"><div><b>${esc(name(c))}</b><small>${FLAG[c.lang]} · ${esc(c.set)}${c.rar ? " · " + esc(c.rar) : ""}</small>${x.doubt ? `<small class="warn">${x.doubt === "lang" ? "No lo veo claro: comprueba el idioma" : "Hay otra casi igual: comprueba el set"}</small>` : ""}<button class="lnk" data-a="fix" aria-expanded="${open === j}">Corregir</button></div>
       <div class="qty"><button data-a="less" aria-label="Quitar una">−</button><span>${x.n}</span><button data-a="more" aria-label="Añadir una">+</button></div>
-      ${open === j ? `<div class="fix">${tw.length > 1 ? tw.map(t => `<button data-k="${esc(keyOf(t.i))}" aria-pressed="${t.i === c.i}">${FLAG[t.lang]}</button>`).join("") : ""}${x.alts.map(k => card(byKey.get(k))).filter(a => !x.tw.includes(keyOf(a.i))).map(a => `<button class="alti" data-k="${esc(keyOf(a.i))}" data-alt="1"><img src="${esc(a.img)}" alt="">${esc(name(a))}</button>`).join("")}</div>` : ""}</li>`;
+      ${open === j ? `<div class="fix">${tw.length > 1 ? tw.map(t => `<button data-k="${esc(keyOf(t.i))}" aria-pressed="${t.i === c.i}">${FLAG[t.lang]}${tw.filter(o => o.lang === t.lang).length > 1 ? ` · ${esc(t.code)} ${esc(t.no)}` : ""}</button>`).join("") : ""}${x.alts.map(k => card(byKey.get(k))).filter(a => DB.cards[a.i][6] !== DB.cards[c.i][6]).map(a => `<button class="alti" data-k="${esc(keyOf(a.i))}" data-alt="1"><img src="${esc(a.img)}" alt="">${esc(name(a))}</button>`).join("")}</div>` : ""}</li>`;
   }).join("");
 }
-const twinsOf = k => { const c = card(byKey.get(k)), b = c.s.replace(/(es|kr)$/, ""); return [b, b + "es", b + "kr"].map(s => s + ":" + c.id).filter(t => byKey.has(t)) };
+const LO = Object.keys(FLAG), same = k => groups.get(DB.cards[byKey.get(k)][6]).map(card).sort((a, b) => LO.indexOf(a.lang) - LO.indexOf(b.lang));
 function add(i, alts, doubt) {
   const k = keyOf(i), at = list.findIndex(x => x.k === k); let x;
-  if (at >= 0) { x = list.splice(at, 1)[0]; x.n++ } else x = { k, n: 1, tw: twinsOf(k), alts: alts.map(keyOf), doubt };
+  if (at >= 0) { x = list.splice(at, 1)[0]; x.n++ } else x = { k, n: 1, alts: alts.map(keyOf), doubt };
   list.unshift(x); open = -1; save(); paint(0);
 }
 $("#list").addEventListener("click", e => {
@@ -32,7 +33,7 @@ $("#list").addEventListener("click", e => {
   if (b.dataset.a === "fix") open = open === j ? -1 : j;
   else if (b.dataset.a === "more") x.n++;
   else if (b.dataset.a === "less") { if (!--x.n) { list.splice(j, 1); open = -1 } }
-  else if (b.dataset.k) { const o = list.find(y => y !== x && y.k === b.dataset.k); if (o) { o.n += x.n; list.splice(j, 1) } else { if (b.dataset.alt) { x.alts.push(x.k); x.tw = twinsOf(b.dataset.k) } x.k = b.dataset.k } x.doubt = ""; open = -1 }
+  else if (b.dataset.k) { const o = list.find(y => y !== x && y.k === b.dataset.k); if (o) { o.n += x.n; list.splice(j, 1) } else { if (b.dataset.alt) x.alts.push(x.k); x.k = b.dataset.k } x.doubt = ""; open = -1 }
   save(); paint();
 });
 $("#clear").onclick = () => { const old = list; list = []; open = -1; save(); paint(); say("Lista vaciada", 4000, () => { list = old; save(); paint() }) };
@@ -47,19 +48,26 @@ let held = 0; const hint = t => { if (performance.now() > held) say(t) };
 let ac; const beep = () => { try { ac ||= new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(.12, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .16); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + .17) } catch { } navigator.vibrate?.(40) };
 
 /* ---------- reconocimiento ---------- */
-const W = new Worker("worker.js?v=1", { type: "module" }); let ready = false, seq = 0; const wait = new Map();
+const W = new Worker("worker.js?v=2", { type: "module" }); let ready = false, seq = 0; const wait = new Map();
 W.onmessage = ({ data }) => { if (data.ready) { ready = true; return } if (data.error) return say("No se han podido cargar las huellas: " + data.error); wait.get(data.id)?.(data); wait.delete(data.id) };
 W.onerror = () => say("Este navegador no puede ejecutar el escáner. Prueba con Safari o Chrome actualizado.");
-const ask = crops => new Promise(r => { wait.set(++seq, r); W.postMessage({ id: seq, crops: crops.map(d => ({ data: d.data, width: CW, height: CH })), lang: $("#lang").value }, crops.map(d => d.data.buffer)) });
-const big = new OffscreenCanvas(CW * 2, CH * 2), small = new OffscreenCanvas(CW, CH), bx = big.getContext("2d"), sx = small.getContext("2d", { willReadFrequently: true });
-function crop(src, x, y, w, h) { // en dos pasos, para no perder detalle al reducir
-  bx.fillStyle = "#777"; bx.fillRect(0, 0, CW * 2, CH * 2); bx.imageSmoothingQuality = sx.imageSmoothingQuality = "high"; bx.drawImage(src, x, y, w, h, 0, 0, CW * 2, CH * 2); sx.drawImage(big, 0, 0, CW, CH); return sx.getImageData(0, 0, CW, CH);
-}
+const ask = (crops, track) => new Promise(r => { wait.set(++seq, r); W.postMessage({ id: seq, track, crops: crops.map(d => ({ data: d.data, width: CW * 2, height: CH * 2 })), lang: $("#lang").value }, crops.map(d => d.data.buffer)) });
+const cv = document.createElement("canvas"); cv.width = CW * 2; cv.height = CH * 2; const cx2 = cv.getContext("2d", { willReadFrequently: true });
+function crop(src, x, y, w, h) { cx2.fillStyle = "#777"; cx2.fillRect(0, 0, cv.width, cv.height); cx2.imageSmoothingQuality = "high"; cx2.drawImage(src, x, y, w, h, 0, 0, cv.width, cv.height); return cx2.getImageData(0, 0, cv.width, cv.height) }
 const sure = r => r && (r.score >= .62 || r.score >= .48 && r.margin >= .15);
-const near = r => r.margin < .1 && r.top[1]?.s > .6;
-const showQuad = (r, hit) => { $("#quad").setAttribute("points", r ? r.q.map(p => p.map(v => v.toFixed(1)).join()).join(" ") : ""); $("#stage").classList.toggle("hit", !!hit) };
-const altsOf = r => r.top.slice(1).map(t => t.i[0]);
-const pick = (r, acc) => { const l = Object.entries(acc).sort((a, b) => b[1].s / b[1].n - a[1].s / a[1].n), d = l[1] ? l[0][1].s / l[0][1].n - l[1][1].s / l[1][1].n : 1; add(+l[0][0], altsOf(r), near(r) ? "art" : d < .02 ? "lang" : ""); return card(+l[0][0]) };
+// Recuadro: se mueve suave hacia la posición nueva; si salta mucho (otra carta), va directo
+let shown = null; const showQuad = (q, hit) => {
+  if (q && shown && Math.max(...q.map((p, k) => Math.hypot(p[0] - shown[k][0], p[1] - shown[k][1]))) < 30) q = q.map((p, k) => p.map((v, j) => { const d = v - shown[k][j]; return shown[k][j] + (Math.abs(d) < 1.2 ? 0 : d * .4) }));
+  shown = q || null; $("#quad").setAttribute("points", q ? q.map(p => p.map(v => v.toFixed(1)).join()).join(" ") : ""); $("#stage").classList.toggle("hit", !!hit);
+};
+const altsOf = r => r.top.slice(1).map(t => t.i);
+// Junta los fotogramas: media del parecido del texto con cada candidata; pesan más los que se leen mejor
+const sum = (acc, r) => { const w = Math.max(.05, r.text[0]?.[1] || 0) ** 2; for (const [i, s] of r.text) { const a = acc[i] ||= { s: 0, w: 0 }; a.s += s * w; a.w += w } };
+function verdict(acc) {
+  const l = Object.entries(acc).map(([i, a]) => [+i, a.s / a.w]).sort((a, b) => b[1] - a[1]), L = card(l[0][0]).lang, o = l.find(x => card(x[0]).lang !== L), t = l.slice(1).find(x => card(x[0]).lang === L);
+  return { i: l[0][0], lang: !o || l[0][1] > .3 && l[0][1] - o[1] >= .05, set: !t || l[0][1] - t[1] >= .03 };
+}
+const put = (r, v) => { add(v.i, altsOf(r), !v.lang ? "lang" : !v.set ? "art" : ""); return card(v.i) };
 
 /* ---------- cámara ---------- */
 const V = $("#video"); let stream, run = false, loopId = 0;
@@ -71,26 +79,37 @@ async function start() {
   V.srcObject = stream; await V.play().catch(() => { }); $("#intro").hidden = true; $("#bar").hidden = false; $("#still").hidden = true; held = 0; resume();
 }
 const beepUnlock = () => { try { ac ||= new AudioContext(); ac.resume() } catch { } };
-function resume() { run = true; $("#pause").textContent = "Pausar"; loop(++loopId) }
-function pause() { run = false; loopId++; $("#pause").textContent = "Seguir"; showQuad(); hint("En pausa") }
+function resume() { run = true; $("#stage").classList.add("live"); $("#pause").textContent = "Pausar"; loop(++loopId) }
+function pause() { run = false; $("#stage").classList.remove("live"); loopId++; $("#pause").textContent = "Seguir"; showQuad(); hint("En pausa") }
 function stop() { pause(); stream?.getTracks().forEach(t => t.stop()); stream = null }
 const frame = z => { const vw = V.videoWidth, vh = V.videoHeight, k = Math.min(vw / CW, vh / CH) * z; return crop(V, (vw - CW * k) / 2, (vh - CH * k) / 2, CW * k, CH * k) };
 async function loop(me) {
-  let z = 1, last = "", hits = 0, acc = {}, done = "", gone = 0; // done: la carta ya añadida que sigue delante
+  let z = 1, last = 0, hits = 0, acc = {}, done = 0, gone = 0, told = 0, since = performance.now(); // done: el dibujo ya añadido que sigue delante
   while (me === loopId) {
-    if (!V.videoWidth || document.hidden || !ready) { hint(ready ? "Esperando a la cámara…" : "Cargando las huellas de las cartas…"); await new Promise(r => setTimeout(r, 200)); continue }
-    const { r } = await ask([frame(z)]); if (me !== loopId) return;
-    if (r) r.q = r.q.map(([x, y]) => [CW / 2 + (x - CW / 2) * z, CH / 2 + (y - CH / 2) * z]);
-    const ok = sure(r), art = ok ? r.top[0].art : "";
-    if (done) { if (art === done) { gone = 0; showQuad(r, true); hint("Añadida. Pasa a la siguiente."); await tick(); continue } if (!ok && ++gone < 4) { showQuad(); z = z === 1 ? .77 : 1; await tick(); continue } done = ""; gone = 0 }
-    if (!ok) { z = z === 1 ? .77 : 1; last = ""; // alterna: carta al tamaño del marco o más lejos
-      hits = 0; acc = {}; showQuad(); hint(r?.score > .4 ? "Casi: acércala o evita el reflejo" : "Pon la carta dentro del marco"); await tick(); continue }
-    if (art !== last) { last = art; hits = 0; acc = {} } hits++;
-    for (const [i, s] of r.lang) { const a = acc[i] ||= { s: 0, n: 0 }; a.s += s; a.n++ }
-    showQuad(r, false); hint("Reconociendo…");
-    if (hits >= (near(r) ? 5 : 3)) { const c = pick(r, acc); done = art; showQuad(r, true); beep(); say(`${c.nm} · ${c.no}`, 1500) }
+    if (!V.videoWidth || document.hidden || !ready) { hint(ready ? "Esperando a la cámara…" : "Cargando las cartas (8 MB la primera vez)…"); since = performance.now(); await new Promise(r => setTimeout(r, 200)); continue }
+    const { r } = await ask([frame(z)], z === 1); if (me !== loopId) return;
+    const q = r.q?.map(([x, y]) => [CW / 2 + (x - CW / 2) * z, CH / 2 + (y - CH / 2) * z]), ok = sure(r), art = ok ? r.top[0].g + 1 : 0;
+    if (done) {
+      if (art === done) { gone = 0; showQuad(q, true); hint("Añadida. Pasa a la siguiente."); await tick(); continue }
+      if (!ok && ++gone < 4) { showQuad(); z = z === 1 ? .77 : 1; await tick(); continue }
+      done = 0; gone = 0; since = performance.now();
+    }
+    if (!ok) {
+      z = z === 1 ? .77 : 1; last = 0; hits = 0; acc = {}; showQuad(); // alterna: carta al tamaño del marco o más lejos
+      const w = performance.now(); if (w - since < 4500 || w - told > 3000) { told = w; hint(why(r, w - since)) } await tick(); continue;
+    }
+    if (art !== last) { last = art; hits = 0; acc = {} } hits++; sum(acc, r); showQuad(q, false);
+    const v = verdict(acc), n = card(r.top[0].i).nm; hint(hits < 3 ? "Reconociendo…" : `${n}: mirando el idioma, no la muevas…`);
+    if (hits >= 3 && v.lang && (v.set || hits >= 5) || hits >= 9) { const c = put(r, v); done = art; since = performance.now(); showQuad(q, true); beep(); say(`${c.nm} · ${c.no} · ${FLAG[c.lang]}`, 1500) }
     await tick();
   }
+}
+// Qué está pasando mientras no la reconoce; pasados unos segundos, la causa más probable
+function why(r, ms) {
+  if (ms < 4500) return r.score > .4 ? "Casi… no la muevas" : "Buscando una carta…";
+  if (r.seen < 22) return "No veo los bordes de la carta. Ponla entera dentro del marco, sobre un fondo de otro color.";
+  if (r.score > .4) return "Veo una carta, pero no estoy seguro. Evita el reflejo o acércala un poco.";
+  return $("#lang").value ? `No la reconozco. ¿Seguro que está en ${$("#lang").selectedOptions[0].text.toLowerCase()}? Si lo está, puede que su set no esté en la app.` : "No la reconozco. Prueba con más luz y sin reflejos; si sigue igual, puede que su set no esté en la app.";
 }
 const tick = () => new Promise(r => setTimeout(r, 30));
 $("#start").onclick = start;
@@ -105,9 +124,9 @@ async function photo(e) {
   for (const z of [1, .84, .7, .58, .48, .4, .33]) { const k = fit * z, x = (w - CW * k) / 2, y = (h - CH * k) / 2; geo.push([x, y, CW * k, CH * k]); crops.push(crop(b, x, y, CW * k, CH * k)) }
   const c = $("#still"); c.width = CW * 2; c.height = CH * 2; c.hidden = false; $("#intro").hidden = true; $("#bar").hidden = false; held = 0; say("Buscando la carta…");
   const cx = c.getContext("2d"), show = n => { cx.fillStyle = "#171214"; cx.fillRect(0, 0, CW * 2, CH * 2); cx.drawImage(b, ...geo[n], 0, 0, CW * 2, CH * 2) }; show(0); showQuad();
-  const { r } = await ask(crops); if (r) show(r.n);
-  if (!sure(r)) return say("No la reconozco. Prueba con la carta más centrada y sin reflejos, o puede que su set no esté en la prueba.", 8000);
-  const acc = Object.fromEntries(r.lang.map(([i, s]) => [i, { s, n: 1 }])), k = pick(r, acc); showQuad(r, true); beep(); say(`${k.nm} · ${k.no}`, 3000);
+  const { r } = await ask(crops); show(r.n);
+  if (!sure(r)) return say("No la reconozco. Prueba con la carta más centrada y sin reflejos, o puede que su set no esté en la app.", 8000);
+  const acc = {}; sum(acc, r); const c1 = put(r, verdict(acc)); showQuad(r.q, true); beep(); say(`${c1.nm} · ${c1.no} · ${FLAG[c1.lang]}`, 3000);
 }
 $("#file").onchange = $("#file2").onchange = photo;
 

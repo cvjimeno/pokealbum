@@ -98,18 +98,40 @@ export function quads(img, keep = 3) {
   return out.sort((a, b) => b.z - a.z).slice(0, 24);
 }
 
-// huellas.bin: cabecera [rasgos, cartas, d1, d2] y dos bloques (escala, media, matriz, huellas): el 1º reconoce el dibujo, el 2º el idioma
-export function parseIndex(buf, refs) {
-  const [raw, n, d1, d2] = new Uint32Array(buf, 0, 4); let o = 16;
-  if (raw !== RAW || n !== refs.length) throw new Error("Las huellas no corresponden a esta versión");
-  const block = d => {
-    const s = new Float32Array(buf.slice(o, o += 4 * d)), off = new Float32Array(buf.slice(o, o += 4 * d)), T = new Int8Array(buf, o, d * raw); o += d * raw;
-    const X = new Int8Array(buf, o, d * n); o += d * n; return { d, s, off, T, X };
-  };
-  const a = block(d1), b = block(d2);
-  const art = refs.map(([s, id]) => s.replace(/(es|kr)$/, "") + ":" + id); // la misma carta en otro idioma
-  const twins = new Map(); art.forEach((k, i) => twins.set(k, [...(twins.get(k) || []), i]));
-  return { a, b, n, refs, art, twins };
+/* ---------- texto: distingue idiomas y reimpresiones con el mismo dibujo ---------- */
+// Franjas de la carta con texto (nombre; ataques, debilidad y pie), a TW píxeles de ancho, resumidas en BITS signos.
+const TW = 160, TH = 223, BANDS = [[4, 23], [112, 218]], N2 = 32768;
+export const BITS = 1536;
+const flip = new Float32Array(N2), pickAt = new Uint16Array(BITS);
+{ let a = 0x9E3779B9 | 0; const r = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return (t ^ t >>> 14) >>> 0 }; for (let i = 0; i < N2; i++) flip[i] = r() & 64 ? 1 : -1; for (let i = 0; i < BITS; i++) pickAt[i] = 1 + r() % (N2 - 1) }
+// q en las coordenadas de img; dx, dy: desplazamiento en píxeles de la rejilla de texto
+export function textCode(img, q, dx = 0, dy = 0) {
+  const [a, b, c, d, e, f, g, k] = homography(q), D = img.data, iw = img.width, ih = img.height, S = new Float32Array(N2); let o = 0, tot = 0;
+  for (const [y0, y1] of BANDS) {
+    const h = y1 - y0, L = new Float32Array(TW * h);
+    for (let y = 0, p = 0; y < h; y++) for (let x = 0; x < TW; x++, p++) {
+      const u = (x + .5 + dx) / TW, v = (y + y0 + .5 + dy) / TH, z = 1 / (g * u + k * v + 1); let X = (a * u + b * v + c) * z - .5, Y = (d * u + e * v + f) * z - .5;
+      X = X < 0 ? 0 : X > iw - 1.001 ? iw - 1.001 : X; Y = Y < 0 ? 0 : Y > ih - 1.001 ? ih - 1.001 : Y;
+      const xi = X | 0, yi = Y | 0, fx = X - xi, fy = Y - yi, i = (yi * iw + xi) * 4, j = i + iw * 4, l = i => .3 * D[i] + .59 * D[i + 1] + .11 * D[i + 2];
+      L[p] = (l(i) * (1 - fx) + l(i + 4) * fx) * (1 - fy) + (l(j) * (1 - fx) + l(j + 4) * fx) * fy;
+    }
+    const m = box(L, TW, h, 4), v = new Float32Array(TW * h); for (let i = 0; i < v.length; i++) { L[i] -= m[i]; v[i] = L[i] * L[i] }
+    const s = box(v, TW, h, 8); for (let i = 0; i < v.length; i++) { const w = L[i] / (Math.sqrt(s[i]) + 6); S[o] = w * flip[o]; tot += w * w; o++ }
+  }
+  for (let w = 1; w < N2; w *= 2) for (let i = 0; i < N2; i += w * 2) for (let j = i; j < i + w; j++) { const x = S[j], y = S[j + w]; S[j] = x + y; S[j + w] = x - y } // Walsh-Hadamard
+  const out = new Float32Array(BITS), n = 1.2533 / (BITS * Math.sqrt(tot + 1e-6)); for (let i = 0; i < BITS; i++) out[i] = S[pickAt[i]] * n; return out;
+}
+export const packBits = y => { const b = new Uint8Array(BITS / 8); for (let i = 0; i < BITS; i++) if (y[i] > 0) b[i >> 3] |= 1 << (i & 7); return b };
+
+/* ---------- índice y reconocimiento ---------- */
+// huellas.bin: [rasgos, cartas, d, BITS], escala y media (f32), matriz y huellas del dibujo (i8), signos del texto (bits)
+export function parseIndex(buf, groups) {
+  const [raw, n, d, bits] = new Uint32Array(buf, 0, 4); let o = 16;
+  if (raw !== RAW || n !== groups.length || bits !== BITS) throw new Error("Las huellas no corresponden a esta versión");
+  const s = new Float32Array(buf.slice(o, o += 4 * d)), off = new Float32Array(buf.slice(o, o += 4 * d)), T = new Int8Array(buf, o, d * raw); o += d * raw;
+  const X = new Int8Array(buf, o, d * n); o += d * n; const B = new Uint8Array(buf, o, n * bits / 8);
+  const members = new Map(); groups.forEach((g, i) => { const m = members.get(g); m ? m.push(i) : members.set(g, [i]) });
+  return { d, s, off, T, X, B, n, groups, members };
 }
 function project({ d, s, off, T }, f) {
   const y = new Float32Array(d); let n = 0;
@@ -117,18 +139,54 @@ function project({ d, s, off, T }, f) {
   n = 1 / Math.sqrt(n); for (let i = 0; i < d; i++) y[i] *= n; return y;
 }
 const dot = ({ d, X }, y, i) => { let z = 0; for (let j = 0, o = i * d; j < d; j++) z += X[o + j] * y[j]; return z / 400 };
+const textDot = ({ B }, y, i) => { let z = 0; for (let j = 0, o = i * BITS / 8; j < BITS; j++) z += B[o + (j >> 3)] >> (j & 7) & 1 ? y[j] : -y[j]; return z };
 
-// Reconoce la carta del recorte. ok(i): qué cartas entran (idioma). → {score, margin, top:[{art, s}], lang:[[i, s]…], q} o null
-export function recognize(img, idx, ok = () => true) {
-  let best = null;
-  for (const { q } of [...quads(img), { q: guide() }]) {
-    const f = features(img, q), y = project(idx.a, f), by = new Map();
-    for (let i = 0; i < idx.n; i++) if (ok(i)) { const s = dot(idx.a, y, i), k = idx.art[i]; if (s > .15 && !(by.get(k) >= s)) by.set(k, s) }
-    const top = [...by].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([art, s]) => ({ art, s }));
-    if (top.length && (!best || top[0].s > best.score)) best = { score: top[0].s, margin: top[0].s - (top[1]?.s ?? 0), top, q, f };
+// Encaja el cuadrilátero con la carta i (Gauss-Newton amortiguado sobre la huella): corrige bordes mal cogidos
+export function refine(img, idx, q, i, iters = 4) {
+  const { d, X } = idx, ref = new Float32Array(d); for (let j = 0; j < d; j++) ref[j] = X[i * d + j] / 400;
+  const ev = q => { const y = project(idx, features(img, q)); let s = 0; for (let j = 0; j < d; j++) s += y[j] * ref[j]; return [s, y] };
+  let [s, y] = ev(q), lam = .02;
+  for (let it = 0; it < iters; it++) {
+    const J = []; for (let p = 0; p < 8; p++) { const e = q.map(c => [...c]); e[p >> 1][p & 1] += 1.5; const y1 = ev(e)[1]; J.push(y1.map((v, j) => (v - y[j]) / 1.5)) }
+    const M = J.map((a, r) => { const row = J.map(b => { let z = 0; for (let j = 0; j < d; j++) z += a[j] * b[j]; return z }); let z = 0; for (let j = 0; j < d; j++) z += a[j] * (ref[j] - y[j]); return [...row, z] });
+    const tr = M.reduce((z, r, k) => z + r[k], 0) / 8; for (let k = 0; k < 8; k++) M[k][k] += lam * tr + 1e-9;
+    for (let c = 0; c < 8; c++) { let p = c; for (let r = c + 1; r < 8; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;[M[c], M[p]] = [M[p], M[c]]; for (let r = 0; r < 8; r++) if (r !== c) { const k = M[r][c] / M[c][c]; for (let j = c; j < 9; j++) M[r][j] -= k * M[c][j] } }
+    const st = M.map((r, k) => Math.max(-8, Math.min(8, r[8] / r[k]))), e = q.map((c, k) => [c[0] + st[2 * k], c[1] + st[2 * k + 1]]), [s2, y2] = ev(e);
+    if (s2 > s) { const small = s2 - s < .002; q = e; s = s2; y = y2; lam *= .4; if (small) break } else { lam *= 6; if (lam > 3) break }
   }
-  if (!best) return null;
-  const y = project(idx.b, best.f), c = idx.twins.get(best.top[0].art).filter(ok);
-  best.lang = c.map(i => [i, dot(idx.b, y, i)]).sort((a, b) => b[1] - a[1]); delete best.f;
+  return { q, s };
+}
+
+// Mitad de tamaño, promediando
+export function half(img) {
+  const w = img.width >> 1, h = img.height >> 1, D = img.data, S = img.width * 4, o = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0, p = 0; y < h; y++) for (let x = 0; x < w; x++, p += 4) { const i = y * 2 * S + x * 8; for (let c = 0; c < 4; c++) o[p + c] = (D[i + c] + D[i + 4 + c] + D[i + S + c] + D[i + S + 4 + c]) / 4 }
+  return { data: o, width: w, height: h };
+}
+
+// Reconoce la carta de un recorte de 2·CW × 2·CH. ok(i): qué cartas entran. prev: cuadrilátero del fotograma anterior.
+// → {score, margin, top:[{g, s, i}], text:[[i, parecido]…], q, seen} ; score y margin comparan dibujos; text, cartas con ese dibujo
+const MOVES = [[15, 1, 0], [15, 0, 1], [12, 0, 1], [6, 1, 0], [12, 1, 0], [6, 0, 1]]; // qué esquinas (bits) y hacia dónde: todas, abajo, derecha, inclinar
+export function recognize(img2, idx, ok = () => true, prev = null) {
+  const img = half(img2), match = q => {
+    const y = project(idx, features(img, q)), by = new Map();
+    for (let i = 0; i < idx.n; i++) if (ok(i)) { const s = dot(idx, y, i), g = idx.groups[i], b = by.get(g); if (s > .15 && !(b && b[0] >= s)) by.set(g, [s, i]) }
+    const top = [...by].sort((a, b) => b[1][0] - a[1][0]).slice(0, 5).map(([g, [s, i]]) => ({ g, s, i }));
+    return top.length ? { score: top[0].s, margin: top[0].s - (top[1]?.s ?? 0), top, q } : null;
+  };
+  let best = prev && match(prev), qs = null; if (best && best.score < .7) best = null;
+  if (!best) { qs = quads(img); for (const q of [...qs.map(x => x.q), guide()]) { const m = match(q); if (m && !(best?.score >= m.score)) best = m } }
+  const seen = qs ? (qs[0]?.z || 0) / 4 : 99; if (!best) return { score: 0, margin: 0, top: [], text: [], q: null, seen };
+  best.seen = seen;
+  if (best.score > .42) { const r = refine(img, idx, best.q, best.top[0].i); if (r.s > best.score) { const m = match(r.q); if (m && m.score >= best.score) best = { ...m, seen } } }
+  // Ajuste fino con el propio texto: mueve el recuadro hasta que las letras casan con alguna de las candidatas
+  const c = idx.members.get(best.top[0].g).filter(ok), text = q => { const y = textCode(img2, q.map(([x, y]) => [x * 2, y * 2])), t = c.map(i => textDot(idx, y, i)); return [Math.max(...t), t] };
+  let q = best.q, [s, t] = text(q);
+  for (const st of [3, 1.5, .7]) for (let go = 2; go-- && s < .88;) {
+    let hit = false;
+    for (const [ks, x, y] of MOVES) for (const z of [st, -st]) { const e = q.map((p, k) => ks & 1 << k ? [p[0] + x * z, p[1] + y * z] : p), r = text(e); if (r[0] > s + .004) { q = e;[s, t] = r; hit = true; break } }
+    if (!hit) break;
+  }
+  best.q = q; best.text = c.map((i, k) => [i, t[k]]).sort((a, b) => b[1] - a[1]);
   return best;
 }
