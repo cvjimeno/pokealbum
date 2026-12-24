@@ -104,3 +104,6 @@ Supabase (PostgREST) devuelve como mucho 1000 filas por consulta. En `app.js`:
 - Toda lectura de una lista va por `selectAll(() => sb.from(...).select(...).order(...))`, que pide páginas de 1000. Ordena siempre por una clave única para que las páginas no se solapen.
 - Toda escritura masiva va por `upsertAll(owner, {set: {id: n}})`, que manda lotes de 500.
 - Solo las lecturas de una fila (`.single()` / `.maybeSingle()`) pueden ir sin paginar.
+
+## Escáner de cartas (prueba, sin versión)
+`escaner/` es una página suelta (https://cvjimeno.github.io/pokealbum/escaner/), sin enlace desde la app y que no toca la colección: su lista va en `pa-escaner`. Todo se calcula en el dispositivo, sin IA de pago: `core.js` busca los bordes, endereza la carta y compara su huella con `huellas.bin`; `worker.js` lo hace fuera del hilo principal. Reconoce solo los sets de `cartas.json`. Para añadir sets: scripts en `pokealbum-scripts/escaner/` (carpeta del proyecto), en este orden: `dl.py` (cambia `SETS`), `feat.mjs`, `lda.py`, `mkcartas.py`; `ev.mjs` + `sum.py` miden el acierto con fotos simuladas. `huellas.bin` y `cartas.json` van a la par y en el mismo orden: si los cambias, sube su `?v=` en `worker.js` y `escaner.js`. Si cambias `features()` en `core.js`, hay que rehacer las huellas.

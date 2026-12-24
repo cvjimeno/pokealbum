@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Escáner (prueba) · PokéAlbum</title>
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="stylesheet" href="escaner.css?v=1">
+<header><b>Escáner</b><span class="tag">Prueba</span>
+  <label>Idioma <select id="lang"><option value="">Todos</option><option value="ES">Español</option><option value="EN">Inglés</option><option value="JP">Japonés</option><option value="KR">Coreano</option></select></label></header>
+<main>
+  <section id="stage" aria-label="Cámara">
+    <video id="video" playsinline muted autoplay></video>
+    <canvas id="still" hidden></canvas>
+    <svg id="ov" viewBox="0 0 328 423" aria-hidden="true"><path class="mask" fill-rule="evenodd" d="M0 0H328V423H0Z M56 44H272A12 12 0 0 1 284 56V367A12 12 0 0 1 272 379H56A12 12 0 0 1 44 367V56A12 12 0 0 1 56 44Z"/><rect class="gd" x="44" y="44" width="240" height="335" rx="12"/><polygon id="quad" points=""/></svg>
+    <div id="intro">
+      <p>Pon la carta dentro del marco. Se reconoce sola y se añade a la lista; luego pasa a la siguiente.</p>
+      <button id="start" class="main">Abrir la cámara</button>
+      <label class="alt">Usar una foto<input id="file" type="file" accept="image/*"></label>
+      <p class="fine">Todo se calcula en tu móvil: las imágenes no se envían a ningún sitio.</p>
+    </div>
+    <p id="msg" role="status" hidden></p>
+  </section>
+  <div id="bar" hidden><button id="pause">Pausar</button><label class="btn">Foto<input id="file2" type="file" accept="image/*"></label><button id="shot">Guardar captura</button></div>
+  <section id="res">
+    <div class="rh"><h1><span id="total">0</span> <span id="unit">cartas</span></h1><button id="copy" disabled>Copiar lista</button><button id="clear" disabled>Vaciar</button></div>
+    <ul id="list"></ul>
+    <p id="empty">Aún no hay cartas. Esta prueba no toca tu colección de PokéAlbum.</p>
+    <details><summary>Qué sets reconoce</summary><p id="sets"></p></details>
+  </section>
+</main>
+<script type="module" src="escaner.js?v=1"></script>
+</html>
