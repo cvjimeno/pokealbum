@@ -14,25 +14,31 @@ Capturas con una colección de ejemplo (no son datos de nadie real):
 
 | | |
 |---|---|
-| ![Inicio con el progreso de cada set](docs/img/inicio.webp) | ![Página Sets con pestañas de idioma](docs/img/sets.webp) |
-| Inicio, con el progreso por idioma y los sets casi completos | Sets: pestañas de idioma, buscador, fecha y logo de cada set |
-| ![151 en vista cuadrícula](docs/img/151-en-progreso.webp) | ![Álbum Pokédex filtrado por iniciales](docs/img/album-pokedex-iniciales.webp) |
-| 151 en vista «Cuadrícula»: cartas grandes con nombre, rareza y número | Álbum Pokédex, tema «Iniciales» (en «Filtros») |
-| ![Pokédex: legendarios de la Gen 4](docs/img/pokedex-legendarios.webp) | ![Ajustes: idioma y servidor](docs/img/ajustes-servidor.webp) |
-| Pokédex: legendarios de la Gen 4 | Ajustes: idioma de la app y servidor propio |
+| ![Inicio con el progreso de la colección](docs/img/inicio.webp) | ![Página Sets con pestañas de idioma](docs/img/sets.webp) |
+| Inicio: progreso por idioma, sets casi completos y últimas cartas marcadas | Sets: pestañas de idioma, buscador, código impreso y logo de cada set |
+| ![151 en vista cuadrícula](docs/img/151-en-progreso.webp) | ![Una carta en grande](docs/img/carta-grande.webp) |
+| 151 en «Cuadrícula», con el mismo set en otros idiomas arriba | La carta en grande: en qué idiomas existe y más cartas de ese Pokémon |
+| ![Buscar Eevee en todos los sets](docs/img/buscar.webp) | ![Histórico de sets](docs/img/historico.webp) |
+| Buscar en todos los sets e idiomas, con «Ver en color» (borde verde: las que tienes) | Histórico: todos los sets en inglés y japonés desde 1996 |
+| ![Un álbum propio de Eevee y sus evoluciones](docs/img/album-propio.webp) | ![Álbum Pokédex](docs/img/album-pokedex.webp) |
+| Un álbum propio, con cartas de varios sets | Álbum Pokédex: qué Pokémon tienes y cuáles te faltan |
 
-| En el móvil | | |
-|---|---|---|
-| ![Un set en el móvil](docs/img/movil-set.webp) | ![Sets en el móvil](docs/img/movil-sets.webp) | ![Álbum Pokédex en el móvil](docs/img/movil-album.webp) |
+| En el móvil | | | |
+|---|---|---|---|
+| ![Inicio en el móvil](docs/img/movil-inicio.webp) | ![Un set en el móvil](docs/img/movil-set.webp) | ![Una carta en grande en el móvil](docs/img/movil-carta.webp) | ![Buscar en el móvil](docs/img/movil-buscar.webp) |
 
-- **Sets en inglés, español, japonés y coreano** y colecciones especiales (Amazing, TAG TEAM, Rainbow, BREAK, VMAX…). Cada set se ve como **carpeta** (hojas de 2×2 a 4×4 bolsillos) o como **cuadrícula** de cartas grandes en tres tamaños, con modo repes, «Copiar faltas» y filtros por rareza, tipo e ilustrador.
+- **134 sets, en inglés, español, japonés y coreano** (y el 151 chino): todas las expansiones grandes de 2023 a hoy en inglés y japonés. También hay colecciones especiales (Amazing, TAG TEAM, Rainbow, BREAK, VMAX…). Cada set se ve como **carpeta** (hojas de 2×2 a 4×4 bolsillos) o como **cuadrícula** de cartas grandes en tres tamaños, con modo repes, «Copiar faltas» y filtros por rareza, tipo e ilustrador.
 - **Rarezas** e **Ilustradores**: todas las cartas de una rareza o de un artista, juntando la misma carta en sus distintos idiomas.
+- **La carta en grande**: pasa cartas con el dedo, las flechas, la rueda o la barra, salta a la misma ilustración en otro idioma y ábrela en Cardmarket.
+- **Buscar** en todos los sets e idiomas a la vez, por nombre, set, número, ilustrador o rareza («gengar 151»).
+- **Ver en color** enseña a todo color también las que te faltan, y **Bloquear** evita marcar cartas sin querer.
+- **Histórico** de los sets publicados en inglés y japonés desde 1996, estén o no en la app.
 - **Tus propios álbumes**: carpetas con las cartas que quieras, reordenables.
 - **Pokédex** con filtros por generación, tipo y **tema**: iniciales, legendarios, singulares (míticos), pseudolegendarios, ultraentes, paradoja, fósiles, bebés y Eevee con sus evoluciones. Tema y generación se combinan (p. ej. legendarios de la Gen 4).
 
 > La web cuenta visitas de forma anónima con [GoatCounter](https://www.goatcounter.com) (sin cookies ni datos personales; solo qué secciones se abren y desde qué tipo de dispositivo). Los navegadores conectados a un servidor propio no cuentan, y en «Compartir y ajustes → Estadísticas» puedes desactivarlo en cualquiera. Tus cartas nunca salen de tu navegador.
 >
-> Al ser modo local, si borras los datos del navegador se borra tu colección, y no se sincroniza entre dispositivos. Para eso, monta tu propio servidor 👇
+> Al ser modo local, si borras los datos del navegador se borra tu colección. Guarda de vez en cuando una **copia de seguridad** en «Compartir y ajustes»; también sirve para llevarla a otro dispositivo. Para que se sincronice sola, monta tu propio servidor 👇
 
 ## Móntalo tú
 
@@ -60,6 +66,6 @@ Con tu propio proyecto gratuito de [Supabase](https://supabase.com) tienes cuent
 - **Colecciones**: cada set es `sets/<código>.json` (mismo formato que `sets/m6a.json`), listado en `sets/index.json`, con imágenes en `cards/<código>/thumb/<id>.webp` (≈200 px) y `cards/<código>/big/<id>.webp` (≈400 px), o URLs completas en `img`/`big`. Los sets en inglés se pueden generar desde [pokemon-tcg-data](https://github.com/PokemonTCG/pokemon-tcg-data).
 - **Pokédex**: `sets/pokedex.json` (de PokeAPI). Cada carta lleva `dex` con sus números de Pokédex.
 - Supabase devuelve como mucho 1000 filas por consulta: las listas se leen con `selectAll()` y las escrituras masivas van con `upsertAll()` (ver [docs/SIGUIENTE.md](docs/SIGUIENTE.md)).
-- Al publicar una versión, sube a la vez `APP_VERSION`/`APP_BUILD` en `app.js`, `version.json`, los `?v=` de `index.html` y `sw.js`, y `const V` de `sw.js`.
+- Al publicar una versión, sube a la vez `APP_VERSION`/`APP_BUILD` en `app.js`, `version.json`, los `?v=` de `index.html`, `sw.js` y el `import` de `i18n.js` en `app.js`, y `const V` de `sw.js`.
 
 Las ilustraciones son propiedad de The Pokémon Company / Nintendo / Creatures / GAME FREAK; este es un proyecto personal sin ánimo de lucro.
