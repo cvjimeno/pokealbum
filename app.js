@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=78";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=79";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
 const $ = s => document.querySelector(s);
@@ -159,7 +159,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.37.2", APP_BUILD = 78;
+const APP_VERSION = "1.37.3", APP_BUILD = 79;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -720,15 +720,19 @@ const jpOfKr = code => { const b = code.replace(/kr$/, ""); return sets.some(s =
 const KR_ID = { m6akr: { R: "RGB-R", G: "RGB-G", B: "RGB-B", GRA: "E1", FIR: "E2", WAT: "E3", LIG: "E4", PSY: "E5", FIG: "E6", DAR: "E7", MET: "E8" },
   m7kr: { "075": "077", "077": "075", "101": "103", "103": "101", "112": "113", "113": "112" }, // Aura Seeker: los entrenadores van en otro orden
   m30pkr: Object.fromEntries(Array.from({ length: 27 }, (_, i) => [String(58 + i).padStart(3, "0"), String(101 + i)])) }; // iniciales del 30 aniversario: 058–084 en coreano, 101–127 en japonés
-const jpIdOfKr = (code, id) => KR_ID[code]?.[id] || id;
+// los entrenadores coreanos van en otro orden que los japoneses: la carta trae su gemela en "twin" (mkkrnum.py compara las ilustraciones)
+const jpIdOfKr = (code, id) => cardOf(code + ":" + id)?.twin || KR_ID[code]?.[id] || id;
+// rarezas que en todos los idiomas son otra ilustración: la dorada no es la misma carta que la normal aunque sean del mismo autor
+const ART_RAR = new Set(["AR", "SR", "SAR", "UR", "S", "SSR", "MA", "MUR", "BWR", "FUR", "PIKA"]);
+const artRar = c => c.solo ? "solo" : ART_RAR.has(c.rg) ? c.rg : ""; // "solo": la japonesa tiene una ilustración que no salió en el set inglés
 const RGBN = { R: -3, G: -2, B: -1 }; // Mew RGB: rojo, verde, azul, en ese orden en todos los idiomas
 const cardNo = r => { const t = String(r.split(":")[1]).replace(/^.*-/, ""); return RGBN[t] ?? (parseInt(t.replace(/\D/g, "")) || 0) };
-function artGroups(refs) { // [[EN, JP, KR], …]: mismo autor, mismo Pokémon y sets equivalentes; si hay varias, por orden de número
+function artGroups(refs) { // [[EN, JP, KR], …]: mismo autor, mismo Pokémon, misma clase de rareza y sets equivalentes; si aún hay varias, por orden de número
   const buckets = {}, out = [];
   for (const r of refs) {
     const [code, rid] = r.split(":"), lang = langOf(r), jp = lang === "KR" ? jpOfKr(code) : lang === "ES" ? code.replace(/es$/, "") : code, id = lang === "KR" ? jpIdOfKr(code, rid) : rid;
     const c = lang === "KR" ? cardOf(jp + ":" + id) || cardOf(r) : cardOf(r); // las coreanas no traen Pokédex: se toma de su gemela japonesa
-    if (c?.dex?.length) (buckets[`${FAMILY[jp] || jp}|${c.dex.join(",")}`] ??= []).push(r);
+    if (c?.dex?.length) (buckets[`${FAMILY[jp] || jp}|${c.dex.join(",")}|${artRar(c)}`] ??= []).push(r);
     else (buckets[`t|${jp}|${id}`] ??= []).push(r); // entrenadores y energías: EN y ES, o JP y KR, con el mismo número
   }
   for (const rs of Object.values(buckets)) {
@@ -776,7 +780,7 @@ $("#artist").addEventListener("change", renderArtist);
 
 /* ---------- rarezas ---------- */
 // todas las cartas de los sets normales (las colecciones especiales repiten cartas) agrupadas por rareza
-// la misma carta en varios idiomas: se juntan como en Ilustradores (ES↔EN y KR↔JP por número; JP↔EN por set gemelo, ilustrador y Pokémon)
+// la misma carta en varios idiomas: se juntan como en Ilustradores (ES↔EN por número; KR↔JP con jpIdOfKr; JP↔EN por set gemelo, ilustrador, Pokémon y rareza)
 let twins = null;
 async function loadTwins() {
   if (twins) return twins;
