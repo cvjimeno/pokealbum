@@ -20,12 +20,13 @@ main{max-width:1000px;margin:auto}
 #bar{display:flex;gap:8px;justify-content:center;padding:10px;flex-wrap:wrap}
 #res{padding:6px 14px 30px}.rh{display:flex;align-items:center;gap:8px}h1{font-size:20px;margin:0 auto 0 0}
 #list{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}
-#list li{display:grid;grid-template-columns:58px 1fr auto;gap:4px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px}
+#list li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px}
+#list li>div:not([class]){flex:1;min-width:110px}#list .foto{padding:0;border:0;border-radius:6px;background:none;min-height:0}#list .foto img{display:block;border:2px solid var(--gold)}
 #list li.new{border-color:var(--ok)}
-#list img{width:58px;aspect-ratio:63/88;border-radius:4px;object-fit:cover;background:var(--line)}
+#list img{width:52px;aspect-ratio:63/88;border-radius:4px;object-fit:cover;background:var(--line)}
 #list b{display:block;line-height:1.25}#list small{color:var(--mute);display:block}.warn{color:light-dark(#8a5a00,#f3c449)!important}
-.qty{display:flex;align-items:center;gap:4px}.qty button{min-width:44px;padding:0;font-size:20px}.qty span{min-width:20px;text-align:center;font-weight:700}
-.fix{grid-column:1/-1;display:flex;align-items:center;gap:6px;overflow-x:auto;padding-top:4px}.fix button{flex:none;font-size:14px;padding:4px 10px}.fix button[aria-pressed=true]{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.qty{margin-left:auto;display:flex;align-items:center;gap:4px}.qty button{min-width:44px;padding:0;font-size:20px}.qty span{min-width:20px;text-align:center;font-weight:700}
+.fix{flex-basis:100%;min-width:0;display:flex;align-items:center;gap:6px;overflow-x:auto;padding-top:4px}.fix button{flex:none;font-size:14px;padding:4px 10px}.fix button[aria-pressed=true]{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
 .fix .alti{width:76px;padding:4px;font-size:12px;font-weight:500;display:block}.fix .alti img{width:100%}
 #empty,details{color:var(--mute);font-size:14px}summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 @media(min-width:800px){main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 24px;padding:0 14px;align-items:start}#stage{border-radius:18px;width:100%}#res{grid-column:2;grid-row:1/3}}

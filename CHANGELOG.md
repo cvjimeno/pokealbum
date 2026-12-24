@@ -2,6 +2,11 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.39.3 · 24 dic 2026
+- **Escáner: mejor con cartas repetidas en varios sets.** Si el mismo dibujo salió en dos sets (como Aroa 139/142 y 114/131), ahora mira el número y el código del pie. Si no lo ve claro, te avisa.
+- **Menos avisos de «comprueba el idioma» o «el set»**: si varias imágenes seguidas coinciden, se da por bueno. Las imágenes movidas se descartan y se espera a una nítida.
+- **La foto del escáner, junto a la carta**: en la lista y al revisar. Tócala para compararla con la oficial o guardarla. Se queda en tu dispositivo y se borra al guardar o descartar la carta.
+
 ## 1.39.2 · 24 dic 2026
 - **El escáner gasta menos**: solo analiza cuando la imagen cambia, y casi nada con la carta ya añadida o sin carta delante.
 - **La cámara se apaga de verdad** al pausar, salir del escáner, cambiar de app o bloquear el móvil, y tras un minuto sin cartas nuevas. Se vuelve a encender con «Seguir».

@@ -123,6 +123,28 @@ export function textCode(img, q, dx = 0, dy = 0) {
 }
 export const packBits = y => { const b = new Uint8Array(BITS / 8); for (let i = 0; i < BITS; i++) if (y[i] > 0) b[i >> 3] |= 1 << (i & 7); return b };
 
+/* ---------- pie: código del set y número, para cartas con el mismo dibujo e idioma en varios sets ---------- */
+const FX = [.035, .345], FY = [.925, .978], FM = 5; // zona de la carta y margen de búsqueda
+export const FW = 96, FH = 23, FOOT = FW * FH / 2;   // bytes por carta: dos píxeles por byte
+export function foot(img, q, m = FM) {
+  const [a, b, c, d, e, f, g, k] = homography(q), D = img.data, iw = img.width, ih = img.height, w = FW + 2 * m, h = FH + 2 * m, L = new Float32Array(w * h), l = i => .3 * D[i] + .59 * D[i + 1] + .11 * D[i + 2];
+  for (let y = 0, o = 0; y < h; y++) for (let x = 0; x < w; x++, o++) {
+    const u = FX[0] + (x - m + .5) / FW * (FX[1] - FX[0]), v = FY[0] + (y - m + .5) / FH * (FY[1] - FY[0]), z = 1 / (g * u + k * v + 1);
+    const X = Math.min(iw - 1.01, Math.max(0, (a * u + b * v + c) * z - .5)), Y = Math.min(ih - 1.01, Math.max(0, (d * u + e * v + f) * z - .5)), i = ((Y | 0) * iw + (X | 0)) * 4, j = i + iw * 4, fx = X % 1, fy = Y % 1;
+    L[o] = (l(i) * (1 - fx) + l(i + 4) * fx) * (1 - fy) + (l(j) * (1 - fx) + l(j + 4) * fx) * fy;
+  }
+  const s = box(L, w, h, 4); for (let i = 0; i < L.length; i++) L[i] -= s[i]; return L;
+}
+export function packFoot(L) { let t = 0; for (const v of L) t += v * v; const s = 3 / Math.sqrt(t / L.length + 1), o = new Uint8Array(FOOT), n = v => Math.max(0, Math.min(15, Math.round(v * s) + 8)); for (let i = 0; i < FOOT; i++) o[i] = n(L[2 * i]) | n(L[2 * i + 1]) << 4; return o }
+// pie.bin: [cuántas], sus posiciones (u32) y su pie
+export function parseFoot(buf) { const n = new Uint32Array(buf, 0, 1)[0], at = new Map([...new Uint32Array(buf, 4, n)].map((i, k) => [i, 4 + 4 * n + k * FOOT])); return { at, B: new Uint8Array(buf) } }
+function footDot({ at, B }, L, i) { // mejor parecido moviendo la zona unos píxeles
+  const o = at.get(i); if (o === undefined) return 0; const R = new Float32Array(FW * FH), W = FW + 2 * FM; let rr = 0, best = 0;
+  for (let k = 0; k < R.length; k++) { R[k] = (k & 1 ? B[o + (k >> 1)] >> 4 : B[o + (k >> 1)] & 15) - 8; rr += R[k] * R[k] }
+  for (let dy = 0; dy <= 2 * FM; dy++) for (let dx = 0; dx <= 2 * FM; dx++) { let s = 0, t = 0; for (let y = 0, k = 0; y < FH; y++) for (let x = 0, p = (y + dy) * W + dx; x < FW; x++, k++, p++) { const v = L[p]; s += R[k] * v; t += v * v } s /= Math.sqrt(rr * t + 1); if (s > best) best = s }
+  return best;
+}
+
 /* ---------- índice y reconocimiento ---------- */
 // huellas.bin: [rasgos, cartas, d, BITS], escala y media (f32), matriz y huellas del dibujo (i8), signos del texto (bits)
 export function parseIndex(buf, groups) {
@@ -165,8 +187,15 @@ export function half(img) {
 }
 
 // Reconoce la carta de un recorte de 2·CW × 2·CH. ok(i): qué cartas entran. prev: cuadrilátero del fotograma anterior.
-// → {score, margin, top:[{g, s, i}], text:[[i, parecido]…], q, seen} ; score y margin comparan dibujos; text, cartas con ese dibujo
+// → {score, margin, top:[{g, s, i}], text:[[i, parecido del texto, parecido del pie]…], q, seen} ; score y margin comparan dibujos; text, cartas con ese dibujo
 const MOVES = [[15, 1, 0], [15, 0, 1], [12, 0, 1], [6, 1, 0], [12, 1, 0], [6, 0, 1]]; // qué esquinas (bits) y hacia dónde: todas, abajo, derecha, inclinar
+// Nitidez: cuánto cambia la imagen de un punto al siguiente frente a cuatro más allá, en la dirección peor (una foto movida solo se emborrona en una).
+// En capturas reales: nítidas .16–.19, movida .10
+function crisp({ data: d, width: w, height: h }) {
+  const L = k => d[k] + 2 * d[k + 1] + d[k + 2]; let worst = 1;
+  for (const s of [1, w, w + 1, 1 - w]) { let n = 0, f = 1; for (let y = h * .2 | 0; y < h * .85; y += 3) for (let x = w * .25 | 0; x < w * .75; x += 3) { const k = y * w + x, c = L(k * 4); n += (L((k + s) * 4) - c) ** 2; f += (L((k + s * 4) * 4) - c) ** 2 } worst = Math.min(worst, n / f) }
+  return worst;
+}
 export function recognize(img2, idx, ok = () => true, prev = null) {
   const img = half(img2), match = q => {
     const y = project(idx, features(img, q)), by = new Map();
@@ -187,6 +216,7 @@ export function recognize(img2, idx, ok = () => true, prev = null) {
     for (const [ks, x, y] of MOVES) for (const z of [st, -st]) { const e = q.map((p, k) => ks & 1 << k ? [p[0] + x * z, p[1] + y * z] : p), r = text(e); if (r[0] > s + .004) { q = e;[s, t] = r; hit = true; break } }
     if (!hit) break;
   }
-  best.q = q; best.text = c.map((i, k) => [i, t[k]]).sort((a, b) => b[1] - a[1]);
-  return best;
+  best.q = q; const F = idx.foot && c.some(i => idx.foot.at.has(i)) ? foot(img2, q.map(([x, y]) => [x * 2, y * 2])) : null;
+  best.text = c.map((i, k) => [i, t[k], F ? footDot(idx.foot, F, i) : 0]).sort((a, b) => b[1] - a[1]);
+  best.sharp = crisp(img2); return best;
 }

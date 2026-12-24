@@ -1,5 +1,6 @@
 // Escáner: apunta las cartas en pa-escaner. No toca la colección: se revisan y guardan en la app (#/escaneadas).
-import { CW, CH, GW } from "./core.js?v=2";
+import { CW, CH, GW } from "./core.js?v=4";
+import { comparePhoto, fillPhotos, photoBtn, putPhoto, sharePhoto, tidyPhotos } from "./fotos.js?v=1";
 import { startI18n } from "../i18n.js";
 startI18n();
 const $ = s => document.querySelector(s), LS = "pa-escaner", FLAG = { ES: "🇪🇸 ES", EN: "🇬🇧 EN", JP: "🇯🇵 JP", KR: "🇰🇷 KR", CN: "🇨🇳 CN" };
@@ -11,34 +12,40 @@ $("#sets").innerHTML = Object.keys(FLAG).map(l => [l, Object.values(DB.sets).fil
 const groups = new Map(); DB.cards.forEach((c, i) => groups.set(c[6], [...(groups.get(c[6]) || []), i]));
 
 /* ---------- lista ---------- */
-let list = [], open = -1; // [{k, n, alts:[claves], doubt}]
-try { list = JSON.parse(localStorage.getItem(LS) || "[]").filter(x => byKey.has(x.k)).map(x => ({ k: x.k, n: x.n, alts: (x.alts || x.opts || []).filter(k => byKey.has(k)), doubt: x.doubt, on: x.on })) } catch { }
+let list = [], open = -1; // [{k, n, alts:[claves], doubt, p: foto}]
+try { list = JSON.parse(localStorage.getItem(LS) || "[]").filter(x => byKey.has(x.k)).map(x => ({ k: x.k, n: x.n, alts: (x.alts || x.opts || []).filter(k => byKey.has(k)), doubt: x.doubt, on: x.on, p: x.p })) } catch { }
 const save = () => { try { localStorage.setItem(LS, JSON.stringify(list.map(x => ({ ...x, opts: [...new Set([...same(x.k).map(c => keyOf(c.i)), ...x.alts])] })))) } catch { } };
 const name = c => `${c.nm} · ${c.no}`;
 function paint(fresh = -1) {
   $("#total").textContent = list.reduce((n, x) => n + x.n, 0); $("#unit").textContent = list.length === 1 && list[0].n === 1 ? "carta" : "cartas"; $("#empty").hidden = !!list.length; $("#review").hidden = !list.length; $("#copy").disabled = $("#clear").disabled = !list.length;
   $("#list").innerHTML = list.map((x, j) => {
     const c = card(byKey.get(x.k)), tw = same(x.k);
-    return `<li data-j="${j}" class="${j === fresh ? "new" : ""}"><img src="${esc(c.img)}" alt="" loading="lazy"><div><b>${esc(name(c))}</b><small>${FLAG[c.lang]} · ${esc(c.set)}${c.rar ? " · " + esc(c.rar) : ""}</small>${x.doubt ? `<small class="warn">${x.doubt === "lang" ? "No lo veo claro: comprueba el idioma" : "Hay otra casi igual: comprueba el set"}</small>` : ""}<button class="lnk" data-a="fix" aria-expanded="${open === j}">Corregir</button></div>
+    return `<li data-j="${j}" class="${j === fresh ? "new" : ""}"><img src="${esc(c.img)}" alt="" loading="lazy">${photoBtn(x)}<div><b>${esc(name(c))}</b><small>${FLAG[c.lang]} · ${esc(c.set)}${c.rar ? " · " + esc(c.rar) : ""}</small>${x.doubt ? `<small class="warn">${x.doubt === "lang" ? "No lo veo claro: comprueba el idioma" : "Hay otra casi igual: comprueba el set"}</small>` : ""}<button class="lnk" data-a="fix" aria-expanded="${open === j}">Corregir</button></div>
       <div class="qty"><button data-a="less" aria-label="Quitar una">−</button><span>${x.n}</span><button data-a="more" aria-label="Añadir una">+</button></div>
       ${open === j ? `<div class="fix">${tw.length > 1 ? tw.map(t => `<button data-k="${esc(keyOf(t.i))}" aria-pressed="${t.i === c.i}">${FLAG[t.lang]}${tw.filter(o => o.lang === t.lang).length > 1 ? ` · ${esc(t.code)} ${esc(t.no)}` : ""}</button>`).join("") : ""}${x.alts.map(k => card(byKey.get(k))).filter(a => DB.cards[a.i][6] !== DB.cards[c.i][6]).map(a => `<button class="alti" data-k="${esc(keyOf(a.i))}" data-alt="1"><img src="${esc(a.img)}" alt="">${esc(name(a))}</button>`).join("")}</div>` : ""}</li>`;
-  }).join("");
+  }).join(""); fillPhotos($("#list"));
 }
 const LO = Object.keys(FLAG), same = k => groups.get(DB.cards[byKey.get(k)][6]).map(card).sort((a, b) => LO.indexOf(a.lang) - LO.indexOf(b.lang));
-function add(i, alts, doubt) {
+let lastP = "", lastShot = null, lastAt = 0; // la foto con la que se apuntó la última carta
+function add(i, alts, doubt, snap) {
   const k = keyOf(i), at = list.findIndex(x => x.k === k); let x;
   if (at >= 0) { x = list.splice(at, 1)[0]; x.n++ } else x = { k, n: 1, alts: alts.map(keyOf), doubt };
+  if (snap) { // la foto nueva sustituye a la anterior de esa carta
+    const p = x.p = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); lastP = p; lastShot = null; lastAt = performance.now();
+    snap.then(async b => { if (!b) return; if (lastP === p) lastShot = b; await putPhoto(p, b); fillPhotos($("#list")); tidyPhotos() });
+  }
   list.unshift(x); open = -1; save(); paint(0);
 }
 $("#list").addEventListener("click", e => {
   const b = e.target.closest("button"), j = +e.target.closest("li")?.dataset.j, x = list[j]; if (!b || !x) return;
+  if (b.dataset.foto) { const c = card(byKey.get(x.k)); return comparePhoto(x.p, c.img, name(c)) }
   if (b.dataset.a === "fix") open = open === j ? -1 : j;
   else if (b.dataset.a === "more") x.n++;
   else if (b.dataset.a === "less") { if (!--x.n) { list.splice(j, 1); open = -1 } }
-  else if (b.dataset.k) { const o = list.find(y => y !== x && y.k === b.dataset.k); if (o) { o.n += x.n; list.splice(j, 1) } else { if (b.dataset.alt) x.alts.push(x.k); x.k = b.dataset.k } x.doubt = ""; open = -1 }
-  save(); paint();
+  else if (b.dataset.k) { const o = list.find(y => y !== x && y.k === b.dataset.k); if (o) { o.n += x.n; o.p ||= x.p; list.splice(j, 1) } else { if (b.dataset.alt) x.alts.push(x.k); x.k = b.dataset.k } x.doubt = ""; open = -1 }
+  save(); paint(); tidyPhotos();
 });
-$("#clear").onclick = () => { const old = list; list = []; open = -1; save(); paint(); say("Lista vaciada", 4000, () => { list = old; save(); paint() }) };
+$("#clear").onclick = () => { const old = list; list = []; open = -1; save(); paint(); lastShot = null; setTimeout(tidyPhotos, 4500); say("Lista vaciada", 4000, () => { list = old; save(); paint() }) };
 $("#copy").onclick = async () => {
   const t = list.map(x => { const c = card(byKey.get(x.k)); return `${x.n} × ${c.nm} ${c.no} · ${c.set} (${c.lang})` }).join("\n");
   try { await navigator.clipboard.writeText(t); $("#copy").textContent = "Copiada"; setTimeout(() => $("#copy").textContent = "Copiar lista", 1500) } catch { if (navigator.share) navigator.share({ text: t }).catch(() => { }) }
@@ -50,7 +57,7 @@ let held = 0; const hint = t => { if (performance.now() > held) say(t) };
 let ac; const beep = () => { try { ac ||= new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(.12, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .16); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + .17) } catch { } navigator.vibrate?.(40) };
 
 /* ---------- reconocimiento ---------- */
-const W = new Worker("worker.js?v=3", { type: "module" }); let ready = false, seq = 0; const wait = new Map();
+const W = new Worker("worker.js?v=5", { type: "module" }); let ready = false, seq = 0; const wait = new Map();
 W.onmessage = ({ data }) => { if (data.ready) { ready = true; return } if (data.error) return say("No se han podido cargar las huellas: " + data.error); wait.get(data.id)?.(data); wait.delete(data.id) };
 W.onerror = () => say("Este navegador no puede ejecutar el escáner. Prueba con Safari o Chrome actualizado.");
 const ask = (crops, track) => new Promise(r => { wait.set(++seq, r); W.postMessage({ id: seq, track, crops: crops.map(d => ({ data: d.data, width: CW * 2, height: CH * 2 })), lang: $("#lang").value }, crops.map(d => d.data.buffer)) });
@@ -65,12 +72,17 @@ let shown = null, jumps = 0; const showQuad = (q, hit) => {
 };
 const altsOf = r => r.top.slice(1).map(t => t.i);
 // Junta los fotogramas: media del parecido del texto con cada candidata; pesan más los que se leen mejor
-const sum = (acc, r) => { const w = Math.max(.05, r.text[0]?.[1] || 0) ** 2; for (const [i, s] of r.text) { const a = acc[i] ||= { s: 0, w: 0 }; a.s += s * w; a.w += w } };
+const WON = Symbol("carta que gana en cada fotograma");
+const sum = (acc, r) => { if (r.text[0]) { const L = card(r.text[0][0]).lang; (acc[WON] ||= []).push(r.text.filter(x => card(x[0]).lang === L).reduce((a, b) => b[1] + 2 * b[2] > a[1] + 2 * a[2] ? b : a)[0]) } const w = Math.max(.05, r.text[0]?.[1] || 0) ** 2; for (const [i, s, f] of r.text) { const a = acc[i] ||= { s: 0, f: 0, w: 0 }; a.s += s * w; a.f += (s + 2 * f) * w; a.w += w } };
+// Primero el idioma, por el texto; después el set, por el número y el código del pie
 function verdict(acc) {
-  const l = Object.entries(acc).map(([i, a]) => [+i, a.s / a.w]).sort((a, b) => b[1] - a[1]), L = card(l[0][0]).lang, o = l.find(x => card(x[0]).lang !== L), t = l.slice(1).find(x => card(x[0]).lang === L);
-  return { i: l[0][0], lang: !o || l[0][1] > .3 && l[0][1] - o[1] >= .05, set: !t || l[0][1] - t[1] >= .03 };
+  const l = Object.entries(acc).map(([i, a]) => ({ i: +i, s: a.s / a.w, f: a.f / a.w, L: card(+i).lang })).sort((a, b) => b.s - a.s), top = l[0], o = l.find(x => x.L !== top.L), m = l.filter(x => x.L === top.L).sort((a, b) => b.f - a.f);
+  // seguro con ventaja clara; o con ventaja pequeña si cinco fotogramas o más han dicho todos lo mismo
+  const won = acc[WON] || [], gap = o ? top.s - o.s : 1, many = won.length >= 5, same = many && won.every(i => card(i).lang === top.L), lead = m[1] ? m[0].f - m[1].f : 1;
+  return { i: m[0].i, lang: !o || top.s > .3 && (gap >= .05 || same && gap >= .02), set: lead >= .07 || many && lead >= .03 && won.every(i => i === m[0].i) };
 }
-const put = (r, v) => { add(v.i, altsOf(r), !v.lang ? "lang" : !v.set ? "art" : ""); return card(v.i) };
+const jpg = c => new Promise(r => c.toBlob(r, "image/jpeg", .82));
+const put = (r, v, c) => { add(v.i, altsOf(r), !v.lang ? "lang" : !v.set ? "art" : "", jpg(c)); return card(v.i) };
 
 /* ---------- cámara ---------- */
 const V = $("#video"); let stream, run = false, loopId = 0;
@@ -123,17 +135,18 @@ let painting = 0; function paintLive(me = ++painting) {
 const tiny = document.createElement("canvas"); tiny.width = 24; tiny.height = 31; const tx = tiny.getContext("2d", { willReadFrequently: true });
 const look = () => { tx.drawImage(live, 0, 0, 24, 31); const d = tx.getImageData(0, 0, 24, 31).data, o = new Uint8Array(24 * 31); for (let i = 0; i < o.length; i++) o[i] = (d[i * 4] + 2 * d[i * 4 + 1] + d[i * 4 + 2]) >> 2; return o };
 const moved = (a, b) => { if (!a || !b) return true; let s = 0; for (let i = 0; i < a.length; i++) s += Math.abs(a[i] - b[i]); return s / a.length > 5 };
+const best = document.createElement("canvas"); best.width = CW * 2; best.height = CH * 2; const bx = best.getContext("2d"); // el fotograma más nítido de la carta que se está mirando
 const IDLE = 60e3; // sin cartas nuevas durante un minuto, se apaga
 let kept = 0; // al seguir tras una pausa, la carta que ya se apuntó no se repite
 async function loop(me) {
-  let z = 1, last = 0, hits = 0, acc = {}, told = 0, since = performance.now(), fresh = since, seen = null, tries = 0, at = 0;
+  let z = 1, last = 0, hits = 0, blur = 0, top = 0, acc = {}, told = 0, since = performance.now(), fresh = since, seen = null, tries = 0, at = 0;
   let done = kept, away = 0, other = 0, r = null; // done: último dibujo añadido · away: desde cuándo no hay carta delante · other: fotogramas seguidos con otra
   const say4 = now => { if (r && (now - since < 4500 || now - told > 3000)) { told = now; hint(why(r, now - since)) } };
   while (me === loopId) {
     if (!V.videoWidth || !ready) { hint(ready ? "Esperando a la cámara…" : "Cargando las cartas (8 MB la primera vez)…"); since = fresh = performance.now(); await tick(200); continue }
     const t0 = performance.now(); if (t0 - fresh > IDLE) return pause("Cámara apagada para no gastar batería. Pulsa «Seguir» para continuar.");
     // Imagen quieta y ya mirada (con los dos tamaños): se espera a que cambie, con un repaso cada pocos segundos
-    const pic = look(); if (!hits) { if (moved(pic, seen)) { seen = pic; tries = 0 } else if (tries >= 2 && t0 - at < 3000) { if (!done || away) say4(t0); await tick(150); continue } }
+    const pic = look(); if (!hits && !blur) { if (moved(pic, seen)) { seen = pic; tries = 0 } else if (tries >= 2 && t0 - at < 3000) { if (!done || away) say4(t0); await tick(150); continue } }
     tries++; at = t0;
     ({ r } = await ask([frame(z)], z)); if (me !== loopId) return;
     const q = r.q?.map(([x, y]) => [CW / 2 + (x - CW / 2) * z, CH / 2 + (y - CH / 2) * z]), ok = sure(r), art = ok ? r.top[0].g + 1 : 0, now = performance.now();
@@ -141,12 +154,16 @@ async function loop(me) {
     if (done && r.top[0]?.g + 1 === done) { if (away && now - away > 900) done = 0; away = 0 } else away ||= now; // aunque se vea mal, si se parece a la misma no se ha retirado
     if (done && art === done) { other = 0; since = now; last = 0; showQuad(q, true); hint("Añadida. Pasa a la siguiente."); await tick(300); continue }
     if (!ok || done && ++other < 2) {
-      z = ok ? z : z === 1 ? .77 : 1; if (!ok) other = 0; last = 0; hits = 0; acc = {}; showQuad(); // alterna: carta al tamaño del marco o más lejos
+      z = ok ? z : z === 1 ? .77 : 1; if (!ok) other = 0; last = 0; hits = blur = 0; acc = {}; showQuad(); // alterna: carta al tamaño del marco o más lejos
       say4(now); await tick(ok || r.score > .4 ? 60 : now - since < 4500 ? 180 : 400); continue;
     }
-    if (art !== last) { last = art; hits = 0; acc = {} } hits++; sum(acc, r); showQuad(q, false);
-    const v = verdict(acc), n = card(r.top[0].i).nm; hint(hits < 3 ? "Reconociendo…" : `${n}: mirando el idioma, no la muevas…`);
-    if (hits >= 3 && v.lang && (v.set || hits >= 5) || hits >= 9) { const c = put(r, v); done = kept = art; other = away = hits = 0; since = fresh = now; showQuad(q, true); beep(); say(`${c.nm} · ${c.no} · ${FLAG[c.lang]}`, 1500) }
+    if (art !== last) { last = art; hits = blur = top = 0; acc = {} } showQuad(q, false);
+    if (r.sharp > top) { top = r.sharp; bx.drawImage(cv, 0, 0) } // cv: el recorte que se acaba de analizar
+    // Imagen movida: se espera a una nítida; si tras unas cuantas no llega (poca luz, cámara que no enfoca), se usa lo que haya
+    if ((r.sharp < .12 || r.sharp < top * .6) && ++blur <= 8) { hint("Imagen movida: sujeta el móvil un momento…"); await tick(40); continue }
+    hits++; sum(acc, r);
+    const v = verdict(acc), n = card(r.top[0].i).nm; hint(hits < 3 ? "Reconociendo…" : `${n}: ${v.lang ? "mirando el número" : "mirando el idioma"}, no la muevas…`);
+    if (hits >= 3 && v.lang && (v.set || hits >= 7) || hits >= 9) { const c = put(r, v, best); done = kept = art; other = away = hits = blur = 0; since = fresh = now; showQuad(q, true); beep(); say(`${c.nm} · ${c.no} · ${FLAG[c.lang]}`, 1500) }
     await tick(30);
   }
 }
@@ -174,18 +191,13 @@ async function photo(e) {
   const cx = c.getContext("2d"), show = n => { cx.fillStyle = "#171214"; cx.fillRect(0, 0, CW * 2, CH * 2); cx.drawImage(b, ...geo[n], 0, 0, CW * 2, CH * 2) }; show(0); showQuad();
   const { r } = await ask(crops); show(r.n);
   if (!sure(r)) return say("No la reconozco. Prueba con la carta más centrada y sin reflejos, o puede que su set no esté en la app.", 8000);
-  const acc = {}; sum(acc, r); const c1 = put(r, verdict(acc)); showQuad(r.q, true); beep(); say(`${c1.nm} · ${c1.no} · ${FLAG[c1.lang]}`, 3000);
+  const acc = {}; sum(acc, r); const c1 = put(r, verdict(acc), c); showQuad(r.q, true); beep(); say(`${c1.nm} · ${c1.no} · ${FLAG[c1.lang]}`, 3000);
 }
 $("#file").onchange = $("#file2").onchange = photo;
 
-/* ---------- captura de lo que ve el escáner, para mejorar los fallos ---------- */
-$("#shot").onclick = async () => {
-  const c = document.createElement("canvas"); c.width = CW * 2; c.height = CH * 2; const x = c.getContext("2d");
-  x.drawImage(live, 0, 0);
-  const b = await new Promise(r => c.toBlob(r, "image/jpeg", .92)), f = new File([b], "carta-escaner.jpg", { type: "image/jpeg" });
-  if (navigator.canShare?.({ files: [f] })) return navigator.share({ files: [f] }).catch(() => { });
-  const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-};
+/* ---------- guardar la foto con la que se decidió la última carta; si hace rato de eso, lo que se ve ahora ---------- */
+$("#shot").onclick = async () => sharePhoto(lastShot && (!run || performance.now() - lastAt < 15e3) ? lastShot : await jpg(live));
+
 $("#lang").value = (() => { try { return localStorage.getItem(LS + "-lang") || "" } catch { return "" } })();
 $("#lang").onchange = e => { try { localStorage.setItem(LS + "-lang", e.target.value) } catch { } };
-paint(); if (list.length) save();
+paint(); if (list.length) save(); tidyPhotos();
