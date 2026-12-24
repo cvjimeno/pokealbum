@@ -1,9 +1,9 @@
 // Compara fuera del hilo principal para que la cámara no se congele.
-import { parseIndex, recognize } from "./core.js?v=2";
+import { parseFoot, parseIndex, recognize } from "./core.js?v=4";
 let idx, langs, last = null, lastZ = 0; // last: recuadro del fotograma anterior, para seguir la carta sin temblores
 const get = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u.split("?")[0] + " " + r.status); return r };
 const ready = Promise.all([get("cartas.json?v=2").then(r => r.json()), get("huellas.bin?v=2").then(r => r.arrayBuffer())])
-  .then(([c, b]) => { idx = parseIndex(b, c.cards.map(x => x[6])); langs = c.cards.map(([s]) => c.sets[s][1]); postMessage({ ready: true }) })
+  .then(([c, b]) => { idx = parseIndex(b, c.cards.map(x => x[6])); langs = c.cards.map(([s]) => c.sets[s][1]); postMessage({ ready: true }); get("pie.bin?v=1").then(r => r.arrayBuffer()).then(b => { idx.foot = parseFoot(b) }).catch(() => { }) }) // sin el pie funciona igual, pero duda más entre sets
   .catch(e => postMessage({ error: String(e.message || e) }));
 onmessage = async ({ data: { id, crops, lang, track } }) => {
   await ready; if (!idx) return;
