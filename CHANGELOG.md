@@ -2,6 +2,11 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.42.0 · 24 dic 2026
+- **Los totales cuentan solo cartas.** Lo que marcas en el Álbum Pokédex se sigue viendo allí, pero ya no suma en «cartas distintas», en el porcentaje, en «Últimas cartas marcadas» ni en las fichas de la Pokédex.
+- **Álbum Pokédex: toca un Pokémon marcado y verás qué cartas tienes de él.** Se desmarca desde ahí, con «La tengo». Los que no están marcados se siguen marcando con un toque.
+- **Lo que quitas en un dispositivo ya no vuelve desde otro.** Al recuperar la conexión, la app subía toda la colección que tenía guardada; ahora sube solo lo que cambiaste sin conexión, y no se pierde aunque cierres la app.
+
 ## 1.41.0 · 24 dic 2026
 - **Escáner rediseñado**, con el mismo aspecto que el resto de PokéAlbum y la barra de abajo siempre a mano.
 - **Con la cámara abierta, pantalla limpia**: solo la cámara y la lista. La X la cierra.
