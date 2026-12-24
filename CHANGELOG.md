@@ -2,6 +2,10 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.39.2 · 24 dic 2026
+- **El escáner gasta menos**: solo analiza cuando la imagen cambia, y casi nada con la carta ya añadida o sin carta delante.
+- **La cámara se apaga de verdad** al pausar, salir del escáner, cambiar de app o bloquear el móvil, y tras un minuto sin cartas nuevas. Se vuelve a encender con «Seguir».
+
 ## 1.39.1 · 24 dic 2026
 - **Escáner: el recuadro cae sobre la carta.** En iPhone la imagen se veía más pequeña que su hueco y el recuadro salía grande y descolocado. También se han quitado los saltos de tamaño.
 - **Zoom de la cámara**: pellizca sobre la imagen, o toca el botón «1×», para acercar sin mover el móvil.

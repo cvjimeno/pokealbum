@@ -75,16 +75,19 @@ const put = (r, v) => { add(v.i, altsOf(r), !v.lang ? "lang" : !v.set ? "art" : 
 /* ---------- cámara ---------- */
 const V = $("#video"); let stream, run = false, loopId = 0;
 async function start() {
-  beepUnlock(); say("Abriendo la cámara…");
+  beepUnlock(); held = 0; say("Abriendo la cámara…");
   if (!navigator.mediaDevices?.getUserMedia) return say("Este navegador no deja usar la cámara. Usa «Usar una foto».", 6000);
-  try { stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } } }) }
+  let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 24, max: 30 } } }) }
   catch (e) { return say(e.name === "NotAllowedError" ? "Sin permiso para la cámara. Actívalo en los ajustes del navegador o usa una foto." : "No se ha podido abrir la cámara. Puedes usar una foto.", 7000) }
-  V.srcObject = stream; await V.play().catch(() => { }); setupZoom(); $("#intro").hidden = true; $("#bar").hidden = false; live.hidden = false; held = 0; resume();
+  $("#intro").hidden = true; $("#bar").hidden = false; live.hidden = false; stream?.getTracks().forEach(t => t.stop()); stream = st;
+  if (document.hidden) return pause(OFF); // se ha salido mientras se abría
+  st.getVideoTracks()[0].addEventListener("ended", () => { if (stream === st) pause(OFF) });
+  V.srcObject = st; await V.play().catch(() => { }); if (stream !== st) return; setupZoom(); held = 0; resume();
 }
 /* ---------- zoom: con la cámara si el navegador deja; si no, recortando la imagen ---------- */
 let zoom = 1, cut = 1, cap = null, zBusy = false;
 const ZMAX = 4;
-function setupZoom() { const t = stream.getVideoTracks()[0], c = t.getCapabilities?.().zoom; cap = c?.max > 1 ? { t, max: c.max, min: Math.max(1, c.min || 1) } : null; zoom = cut = 1; setZoom(1) }
+function setupZoom() { const t = stream.getVideoTracks()[0], c = t.getCapabilities?.().zoom; cap = c?.max > 1 ? { t, max: c.max, min: Math.max(1, c.min || 1) } : null; cut = 1; setZoom(zoom) }
 function setZoom(v) { zoom = Math.max(1, Math.min(ZMAX, v)); $("#zoom").textContent = (Math.round(zoom * 10) / 10).toLocaleString("es") + "×"; applyZoom() }
 async function applyZoom() { // de una en una: al pellizcar llegan muchas seguidas. Lo que la cámara no alcance, se recorta
   if (!cap) { cut = zoom; return } if (zBusy) return; zBusy = true;
@@ -101,34 +104,50 @@ $("#zoom").onclick = () => setZoom(zoom < 1.45 ? 1.5 : zoom < 1.95 ? 2 : zoom < 
   st.addEventListener("wheel", e => { if (e.ctrlKey && on()) { e.preventDefault(); setZoom(zoom * Math.exp(-e.deltaY / 200)) } }, { passive: false }); }
 const beepUnlock = () => { try { ac ||= new AudioContext(); ac.resume() } catch { } };
 function resume() { run = true; $("#stage").classList.add("live"); $("#pause").textContent = "Pausar"; $("#zoom").hidden = false; paintLive(); loop(++loopId) }
-function pause() { run = false; $("#stage").classList.remove("live"); loopId++; $("#pause").textContent = "Seguir"; $("#zoom").hidden = true; showQuad(); hint("En pausa") }
-function stop() { pause(); stream?.getTracks().forEach(t => t.stop()); stream = null }
+// Pausar apaga la cámara de verdad (el punto verde del móvil desaparece); se queda la última imagen
+const OFF = "Cámara apagada. Pulsa «Seguir» para continuar.";
+function pause(why = "En pausa, con la cámara apagada") {
+  run = false; loopId++; $("#stage").classList.remove("live"); $("#pause").textContent = "Seguir"; $("#zoom").hidden = true; showQuad();
+  stream?.getTracks().forEach(t => t.stop()); stream = null; cap = null; V.srcObject = null; ac?.suspend?.().catch(() => { }); held = 0; say(why);
+}
 const frame = z => { const vw = V.videoWidth, vh = V.videoHeight, k = Math.min(vw / CW, vh / CH) * z / cut; return crop(V, (vw - CW * k) / 2, (vh - CH * k) / 2, CW * k, CH * k) };
 // Lo que se ve es el mismo recorte que se analiza, pintado aquí a mano: así el recuadro cae siempre sobre la carta.
 // (En iPhone, el propio <video> en vertical se pintaba más pequeño que su hueco y el recuadro salía descolocado.)
 const live = $("#still"), lx = live.getContext("2d"); live.width = CW * 2; live.height = CH * 2;
-function paintLive() {
-  if (!run) return; requestAnimationFrame(paintLive); if (!V.videoWidth) return;
+const nextFrame = f => V.requestVideoFrameCallback ? V.requestVideoFrameCallback(f) : setTimeout(f, 42); // solo cuando hay imagen nueva
+let painting = 0; function paintLive(me = ++painting) {
+  if (!run || me !== painting) return; nextFrame(() => paintLive(me)); if (!V.videoWidth) return;
   const vw = V.videoWidth, vh = V.videoHeight, k = Math.min(vw / CW, vh / CH) / cut; lx.drawImage(V, (vw - CW * k) / 2, (vh - CH * k) / 2, CW * k, CH * k, 0, 0, live.width, live.height);
 }
+// ¿Ha cambiado la imagen? Se mira en miniatura, que no cuesta nada, para no analizar dos veces lo mismo
+const tiny = document.createElement("canvas"); tiny.width = 24; tiny.height = 31; const tx = tiny.getContext("2d", { willReadFrequently: true });
+const look = () => { tx.drawImage(live, 0, 0, 24, 31); const d = tx.getImageData(0, 0, 24, 31).data, o = new Uint8Array(24 * 31); for (let i = 0; i < o.length; i++) o[i] = (d[i * 4] + 2 * d[i * 4 + 1] + d[i * 4 + 2]) >> 2; return o };
+const moved = (a, b) => { if (!a || !b) return true; let s = 0; for (let i = 0; i < a.length; i++) s += Math.abs(a[i] - b[i]); return s / a.length > 5 };
+const IDLE = 60e3; // sin cartas nuevas durante un minuto, se apaga
+let kept = 0; // al seguir tras una pausa, la carta que ya se apuntó no se repite
 async function loop(me) {
-  let z = 1, last = 0, hits = 0, acc = {}, told = 0, since = performance.now();
-  let done = 0, away = 0, other = 0; // done: último dibujo añadido · away: desde cuándo no hay carta delante · other: fotogramas seguidos con otra
+  let z = 1, last = 0, hits = 0, acc = {}, told = 0, since = performance.now(), fresh = since, seen = null, tries = 0, at = 0;
+  let done = kept, away = 0, other = 0, r = null; // done: último dibujo añadido · away: desde cuándo no hay carta delante · other: fotogramas seguidos con otra
+  const say4 = now => { if (r && (now - since < 4500 || now - told > 3000)) { told = now; hint(why(r, now - since)) } };
   while (me === loopId) {
-    if (!V.videoWidth || document.hidden || !ready) { hint(ready ? "Esperando a la cámara…" : "Cargando las cartas (8 MB la primera vez)…"); since = performance.now(); await new Promise(r => setTimeout(r, 200)); continue }
-    const { r } = await ask([frame(z)], z); if (me !== loopId) return;
+    if (!V.videoWidth || !ready) { hint(ready ? "Esperando a la cámara…" : "Cargando las cartas (8 MB la primera vez)…"); since = fresh = performance.now(); await tick(200); continue }
+    const t0 = performance.now(); if (t0 - fresh > IDLE) return pause("Cámara apagada para no gastar batería. Pulsa «Seguir» para continuar.");
+    // Imagen quieta y ya mirada (con los dos tamaños): se espera a que cambie, con un repaso cada pocos segundos
+    const pic = look(); if (!hits) { if (moved(pic, seen)) { seen = pic; tries = 0 } else if (tries >= 2 && t0 - at < 3000) { if (!done || away) say4(t0); await tick(150); continue } }
+    tries++; at = t0;
+    ({ r } = await ask([frame(z)], z)); if (me !== loopId) return;
     const q = r.q?.map(([x, y]) => [CW / 2 + (x - CW / 2) * z, CH / 2 + (y - CH / 2) * z]), ok = sure(r), art = ok ? r.top[0].g + 1 : 0, now = performance.now();
     // la misma carta solo vuelve a contar si se ha retirado de verdad (casi un segundo sin verla): un movimiento o un reflejo no la duplican
     if (done && r.top[0]?.g + 1 === done) { if (away && now - away > 900) done = 0; away = 0 } else away ||= now; // aunque se vea mal, si se parece a la misma no se ha retirado
-    if (done && art === done) { other = 0; since = now; last = 0; showQuad(q, true); hint("Añadida. Pasa a la siguiente."); await tick(); continue }
+    if (done && art === done) { other = 0; since = now; last = 0; showQuad(q, true); hint("Añadida. Pasa a la siguiente."); await tick(300); continue }
     if (!ok || done && ++other < 2) {
       z = ok ? z : z === 1 ? .77 : 1; if (!ok) other = 0; last = 0; hits = 0; acc = {}; showQuad(); // alterna: carta al tamaño del marco o más lejos
-      if (now - since < 4500 || now - told > 3000) { told = now; hint(why(r, now - since)) } await tick(); continue;
+      say4(now); await tick(ok || r.score > .4 ? 60 : now - since < 4500 ? 180 : 400); continue;
     }
     if (art !== last) { last = art; hits = 0; acc = {} } hits++; sum(acc, r); showQuad(q, false);
     const v = verdict(acc), n = card(r.top[0].i).nm; hint(hits < 3 ? "Reconociendo…" : `${n}: mirando el idioma, no la muevas…`);
-    if (hits >= 3 && v.lang && (v.set || hits >= 5) || hits >= 9) { const c = put(r, v); done = art; other = away = 0; since = now; showQuad(q, true); beep(); say(`${c.nm} · ${c.no} · ${FLAG[c.lang]}`, 1500) }
-    await tick();
+    if (hits >= 3 && v.lang && (v.set || hits >= 5) || hits >= 9) { const c = put(r, v); done = kept = art; other = away = hits = 0; since = fresh = now; showQuad(q, true); beep(); say(`${c.nm} · ${c.no} · ${FLAG[c.lang]}`, 1500) }
+    await tick(30);
   }
 }
 // Qué está pasando mientras no la reconoce; pasados unos segundos, la causa más probable
@@ -138,10 +157,12 @@ function why(r, ms) {
   if (r.score > .4) return "Veo una carta, pero no estoy seguro. Evita el reflejo o acércala un poco.";
   return $("#lang").value ? `No la reconozco. ¿Seguro que está en ${$("#lang").selectedOptions[0].text.toLowerCase()}? Si lo está, puede que su set no esté en la app.` : "No la reconozco. Prueba con más luz y sin reflejos; si sigue igual, puede que su set no esté en la app.";
 }
-const tick = () => new Promise(r => setTimeout(r, 30));
+const tick = ms => new Promise(r => setTimeout(r, ms));
 $("#start").onclick = start;
-$("#pause").onclick = () => { if (run) return pause(); if (!stream) return start(); held = 0; resume() };
-document.addEventListener("visibilitychange", () => { if (!document.hidden && stream && run) V.play().catch(() => { }) });
+$("#pause").onclick = () => run ? pause() : start();
+// Al salir (otra app, otra pestaña, bloquear el móvil, volver a PokéAlbum) la cámara se apaga y no se vuelve a encender sola
+document.addEventListener("visibilitychange", () => { if (document.hidden && stream) pause(OFF) });
+addEventListener("pagehide", () => { if (stream) pause(OFF) });
 
 /* ---------- foto suelta: prueba varios tamaños de carta ---------- */
 async function photo(e) {
