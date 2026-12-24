@@ -34,6 +34,7 @@ Capturas con una colección de ejemplo (no son datos de nadie real):
 - **Ver en color** enseña a todo color también las que te faltan, y **Bloquear** evita marcar cartas sin querer.
 - **Histórico** de los sets publicados en inglés y japonés desde 1996, estén o no en la app.
 - **Tus propios álbumes**: carpetas con las cartas que quieras, reordenables.
+- **Wishlists**: listas de cartas que quieres, aparte de las que tienes.
 - **Pokédex** con filtros por generación, tipo y **tema**: iniciales, legendarios, singulares (míticos), pseudolegendarios, ultraentes, paradoja, fósiles, bebés y Eevee con sus evoluciones. Tema y generación se combinan (p. ej. legendarios de la Gen 4).
 
 > La web cuenta visitas de forma anónima con [GoatCounter](https://www.goatcounter.com) (sin cookies ni datos personales; solo qué secciones se abren y desde qué tipo de dispositivo). Los navegadores conectados a un servidor propio no cuentan, y en «Compartir y ajustes → Estadísticas» puedes desactivarlo en cualquiera. Tus cartas nunca salen de tu navegador.
@@ -44,7 +45,7 @@ Capturas con una colección de ejemplo (no son datos de nadie real):
 
 Con tu propio proyecto gratuito de [Supabase](https://supabase.com) tienes cuentas, sincronización entre dispositivos y la opción de compartir tu colección (solo ver, o ver y marcar) con quien tú invites. Nadie más puede crearse cuenta en tu servidor.
 
-1. **Crea un proyecto en Supabase** y, en el editor SQL, ejecuta en orden los archivos de [`supabase/`](supabase/): `schema.sql`, `02_albums.sql`, `03_seguridad.sql`, `04_wishes.sql` y `05_privado.sql`.
+1. **Crea un proyecto en Supabase** y, en el editor SQL, ejecuta en orden los archivos de [`supabase/`](supabase/): `schema.sql`, `02_albums.sql`, `03_seguridad.sql`, `04_wishes.sql`, `05_privado.sql` y `06_wishlists.sql`.
 2. **Invita a tu gente** (también a ti): en el editor SQL,
    ```sql
    insert into public.members (email) values ('tu@email.com'), ('tu-amigo@email.com') on conflict do nothing;

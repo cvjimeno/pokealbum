@@ -2,6 +2,12 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.43.0 · 24 dic 2026
+- **Wishlists: apunta las cartas que quieres, aparte de las que tienes.** Crea todas las que quieras desde Inicio o el menú, igual que los álbumes.
+- **Se rellenan tocando cartas**: con «Añadir cartas», busca o abre cualquier set y toca las que quieres. Salen con un corazón, no como que las tienes, y no cambian tus totales. Al terminar, «Hecho».
+- **Desde la carta en grande**, el botón «Wishlist» la guarda en una o varias listas.
+- **«Copiar lista»** la deja lista para enviársela a alguien. La copia de seguridad también guarda las wishlists.
+
 ## 1.42.0 · 24 dic 2026
 - **Los totales cuentan solo cartas.** Lo que marcas en el Álbum Pokédex se sigue viendo allí, pero ya no suma en «cartas distintas», en el porcentaje, en «Últimas cartas marcadas» ni en las fichas de la Pokédex.
 - **Álbum Pokédex: toca un Pokémon marcado y verás qué cartas tienes de él.** Se desmarca desde ahí, con «La tengo». Los que no están marcados se siguen marcando con un toque.

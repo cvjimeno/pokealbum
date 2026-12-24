@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=87">
+<link rel="stylesheet" href="style.css?v=88">
 </head>
 <body>
 <div class="app" id="app">
@@ -41,6 +41,11 @@
       <details class="navg" data-g="albums" open>
         <summary class="navh"><span>Mis álbumes</span><button class="navadd" id="newAlbumSide" aria-label="Nuevo álbum" title="Nuevo álbum">+</button></summary>
         <div id="navAlbums" class="navlist"></div>
+      </details>
+
+      <details class="navg" data-g="wl" open>
+        <summary class="navh"><span>Wishlists</span><button class="navadd" id="newWlSide" aria-label="Nueva wishlist" title="Nueva wishlist">+</button></summary>
+        <div id="navWl" class="navlist"></div>
       </details>
 
       <details class="navg" data-g="special">
@@ -127,6 +132,8 @@
         <div class="dash" id="dash"></div>
         <div class="blockh h-alb"><h2>Mis álbumes</h2><button class="btn" id="newAlbum">+ Nuevo álbum</button></div>
         <div class="tiles" id="albumTiles"></div>
+        <div class="blockh h-alb"><h2>Wishlists</h2><button class="btn" id="newWl">+ Nueva wishlist</button></div>
+        <div class="tiles" id="wlTiles"></div>
         <div class="blockh"><h2>Sets</h2><select id="langSel" aria-label="Idioma de los sets"><option value="">🌐 Todos los idiomas</option><option value="EN">🇬🇧 Inglés</option><option value="ES">🇪🇸 Español</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option><option value="CN">🇨🇳 Chino</option></select></div>
         <div class="tiles sets" id="setTiles"></div>
         <button class="btn more" id="setsMore" type="button" hidden></button>
@@ -149,6 +156,13 @@
         <p class="muted small" id="sInfo" role="status"></p>
         <div class="grid flow" id="sGrid"></div>
         <button class="btn more" id="sMore" type="button" hidden></button>
+      </section>
+
+      <!-- Wishlist -->
+      <section id="wlist" hidden>
+        <div class="wlempty" id="wlEmpty" hidden></div>
+        <div class="grid flow" id="wlGrid"></div>
+        <p class="src" id="wlNote"></p>
       </section>
 
       <!-- Revisar lo escaneado (la cámara está en escaner/) -->
@@ -307,7 +321,7 @@
         </div>
         <div class="card" id="bkCard">
           <h2>Copia de seguridad</h2>
-          <p class="muted small">Guarda tus cartas y tus álbumes en un archivo. Sirve para no perderlos si borras los datos del navegador y para llevarlos a otro móvil u ordenador.</p>
+          <p class="muted small">Guarda tus cartas, tus álbumes y tus wishlists en un archivo. Sirve para no perderlos si borras los datos del navegador y para llevarlos a otro móvil u ordenador.</p>
           <div class="formrow">
             <button class="btn" id="bkSave" type="button">Guardar copia</button>
             <label class="btn" id="bkImport">Recuperar copia<input id="bkFile" type="file" accept=".json,application/json"></label>
@@ -442,8 +456,35 @@
   <div class="pickgrid" id="pickGrid"></div>
 </dialog>
 
+<dialog id="wlDlg" class="dlg">
+  <form method="dialog" id="wlForm">
+    <h2 id="wlDlgTitle">Nueva wishlist</h2>
+    <label class="field">Nombre<input id="wlName" required maxlength="60" autocomplete="off" placeholder="Para Navidad, Gengars, Próxima compra…"></label>
+    <p class="muted small" id="wlWho" hidden></p>
+    <div class="dlgact">
+      <button class="btn danger" type="button" id="wlDel" hidden>Borrar wishlist</button>
+      <span></span>
+      <button class="btn" value="cancel" formnovalidate>Cancelar</button>
+      <button class="btn main" value="ok" id="wlOk">Crear</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="wlPick" class="dlg">
+  <form method="dialog" id="wlPickForm">
+    <h2>Añadir a wishlist</h2>
+    <p class="muted" id="wlPickCard"></p>
+    <div class="wlpick" id="wlPickList"></div>
+    <div class="form"><input id="wlPickName" maxlength="60" autocomplete="off" placeholder="Nombre de otra wishlist" aria-label="Nueva wishlist"><button class="btn" value="new">Crear y añadir</button></div>
+    <div class="dlgact"><span></span><button class="btn main" value="close" formnovalidate>Hecho</button></div>
+  </form>
+</dialog>
+
+<div class="wlbar" id="wlbar" role="region" aria-label="Eligiendo cartas para la wishlist" hidden><i aria-hidden="true">♥</i><p><b id="wlbarN"></b><small><span id="wlbarC"></span> · <span>Toca las que quieres</span></small></p><button class="btn main" id="wlDone" type="button">Hecho</button></div>
+
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Carta en grande">
   <button class="lbx" id="lbx" aria-label="Cerrar">×</button>
+  <button class="lbwish" id="lbwish" type="button" aria-pressed="false" aria-label="Wishlist"><i>♡</i><span>Wishlist</span></button>
   <aside class="lbside l" id="lbL" aria-label="Ilustraciones especiales" hidden></aside>
   <aside class="lbside r" id="lbR" aria-label="Más cartas" hidden></aside>
   <div class="lbimg" id="lbimg"></div>
@@ -470,6 +511,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=87"></script>
+<script type="module" src="app.js?v=88"></script>
 </body>
 </html>

@@ -110,6 +110,12 @@ Supabase (PostgREST) devuelve como mucho 1000 filas por consulta. En `app.js`:
 - El Álbum Pokédex (`dexalbum`) son marcas, no cartas: no suma en los totales (`isMarks`, `nCards`).
 - Solo las lecturas de una fila (`.single()` / `.maybeSingle()`) pueden ir sin paginar.
 
+## Wishlists (1.43.0)
+Listas de cartas que se quieren, `#/w/<id>`, separadas de `collection` y de `albums`: nada de lo que se marca en un sitio cambia el otro. No confundir con `wishes` («Pedir sets»).
+- **Datos**: tabla `wishlists` (`06_wishlists.sql`). `pa-wl` es la copia del navegador y `pa-wlops` lo que falta por subir (por carta, no la lista entera, para que dos personas editen a la vez). `wlSync()` sube y luego baja, siempre en fila. Sin la tabla en el servidor funciona igual, se queda en el dispositivo y sube sola al crearla.
+- **Permisos**: quien puede marcar tus cartas puede crear, cambiar y borrar tus wishlists. Las listas nuevas son de la colección que se está viendo.
+- **Modo elegir** (`wlMode`, `body.wanting`): tocar una carta en cualquier página llama a `wlToggle()` y nunca a `change()`. Respeta el candado; el ojo no actúa mientras dura. Fuera de ese modo, las cartas que están en alguna lista llevan un corazón (`.want`).
+
 ## Escáner de cartas (1.39.0)
 `escaner/` es una página aparte que no toca la colección: apunta lo que ve en `pa-escaner` y se revisa en la app, en `#/escaneadas` (`showScan`, `saveScan`), que respeta el candado y de quién es la colección. `fotos.js` (compartido con la app) guarda en IndexedDB `pa-fotos` la foto con la que se decidió cada carta (`p` en `pa-escaner`) y `tidyPhotos()` borra las que ya no están en la lista; no salen del dispositivo salvo que el usuario las comparta. Los fotogramas movidos (`sharp` en `core.js`) se saltan hasta 8 veces. `sw.js` guarda las huellas en la caché `pa-scan`, que no se borra al cambiar de versión. Todo se calcula en el dispositivo, sin IA de pago (`core.js`, en `worker.js`): 1) busca los bordes, 2) endereza y compara la huella del dibujo, 3) encaja mejor el recuadro, 4) compara el texto (nombre, ataques y pie) con las cartas del mismo dibujo para saber idioma y set, juntando varios fotogramas. Si no hay margen, marca la carta como dudosa.
 - La página usa `../style.css` (barras, botones, filas `.scanrow`) y `escaner.css` solo añade lo propio: al subir versión, cambia también los `?v=` de `style.css` en `escaner/index.html` y de `i18n.js` en `escaner.js`. La barra inferior está copiada de `index.html`: si cambia una, cambia la otra. `data-s` en `body` es `home` o `cam`.

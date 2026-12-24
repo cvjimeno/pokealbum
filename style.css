@@ -649,7 +649,7 @@ body.peek #wrap.gridv:not(.editing) .pocket:not(.own) .cap{opacity:1}
 #search .btn.more,#home .btn.more{display:flex;margin:34px auto 10px}
 #home .btn.more{margin-top:18px}
 #home:not(.fresh) .welcome{display:none}
-#home.fresh :is(#stats,#dash,.h-alb,#albumTiles){display:none}
+#home.fresh :is(#stats,#dash,.h-alb,#albumTiles,#wlTiles){display:none}
 .welcome h2{margin-top:0}.welcome .formrow{margin-top:12px;flex-wrap:wrap}
 .bknote{margin:0 0 14px}
 #bkImport{position:relative;overflow:hidden;cursor:pointer}#bkImport input{position:absolute;inset:0;opacity:0;cursor:pointer}
@@ -830,3 +830,40 @@ a.htile:hover{border-color:color-mix(in srgb,var(--ink) 30%,var(--line))}
 .scanbar{position:sticky;bottom:0;z-index:5;display:flex;gap:10px;margin-top:14px;padding:12px 0;background:var(--bg)}.scanbar .main{flex:1;white-space:normal}.scanbar .main:disabled{opacity:.55;cursor:default}
 @media(max-width:899px){.scanbtn{display:none} .scanbar{bottom:calc(56px + env(safe-area-inset-bottom))}}
 @media(max-width:420px){.scanrow{gap:8px}.scanact{gap:12px}.scanrow label{gap:6px}.scanrow label img,.scanrow .foto img{width:46px}.scanqty button{width:34px}}
+/* ---------- 1.43: wishlists. Rosa con corazón = la quieres; el verde y el color siguen siendo «la tienes» ---------- */
+:root{--want:light-dark(#d6336c,#f0649a)}
+.dot.wl{background:var(--want);color:#fff}
+.nav [hidden]{display:none}
+.pocket.want::before{content:"♥";position:absolute;bottom:-7px;right:-7px;width:24px;height:24px;border-radius:50%;background:var(--want);color:#fff;border:2px solid var(--page);font:700 12px/20px Rubik,sans-serif;text-align:center;z-index:3;pointer-events:none}
+#wrap.gridv .pocket.want::before{bottom:auto;right:auto;top:-7px;left:-7px}
+.editing .pocket.want::before,#wlGrid .pocket::before{display:none}
+/* eligiendo cartas, o dentro de una wishlist: todo a color y sin señales de lo que tienes */
+:is(body.wanting,#wlist) :is(#wrap:not(.editing),.grid.flow) .pocket .art{filter:none;opacity:1}
+:is(body.wanting,#wlist) :is(#wrap:not(.editing),.grid.flow) .pocket:not(.own):not(.pic) .pk{border:2px solid transparent;background:linear-gradient(155deg,var(--c1),var(--c2))}
+:is(body.wanting,#wlist) :is(#wrap:not(.editing),.grid.flow) .pocket:not(.own):not(.pic) :is(.no,.nm,.sub){color:var(--tx)}
+:is(body.wanting,#wlist) :is(#wrap:not(.editing),.grid.flow) .pocket :is(.ct,.minus){display:none}
+body.wanting #wrap.gridv:not(.editing) .pocket .cap{opacity:1}
+body.wanting :is(#wrap:not(.editing),.grid.flow) .pocket.want .pk{outline:3px solid var(--want);outline-offset:1px}
+#wlGrid .pocket{margin-bottom:22px}
+.wlempty{padding:36px 10px;text-align:center}.wlempty p{margin:0 auto 10px;max-width:46ch}.wlempty>p:first-child{font:700 18px/1.3 Rubik,sans-serif}.wlempty .formrow{justify-content:center;margin-top:16px}
+.wlbar{position:fixed;z-index:25;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));translate:-50% 0;display:flex;align-items:center;gap:12px;width:min(480px,calc(100vw - 24px));padding:8px 8px 8px 14px;border-radius:16px;background:var(--card);border:2px solid var(--want);box-shadow:0 8px 28px rgba(0,0,0,.28)}
+.wlbar i{font-style:normal;font-size:22px;line-height:1;color:var(--want)}
+.wlbar p{flex:1;margin:0;line-height:1.25}.wlbar b,.wlbar small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wlbar small{color:var(--mute);font-size:13px}
+.wlbar .btn{flex:none;min-height:44px}
+body.wanting .view{padding-bottom:96px}
+body.wanting:not(:has(.lb:not([hidden]))) .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+@media (min-width:900px){.wlbar{left:calc(50% + var(--sidew)/2)}}
+@media (max-width:899px){
+  .wlbar{bottom:calc(64px + env(safe-area-inset-bottom))}body.kb .wlbar{bottom:8px}
+  body.wanting .view{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+  body.wanting:not(:has(.lb:not([hidden]))) .toast{bottom:calc(140px + env(safe-area-inset-bottom))}
+}
+.lbwish{position:absolute;z-index:2;top:calc(10px + env(safe-area-inset-top));right:68px;display:inline-flex;align-items:center;gap:7px;min-height:48px;padding:0 16px;border-radius:99px;border:1px solid rgba(255,255,255,.3);background:rgba(24,16,18,.72);color:#fff;font:600 14px/1 Inter,sans-serif}
+.lbwish i{font-style:normal;font-size:19px;line-height:1}.lbwish.on{background:#d6336c;border-color:#d6336c}
+.lbwant .lbbar .main{background:rgba(255,255,255,.14);color:#fff;border:1px solid #f0649a}.lbwant .lbbar .main.on{background:#d6336c}
+.lbwant :is(#lbminus,#lbplus){display:none}
+.wlpick{display:grid;gap:2px;max-height:40vh;overflow-y:auto;margin:0 0 12px}
+.wlpick label{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 4px;border-bottom:1px solid var(--line);font-size:16px}.wlpick span{flex:1;overflow-wrap:anywhere}.wlpick input{width:22px;height:22px;accent-color:var(--want)}
+#wlPickCard{margin:-8px 0 8px}#wlPickForm .form input{font-size:16px}#wlPickForm .dlgact{margin-top:14px}
+#wlEmpty:not([hidden])~#wlGrid{display:none}
+@media (max-width:599px){body:has(#wlist:not([hidden])) .head{flex-direction:column;align-items:stretch;gap:10px}body:has(#wlist:not([hidden])) .headside{align-items:flex-start}body:has(#wlist:not([hidden])) .headact{justify-content:flex-start}}
