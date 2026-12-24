@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=77";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=78";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
 const $ = s => document.querySelector(s);
@@ -159,7 +159,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.37.1", APP_BUILD = 77;
+const APP_VERSION = "1.37.2", APP_BUILD = 78;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -1663,9 +1663,10 @@ const cmProduct = ref => {
 };
 function lbMarket() {
   const ref = lbRef, [code, id] = ref.split(":"), lang = setData[code]?.lang, a = $("#lbcm");
-  a.hidden = lang !== "EN" && lang !== "ES"; if (a.hidden) return;
+  a.hidden = !["EN", "ES", "JP"].includes(lang); if (a.hidden) return;
   if (!cmIds) cmLoad ??= getData("cm").then(d => { cmIds = d; if (lbRef) lbMarket() }).catch(() => { cmLoad = null });
-  const prod = cmProduct(ref), ptid = prod ? "" : ptcgId(ref); // sin número: la ficha por pokemontcg.io, sin filtro; si tampoco, búsqueda por nombre
+  const prod = cmProduct(ref); if (lang === "JP" && !prod) return void (a.hidden = true); // las japonesas solo tienen el número: ni pokemontcg.io ni el nombre en japonés sirven
+  const ptid = prod ? "" : ptcgId(ref); // sin número: la ficha por pokemontcg.io, sin filtro; si tampoco, búsqueda por nombre
   const nm = (lang === "ES" && cardOf(code.replace(/es$/, "") + ":" + id) || cardOf(ref)).nm;
   a.href = prod ? `https://www.cardmarket.com/es/Pokemon/Products?idProduct=${prod}&language=${CM_LANGS}` : ptid ? "https://prices.pokemontcg.io/cardmarket/" + ptid : "https://www.cardmarket.com/es/Pokemon/Products/Search?searchString=" + encodeURIComponent(nm);
   a.textContent = tr(prod || ptid ? "Ver en Cardmarket" : "Buscar en Cardmarket");

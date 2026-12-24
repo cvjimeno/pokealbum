@@ -2,6 +2,9 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.37.2 · 24 dic 2026
+- **«Ver en Cardmarket» también en las cartas japonesas**, en su ficha exacta y con el mismo filtro de idiomas. Faltan Aura Seeker (acaba de salir) y Blue Sky Stream, porque aún no se conoce su número en Cardmarket.
+
 ## 1.37.1 · 24 dic 2026
 - **«Ver en Cardmarket» solo enseña ofertas en español, inglés y japonés**, en la ficha exacta de la carta. En unas pocas cartas antiguas de las colecciones especiales no se conoce su número en Cardmarket y se abre como antes, sin filtro.
 
