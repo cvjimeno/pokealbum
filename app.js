@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=76";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=77";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
 const $ = s => document.querySelector(s);
@@ -159,7 +159,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.37.0", APP_BUILD = 76;
+const APP_VERSION = "1.37.1", APP_BUILD = 77;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -1653,6 +1653,23 @@ const ptcgId = ref => {
   const m = /images\.pokemontcg\.io\/([^/]+)\/([^/_.]+)/.exec(c?.big || c?.img || ""); if (m) return m[1] + "-" + m[2];
   return setData[en]?.lang === "EN" && !setData[en].kind && /^\d+$/.test(id) ? en + "-" + id : "";
 };
+// número de producto de Cardmarket (sets/cm.json, lo genera mkcm.py): abre la ficha ya filtrada por idioma. El enlace de pokemontcg.io redirige y pierde el filtro
+const CM_LANGS = "1,4,7"; // inglés, español y japonés
+let cmIds = null, cmLoad = null;
+const cmProduct = ref => {
+  const [code, id] = canon(ref).split(":"), en = setData[code]?.lang === "ES" ? code.replace(/es$/, "") : code, c = cardOf(en + ":" + id) || cardOf(ref);
+  const m = /images\.pokemontcg\.io\/([^/]+)\/([^/_.]+)/.exec(c?.big || c?.img || "") || /^(.+)-([^-]+)$/.exec(id);
+  return cmIds?.[m ? m[1] : en]?.[(m ? m[2] : id).replace(/^([A-Za-z]*)0+(?=\d)/, "$1")];
+};
+function lbMarket() {
+  const ref = lbRef, [code, id] = ref.split(":"), lang = setData[code]?.lang, a = $("#lbcm");
+  a.hidden = lang !== "EN" && lang !== "ES"; if (a.hidden) return;
+  if (!cmIds) cmLoad ??= getData("cm").then(d => { cmIds = d; if (lbRef) lbMarket() }).catch(() => { cmLoad = null });
+  const prod = cmProduct(ref), ptid = prod ? "" : ptcgId(ref); // sin número: la ficha por pokemontcg.io, sin filtro; si tampoco, búsqueda por nombre
+  const nm = (lang === "ES" && cardOf(code.replace(/es$/, "") + ":" + id) || cardOf(ref)).nm;
+  a.href = prod ? `https://www.cardmarket.com/es/Pokemon/Products?idProduct=${prod}&language=${CM_LANGS}` : ptid ? "https://prices.pokemontcg.io/cardmarket/" + ptid : "https://www.cardmarket.com/es/Pokemon/Products/Search?searchString=" + encodeURIComponent(nm);
+  a.textContent = tr(prod || ptid ? "Ver en Cardmarket" : "Buscar en Cardmarket");
+}
 function lbRender(fast) {
   const ref = lbRef, [code] = ref.split(":"), c = cardOf(ref), n = countOf(ref), k = COL[c.t] || COL.C, box = $("#lbimg");
   box.style.cssText = `--c1:${k[0]};--c2:${k[1]};--tx:${k[2]}`; box.classList.toggle("miss", !n && !peek); box.classList.toggle("art", !!c.art);
@@ -1666,9 +1683,7 @@ function lbRender(fast) {
   const ro = !canEdit || locked, lk = canEdit && locked, t = $("#lbtog"); // con el candado puesto, su icono va en el propio botón, que está apagado
   t.innerHTML = `${lk ? '<i aria-hidden="true">🔒</i> ' : ""}<span>${n ? "✓ La tengo" : "¡La tengo!"}</span>`; t.title = lk ? tr("Bloqueado") : ""; t.classList.toggle("on", n > 0); t.classList.toggle("lk", lk);
   $("#lbminus").disabled = !n || ro; $("#lbplus").disabled = $("#lbtog").disabled = ro;
-  const st = setData[code], en = st?.lang === "EN" || st?.lang === "ES", enNm = st?.lang === "ES" ? (cardOf(code.replace(/es$/, "") + ":" + ref.split(":")[1])?.nm || c.nm) : c.nm;
-  const ptid = en ? ptcgId(ref) : ""; // la ficha exacta en Cardmarket, por el enlace de precios de pokemontcg.io; si no, búsqueda por nombre
-  $("#lbcm").hidden = !en; if (en) { $("#lbcm").href = ptid ? "https://prices.pokemontcg.io/cardmarket/" + ptid : "https://www.cardmarket.com/es/Pokemon/Products/Search?searchString=" + encodeURIComponent(enNm); $("#lbcm").textContent = tr(ptid ? "Ver en Cardmarket" : "Buscar en Cardmarket") }
+  lbMarket();
   const a = $("#lblink"); if (c.jp) { a.href = "https://www.pokemon-card.com/card-search/details.php/card/" + c.jp; a.hidden = false } else a.hidden = true;
   lbSync(); lbFlags();
 }
