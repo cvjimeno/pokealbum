@@ -2,6 +2,9 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.37.1 · 24 dic 2026
+- **«Ver en Cardmarket» solo enseña ofertas en español, inglés y japonés**, en la ficha exacta de la carta. En unas pocas cartas antiguas de las colecciones especiales no se conoce su número en Cardmarket y se abre como antes, sin filtro.
+
 ## 1.37.0 · 24 dic 2026
 - **Desliza la carta grande hacia abajo para cerrarla** y seguir donde estabas. La carta acompaña al dedo; si te arrepientes, súbela o suéltala pronto y vuelve a su sitio. La X sigue ahí.
 - **«Atrás» en Android** cierra la carta grande y también el menú, sin salir de la página.

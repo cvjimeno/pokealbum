@@ -38,6 +38,7 @@ Cada set lleva `lang` ("EN"/"JP") en `sets/index.json`; la web muestra la bander
 - **Datos**: `getData("nombre")` pide `sets/nombre.json?v=APP_BUILD`. sw.js da de su caché todo lo que lleva `?v=`, así que **cambiar un JSON exige subir la versión**. `pages.yml` crea `sets/all.json`; en local no está y los sets van uno a uno.
 - `pa-cache` guarda álbumes y personas compartidas para pintar al abrir; se borra al cerrar sesión.
 - **Menú**: abrir y cerrar solo con `openMenu()` y `closeMenu()`, que dejan inerte lo de detrás. `body.closing` mantiene el velo 350 ms para que el mismo toque no llegue abajo.
+- **Cardmarket** (1.37.1): `sets/cm.json` lleva el número de producto de cada carta EN (lo genera `mkcm.py`, scripts del proyecto, desde `thirdParty.cardmarket` de TCGdex): repásalo al añadir sets EN o especiales. Idiomas en `CM_LANGS` (1 inglés, 4 español, 7 japonés). El enlace de prices.pokemontcg.io pierde el filtro al redirigir; solo queda de reserva.
 - **Gestos de la carta grande** (1.37.0): un solo bloque para `#lb` y `#cv` decide la dirección (lados = pasar, abajo = cerrar). `watchBack()` da el «atrás» de Android a lo que esté abierto (CloseWatcher).
 - `setBy(code)` en vez de `sets.find(…)` en lo que se llama por carta.
 
