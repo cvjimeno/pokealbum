@@ -2,6 +2,11 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.39.1 · 24 dic 2026
+- **Escáner: el recuadro cae sobre la carta.** En iPhone la imagen se veía más pequeña que su hueco y el recuadro salía grande y descolocado. También se han quitado los saltos de tamaño.
+- **Zoom de la cámara**: pellizca sobre la imagen, o toca el botón «1×», para acercar sin mover el móvil.
+- Un movimiento brusco o un reflejo ya no apunta dos veces la misma carta. Si tienes varias iguales, retírala un segundo o usa «+».
+
 ## 1.39.0 · 24 dic 2026
 - **Escanear cartas con la cámara** (en pruebas): el botón de cámara está arriba en el móvil, y en Buscar y el menú. Pones la carta en el marco y se apunta sola, en español, inglés, japonés o coreano. Todo se calcula en tu dispositivo: las imágenes no se envían a ningún sitio.
 - **Revisar antes de guardar**: nada entra en la colección hasta que lo confirmas. Puedes corregir la carta o el idioma, cambiar la cantidad y descartar; las que ya tienes salen sin marcar. Respeta el candado, dice en qué colección se va a guardar y se puede deshacer.

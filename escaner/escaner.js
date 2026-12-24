@@ -50,7 +50,7 @@ let held = 0; const hint = t => { if (performance.now() > held) say(t) };
 let ac; const beep = () => { try { ac ||= new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(.12, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .16); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + .17) } catch { } navigator.vibrate?.(40) };
 
 /* ---------- reconocimiento ---------- */
-const W = new Worker("worker.js?v=2", { type: "module" }); let ready = false, seq = 0; const wait = new Map();
+const W = new Worker("worker.js?v=3", { type: "module" }); let ready = false, seq = 0; const wait = new Map();
 W.onmessage = ({ data }) => { if (data.ready) { ready = true; return } if (data.error) return say("No se han podido cargar las huellas: " + data.error); wait.get(data.id)?.(data); wait.delete(data.id) };
 W.onerror = () => say("Este navegador no puede ejecutar el escáner. Prueba con Safari o Chrome actualizado.");
 const ask = (crops, track) => new Promise(r => { wait.set(++seq, r); W.postMessage({ id: seq, track, crops: crops.map(d => ({ data: d.data, width: CW * 2, height: CH * 2 })), lang: $("#lang").value }, crops.map(d => d.data.buffer)) });
@@ -58,8 +58,9 @@ const cv = document.createElement("canvas"); cv.width = CW * 2; cv.height = CH *
 function crop(src, x, y, w, h) { cx2.fillStyle = "#777"; cx2.fillRect(0, 0, cv.width, cv.height); cx2.imageSmoothingQuality = "high"; cx2.drawImage(src, x, y, w, h, 0, 0, cv.width, cv.height); return cx2.getImageData(0, 0, cv.width, cv.height) }
 const sure = r => r && (r.score >= .62 || r.score >= .48 && r.margin >= .15);
 // Recuadro: se mueve suave hacia la posición nueva; si salta mucho (otra carta), va directo
-let shown = null; const showQuad = (q, hit) => {
-  if (q && shown && Math.max(...q.map((p, k) => Math.hypot(p[0] - shown[k][0], p[1] - shown[k][1]))) < 30) q = q.map((p, k) => p.map((v, j) => { const d = v - shown[k][j]; return shown[k][j] + (Math.abs(d) < 1.2 ? 0 : d * .4) }));
+let shown = null, jumps = 0; const showQuad = (q, hit) => {
+  if (q && shown) { const d = Math.max(...q.map((p, k) => Math.hypot(p[0] - shown[k][0], p[1] - shown[k][1]))); // un salto suelto es un borde mal cogido: se espera a que se repita
+    if (d > 22 && ++jumps < 3) q = shown; else { if (d <= 22) jumps = 0; const f = d > 22 ? 1 : .4; if (f === 1) jumps = 0; q = q.map((p, k) => p.map((v, j) => { const e = v - shown[k][j]; return shown[k][j] + (Math.abs(e) < 1.2 ? 0 : e * f) })) } } else jumps = 0;
   shown = q || null; $("#quad").setAttribute("points", q ? q.map(p => p.map(v => v.toFixed(1)).join()).join(" ") : ""); $("#stage").classList.toggle("hit", !!hit);
 };
 const altsOf = r => r.top.slice(1).map(t => t.i);
@@ -78,31 +79,55 @@ async function start() {
   if (!navigator.mediaDevices?.getUserMedia) return say("Este navegador no deja usar la cámara. Usa «Usar una foto».", 6000);
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } } }) }
   catch (e) { return say(e.name === "NotAllowedError" ? "Sin permiso para la cámara. Actívalo en los ajustes del navegador o usa una foto." : "No se ha podido abrir la cámara. Puedes usar una foto.", 7000) }
-  V.srcObject = stream; await V.play().catch(() => { }); $("#intro").hidden = true; $("#bar").hidden = false; $("#still").hidden = true; held = 0; resume();
+  V.srcObject = stream; await V.play().catch(() => { }); setupZoom(); $("#intro").hidden = true; $("#bar").hidden = false; live.hidden = false; held = 0; resume();
 }
+/* ---------- zoom: con la cámara si el navegador deja; si no, recortando la imagen ---------- */
+let zoom = 1, cut = 1, cap = null, zBusy = false;
+const ZMAX = 4;
+function setupZoom() { const t = stream.getVideoTracks()[0], c = t.getCapabilities?.().zoom; cap = c?.max > 1 ? { t, max: c.max, min: Math.max(1, c.min || 1) } : null; zoom = cut = 1; setZoom(1) }
+function setZoom(v) { zoom = Math.max(1, Math.min(ZMAX, v)); $("#zoom").textContent = (Math.round(zoom * 10) / 10).toLocaleString("es") + "×"; applyZoom() }
+async function applyZoom() { // de una en una: al pellizcar llegan muchas seguidas. Lo que la cámara no alcance, se recorta
+  if (!cap) { cut = zoom; return } if (zBusy) return; zBusy = true;
+  for (let v = 0; v !== zoom && cap;) { v = zoom; const h = Math.max(cap.min, Math.min(cap.max, v)); try { await cap.t.applyConstraints({ advanced: [{ zoom: h }] }); cut = Math.max(1, v / h) } catch { cap = null; cut = zoom } }
+  zBusy = false;
+}
+$("#zoom").onclick = () => setZoom(zoom < 1.45 ? 1.5 : zoom < 1.95 ? 2 : zoom < 2.95 ? 3 : 1);
+{ const st = $("#stage"), gap = e => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); let from = 0, at = 1;
+  const on = () => stream && run;
+  st.addEventListener("touchstart", e => { if (e.touches.length === 2 && on()) { from = gap(e); at = zoom; e.preventDefault() } }, { passive: false });
+  st.addEventListener("touchmove", e => { if (e.touches.length === 2 && on()) { e.preventDefault(); if (from) setZoom(at * gap(e) / from) } }, { passive: false });
+  st.addEventListener("touchend", e => { if (e.touches.length < 2) from = 0 });
+  for (const g of ["gesturestart", "gesturechange"]) st.addEventListener(g, e => { if (on()) e.preventDefault() }); // Safari: que no amplíe la página
+  st.addEventListener("wheel", e => { if (e.ctrlKey && on()) { e.preventDefault(); setZoom(zoom * Math.exp(-e.deltaY / 200)) } }, { passive: false }); }
 const beepUnlock = () => { try { ac ||= new AudioContext(); ac.resume() } catch { } };
-function resume() { run = true; $("#stage").classList.add("live"); $("#pause").textContent = "Pausar"; loop(++loopId) }
-function pause() { run = false; $("#stage").classList.remove("live"); loopId++; $("#pause").textContent = "Seguir"; showQuad(); hint("En pausa") }
+function resume() { run = true; $("#stage").classList.add("live"); $("#pause").textContent = "Pausar"; $("#zoom").hidden = false; paintLive(); loop(++loopId) }
+function pause() { run = false; $("#stage").classList.remove("live"); loopId++; $("#pause").textContent = "Seguir"; $("#zoom").hidden = true; showQuad(); hint("En pausa") }
 function stop() { pause(); stream?.getTracks().forEach(t => t.stop()); stream = null }
-const frame = z => { const vw = V.videoWidth, vh = V.videoHeight, k = Math.min(vw / CW, vh / CH) * z; return crop(V, (vw - CW * k) / 2, (vh - CH * k) / 2, CW * k, CH * k) };
+const frame = z => { const vw = V.videoWidth, vh = V.videoHeight, k = Math.min(vw / CW, vh / CH) * z / cut; return crop(V, (vw - CW * k) / 2, (vh - CH * k) / 2, CW * k, CH * k) };
+// Lo que se ve es el mismo recorte que se analiza, pintado aquí a mano: así el recuadro cae siempre sobre la carta.
+// (En iPhone, el propio <video> en vertical se pintaba más pequeño que su hueco y el recuadro salía descolocado.)
+const live = $("#still"), lx = live.getContext("2d"); live.width = CW * 2; live.height = CH * 2;
+function paintLive() {
+  if (!run) return; requestAnimationFrame(paintLive); if (!V.videoWidth) return;
+  const vw = V.videoWidth, vh = V.videoHeight, k = Math.min(vw / CW, vh / CH) / cut; lx.drawImage(V, (vw - CW * k) / 2, (vh - CH * k) / 2, CW * k, CH * k, 0, 0, live.width, live.height);
+}
 async function loop(me) {
-  let z = 1, last = 0, hits = 0, acc = {}, done = 0, gone = 0, told = 0, since = performance.now(); // done: el dibujo ya añadido que sigue delante
+  let z = 1, last = 0, hits = 0, acc = {}, told = 0, since = performance.now();
+  let done = 0, away = 0, other = 0; // done: último dibujo añadido · away: desde cuándo no hay carta delante · other: fotogramas seguidos con otra
   while (me === loopId) {
     if (!V.videoWidth || document.hidden || !ready) { hint(ready ? "Esperando a la cámara…" : "Cargando las cartas (8 MB la primera vez)…"); since = performance.now(); await new Promise(r => setTimeout(r, 200)); continue }
-    const { r } = await ask([frame(z)], z === 1); if (me !== loopId) return;
-    const q = r.q?.map(([x, y]) => [CW / 2 + (x - CW / 2) * z, CH / 2 + (y - CH / 2) * z]), ok = sure(r), art = ok ? r.top[0].g + 1 : 0;
-    if (done) {
-      if (art === done) { gone = 0; showQuad(q, true); hint("Añadida. Pasa a la siguiente."); await tick(); continue }
-      if (!ok && ++gone < 4) { showQuad(); z = z === 1 ? .77 : 1; await tick(); continue }
-      done = 0; gone = 0; since = performance.now();
-    }
-    if (!ok) {
-      z = z === 1 ? .77 : 1; last = 0; hits = 0; acc = {}; showQuad(); // alterna: carta al tamaño del marco o más lejos
-      const w = performance.now(); if (w - since < 4500 || w - told > 3000) { told = w; hint(why(r, w - since)) } await tick(); continue;
+    const { r } = await ask([frame(z)], z); if (me !== loopId) return;
+    const q = r.q?.map(([x, y]) => [CW / 2 + (x - CW / 2) * z, CH / 2 + (y - CH / 2) * z]), ok = sure(r), art = ok ? r.top[0].g + 1 : 0, now = performance.now();
+    // la misma carta solo vuelve a contar si se ha retirado de verdad (casi un segundo sin verla): un movimiento o un reflejo no la duplican
+    if (done && r.top[0]?.g + 1 === done) { if (away && now - away > 900) done = 0; away = 0 } else away ||= now; // aunque se vea mal, si se parece a la misma no se ha retirado
+    if (done && art === done) { other = 0; since = now; last = 0; showQuad(q, true); hint("Añadida. Pasa a la siguiente."); await tick(); continue }
+    if (!ok || done && ++other < 2) {
+      z = ok ? z : z === 1 ? .77 : 1; if (!ok) other = 0; last = 0; hits = 0; acc = {}; showQuad(); // alterna: carta al tamaño del marco o más lejos
+      if (now - since < 4500 || now - told > 3000) { told = now; hint(why(r, now - since)) } await tick(); continue;
     }
     if (art !== last) { last = art; hits = 0; acc = {} } hits++; sum(acc, r); showQuad(q, false);
     const v = verdict(acc), n = card(r.top[0].i).nm; hint(hits < 3 ? "Reconociendo…" : `${n}: mirando el idioma, no la muevas…`);
-    if (hits >= 3 && v.lang && (v.set || hits >= 5) || hits >= 9) { const c = put(r, v); done = art; since = performance.now(); showQuad(q, true); beep(); say(`${c.nm} · ${c.no} · ${FLAG[c.lang]}`, 1500) }
+    if (hits >= 3 && v.lang && (v.set || hits >= 5) || hits >= 9) { const c = put(r, v); done = art; other = away = 0; since = now; showQuad(q, true); beep(); say(`${c.nm} · ${c.no} · ${FLAG[c.lang]}`, 1500) }
     await tick();
   }
 }
@@ -115,7 +140,7 @@ function why(r, ms) {
 }
 const tick = () => new Promise(r => setTimeout(r, 30));
 $("#start").onclick = start;
-$("#pause").onclick = () => { if (run) return pause(); if (!stream) return start(); $("#still").hidden = true; held = 0; resume() };
+$("#pause").onclick = () => { if (run) return pause(); if (!stream) return start(); held = 0; resume() };
 document.addEventListener("visibilitychange", () => { if (!document.hidden && stream && run) V.play().catch(() => { }) });
 
 /* ---------- foto suelta: prueba varios tamaños de carta ---------- */
@@ -124,7 +149,7 @@ async function photo(e) {
   if (run) pause(); let b; try { b = await createImageBitmap(f, { imageOrientation: "from-image" }) } catch { return say("No se ha podido leer la foto.", 5000) }
   const w = b.width, h = b.height, fit = Math.min(w / GW, h / 335), crops = [], geo = [];
   for (const z of [1, .84, .7, .58, .48, .4, .33]) { const k = fit * z, x = (w - CW * k) / 2, y = (h - CH * k) / 2; geo.push([x, y, CW * k, CH * k]); crops.push(crop(b, x, y, CW * k, CH * k)) }
-  const c = $("#still"); c.width = CW * 2; c.height = CH * 2; c.hidden = false; $("#intro").hidden = true; $("#bar").hidden = false; held = 0; say("Buscando la carta…");
+  const c = $("#still"); c.hidden = false; $("#intro").hidden = true; $("#bar").hidden = false; held = 0; say("Buscando la carta…");
   const cx = c.getContext("2d"), show = n => { cx.fillStyle = "#171214"; cx.fillRect(0, 0, CW * 2, CH * 2); cx.drawImage(b, ...geo[n], 0, 0, CW * 2, CH * 2) }; show(0); showQuad();
   const { r } = await ask(crops); show(r.n);
   if (!sure(r)) return say("No la reconozco. Prueba con la carta más centrada y sin reflejos, o puede que su set no esté en la app.", 8000);
@@ -135,7 +160,7 @@ $("#file").onchange = $("#file2").onchange = photo;
 /* ---------- captura de lo que ve el escáner, para mejorar los fallos ---------- */
 $("#shot").onclick = async () => {
   const c = document.createElement("canvas"); c.width = CW * 2; c.height = CH * 2; const x = c.getContext("2d");
-  if (!$("#still").hidden) x.drawImage($("#still"), 0, 0); else { if (!V.videoWidth) return; const vw = V.videoWidth, vh = V.videoHeight, k = Math.min(vw / CW, vh / CH); x.drawImage(V, (vw - CW * k) / 2, (vh - CH * k) / 2, CW * k, CH * k, 0, 0, CW * 2, CH * 2) }
+  x.drawImage(live, 0, 0);
   const b = await new Promise(r => c.toBlob(r, "image/jpeg", .92)), f = new File([b], "carta-escaner.jpg", { type: "image/jpeg" });
   if (navigator.canShare?.({ files: [f] })) return navigator.share({ files: [f] }).catch(() => { });
   const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
