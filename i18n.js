@@ -98,7 +98,7 @@ const EN = {
   "Empieza tu álbum": "Start your album", "Abre un set y toca las cartas que tienes. Se guardan en este navegador, sin cuenta.": "Open a set and tap the cards you own. They are saved in this browser, no account needed.",
   "Busca una carta: Gengar, Pikachu 151…": "Search a card: Gengar, Pikachu 151…", "Ver todos los sets": "See all sets", "Explorar la Pokédex": "Explore the Pokédex", "Recuperar una copia": "Restore a backup",
   "Tu colección vive solo en este navegador.": "Your collection lives only in this browser.", "Guarda una copia de seguridad": "Save a backup",
-  "Copia de seguridad": "Backup", "Guarda tus cartas y tus álbumes en un archivo. Sirve para no perderlos si borras los datos del navegador y para llevarlos a otro móvil u ordenador.": "Save your cards and albums to a file, so you don't lose them if you clear your browser data, or to move them to another phone or computer.",
+  "Copia de seguridad": "Backup", "Guarda tus cartas, tus álbumes y tus wishlists en un archivo. Sirve para no perderlos si borras los datos del navegador y para llevarlos a otro móvil u ordenador.": "Save your cards, albums and wishlists to a file, so you don't lose them if you clear your browser data, or to move them to another phone or computer.",
   "Guardar copia": "Save backup", "Recuperar copia": "Restore backup", "Ese archivo no es una copia de PokéAlbum.": "That file is not a PokéAlbum backup.",
   "Estadísticas": "Statistics", "No contar mis visitas": "Don't count my visits",
   "La web cuenta visitas de forma anónima, sin cookies ni datos personales. Al conectar un servidor propio, ese navegador deja de contar.": "The site counts visits anonymously, with no cookies or personal data. Once you connect your own server, that browser stops counting.",
@@ -127,6 +127,16 @@ const EN = {
   "Ilustraciones de la base de datos oficial japonesa (pokemon-card.com) y de la web oficial del 30 aniversario.": "Artwork from the official Japanese database (pokemon-card.com) and the official 30th anniversary site.",
   "Datos e ilustraciones de pokemontcg.io.": "Data and artwork from pokemontcg.io.", "Ilustraciones oficiales vía PokeAPI.": "Official artwork via PokeAPI.",
   "Imágenes de monsterscollectors.com.": "Images from monsterscollectors.com.",
+  // wishlists
+  "Nueva wishlist": "New wishlist", "+ Nueva wishlist": "+ New wishlist", "Mi wishlist": "My wishlist", "Aún no hay wishlists": "No wishlists yet", "Todavía no tiene wishlists.": "No wishlists yet.",
+  "Crear una wishlist": "Create a wishlist", "Las cartas que quieres, aparte de las que tienes": "The cards you want, separate from the ones you have",
+  "Ajustes de la wishlist": "Wishlist settings", "Borrar wishlist": "Delete wishlist", "Para Navidad, Gengars, Próxima compra…": "For Christmas, Gengars, Next order…",
+  "Añadir a wishlist": "Add to wishlist", "Nombre de otra wishlist": "Name of another wishlist", "Crear y añadir": "Create and add", "Toca las que quieres": "Tap the ones you want",
+  "Eligiendo cartas para la wishlist": "Choosing cards for the wishlist", "♡ La quiero": "♡ I want it", "♥ En la wishlist": "♥ On the wishlist", "Lista copiada": "List copied", "Copia la lista:": "Copy the list:",
+  "Esta wishlist está vacía.": "This wishlist is empty.", "Busca o abre un set y toca las cartas que quieres. No se marcan como que las tienes.": "Search or open a set and tap the cards you want. They are not marked as owned.",
+  "Solo puedes ver esta wishlist": "You can only view this wishlist", "Esa wishlist no existe o no tienes acceso": "That wishlist doesn't exist or you don't have access",
+  "Esta wishlist se guarda solo en este dispositivo hasta que se active la tabla de wishlists en Supabase.": "This wishlist is saved only on this device until the wishlists table is enabled in Supabase.",
+  "No se pudo guardar la wishlist: no tienes permiso": "Couldn't save the wishlist: you don't have permission",
   // álbumes
   "Ese álbum no existe o no tienes acceso": "That album doesn't exist or you don't have access", "Mi álbum": "My album",
   "Este álbum se guarda solo en este dispositivo hasta que se active la tabla de álbumes en Supabase.": "This album is saved only on this device until the albums table is enabled in Supabase.",
@@ -182,6 +192,8 @@ const EN = {
 };
 // frases con números o nombres
 const RULES = [
+  [/^Wishlist de (.+)$/, "$1's wishlist"], [/^♥ (.+) en «(.+)»$/, "♥ $1 on «$2»"], [/^(.+) fuera de «(.+)»$/, "$1 removed from «$2»"], [/^Se creará en la colección de (.+)$/, "It will be created in $1's collection"],
+  [/^¿Borrar la wishlist «(.+)»\? Tus cartas y álbumes no cambian\.$/, "Delete the wishlist «$1»? Your cards and albums don't change."],
   [/^Se guardarán en la colección de (.+)$/, "They will be saved to $1's collection"], [/^Añadir (\d+) cartas? a tu colección$/, (m, n) => `Add ${n} card${n === "1" ? "" : "s"} to your collection`], [/^Añadir (\d+) cartas? a la colección de (.+)$/, (m, n, x) => `Add ${n} card${n === "1" ? "" : "s"} to ${x}'s collection`],
   [/^¿Añadir (\d+) cartas? a la colección de (.+)\? No es la tuya\.$/, (m, n, x) => `Add ${n} card${n === "1" ? "" : "s"} to ${x}'s collection? It isn't yours.`], [/^Ya la tienes ×(\d+): márcala si es otra copia$/, "You have it ×$1: tick it if it's another copy"], [/^Tienes (\d+) cartas? escaneadas? sin revisar ›$/, (m, n) => `${n} scanned card${n === "1" ? "" : "s"} to review ›`], [/^(\d+) cartas? guardadas?$/, (m, n) => `${n} card${n === "1" ? "" : "s"} saved`],
   [/^En inglés: (.+)$/, "In English: $1"], [/^✓ (\d+) en la app$/, "✓ $1 in the app"], [/^(\d+) (sets?) · (\d+) en la app$/, "$1 $2 · $3 in the app"],
@@ -203,7 +215,7 @@ const RULES = [
   [/^Carpeta (\d+)×(\d+) · (\d+) cartas · (\d+) tengo$/, "Binder $1×$2 · $3 cards · $4 owned"], [/^Carpeta (\d+)×(\d+) · (\d+) cartas$/, "Binder $1×$2 · $3 cards"],
   [/^Carpeta (\d+)×(\d+)$/, "Binder $1×$2"], [/^La colección de (.+)$/, "$1's collection"], [/^Set · de (.+)$/, "Set · $1's"], [/^Álbum de (.+)$/, "$1's album"],
   [/^Tienes (\d+) de (\d+) cartas$/, "You have $1 of $2 cards"], [/^Ver los (\d+) sets$/, "See all $1 sets"], [/^Cartas que tienes: (\d+)$/, "Cards you have: $1"], [/^Copia guardada: (\d+) cartas$/, "Backup saved: $1 cards"], [/^Colección de (.+)$/, "$1's collection"],
-  [/^Recuperado: (\d+) cartas nuevas y (\d+) álbumes\.$/, "Restored: $1 new cards and $2 albums."],
+  [/^Recuperado: (\d+) cartas nuevas, (\d+) álbumes y (\d+) wishlists\.$/, "Restored: $1 new cards, $2 albums and $3 wishlists."],
   [/^Faltan (\d+)$/, "$1 missing"], [/^(\d+) \/ (\d+)$/, "$1 / $2"], [/^Hoja (\d+)$/, "Page $1"], [/^(.+) → hoja (\d+)$/, "$1 → page $2"],
   [/^Compartido con (.+)$/, "Shared with $1"], [/^Solo puedes ver la colección de (.+)$/, "You can only view $1's collection"],
   [/^¡(.+) al álbum!$/, "$1 added!"], [/^(.+) repetida \(×(\d+)\)$/, "$1 duplicate (×$2)"], [/^(.+) quitada$/, "$1 removed"], [/^(.+): quedan (\d+)$/, "$1: $2 left"],
