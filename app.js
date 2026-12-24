@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=85";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=86";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
@@ -160,7 +160,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.40.0", APP_BUILD = 85;
+const APP_VERSION = "1.41.0", APP_BUILD = 86;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -212,7 +212,7 @@ async function start() {
   } else { await load(); saveCache() }
   // si nunca has elegido de quién ver la colección, casi no tienes cartas y te comparten una sola, se abre esa
   if (!LS.get("pa-viewing", "") && sharedOwners.length === 1 && Object.values(counts[myId()] || {}).reduce((n, m) => n + Object.keys(m).length, 0) < 10) LS.set("pa-viewing", sharedOwners[0].id);
-  renderNav(); route();
+  renderNav(); route().then(() => { if (menuAsked() && matchMedia("(max-width:899px)").matches) openMenu() });
   // el resto de sets, por detrás y cuando el móvil está libre: Sets, Buscar, Rarezas e Ilustradores abren al momento. No con «ahorro de datos»
   if (!navigator.connection?.saveData) setTimeout(() => (window.requestIdleCallback || setTimeout)(() => loadAllSets().then(loadDex).catch(() => { })), 1500);
   // las colecciones especiales que comparten cartas con sets de la app necesitan sus datos para contar bien su progreso
@@ -349,6 +349,7 @@ $("#viewing").onchange = e => { LS.set("pa-viewing", e.target.value === myId() ?
 { const apply = () => { const c = String(LS.get("pa-dexcols", 0)); if (c === "0") delete document.body.dataset.cols; else document.body.dataset.cols = c; $("#dexCols").value = c }; apply();
   $("#dexCols").onchange = e => { LS.set("pa-dexcols", +e.target.value); apply() } }
 $("#menu").onclick = () => menuOpen ? closeMenu() : openMenu();
+const menuAsked = () => { try { const x = sessionStorage.getItem("pa-menu"); sessionStorage.removeItem("pa-menu"); return x } catch { } }; // «Menú» pulsado desde el escáner
 $("#scrim").onclick = () => { if (menuOpen) closeMenu() };
 document.addEventListener("keydown", e => { if (e.key === "Escape" && menuOpen) closeMenu() });
 matchMedia("(min-width:900px)").addEventListener("change", closeMenu);
