@@ -164,7 +164,7 @@ const EN = {
   "Tienes": "Owned", "Idioma de la carta": "Card language",
   // escáner
   "Escanear cartas": "Scan cards", "Escanear cartas con la cámara": "Scan cards with the camera", "Revisar cartas escaneadas": "Review scanned cards", "Escáner": "Scanner", "Prueba": "Beta",
-  "Escanear más": "Scan more", "Nada se guarda hasta que pulses el botón de abajo.": "Nothing is saved until you press the button below.",
+  "Escanear más": "Scan more", "Acercar la cámara": "Zoom the camera in", "Nada se guarda hasta que pulses el botón de abajo.": "Nothing is saved until you press the button below.",
   "No hay cartas escaneadas. Pulsa «Escanear más» y ponlas delante de la cámara.": "No scanned cards. Tap «Scan more» and hold them in front of the camera.",
   "Las cartas están bloqueadas con el candado.": "Cards are locked with the padlock.", "Quitar el candado": "Unlock", "Nueva": "New", "Corregir": "Fix", "Descartar": "Discard",
   "Elige las cartas que quieres guardar": "Pick the cards you want to save", "Quitar el candado para guardar": "Unlock to save", "Solo puedes ver esta colección": "You can only view this collection",
