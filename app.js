@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=86";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=87";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
@@ -61,6 +61,7 @@ const setCounts = (code, o = owner) => (ownCounts(o)[code] ??= {});
 let byCode = new Map(), byCodeOf = null;
 const setBy = code => { if (byCodeOf !== sets) { byCode = new Map(sets.map(s => [s.code, s])); byCodeOf = sets } return byCode.get(code) };
 const isSpecial = code => setBy(code)?.kind === "special";
+const isMarks = code => setBy(code)?.kind === "dex"; // Álbum Pokédex: marcas de «tengo este Pokémon», no son cartas y no suman en los totales
 const isRegular = code => { const s = setBy(code); return !!s && !s.kind };
 const canon = ref => { const [code, id] = ref.split(":"), i = id ? id.indexOf("-") : -1; return i > 0 && isSpecial(code) && isRegular(id.slice(0, i)) ? id.slice(0, i) + ":" + id.slice(i + 1) : ref };
 const countOf = (ref, o = owner) => { const [code, id] = canon(ref).split(":"); return ((counts[o] || {})[code] || {})[id] || 0 };
@@ -160,7 +161,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.41.0", APP_BUILD = 86;
+const APP_VERSION = "1.42.0", APP_BUILD = 87;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -397,9 +398,19 @@ async function selectAll(build) {
     out.push(...data); if (data.length < PAGE) return { data: out, error: null };
   }
 }
+// lo que se ha cambiado aquí y el servidor aún no tiene. Se guarda para que sobreviva a cerrar la app, y al volver la conexión
+// se sube solo esto: subir la colección entera devolvía lo que se había borrado desde otro sitio
+const dirty = new Set(LS.get("pa-dirty", []));
+const setDirty = (ks, on) => { for (const k of ks) on ? dirty.add(k) : dirty.delete(k); LS.set("pa-dirty", [...dirty]) };
+const flush = o => { if (sb && user && (o === user.id || (o === owner && canEdit))) for (const k of [...dirty]) { const [w, code, id] = k.split(":"); if (w === o && !busy[k]) push(code, id, o) } };
 async function upsertAll(o, m) { // m = { set_code: { card_id: n } }, solo n > 0
   const rows = []; for (const [code, ids] of Object.entries(m)) for (const [id, n] of Object.entries(ids)) if (n > 0) rows.push({ user_id: o, set_code: code, card_id: id, count: n });
-  for (let i = 0; i < rows.length; i += 500) { const { error } = await sb.from("collection").upsert(rows.slice(i, i + 500)); if (error) { setSync("No se pudo guardar (" + error.message + ")"); return } }
+  const key = r => o + ":" + r.set_code + ":" + r.card_id; setDirty(rows.map(key), true);
+  for (let i = 0; i < rows.length; i += 500) {
+    const part = rows.slice(i, i + 500), { error } = await sb.from("collection").upsert(part);
+    if (error) { setSync("No se pudo guardar (" + error.message + ")"); return }
+    setDirty(part.filter(r => (counts[o]?.[r.set_code]?.[r.card_id] || 0) === r.count).map(key), false); // si ha cambiado mientras tanto, sigue pendiente
+  }
   setSync("Sincronizado ✓");
 }
 let channel = null, channelOwner = null;
@@ -430,8 +441,8 @@ async function pullNow(o) { // → true si ha cambiado algo
   const remote = {};
   for (const r of data) (remote[r.set_code] ??= {})[r.card_id] = r.count;
   // lo que se ha marcado o ha llegado mientras se descargaba es más nuevo que la descarga
-  for (const [k, t] of Object.entries(touched)) {
-    const [w, code, id] = k.split(":"); if (w !== o || (t < t0 && !busy[k] && !pend[k])) continue;
+  for (const k of new Set([...Object.keys(touched), ...dirty])) {
+    const [w, code, id] = k.split(":"); if (w !== o || (!(touched[k] >= t0) && !busy[k] && !pend[k] && !dirty.has(k))) continue;
     const n = counts[o]?.[code]?.[id] || 0; if (n) (remote[code] ??= {})[id] = n; else if (remote[code]) delete remote[code][id];
   }
   const local = counts.local || {};
@@ -440,7 +451,7 @@ async function pullNow(o) { // → true si ha cambiado algo
     upsertAll(o, local);
   } else counts[o] = remote;
   foldAliases(o);
-  saveCounts();
+  saveCounts(); flush(o);
   pulled[o] = Date.now(); syncMsg(o); if (o === owner || !channelOwner) listen(o);
   return !before || !sameCounts(before, counts[o]);
 }
@@ -460,13 +471,14 @@ function listen(o) {
 }
 async function push(code, id, o = owner) {
   if (!sb || !user || (o !== user.id && !canEdit)) return;
-  const k = o + ":" + code + ":" + id; touched[k] = Date.now(); if (busy[k]) { pend[k] = true; return }
+  const k = o + ":" + code + ":" + id; touched[k] = Date.now(); setDirty([k], true); if (busy[k]) { pend[k] = true; return }
   busy[k] = true;
   try {
     const n = ((counts[o] || {})[code] || {})[id] || 0;
     const q = n > 0 ? sb.from("collection").upsert({ user_id: o, set_code: code, card_id: id, count: n })
                     : sb.from("collection").delete().match({ user_id: o, set_code: code, card_id: id });
-    const { error } = await q; setSync(error ? "No se pudo guardar (" + error.message + ")" : "Sincronizado ✓");
+    const { error } = await q; if (!pend[k] && (!error || error.code)) setDirty([k], false); // con código, lo ha rechazado el servidor: repetirlo no sirve
+    setSync(error ? "No se pudo guardar (" + error.message + ")" : "Sincronizado ✓");
   } catch { setSync("Sin conexión: guardado aquí") }
   busy[k] = false; touched[k] = Date.now(); if (pend[k]) { pend[k] = false; push(code, id, o) }
 }
@@ -477,7 +489,7 @@ document.addEventListener("visibilitychange", async () => {
   if (!sb || !user || !hidAt || Date.now() - hidAt < 15e3 || Object.values(busy).some(Boolean)) return;
   const o = owner; pulled[o] = 0; delete sharedAlb[o]; if (await pull(o) && owner === o) repaint();
 });
-window.addEventListener("online", () => { if (sb && user && (owner === user.id || canEdit)) upsertAll(owner, counts[owner] || {}) });
+window.addEventListener("online", async () => { if (!sb || !user) return; const o = owner; pulled[o] = 0; if (await pull(o) && owner === o) repaint() });
 
 /* ---------- datos remotos: álbumes ---------- */
 const localAlbums = () => LS.get("pa-albums", []);
@@ -896,7 +908,7 @@ document.addEventListener("error", e => {
 }, true);
 function setTile(s, href) {
   const h = haveIn(s.code);
-  return `<a class="tile set${s.logo ? " haslogo" : ""}" href="${href}">${coverImg(s)}<div class="tinfo"><span class="tag">${s.kind === "dex" ? "Pokédex" : s.kind === "special" ? "Especial" : flag(s.lang) + " " + esc(s.lang) + " · " + esc(s.year || "")}</span>${s.kind ? "" : `<span class="scode">${esc(abbr(s))}</span>`}<b>${esc(s.name)}</b><small>${h} de ${s.count} cartas</small>${meter(h, s.count)}</div></a>`;
+  return `<a class="tile set${s.logo ? " haslogo" : ""}" href="${href}">${coverImg(s)}<div class="tinfo"><span class="tag">${s.kind === "dex" ? "Pokédex" : s.kind === "special" ? "Especial" : flag(s.lang) + " " + esc(s.lang) + " · " + esc(s.year || "")}</span>${s.kind ? "" : `<span class="scode">${esc(abbr(s))}</span>`}<b>${esc(s.name)}</b><small>${h} de ${s.count} ${isMarks(s.code) ? "Pokémon marcados" : "cartas"}</small>${meter(h, s.count)}</div></a>`;
 }
 let homeSfx = "", homeAll = false;
 function renderSetTiles() {
@@ -918,12 +930,12 @@ async function showHome(o) {
   await Promise.all(albums.map(fixSlots));
   const name = user?.email ? (mine ? "" : ownerName) : "";
   setHead(mine ? "Tu colección" : "Compartido contigo", mine ? "Hola 👋" : `La colección de ${name}`, mine ? "Elige un set o uno de tus álbumes." : (canEdit ? "Puedes marcar cartas en su colección." : "Solo puedes verla."), mine ? "Inicio" : undefined);
-  const all = ownCounts(), distinct = Object.values(all).reduce((a, m) => a + Object.keys(m).length, 0), copies = Object.values(all).reduce((a, m) => a + Object.values(m).reduce((x, y) => x + y, 0), 0);
-  const total = sets.reduce((a, s) => a + s.count, 0);
+  const all = ownCounts(), distinct = nCards(all), marks = nMarks(all), copies = Object.entries(all).reduce((a, [k, m]) => a + (isMarks(k) ? 0 : Object.values(m).reduce((x, y) => x + y, 0)), 0);
+  const total = sets.reduce((a, s) => a + (isMarks(s.code) ? 0 : s.count), 0);
   $("#stats").innerHTML = [[distinct, "cartas distintas"], [copies - distinct, "repetidas"], [albums.length, albums.length === 1 ? "álbum" : "álbumes"], [Math.round(distinct / total * 100) + "%", "de todos los sets"]].map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
   const sfx = mine ? "" : "@" + owner;
-  $("#home").classList.toggle("fresh", mine && !user && !distinct && !albums.length); // primera visita: bienvenida en vez de contadores a cero
-  const bk = LS.get("pa-backup", null); $("#bkNote").hidden = !!user || !mine || distinct < 20 || (bk && distinct - bk.n < 30);
+  $("#home").classList.toggle("fresh", mine && !user && !marks && !albums.length); // primera visita: bienvenida en vez de contadores a cero
+  const bk = LS.get("pa-backup", null); $("#bkNote").hidden = !!user || !mine || marks < 20 || (bk && marks - bk.n < 30);
   renderDash(sfx);
   $("#albumTiles").innerHTML = albums.map(a => albumTile(a, `#/a/${a.id}`)).join("") + (mine ? `<button class="tile newtile" id="newAlbumTile"><span>+</span>Crear un álbum<small>Tu propia carpeta, con las cartas que quieras</small></button>` : "") || `<p class="muted">Todavía no tiene álbumes.</p>`;
   $("#newAlbum").hidden = !mine;
@@ -945,8 +957,8 @@ async function renderDash(sfx) {
   $("#dash").innerHTML = h;
   // las últimas: del servidor si hay cuenta (vale entre dispositivos); si no, de este navegador
   let refs = [];
-  if (sb && user) { const { data } = await sb.from("collection").select("set_code,card_id").eq("user_id", o).order("updated_at", { ascending: false }).limit(12); refs = (data || []).map(r => r.set_code + ":" + r.card_id) }
-  else refs = LS.get("pa-recent", []).filter(r => countOf(r, o) > 0);
+  if (sb && user) { const { data } = await sb.from("collection").select("set_code,card_id").eq("user_id", o).neq("set_code", "dexalbum").order("updated_at", { ascending: false }).limit(12); refs = (data || []).map(r => r.set_code + ":" + r.card_id) }
+  else refs = LS.get("pa-recent", []).filter(r => countOf(r, o) > 0 && !isMarks(r.split(":")[0]));
   refs = refs.filter(r => sets.some(s => s.code === r.split(":")[0]));
   await Promise.all([...new Set(refs.map(r => r.split(":")[0]))].map(loadSet));
   if (owner !== o || !$("#dRecent")) return;
@@ -1016,12 +1028,13 @@ $("#nameForm").addEventListener("submit", async e => {
 });
 
 /* ---------- copia de seguridad ---------- */
-const nCards = m => Object.values(m || {}).reduce((n, x) => n + Object.keys(x).length, 0);
+const nMarks = m => Object.values(m || {}).reduce((n, x) => n + Object.keys(x).length, 0); // todo lo marcado, para saber si hay algo que guardar
+const nCards = m => nMarks(Object.fromEntries(Object.entries(m || {}).filter(([k]) => !isMarks(k)))); // solo cartas
 $("#bkSave").onclick = async () => {
   const c = counts[myId()] || {}, d = new Date().toISOString().slice(0, 10);
   const body = JSON.stringify({ app: "pokealbum", v: 1, date: d, counts: c, albums: myAlbums.map(({ id, name, cols, rows, slots }) => ({ id, name, cols, rows, slots })) });
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([body], { type: "application/json" })); a.download = `pokealbum-copia-${d}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  LS.set("pa-backup", { d, n: nCards(c) }); toast(`Copia guardada: ${nCards(c)} cartas`, false);
+  LS.set("pa-backup", { d, n: nMarks(c) }); toast(`Copia guardada: ${nCards(c)} cartas`, false);
 };
 // recuperar: suma lo del archivo a lo que ya hay (se queda la cantidad mayor) y no borra nada. El archivo puede venir de cualquiera: solo entra lo que tiene la forma esperada
 function readBackup(txt) {
@@ -1398,6 +1411,7 @@ function onPocketClick(e) {
   if (performance.now() - lastScroll < 300) return; // un toque para frenar el scroll no marca ni desmarca
   if (canEdit && locked) return lbOpen(ref);
   if (e.target.closest(".minus")) return change(ref, n - 1, `${c.nm}: quedan ${n - 1}`);
+  if (n && !view.rep && isMarks(ref.split(":")[0])) return lbOpen(ref); // Pokémon ya marcado: enseña sus cartas; se desmarca desde ahí
   if (view.rep) change(ref, n + 1, n ? `${c.nm} repetida (×${n + 1})` : `¡${c.nm} ${c.no} al álbum!`);
   else change(ref, n ? 0 : 1, n ? `${c.nm} quitada` : `¡${c.nm} ${c.no} al álbum!`);
 }
@@ -1582,7 +1596,7 @@ const loadAllSets = () => allSets ??= (async () => {
 })().catch(e => { allSets = null; throw e });
 function ownedDex() { // especies de las que tengo alguna carta
   const own = new Set();
-  for (const st of sets) { const d = setData[st.code], m = (counts[owner] || {})[st.code]; if (!d || !m) continue; for (const id of Object.keys(m)) for (const n of d.byId[id]?.dex || []) own.add(n) }
+  for (const st of sets) { if (isMarks(st.code)) continue; const d = setData[st.code], m = (counts[owner] || {})[st.code]; if (!d || !m) continue; for (const id of Object.keys(m)) for (const n of d.byId[id]?.dex || []) own.add(n) }
   return own;
 }
 async function showDex() {
@@ -1662,7 +1676,7 @@ async function showMon(n) {
   $("#dexCards").innerHTML = ""; $("#monCardsH").textContent = "Cartas"; $("#monNoCards").hidden = true;
   await loadAllSets();
   const refs = [];
-  for (const st of sets) for (const c of setData[st.code].cards) if ((c.dex || []).includes(n)) { const r = st.code + ":" + c.id; if (canon(r) === r) refs.push(r) }
+  for (const st of sets) if (!isMarks(st.code)) for (const c of setData[st.code].cards) if ((c.dex || []).includes(n)) { const r = st.code + ":" + c.id; if (canon(r) === r) refs.push(r) }
   refs.sort((a, b) => (countOf(b) > 0) - (countOf(a) > 0));
   const have = refs.filter(r => countOf(r) > 0).length;
   $("#monCardsH").textContent = refs.length ? `Cartas · tienes ${have} de ${refs.length}` : "Cartas";
@@ -1796,6 +1810,12 @@ const sameArt = ref => (kin.by[kin.find(canon(ref))] || []).slice().sort((a, b) 
 function lbFlags() {
   const box = $("#lbLangs"), all = kin && lbRef ? sameArt(lbRef) : [], me = lbRef && canon(lbRef);
   $$("#lb .lbside [data-side]").forEach(b => b.classList.toggle("own", countOf(b.dataset.side) > 0));
+  const mon = lbRef && isMarks(me.split(":")[0]); box.classList.toggle("mine", !!mon); $("#lb").classList.toggle("lbmon", !!mon);
+  if (mon) { // un Pokémon del Álbum Pokédex: debajo, las cartas suyas que tienes en los sets
+    if (!kin) { box.innerHTML = ""; return }
+    const n = cardOf(lbRef).dex?.[0], own = [...(kin.dx[n] || [])].flatMap(k => kin.by[k]).filter(r => countOf(r) > 0);
+    box.innerHTML = `<h3>${own.length ? `Cartas que tienes: ${own.length}` : "Todavía no tienes cartas de este Pokémon"}</h3>${own.length ? `<div>${own.map(sideTile).join("")}</div>` : ""}`; return;
+  }
   box.innerHTML = all.length < 2 ? "" : all.map(r => { const s = setOf(r), c = cardOf(r), own = countOf(r) > 0, l = langOf(r), many = all.some(x => x !== r && langOf(x) === l);
     return `<button type="button" data-side="${esc(r)}" class="${own ? "own" : ""}"${r === me ? ' aria-current="true"' : ""} title="${esc(`${s.name} · ${c.no}`)}" aria-label="${esc(`${LANGS[l]?.[1] || l} · ${s.name} · ${c.no}`)}"><i>${flag(l)}</i>${many ? `<b>${esc(abbr(s))}</b>` : ""}${own ? "<em>✓</em>" : ""}</button>` }).join("");
 }
