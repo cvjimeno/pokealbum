@@ -82,7 +82,7 @@ async function loop(me) {
     const { r } = await ask([frame(z)]); if (me !== loopId) return;
     if (r) r.q = r.q.map(([x, y]) => [CW / 2 + (x - CW / 2) * z, CH / 2 + (y - CH / 2) * z]);
     const ok = sure(r), art = ok ? r.top[0].art : "";
-    if (done) { if (art === done) { gone = 0; showQuad(r, true); hint("Añadida. Pasa a la siguiente."); await tick(); continue } if (!ok && ++gone < 4) { z = z === 1 ? .77 : 1; await tick(); continue } done = ""; gone = 0 }
+    if (done) { if (art === done) { gone = 0; showQuad(r, true); hint("Añadida. Pasa a la siguiente."); await tick(); continue } if (!ok && ++gone < 4) { showQuad(); z = z === 1 ? .77 : 1; await tick(); continue } done = ""; gone = 0 }
     if (!ok) { z = z === 1 ? .77 : 1; last = ""; // alterna: carta al tamaño del marco o más lejos
       hits = 0; acc = {}; showQuad(); hint(r?.score > .4 ? "Casi: acércala o evita el reflejo" : "Pon la carta dentro del marco"); await tick(); continue }
     if (art !== last) { last = art; hits = 0; acc = {} } hits++;
