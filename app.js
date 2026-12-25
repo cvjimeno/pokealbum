@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=88";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=89";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
@@ -161,7 +161,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.43.0", APP_BUILD = 88;
+const APP_VERSION = "1.44.0", APP_BUILD = 89;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -187,7 +187,7 @@ async function boot() {
   [sets] = await Promise.all([getData("index"), loadLinks()]);
   if (SERVER) {
     const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
-    sb = createClient(SERVER.url, SERVER.key);
+    sb = createClient(SERVER.url, SERVER.key, { global: { headers: { "X-Client-Info": "pokealbum/" + APP_VERSION } } }); // el servidor no deja guardar cartas a versiones viejas (supabase/07_version_minima.sql)
     const { data } = await sb.auth.getSession();
     user = data.session?.user ?? null;
     sb.auth.onAuthStateChange((_e, s) => { const was = user?.id; user = s?.user ?? null; if (was !== user?.id) start() });
@@ -407,12 +407,15 @@ async function selectAll(build) {
 const dirty = new Set(LS.get("pa-dirty", []));
 const setDirty = (ks, on) => { for (const k of ks) on ? dirty.add(k) : dirty.delete(k); LS.set("pa-dirty", [...dirty]) };
 const flush = o => { if (sb && user && (o === user.id || (o === owner && canEdit))) for (const k of [...dirty]) { const [w, code, id] = k.split(":"); if (w === o && !busy[k]) push(code, id, o) } };
+// el servidor pide una versión más nueva (07_version_minima.sql): no se da por perdido, sigue pendiente hasta que se actualice
+let oldAsked = false;
+const tooOld = error => { if (error?.code !== "PT426") return false; checkVersion(); if (!oldAsked) { oldAsked = true; toast("Actualiza PokéAlbum para guardar los cambios: recarga la página", false) } return true };
 async function upsertAll(o, m) { // m = { set_code: { card_id: n } }, solo n > 0
   const rows = []; for (const [code, ids] of Object.entries(m)) for (const [id, n] of Object.entries(ids)) if (n > 0) rows.push({ user_id: o, set_code: code, card_id: id, count: n });
   const key = r => o + ":" + r.set_code + ":" + r.card_id; setDirty(rows.map(key), true);
   for (let i = 0; i < rows.length; i += 500) {
     const part = rows.slice(i, i + 500), { error } = await sb.from("collection").upsert(part);
-    if (error) { setSync("No se pudo guardar (" + error.message + ")"); return }
+    if (error) { tooOld(error); setSync("No se pudo guardar (" + error.message + ")"); return }
     setDirty(part.filter(r => (counts[o]?.[r.set_code]?.[r.card_id] || 0) === r.count).map(key), false); // si ha cambiado mientras tanto, sigue pendiente
   }
   setSync("Sincronizado ✓");
@@ -481,7 +484,7 @@ async function push(code, id, o = owner) {
     const n = ((counts[o] || {})[code] || {})[id] || 0;
     const q = n > 0 ? sb.from("collection").upsert({ user_id: o, set_code: code, card_id: id, count: n })
                     : sb.from("collection").delete().match({ user_id: o, set_code: code, card_id: id });
-    const { error } = await q; if (!pend[k] && (!error || error.code)) setDirty([k], false); // con código, lo ha rechazado el servidor: repetirlo no sirve
+    const { error } = await q; if (!tooOld(error) && !pend[k] && (!error || error.code)) setDirty([k], false); // con código, lo ha rechazado el servidor: repetirlo no sirve
     setSync(error ? "No se pudo guardar (" + error.message + ")" : "Sincronizado ✓");
   } catch { setSync("Sin conexión: guardado aquí") }
   busy[k] = false; touched[k] = Date.now(); if (pend[k]) { pend[k] = false; push(code, id, o) }

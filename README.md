@@ -45,7 +45,7 @@ Capturas con una colección de ejemplo (no son datos de nadie real):
 
 Con tu propio proyecto gratuito de [Supabase](https://supabase.com) tienes cuentas, sincronización entre dispositivos y la opción de compartir tu colección (solo ver, o ver y marcar) con quien tú invites. Nadie más puede crearse cuenta en tu servidor.
 
-1. **Crea un proyecto en Supabase** y, en el editor SQL, ejecuta en orden los archivos de [`supabase/`](supabase/): `schema.sql`, `02_albums.sql`, `03_seguridad.sql`, `04_wishes.sql`, `05_privado.sql` y `06_wishlists.sql`.
+1. **Crea un proyecto en Supabase** y, en el editor SQL, ejecuta en orden los archivos de [`supabase/`](supabase/): `schema.sql`, `02_albums.sql`, `03_seguridad.sql`, `04_wishes.sql`, `05_privado.sql`, `06_wishlists.sql` y `07_version_minima.sql`.
 2. **Invita a tu gente** (también a ti): en el editor SQL,
    ```sql
    insert into public.members (email) values ('tu@email.com'), ('tu-amigo@email.com') on conflict do nothing;
