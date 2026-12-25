@@ -127,6 +127,7 @@ const EN = {
   "Ilustraciones de la base de datos oficial japonesa (pokemon-card.com) y de la web oficial del 30 aniversario.": "Artwork from the official Japanese database (pokemon-card.com) and the official 30th anniversary site.",
   "Datos e ilustraciones de pokemontcg.io.": "Data and artwork from pokemontcg.io.", "Ilustraciones oficiales vía PokeAPI.": "Official artwork via PokeAPI.",
   "Imágenes de monsterscollectors.com.": "Images from monsterscollectors.com.",
+  "Actualiza PokéAlbum para guardar los cambios: recarga la página": "Update PokéAlbum to save your changes: reload the page",
   // wishlists
   "Nueva wishlist": "New wishlist", "+ Nueva wishlist": "+ New wishlist", "Mi wishlist": "My wishlist", "Aún no hay wishlists": "No wishlists yet", "Todavía no tiene wishlists.": "No wishlists yet.",
   "Crear una wishlist": "Create a wishlist", "Las cartas que quieres, aparte de las que tienes": "The cards you want, separate from the ones you have",

@@ -2,6 +2,10 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.44.0 · 25 dic 2026
+- **Una pestaña antigua ya no puede devolver cartas borradas.** Si PokéAlbum se quedaba abierto días en el ordenador con una versión anterior a la 1.42, al despertar volvía a subir su lista entera. Ahora el servidor rechaza lo que guarde una versión vieja y pide recargar (hay que ejecutar `supabase/07_version_minima.sql`).
+- Si algún día te lo pide a ti, lo que hayas marcado se queda pendiente y se sube al actualizar.
+
 ## 1.43.0 · 24 dic 2026
 - **Wishlists: apunta las cartas que quieres, aparte de las que tienes.** Crea todas las que quieras desde Inicio o el menú, igual que los álbumes.
 - **Se rellenan tocando cartas**: con «Añadir cartas», busca o abre cualquier set y toca las que quieres. Salen con un corazón, no como que las tienes, y no cambian tus totales. Al terminar, «Hecho».
