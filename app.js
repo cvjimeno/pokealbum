@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=90";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=91";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
@@ -101,7 +101,10 @@ function foldAliases(o, sync = true) {
 const saveCounts = () => LS.set("pa-counts", counts);
 const saveView = () => LS.set("pa-view", view);
 const setSync = t => $("#sync").textContent = t;
-function toast(msg, undo = true) { $("#tmsg").textContent = msg; $("#undo").hidden = !undo; $("#toast").classList.add("on"); clearTimeout(tt); tt = setTimeout(() => $("#toast").classList.remove("on"), 3500) }
+// con una carta en grande, el aviso se apoya dentro del borde de abajo de la carta: así no tapa los botones
+function toastSpot() { const b = $("#lbimg"); if (!$("#lb").hidden) document.body.style.setProperty("--lbtoast", Math.max(b.offsetTop + b.offsetHeight - 10, 60) + "px") }
+addEventListener("resize", toastSpot);
+function toast(msg, undo = true) { toastSpot(); $("#tmsg").textContent = msg; $("#undo").hidden = !undo; $("#toast").classList.add("on"); clearTimeout(tt); tt = setTimeout(() => $("#toast").classList.remove("on"), 3500) }
 
 // los datos llevan la versión en la dirección: dentro de una versión no cambian, y sw.js los da de su caché sin esperar a la red
 const getData = async name => { const r = await fetch(`sets/${name}.json?v=${APP_BUILD}`, { cache: "no-cache" }); if (!r.ok) throw new Error(name + ": " + r.status); return r.json() };
@@ -161,7 +164,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.45.0", APP_BUILD = 90;
+const APP_VERSION = "1.45.1", APP_BUILD = 91;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -1994,7 +1997,7 @@ function lbRender(fast) {
   $("#lbminus").disabled = !n || ro; $("#lbplus").disabled = $("#lbtog").disabled = ro;
   lbWl(); lbMarket();
   const a = $("#lblink"); if (c.jp) { a.href = "https://www.pokemon-card.com/card-search/details.php/card/" + c.jp; a.hidden = false } else a.hidden = true;
-  lbSync(); lbFlags();
+  lbSync(); lbFlags(); requestAnimationFrame(toastSpot);
 }
 function closeModals() { if (!$("#lb").hidden) lbClose(true); if (!$("#cv").hidden) cvClose(true) }
 function modalPush() { if (!history.state?.modal) history.pushState({ modal: 1 }, "") }
