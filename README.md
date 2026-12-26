@@ -19,7 +19,7 @@ Capturas con una colección de ejemplo (no son datos de nadie real):
 | ![Inicio con el progreso de la colección](docs/img/inicio.webp) | ![Página Sets con pestañas de idioma](docs/img/sets.webp) |
 | Inicio: por dónde seguir, sets en marcha, carta del día, logros y lo nuevo de la semana | Sets: pestañas de idioma, buscador, código impreso y logo de cada set |
 | ![151 en vista cuadrícula](docs/img/151-en-progreso.webp) | ![Una carta en grande](docs/img/carta-grande.webp) |
-| 151 en «Cuadrícula», con el mismo set en otros idiomas arriba | La carta en grande: en qué idiomas existe y más cartas de ese Pokémon |
+| 151 en «Cuadrícula», con el mismo set en otros idiomas arriba | La carta en grande: en qué idiomas existe, su precio orientativo y más cartas de ese Pokémon |
 | ![Buscar Eevee en todos los sets](docs/img/buscar.webp) | ![Histórico de sets](docs/img/historico.webp) |
 | Buscar en todos los sets e idiomas, con «Ver en color» (borde verde: las que tienes) | Histórico: todos los sets en inglés y japonés desde 1996 |
 | ![Un álbum propio de Eevee y sus evoluciones](docs/img/album-propio.webp) | ![Álbum Pokédex](docs/img/album-pokedex.webp) |
@@ -31,7 +31,7 @@ Capturas con una colección de ejemplo (no son datos de nadie real):
 
 - **245 sets, en inglés, español, japonés y coreano** (y el 151 chino): todas las expansiones grandes en inglés desde 1999, y en japonés las de 2023 a hoy. También hay colecciones especiales (Amazing, TAG TEAM, Rainbow, BREAK, VMAX…). Cada set se ve como **carpeta** (hojas de 2×2 a 4×4 bolsillos) o como **cuadrícula** de cartas grandes en tres tamaños, con modo repes, «Copiar faltas» y filtros por rareza, tipo e ilustrador.
 - **Rarezas** e **Ilustradores**: todas las cartas de una rareza o de un artista, juntando la misma carta en sus distintos idiomas.
-- **La carta en grande**: pasa cartas con el dedo, las flechas, la rueda o la barra, salta a la misma ilustración en otro idioma y ábrela en Cardmarket.
+- **La carta en grande**: pasa cartas con el dedo, las flechas, la rueda o la barra, salta a la misma ilustración en otro idioma, mira su precio orientativo y ábrela en Cardmarket.
 - **Buscar** en todos los sets e idiomas a la vez, por nombre, set, número, ilustrador o rareza («gengar 151»).
 - **Ver en color** enseña a todo color también las que te faltan, y **Bloquear** evita marcar cartas sin querer.
 - **Histórico** de los sets publicados en inglés y japonés desde 1996, estén o no en la app. Desde ahí se piden los que faltan, en el idioma que quieras.
