@@ -2,6 +2,12 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.46.0 · 26 dic 2026
+- **Dos sets japoneses de 2021, pedidos desde la app**: Eevee Heroes (S6a, 101 cartas) y Matchless Fighters (S5a, 96 cartas), completos, con las secretas, las arcoíris y las doradas.
+- **Enlazados con las colecciones especiales**: si tienes sus V, VMAX o arcoíris en japonés, se ven en el hueco de su versión inglesa.
+- **El escáner también los reconoce.**
+- Aún no llevan «Ver en Cardmarket»: falta su número de producto.
+
 ## 1.45.1 · 26 dic 2026
 - **El aviso con «Deshacer» ya no tapa los botones.** Con una carta en grande sale algo más compacto y sobre el borde de abajo de la carta, así que «La tengo», +, − y las flechas quedan siempre libres.
 
