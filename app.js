@@ -957,7 +957,7 @@ function renderHistory() {
   const pass = s => (!lang || s.lang === lang) && (minor || !s.minor || histWant) && (!histWant || wantsOf(s).length) && (!q || norm([s.name, s.ja, s.code, s.id, s.eq && en[s.eq], s.date.slice(0, 4)].filter(Boolean).join(" ")).includes(q));
   let total = 0, totalIn = 0;
   $("#hTree").innerHTML = history_.map(e => {
-    const list = e.sets.filter(pass).sort((a, b) => b.date.localeCompare(a.date)), nIn = list.filter(inApp).length; if (!list.length) return "";
+    const list = e.sets.filter(pass).sort((a, b) => b.date.localeCompare(a.date)), nIn = list.filter(s => inApp(s)).length; if (!list.length) return "";
     total += list.length; totalIn += nIn;
     const y = list.map(s => s.date.slice(0, 4)), y0 = y[y.length - 1], y1 = y[0];
     const group = (t, l) => l.length ? `<div class="hgroup"><h3>${t} <small>${l.length}</small></h3><div class="hgrid">${l.map(s => histTile(s, en)).join("")}</div></div>` : "";

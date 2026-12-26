@@ -7,6 +7,7 @@ Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.
 - **Van aparte y no bajan tus porcentajes.** En Sets están al final, en «Antiguos en inglés», por serie. Si coleccionas alguno, fíjalo con ☆ y pasa a contar como los demás. Base Set también está ahí.
 - **Rarezas e Ilustradores** tienen el interruptor «Con sets antiguos». Hay rarezas nuevas: arcoíris, LV.X, Prime, LEGEND, Star, Shining…
 - **Lo que tenías marcado en V, GX, EX y demás colecciones especiales sigue igual**, y ahora se ve también en su set.
+- Histórico vuelve a decir cuántos sets están en la app: desde la 1.45 ponía 0.
 - Los antiguos no tienen versión en español y el escáner no los reconoce.
 
 ## 1.47.1 · 26 dic 2026
