@@ -2,6 +2,8 @@
 
 Álbum de colecciones de cartas Pokémon TCG: cada carta es un hueco de la carpeta, se toca para marcarla y se cuentan las repes. Incluye una Pokédex nacional (1025 Pokémon y sus formas) y un «Álbum Pokédex» para marcar qué Pokémon tienes en alguna carta. Funciona en el móvil como app (PWA) y sin conexión.
 
+Hecho por [Carlos VJ](https://carlosvj.com).
+
 ![Base Set completo, en carpeta de 3×3](docs/img/base-set-completo.webp)
 
 ## Pruébalo
@@ -69,4 +71,10 @@ Con tu propio proyecto gratuito de [Supabase](https://supabase.com) tienes cuent
 - Supabase devuelve como mucho 1000 filas por consulta: las listas se leen con `selectAll()` y las escrituras masivas van con `upsertAll()` (ver [docs/SIGUIENTE.md](docs/SIGUIENTE.md)).
 - Al publicar una versión, sube a la vez `APP_VERSION`/`APP_BUILD` en `app.js`, `version.json`, los `?v=` de `index.html`, `sw.js` y el `import` de `i18n.js` en `app.js`, y `const V` de `sw.js`.
 
-Las ilustraciones son propiedad de The Pokémon Company / Nintendo / Creatures / GAME FREAK; este es un proyecto personal sin ánimo de lucro.
+## Autor y derechos
+
+© 2026 [Carlos VJ](https://carlosvj.com). Todos los derechos reservados.
+
+El código se puede mirar, no reutilizar: no es de código abierto. Puedes montar una copia para tu uso personal como se explica arriba, pero no publicarla como tuya, venderla ni usarla en otro producto sin permiso. El aviso completo está en [LICENSE](LICENSE).
+
+Los nombres, las cartas y las ilustraciones de Pokémon son propiedad de The Pokémon Company / Nintendo / Creatures / GAME FREAK y este aviso no los cubre. PokéAlbum es un proyecto personal sin ánimo de lucro, sin relación con esas empresas.
