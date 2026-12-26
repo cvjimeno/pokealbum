@@ -11,6 +11,7 @@ La app envía `X-Client-Info: pokealbum/<versión>` y `supabase/07_version_minim
 - Título, descripción y etiquetas `og:` están escritos en `index.html` y `escaner/index.html`. `setHead()` conserva ese título en Inicio. Si cambias uno, cambia también su traducción en `i18n.js`.
 - `#about` («¿Qué es PokéAlbum?») va en el HTML sin `hidden`, para que se lea sin ejecutar la app. La clase `boot` lo tapa al arrancar y `showHome()` solo lo enseña en la primera visita.
 - Google entra con el navegador en inglés: `BOT`, en `i18n.js`, deja la página en español para los buscadores.
+- `googlec1dc7014fd79257b.html` es la verificación de Google Search Console: no lo borres, o se pierde el acceso.
 - Si cambia la dirección de la web: `canonical`, `og:url`, `og:image` y `sitemap.xml`.
 - `icons/vista-previa.png` (1200×630) no lleva arte de Pokémon a propósito y dice que no es oficial. La genera `vista-previa.html` (scripts del proyecto, carpeta `seo`).
 
