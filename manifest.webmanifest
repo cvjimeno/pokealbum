@@ -1,7 +1,7 @@
 {
   "name": "PokeAlbum",
   "short_name": "PokeAlbum",
-  "description": "Álbum compartido de colecciones Pokémon TCG",
+  "description": "Álbum para tu colección de cartas Pokémon TCG: marca las que tienes y mira cuáles te faltan",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

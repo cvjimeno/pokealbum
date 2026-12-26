@@ -6,6 +6,14 @@ La web pública (GitHub Pages, publicada con `.github/workflows/pages.yml`) va *
 ## Versión mínima en el servidor (1.44.0)
 La app envía `X-Client-Info: pokealbum/<versión>` y `supabase/07_version_minima.sql` rechaza (`PT426`) añadir o cambiar cartas desde una versión menor que la mínima. Si alguna vez un fallo de sincronización obliga a cortar versiones viejas: publicar, comprobar que los dispositivos se han actualizado, subir `minima` en ese archivo y ejecutarlo. Se usa esa cabecera porque supabase-js ya la envía siempre, así que no hay permisos CORS nuevos que puedan fallar.
 
+## Buscadores y vista previa (1.55.0)
+- Solo hay dos direcciones que Google pueda guardar: `/` y `escaner/`. Lo que va detrás de `#` no cuenta como página. Las dos están en `sitemap.xml`; `robots.txt` no sirve aquí, porque solo se lee en la raíz del dominio.
+- Título, descripción y etiquetas `og:` están escritos en `index.html` y `escaner/index.html`. `setHead()` conserva ese título en Inicio. Si cambias uno, cambia también su traducción en `i18n.js`.
+- `#about` («¿Qué es PokéAlbum?») va en el HTML sin `hidden`, para que se lea sin ejecutar la app. La clase `boot` lo tapa al arrancar y `showHome()` solo lo enseña en la primera visita.
+- Google entra con el navegador en inglés: `BOT`, en `i18n.js`, deja la página en español para los buscadores.
+- Si cambia la dirección de la web: `canonical`, `og:url`, `og:image` y `sitemap.xml`.
+- `icons/vista-previa.png` (1200×630) no lleva arte de Pokémon a propósito y dice que no es oficial. La genera `vista-previa.html` (scripts del proyecto, carpeta `seo`).
+
 ## Idiomas (1.8.0)
 Cada set lleva `lang` ("EN"/"JP") en `sets/index.json`; la web muestra la bandera (🇬🇧/🇯🇵) y hay un desplegable «Idioma» en Inicio (guardado en `pa-lang`) que filtra también el menú lateral. Sets EN de dic 2024 a nov 2026 desde pokemon-tcg-data (`mkseten.py`) y JP desde tcgdex/cards-database (`mkjp.py`, sin imágenes: la ruta assets.tcgdex.net/ja/... no funcionó). Los scripts están en la carpeta de scripts del proyecto, no en el repo. Coreanos (🇰🇷, códigos `<id>kr`, 15 sets 2025-2026): datos del repo ce-dric/pokecard-kr (`mkkr.py`) e imágenes enlazadas de pokemoncard.co.kr/public-assets/.../images/{SV|MEGA}/<COD>/<COD>_<nnn>.png (no se copian sus imágenes con marca de agua).
 

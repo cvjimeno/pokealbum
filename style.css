@@ -989,3 +989,9 @@ html[lang=es] #newsLang{display:none}
 .newsnote ul{margin:0;padding-left:20px}
 .newsnote .iconbtn{position:absolute;top:8px;right:8px}
 .newsnote a{display:inline-block;padding:10px 0 4px;font-weight:600;color:light-dark(var(--red),#ff8a98)}
+/* «Qué es PokéAlbum» (1.55.0): solo en la primera visita. .boot: la app aún está arrancando */
+.boot #about{display:none}.boot #title{visibility:hidden}
+.about{margin:34px 0 10px;max-width:760px}
+.about h2{margin-top:0}.about h3{margin:20px 0 4px;font-size:17px}.about p{margin:0 0 8px}.about ul{margin:0;padding-left:20px}.about li{margin:4px 0}
+.about .muted{margin-top:20px}
+.about a,.welcome p a{color:var(--red);color:light-dark(var(--red),#f28a98)}.welcome p:last-child{margin-bottom:0}

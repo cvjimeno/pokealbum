@@ -2,6 +2,10 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.55.0 · 27 dic 2026
+- **Más fácil de encontrar y de compartir.** Google ya puede leer qué es PokéAlbum y para qué sirve, y al pasar el enlace por WhatsApp o redes sale una imagen con el título.
+- **Quien entra por primera vez lo entiende antes.** Inicio explica qué es, que no hace falta cuenta y que conviene guardar una copia de seguridad.
+
 ## 1.54.1 · 27 dic 2026
 - **Todo a la misma altura bajo la carta en grande.** El nombre del set, cuando era un enlace, quedaba un poco más bajo que el número, la rareza y el ilustrador.
 

@@ -5,7 +5,9 @@
 // Para añadir textos nuevos: pon la frase exacta en EN o una regla en RULES.
 const KEY = "pa-ui";
 const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) } catch { return null } })();
-export const UI = saved === "en" || saved === "es" ? saved : (/^es\b/i.test(navigator.language || "es") ? "es" : "en");
+// los buscadores entran con el navegador en inglés: sin esto, Google guardaría traducida la página en español
+const BOT = /bot\b|crawler|spider|InspectionTool/i.test(navigator.userAgent);
+export const UI = saved === "en" || saved === "es" ? saved : (BOT || /^es\b/i.test(navigator.language || "es") ? "es" : "en");
 export const setUI = l => { localStorage.setItem(KEY, JSON.stringify(l)); location.reload() };
 
 const EN = {
@@ -102,9 +104,25 @@ const EN = {
   "Ninguna carta coincide con esa búsqueda.": "No cards match that search.", "Bloqueado": "Locked", "🔒 Bloqueado": "🔒 Locked", "Bloquear": "Lock",
   "Desbloquear para poder marcar cartas": "Unlock to mark cards", "Bloquear para no marcar cartas sin querer": "Lock to avoid marking cards by accident",
   "Todo bloqueado en este dispositivo: tocar una carta la abre en grande, sin marcarla": "Everything locked on this device: tapping a card opens it large, without marking it", "🔒 Está bloqueado: quita el candado, junto al ojo, para hacer cambios": "🔒 Locked: tap the padlock, next to the eye, to make changes", "Desbloqueado: ya puedes marcar cartas": "Unlocked: you can mark cards again",
-  "Empieza tu álbum": "Start your album", "Abre un set y toca las cartas que tienes. Se guardan en este navegador, sin cuenta.": "Open a set and tap the cards you own. They are saved in this browser, no account needed.",
+  "Empieza tu álbum": "Start your album", "Abre un set y toca las cartas que tienes. No hace falta cuenta: se guardan solo en este navegador.": "Open a set and tap the cards you own. No account needed: they are saved only in this browser.",
+  "Cuando lleves unas cuantas, guarda una copia en": "Once you have a few, save a backup in", ". Si borras los datos del navegador, se pierden.": ". If you clear your browser data, they are lost.",
+  // primera visita y «Qué es»
+  "App para coleccionar cartas Pokémon TCG, gratis · PokéAlbum": "Free Pokémon TCG card collection app · PokéAlbum", "Escáner de cartas Pokémon con la cámara, gratis · PokéAlbum": "Free Pokémon card scanner · PokéAlbum",
+  "Tu álbum de cartas Pokémon": "Your Pokémon card album", "Gratis y sin cuenta": "Free, no account", "Marca las que tienes y mira cuáles te faltan.": "Mark the ones you own and see which are missing.",
+  "¿Qué es PokéAlbum?": "What is PokéAlbum?", "Qué puedes hacer": "What you can do",
+  "Una app web gratis para llevar tu colección de cartas Pokémon TCG. Es como una carpeta: cada carta tiene su hueco, tocas las que tienes y ves cuáles te faltan.": "A free web app to track your Pokémon TCG card collection. It works like a binder: every card has its pocket, you tap the ones you own and see which are missing.",
+  "Completar más de 240 sets en español, inglés, japonés y coreano, y ver cuánto te falta de cada uno.": "Complete over 240 sets in English, Spanish, Japanese and Korean, and see how far you are in each one.",
+  "Apuntar repetidas y sacar la lista de las cartas que te faltan para cambiar o comprar.": "Keep track of duplicates and get a list of your missing cards to trade or buy.",
+  "Escanear cartas con la cámara del móvil para añadirlas más rápido.": "Scan cards with your phone camera to add them faster.",
+  "Buscar cartas por nombre, número, set, rareza o ilustrador.": "Search cards by name, number, set, rarity or illustrator.",
+  "Ver el precio orientativo de muchas cartas en Cardmarket.": "See a guide price from Cardmarket for many cards.",
+  "Crear tus propios álbumes y wishlists, y completar la Pokédex con tus cartas.": "Create your own albums and wishlists, and complete the Pokédex with your cards.",
+  "¿Hace falta crear una cuenta?": "Do I need an account?", "No. Entras y empiezas a marcar. Tus cartas se guardan solo en este navegador y nadie más las ve.": "No. Just open it and start marking. Your cards are saved only in this browser and nobody else can see them.",
+  "¿Puedo perder mi colección?": "Can I lose my collection?", "Sí, si borras los datos del navegador o cambias de móvil. Guarda de vez en cuando una copia de seguridad desde Ajustes: es un archivo que puedes recuperar en cualquier dispositivo.": "Yes, if you clear your browser data or change phones. Save a backup from Settings now and then: it is a file you can restore on any device.",
+  "¿Se puede instalar?": "Can I install it?", "Sí. En el menú del navegador, elige «Añadir a pantalla de inicio» y la tendrás como una app más.": "Yes. In your browser menu, choose “Add to Home Screen” and it works like any other app.",
+  "PokéAlbum es un proyecto personal de": "PokéAlbum is a personal project by", ". No es una web oficial ni tiene relación con The Pokémon Company, Nintendo, Creatures o GAME FREAK, dueños de los nombres y las imágenes de Pokémon.": ". It is not an official site and is not affiliated with The Pokémon Company, Nintendo, Creatures or GAME FREAK, who own the Pokémon names and images.",
   "Busca una carta: Gengar, Pikachu 151…": "Search a card: Gengar, Pikachu 151…", "Ver todos los sets": "See all sets", "Explorar la Pokédex": "Explore the Pokédex", "Recuperar una copia": "Restore a backup",
-  "Tu colección vive solo en este navegador.": "Your collection lives only in this browser.", "Guarda una copia de seguridad": "Save a backup",
+  "Tu colección vive solo en este navegador: si borras sus datos, se pierde.": "Your collection lives only in this browser: if you clear its data, it is lost.", "Guarda una copia de seguridad": "Save a backup",
   "Copia de seguridad": "Backup", "Guarda tus cartas, tus álbumes y tus wishlists en un archivo. Sirve para no perderlos si borras los datos del navegador y para llevarlos a otro móvil u ordenador.": "Save your cards, albums and wishlists to a file, so you don't lose them if you clear your browser data, or to move them to another phone or computer.",
   "Guardar copia": "Save backup", "Recuperar copia": "Restore backup", "Ese archivo no es una copia de PokéAlbum.": "That file is not a PokéAlbum backup.",
   "Estadísticas": "Statistics", "No contar mis visitas": "Don't count my visits",

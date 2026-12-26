@@ -1,6 +1,6 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=102";
-import { fillPrices, price, priceLoose, priceNow, priceTag } from "./escaner/precio.js?v=6";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=103";
+import { fillPrices, price, priceLoose, priceNow, priceTag } from "./escaner/precio.js?v=7";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
@@ -173,7 +173,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.54.1", APP_BUILD = 102;
+const APP_VERSION = "1.55.0", APP_BUILD = 103;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -254,14 +254,16 @@ function closeMenu() {
 }
 function show(id) {
   for (const s of ["login", "home", "sets", "history", "artists", "artist", "rarity", "share", "album", "dex", "mon", "search", "scan", "wlist", "vlist", "mine", "news"]) $("#" + s).hidden = s !== id;
+  $("#about").hidden = true; document.documentElement.classList.remove("boot"); // «Qué es» solo sale en la primera visita (showHome)
   $("#ring").hidden = id !== "album"; $("#headact").innerHTML = ""; $("#setLangs").hidden = true;
   closeMenu();
   renderNav();
 }
 // barra de arriba (móvil): marca al principio de la página y, cuando el título ya no se ve, el nombre de la página
+const HOME_TITLE = document.title; // el de index.html: es el que sale en Google
 function setHead(kicker, title, sub, short = title) {
   $("#kicker").textContent = kicker || ""; $("#title").textContent = title; $("#subtitle").textContent = sub || "";
-  $("#mtitle").textContent = short; document.title = title === "PokeAlbum" ? title : `${title} · PokeAlbum`;
+  $("#mtitle").textContent = short; document.title = $("#home").hidden ? `${title} · PokeAlbum` : tr(HOME_TITLE);
 }
 
 let headIO = null;
@@ -1257,12 +1259,14 @@ async function showHome(o) {
   await Promise.all([...new Set(albums.flatMap(a => a.slots.filter(Boolean).map(r => r.split(":")[0])))].filter(c => sets.some(s => s.code === c)).map(loadSet));
   await Promise.all(albums.map(fixSlots));
   const name = user?.email ? (mine ? "" : ownerName) : "";
-  setHead(mine ? "Tu colección" : "Compartido contigo", mine ? "Hola 👋" : `La colección de ${name}`, mine ? "Elige un set o uno de tus álbumes." : (canEdit ? "Puedes marcar cartas en su colección." : "Solo puedes verla."), mine ? "Inicio" : undefined);
   const marks = nMarks(ownCounts());
+  const first = mine && !user && !marks && !albums.length && !wlOf(owner).length; // primera visita (y buscadores): bienvenida en vez de contadores a cero
+  $("#home").classList.toggle("fresh", first); $("#about").hidden = !first;
+  if (first) setHead("Gratis y sin cuenta", "Tu álbum de cartas Pokémon", "Marca las que tienes y mira cuáles te faltan.", "Inicio");
+  else setHead(mine ? "Tu colección" : "Compartido contigo", mine ? "Hola 👋" : `La colección de ${name}`, mine ? "Elige un set o uno de tus álbumes." : (canEdit ? "Puedes marcar cartas en su colección." : "Solo puedes verla."), mine ? "Inicio" : undefined);
   const sfx = mine ? "" : "@" + owner;
-  $("#home").classList.toggle("fresh", mine && !user && !marks && !albums.length && !wlOf(owner).length); // primera visita: bienvenida en vez de contadores a cero
   const bk = LS.get("pa-backup", null); $("#bkNote").hidden = !!user || !mine || marks < 20 || (bk && marks - bk.n < 30);
-  renderDash(sfx); newsNote($("#home").classList.contains("fresh"));
+  renderDash(sfx); newsNote(first);
   $("#albumTiles").innerHTML = albums.map(a => albumTile(a, `#/a/${a.id}`)).join("") + (mine ? `<button class="tile newtile" id="newAlbumTile"><span>+</span>Crear un álbum<small>Tu propia carpeta, con las cartas que quieras</small></button>` : "") || `<p class="muted">Todavía no tiene álbumes.</p>`;
   $("#newAlbum").hidden = !mine;
   wlTiles();
