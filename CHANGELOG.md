@@ -11,6 +11,10 @@ Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.
 - **Esta semana**: cuántas cartas han entrado y las más raras delante.
 - Las cartas especiales vuelven a tener el brillo arcoíris en grande.
 
+## 1.47.1 · 26 dic 2026
+- **«Ver en Cardmarket» en cuatro sets japoneses que no lo tenían**: Aura Seeker, Blue Sky Stream, Eevee Heroes y Matchless Fighters (378 cartas).
+- **Corregida la 042 de Blue Sky Stream japonés**: es Dragonite V, no Tyranitar V.
+
 ## 1.47.0 · 26 dic 2026
 - **Comparte una wishlist con un enlace.** Botón «Compartir» en cada wishlist: quien lo abra ve las fotos de las cartas, sin cuenta y sin poder cambiar nada. Útil para regalos y cambios.
 - El enlace enseña la lista tal como estaba al compartirla. Si la cambias, vuelve a compartirla.
