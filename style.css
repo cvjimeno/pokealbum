@@ -128,7 +128,7 @@ input[type=email],input[type=url],input[type=password],input[type=text],input[ty
 .tile.set.haslogo:hover .cover.logo{transform:scale(1.04)}
 .lflag{position:absolute;right:-4px;bottom:-2px;font-style:normal;font-size:15px;line-height:1;background:var(--card);border-radius:99px;padding:3px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
 .lflag[hidden]{display:none}
-#setsGrid .tile.haslogo .tinfo{padding-right:0}
+:is(#setsGrid,.oldg) .tile.haslogo .tinfo{padding-right:0}
 .tile.haslogo .tinfo small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .minisheet{flex:none;width:84px;display:grid;grid-template-columns:repeat(var(--c),1fr);gap:3px;padding:5px;border-radius:8px;background:var(--pocket)}
 .minisheet i{aspect-ratio:63/88;border-radius:2px;background:var(--line);overflow:hidden}
@@ -425,7 +425,7 @@ body[data-cols="2"]{--dc:2}body[data-cols="3"]{--dc:3}body[data-cols="4"]{--dc:4
 .fgl{width:70px;flex:none;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--red)}
 .setsbar .pillchk{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer}
 @media (max-width:599px){.fgl{width:100%}.setsbar .pillchk{width:auto;justify-content:flex-start}}
-#setsGrid .tinfo small{display:block}
+:is(#setsGrid,.oldg) .tinfo small{display:block}
 .settable{overflow-x:auto;background:var(--card);border-radius:14px;border:1px solid var(--line)}
 .settable table{width:100%;border-collapse:collapse;font-size:14px}
 .settable th{text-align:left;font:600 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--muted,#6b625a);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -451,7 +451,7 @@ body[data-cols="2"]{--dc:2}body[data-cols="3"]{--dc:3}body[data-cols="4"]{--dc:4
 #cardf select{min-height:40px;font-size:14px}
 .lblinks{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;align-items:center}
 .lblinks button{background:none;border:0;color:#fff;opacity:.7;font-size:13px;text-decoration:underline;padding:0}
-#setsGrid .tile .tinfo{padding-right:64px}
+:is(#setsGrid,.oldg) .tile .tinfo{padding-right:64px}
 @media (max-width:599px){#cardf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#cardf .binder{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px;font-size:13px}#cardf select{width:100%;min-width:0}#cardf #csv{min-height:38px}}
 /* 1.10.1: ordenar la tabla de Sets por columnas */
 .thsort{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;font:inherit;text-transform:inherit;letter-spacing:inherit;color:inherit}
@@ -535,16 +535,16 @@ body[data-cols="2"]{--dc:2}body[data-cols="3"]{--dc:3}body[data-cols="4"]{--dc:4
 .tile.set:not(:has(.sdate)) .logobox{margin-top:12px}
 /* Inicio: el mismo código, al lado del idioma y el año */
 .tile.set .tinfo .scode{display:inline-block;margin:0 0 2px 7px;vertical-align:baseline}
-#setsGrid .tile.haslogo{padding-top:12px}
-#setsGrid .tile.haslogo .tinfo{text-align:center}
-#setsGrid .tile.haslogo .tinfo b{font-size:17px}
-#setsGrid .meter{margin-top:6px}
+:is(#setsGrid,.oldg) .tile.haslogo{padding-top:12px}
+:is(#setsGrid,.oldg) .tile.haslogo .tinfo{text-align:center}
+:is(#setsGrid,.oldg) .tile.haslogo .tinfo b{font-size:17px}
+:is(#setsGrid,.oldg) .meter{margin-top:6px}
 @media (hover:hover) and (pointer:fine){
-  #setsGrid .tile .pins{opacity:0;transition:opacity .15s}
-  #setsGrid .tile:hover .pins,#setsGrid .tile .pins:focus-within,#setsGrid .tile .pin.on{opacity:1}
-  #setsGrid .tile .pins:has(.pin.on){opacity:1}
+  :is(#setsGrid,.oldg) .tile .pins{opacity:0;transition:opacity .15s}
+  :is(#setsGrid,.oldg) .tile:hover .pins,:is(#setsGrid,.oldg) .tile .pins:focus-within,:is(#setsGrid,.oldg) .tile .pin.on{opacity:1}
+  :is(#setsGrid,.oldg) .tile .pins:has(.pin.on){opacity:1}
 }
-#setsGrid .tile .tinfo{padding-right:0}
+:is(#setsGrid,.oldg) .tile .tinfo{padding-right:0}
 
 /* set por dentro: una fila de controles y el resto tras «Filtros» */
 #moreBtn{display:inline-flex;align-items:center;gap:6px}
@@ -594,16 +594,16 @@ body.peek #wrap.gridv:not(.editing) .pocket:not(.own) .cap{opacity:1}
 #wrap.gridv .pic .no{display:none}
 @media (max-width:599px){
   .langtabs{flex-wrap:nowrap}.langtabs button{flex:1;font-size:18px}.langtabs button:first-child{font-size:13px}.langtabs button span{display:none}
-  #setsGrid.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  #setsGrid .tile.haslogo{padding:30px 8px 10px;gap:6px}
-  #setsGrid .logobox{height:54px;margin:0 2px}
-  #setsGrid .tile .cover.logo{max-height:54px}
-  #setsGrid .tile.haslogo .tinfo b{font-size:14.5px}
-  #setsGrid .tinfo small{font-size:12px}
-  #setsGrid .tile.set .shead{top:6px;left:6px;gap:3px}
-  #setsGrid .tile.set .scode{font-size:10px;padding:0 5px}
-  #setsGrid .tile.set .sdate{font-size:10px;padding:1px 6px}
-  #setsGrid .tile .pins{top:4px;right:4px}#setsGrid .pin{min-width:24px;height:24px;font-size:12px}
+  :is(#setsGrid,.oldg).tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  :is(#setsGrid,.oldg) .tile.haslogo{padding:30px 8px 10px;gap:6px}
+  :is(#setsGrid,.oldg) .logobox{height:54px;margin:0 2px}
+  :is(#setsGrid,.oldg) .tile .cover.logo{max-height:54px}
+  :is(#setsGrid,.oldg) .tile.haslogo .tinfo b{font-size:14.5px}
+  :is(#setsGrid,.oldg) .tinfo small{font-size:12px}
+  :is(#setsGrid,.oldg) .tile.set .shead{top:6px;left:6px;gap:3px}
+  :is(#setsGrid,.oldg) .tile.set .scode{font-size:10px;padding:0 5px}
+  :is(#setsGrid,.oldg) .tile.set .sdate{font-size:10px;padding:1px 6px}
+  :is(#setsGrid,.oldg) .tile .pins{top:4px;right:4px}:is(#setsGrid,.oldg) .pin{min-width:24px;height:24px;font-size:12px}
 }
 .ilvers{gap:3px;flex-wrap:nowrap}.ilvers button{flex:0 1 32px;min-width:0;padding:0 2px;font-size:13px}
 
@@ -757,6 +757,7 @@ body:has(#lb:not([hidden])) .toast.on{transform:translate(-50%,-100%);opacity:1;
 .hera>summary b{font:700 20px/1.2 Rubik,sans-serif;color:var(--ink)}
 .hera>summary::after{content:"";position:absolute;right:10px;top:22px;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
 .hera:not([open])>summary::after{transform:rotate(-45deg)}
+#setsOld{margin-top:28px}#setsOldList h3{margin:22px 0 10px;font:700 16px/1.2 Rubik,sans-serif}#setsOldList{padding-bottom:16px}
 .hin{color:light-dark(#1c7a3d,#6fd08f);font-size:13px;font-weight:600}
 .hgroup{margin:0 0 0 7px;padding:0 0 20px 18px;border-left:2px solid var(--line);position:relative}
 .hgroup:last-child{margin-bottom:18px;padding-bottom:4px}

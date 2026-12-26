@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=95";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=96";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
@@ -9,17 +9,21 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const COL = { G: ["#7cc35b", "#3d8a3a", "#fff"], R: ["#f38a4a", "#c9302c", "#fff"], W: ["#6bb6f0", "#2a68c2", "#fff"], L: ["#ffe066", "#f2b705", "#2a2205"], P: ["#c58ce0", "#7d3ea8", "#fff"], F: ["#d49565", "#8a4a25", "#fff"], D: ["#5c6a76", "#1f272e", "#fff"], M: ["#c7d0d8", "#77858f", "#1d2328"], N: ["#dcc06a", "#8f6f1a", "#1f1a08"], C: ["#f2ece0", "#c9bfae", "#2b2620"], T: ["#a9d3de", "#4f8a9b", "#10262c"] };
 // rarezas: cada idioma las llama a su manera; se agrupan con la nomenclatura japonesa (AR, SR, SAR, UR…) y se enseñan las dos
 const RGRP = [["C", "C", "Común"], ["U", "U", "Infrecuente"], ["R", "R", "Rara"], ["Holo", "Holo", "Rara holo"], ["RR", "RR", "Doble rara"], ["ACE", "ACE", "ACE SPEC"],
-  ["AR", "AR / IR", "Ilustración rara"], ["SR", "SR / UR", "Ultra rara"], ["SAR", "SAR / SIR", "Ilustración especial rara"], ["UR", "UR / HR", "Hiper rara (dorada)"],
+  ["AR", "AR / IR", "Ilustración rara"], ["SR", "SR / UR", "Ultra rara"], ["SAR", "SAR / SIR", "Ilustración especial rara"], ["UR", "UR / HR", "Hiper rara (dorada)"], ["HR", "HR / Rainbow", "Arcoíris"],
   ["S", "S / Shiny", "Shiny rara"], ["SSR", "SSR / Shiny Ultra", "Shiny ultra rara"], ["MA", "MA / MAR", "Mega ataque rara"], ["MUR", "MUR / MHR", "Mega hiper rara"], ["BWR", "BWR", "Black White Rare"], ["FUR", "FUR", "FUR"],
-  ["PIKA", "Pikachu 30.º aniversario", "Pikachu 30.º aniversario"], ["Classic", "Classic", "Classic Collection"], ["Secreta", "Secreta", "Secreta"], ["Promo", "Promo", "Promo"], ["Energía", "Energía", "Energía"], ["—", "—", "Sin rareza"]];
+  ["PIKA", "Pikachu 30.º aniversario", "Pikachu 30.º aniversario"], ["Classic", "Classic", "Classic Collection"],
+  ...["V", "VMAX", "VSTAR", "Radiant", "Amazing", "GX", "Prism Star", "ex / EX", "BREAK", "Prime", "LEGEND", "LV.X", "Star ★", "Shining"].map(n => [{ "Prism Star": "Prism", "ex / EX": "ex", "Star ★": "Star" }[n] || n, n, n]), ["Secret", "Secreta (antiguas)", "Secreta (antiguas)"], // clases de Rubí y Zafiro a Espada y Escudo
+  ["Secreta", "Secreta", "Secreta"], ["Promo", "Promo", "Promo"], ["Energía", "Energía", "Energía"], ["—", "—", "Sin rareza"]];
 const RINFO = Object.fromEntries(RGRP.map(([k, s, n], i) => [k, { s, n, i }]));
 const R_EN = { IR: "AR", UR: "SR", SIR: "SAR", HR: "UR", MAR: "MA", MHR: "MUR", Pika: "PIKA", "Shiny Rare": "S", "Shiny Ultra Rare": "SSR",
   // nombres largos de pokemontcg.io (colecciones especiales)
-  Common: "C", Uncommon: "U", Rare: "R", "Rare Holo": "Holo", "Double Rare": "RR", "Ultra Rare": "SR", "Illustration Rare": "AR", "Special Illustration Rare": "SAR", "Hyper Rare": "UR", "Black White Rare": "BWR", "ACE SPEC Rare": "ACE", MEGA_ATTACK_RARE: "MA", "Mega Hyper Rare": "MUR" }, R_JP = { "Pikachu 30": "PIKA" };
+  Common: "C", Uncommon: "U", Rare: "R", "Rare Holo": "Holo", "Double Rare": "RR", "Ultra Rare": "SR", "Illustration Rare": "AR", "Special Illustration Rare": "SAR", "Hyper Rare": "UR", "Black White Rare": "BWR", "ACE SPEC Rare": "ACE", MEGA_ATTACK_RARE: "MA", "Mega Hyper Rare": "MUR",
+  Rainbow: "HR", "Rare Holo V": "V", "Holo Rare V": "V", "Rare Holo VMAX": "VMAX", "Holo Rare VMAX": "VMAX", "Rare Holo VSTAR": "VSTAR", "Holo Rare VSTAR": "VSTAR", "Rare Holo LV.X": "LV.X", "Rare BREAK": "BREAK", "Rare Prism Star": "Prism",
+  "Radiant Rare": "Radiant", "Rare Shiny GX": "SSR", "Classic Collection": "Classic" }, R_JP = { "Pikachu 30": "PIKA", K: "Radiant" };
 const rgKey = (rar, lang) => { const r = rar || "—"; return (lang === "JP" || lang === "KR" || lang === "CN" ? R_JP : R_EN)[r] || r };
 const rgShort = k => RINFO[k]?.s || k, rgName = k => RINFO[k] ? (RINFO[k].s === RINFO[k].n ? RINFO[k].n : `${RINFO[k].s} · ${RINFO[k].n}`) : k;
 const RGB30 = /^(me55|me55es|m6a|m6akr)$/;
-const RK = { AR: "AR", SAR: "SAR", FUR: "FUR", UR: "FUR", Classic: "CL", Secreta: "RGB" };
+const RK = { AR: "AR", SAR: "SAR", FUR: "FUR", UR: "FUR", HR: "FUR", Classic: "CL", Secreta: "RGB" };
 const LS = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { } } };
 const SIZES = ["2x2", "3x3", "4x3", "4x4"];
 const parseSize = s => { const [c, r] = String(s).split("x").map(Number); return c && r ? { cols: c, rows: r } : null };
@@ -60,7 +64,10 @@ const setCounts = (code, o = owner) => (ownCounts(o)[code] ??= {});
 // código → set. canon() y langOf() se llaman miles de veces por página: recorrer los 140 sets en cada una se notaba en el móvil
 let byCode = new Map(), byCodeOf = null;
 const setBy = code => { if (byCodeOf !== sets) { byCode = new Map(sets.map(s => [s.code, s])); byCodeOf = sets } return byCode.get(code) };
-const inPlay = s => !s.old || favSets().includes(s.code); // un set antiguo solo cuenta como «lo estás haciendo» si lo fijas con ★
+// sets antiguos («old»: ingleses anteriores a 2023): están para consultarlos. Van aparte en Sets y no cuentan en los porcentajes, salvo que los fijes con ★.
+// No vale mirar si tienes cartas suyas: las V, GX o EX marcadas en una colección especial se guardan en su set antiguo
+const inPlay = s => !s.old || favSets().includes(s.code);
+const playSets = () => { const f = favSets(); return new Set(sets.filter(s => !s.old || f.includes(s.code)).map(s => s.code)) };
 const isSpecial = code => setBy(code)?.kind === "special";
 const isMarks = code => setBy(code)?.kind === "dex"; // Álbum Pokédex: marcas de «tengo este Pokémon», no son cartas y no suman en los totales
 const isRegular = code => { const s = setBy(code); return !!s && !s.kind };
@@ -165,7 +172,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.48.0", APP_BUILD = 95;
+const APP_VERSION = "1.49.0", APP_BUILD = 96;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -196,6 +203,7 @@ async function boot() {
     user = data.session?.user ?? null;
     sb.auth.onAuthStateChange((_e, s) => { const was = user?.id; user = s?.user ?? null; if (was !== user?.id) start() });
   }
+  for (const l of Object.values(wlStore).flat()) l.items = nowRefs(l.items);
   window.addEventListener("hashchange", route);
   start();
 }
@@ -579,6 +587,9 @@ const wlSync = o => wlRun = wlRun.then(() => wlSyncNow(o)).catch(() => { });
 function wlFresh(o) { if (sb && user && Date.now() - (wlPulled[o] || 0) > 60e3) { wlPulled[o] = Date.now(); return wlSync(o) } }
 const noTable = e => e?.code === "PGRST205" || e?.code === "42P01";
 const cleanRefs = a => [...new Set((Array.isArray(a) ? a : []).filter(r => typeof r === "string" && /^[\w-]+:[\w-]+$/.test(r)))];
+// una carta guardada desde una colección especial cambia de id cuando su set entra en la app («v:swsh7-215» → «swsh7:215»): se lee siempre con el de ahora
+const nowOps = (cards = {}) => Object.fromEntries(Object.entries(cards).map(([r, on]) => [canon(r), on]));
+const nowRefs = a => [...new Set(cleanRefs(a).map(canon))];
 const withOps = (items, cards = {}) => [...items.filter(r => cards[r] !== false), ...Object.keys(cards).filter(r => cards[r] && !items.includes(r))];
 async function wlPush(id) { // → error, o nada si ha ido bien
   const p = wlOps[id], sent = JSON.stringify(p), T = () => sb.from("wishlists"); let error;
@@ -589,7 +600,7 @@ async function wlPush(id) { // → error, o nada si ha ido bien
     if (error?.code === "23505") ({ error } = await T().update({ name: l.name, items: l.items }).eq("id", id)); // ya había llegado, pero no la respuesta
   } else {
     const { data, error: e } = await T().select("name,items").eq("id", id).maybeSingle(); error = e;
-    if (!e && data) ({ error } = await T().update({ name: p.name ?? data.name, items: withOps(cleanRefs(data.items), p.cards) }).eq("id", id));
+    if (!e && data) ({ error } = await T().update({ name: p.name ?? data.name, items: withOps(nowRefs(data.items), nowOps(p.cards)) }).eq("id", id));
   }
   if (error && error.code !== "42501") return error; // sin permiso: repetirlo no sirve
   if (JSON.stringify(wlOps[id]) === sent) delete wlOps[id]; else if (wlOps[id]) delete wlOps[id].isNew; // si ha cambiado mientras tanto, sigue pendiente
@@ -604,7 +615,7 @@ async function wlSyncNow(o) {
   wlOff = noTable(error);
   if (error) { wlSave(); if (Object.keys(wlOps).length) setSync(wlOff ? "Guardado en este dispositivo" : "Sin conexión: guardado aquí"); if (!$("#wlist").hidden) wlNote(); return }
   // lo que se ha tocado mientras se descargaba es más nuevo que la descarga
-  const got = data.filter(r => !wlOps[r.id]?.del).map(r => ({ id: r.id, o, name: wlOps[r.id]?.name ?? r.name, items: withOps(cleanRefs(r.items), wlOps[r.id]?.cards) }));
+  const got = data.filter(r => !wlOps[r.id]?.del).map(r => ({ id: r.id, o, name: wlOps[r.id]?.name ?? r.name, items: withOps(nowRefs(r.items), nowOps(wlOps[r.id]?.cards)) }));
   got.push(...wlOf(o).filter(l => wlOps[l.id]?.isNew && !got.some(x => x.id === l.id)));
   const changed = JSON.stringify(got) !== JSON.stringify(wlOf(o)); wlStore[o] = got; wlPulled[o] = Date.now(); wlSave();
   if (!Object.keys(wlOps).length) syncMsg(o);
@@ -699,7 +710,7 @@ function shareLink(l) {
 }
 function readShared() { // el enlace lo puede haber escrito cualquiera: solo entran cartas con la forma esperada y de sets de la app
   const [, , n = "", c = ""] = location.hash.split("/"); let name = ""; try { name = decodeURIComponent(n).trim().slice(0, 60) } catch { }
-  return { name: name || "Wishlist", items: cleanRefs(c.split("~").flatMap(g => { const [code, ...ids] = g.split("."); return ids.map(id => code + ":" + id) })).filter(r => setBy(r.split(":")[0])).slice(0, 3000) };
+  return { name: name || "Wishlist", items: nowRefs(c.split("~").flatMap(g => { const [code, ...ids] = g.split("."); return ids.map(id => code + ":" + id) })).filter(r => typeof r === "string" && setBy(r.split(":")[0])).slice(0, 3000) };
 }
 async function wlShare(l) {
   const url = shareLink(l), title = `Wishlist «${l.name}»`;
@@ -799,22 +810,32 @@ function renderSets() {
   const fq = norm($("#fQ").value.trim());
   const [sk, sd] = normSort(v.sort).split(":"), cmp = (a, b) => (sd === "desc" ? -1 : 1) * (SORTKEY[sk](a, b) || SORTKEY.date(b, a) * (sd === "desc" ? -1 : 1));
   const fav = favSets(), hid = hiddenSets();
-  const pass = sets.filter(s => !s.kind && (!v.lang || s.lang === v.lang) && (!v.year || String(s.year) === v.year) && (!v.serie || s.series === v.serie) && (!fq || norm(s.name + " " + s.code + " " + abbr(s) + " " + (s.series || "")).includes(fq)));
+  const all = sets.filter(s => !s.kind && (!v.lang || s.lang === v.lang) && (!v.year || String(s.year) === v.year) && (!v.serie || s.series === v.serie) && (!fq || norm(s.name + " " + s.code + " " + abbr(s) + " " + (s.series || "")).includes(fq)));
+  // los antiguos van aparte, salvo que busques o filtres por año o serie: entonces salen con los demás
+  const apart = !fq && !v.year && !v.serie, play = playSets(), pass = apart ? all.filter(s => play.has(s.code)) : all, old = apart ? all.filter(s => !play.has(s.code) && (v.hid || !hid.includes(s.code))).sort(cmp) : [];
   const list = pass.filter(s => v.hid || !hid.includes(s.code)).sort((a, b) => fav.includes(b.code) - fav.includes(a.code) || cmp(a, b)), nh = pass.length - list.length;
   $("#setsInfo").textContent = `${list.length} ${list.length === 1 ? "set" : "sets"} · ${list.reduce((n, s) => n + s.count, 0)} cartas` + (nh ? ` · ${nh} ${nh === 1 ? "oculto" : "ocultos"}` : "");
   const tb = v.view === "table"; $("#setsGrid").hidden = tb; $("#setsTable").hidden = !tb;
-  if (tb) {
-    $("#setsTable").innerHTML = `<table><thead><tr><th></th>${[["name", "Set"], ["code", "Código"], ["serie", "Serie"], ["date", "Fecha"], ["count", "Cartas", "n"], ["prog", "Progreso"]].map(([k, n, c]) => `<th${c ? ` class="${c}"` : ""} aria-sort="${sk === k ? (sd === "asc" ? "ascending" : "descending") : "none"}"><button type="button" class="thsort${sk === k ? " on" : ""}" data-sort="${k}">${n}<i aria-hidden="true">${sk === k ? (sd === "asc" ? "▲" : "▼") : "↕"}</i></button></th>`).join("")}</tr></thead><tbody>` + list.map(s => {
+  const table = list => `<table><thead><tr><th></th>${[["name", "Set"], ["code", "Código"], ["serie", "Serie"], ["date", "Fecha"], ["count", "Cartas", "n"], ["prog", "Progreso"]].map(([k, n, c]) => `<th${c ? ` class="${c}"` : ""} aria-sort="${sk === k ? (sd === "asc" ? "ascending" : "descending") : "none"}"><button type="button" class="thsort${sk === k ? " on" : ""}" data-sort="${k}">${n}<i aria-hidden="true">${sk === k ? (sd === "asc" ? "▲" : "▼") : "↕"}</i></button></th>`).join("")}</tr></thead><tbody>` + list.map(s => {
       const h = Object.keys(setCounts(s.code)).length, pc = Math.round(h / s.count * 100);
       return `<tr class="${hid.includes(s.code) ? "hidd" : ""}" onclick="location.hash='#/s/${s.code}'"><td><img src="${esc(s.cover)}" alt="" loading="lazy"></td><td><a href="#/s/${s.code}"><b>${flag(s.lang)} ${esc(s.name)}</b></a>${pinBtns(s.code, fav, hid)}</td><td>${esc(abbr(s))}</td><td>${esc(s.series || "")}</td><td>${esc(s.released || s.year)}</td><td class="n">${s.count}</td><td class="pg"><span>${h}/${s.count} · ${pc}%</span>${meter(h, s.count)}</td></tr>`;
     }).join("") + `</tbody></table>`;
-    return;
-  }
-  $("#setsGrid").innerHTML = list.map(s => {
+  const tiles = list => list.map(s => {
     const h = Object.keys(setCounts(s.code)).length;
     return `<a class="tile set${s.logo ? " haslogo" : ""}${hid.includes(s.code) ? " hidd" : ""}" href="#/s/${s.code}" title="${esc(abbr(s))}"><span class="shead"><span class="sdate">${esc(fmtDay(s.released) || s.year)}</span><span class="scode">${esc(abbr(s))}</span></span>${coverImg(s)}<div class="tinfo"><b>${esc(s.name)}</b><small>${flag(s.lang)} ${esc(LANGS[s.lang]?.[1] || s.lang)}${s.series ? " · " + esc(s.series) : ""}</small><small>${h} de ${s.count} cartas</small>${meter(h, s.count)}</div>${pinBtns(s.code, fav, hid)}</a>`;
-  }).join("") || `<p class="muted">Ningún set con esos filtros.</p>`;
+  }).join("");
+  if (tb) $("#setsTable").innerHTML = table(list); else $("#setsGrid").innerHTML = tiles(list) || `<p class="muted">Ningún set con esos filtros.</p>`;
+  const box = $("#setsOld"), ys = old.map(s => +s.year); box.hidden = !old.length; if (!old.length) return;
+  $("#setsOldN").textContent = `${old.length} ${old.length === 1 ? "set" : "sets"}`; $("#setsOldY").textContent = `${Math.min(...ys)}–${Math.max(...ys)}`;
+  // cerrado no se pinta: son más de cien. Por fecha salen agrupados por serie
+  oldPaint = () => {
+    const eras = sk === "date" ? [...new Set(old.map(s => s.series))] : [""];
+    $("#setsOldList").innerHTML = eras.map(e => { const l = e ? old.filter(s => s.series === e) : old; return `${e ? `<h3>${esc(e)}</h3>` : ""}${tb ? `<div class="settable">${table(l)}</div>` : `<div class="tiles sets oldg">${tiles(l)}</div>`}` }).join("");
+  };
+  box.open = LS.get("pa-oldopen", false); if (box.open) oldPaint(); else $("#setsOldList").innerHTML = "";
 }
+let oldPaint = () => { };
+$("#setsOld").addEventListener("toggle", e => { const o = e.target.open; LS.set("pa-oldopen", o); if (o && !$("#setsOldList").firstChild) oldPaint() });
 $("#sets").addEventListener("change", renderSets);
 $("#fQ").addEventListener("input", renderSets);
 $("#fLangTabs").addEventListener("click", e => { const b = e.target.closest("[data-lang]"); if (b) { $("#fLang").value = b.dataset.lang; renderSets() } });
@@ -829,7 +850,7 @@ const FIRST = { date: "desc", name: "asc", code: "asc", serie: "asc", count: "de
 const normSort = v => /^\w+:(asc|desc)$/.test(v || "") && FIRST[v.split(":")[0]] ? v : ({ dateasc: "date:asc", name: "name:asc", code: "code:asc", prog: "prog:desc", count: "count:desc" })[v] || "date:desc";
 const setProg = s => Object.keys(setCounts(s.code)).length / s.count;
 const SORTKEY = { date: (a, b) => (a.released || "").localeCompare(b.released || ""), name: (a, b) => a.name.localeCompare(b.name, "es"), code: (a, b) => abbr(a).localeCompare(abbr(b), "es", { numeric: true }), serie: (a, b) => (a.series || "").localeCompare(b.series || "", "es"), count: (a, b) => a.count - b.count, prog: (a, b) => setProg(a) - setProg(b) };
-$("#setsTable").addEventListener("click", e => {
+$("#sets").addEventListener("click", e => {
   const b = e.target.closest("[data-sort]"); if (!b) return;
   const [k, d] = normSort($("#fSort").value).split(":"), n = b.dataset.sort;
   $("#fSort").value = n + ":" + (k === n ? (d === "asc" ? "desc" : "asc") : FIRST[n]); renderSets();
@@ -938,7 +959,7 @@ function renderHistory() {
   const pass = s => (!lang || s.lang === lang) && (minor || !s.minor || histWant) && (!histWant || wantsOf(s).length) && (!q || norm([s.name, s.ja, s.code, s.id, s.eq && en[s.eq], s.date.slice(0, 4)].filter(Boolean).join(" ")).includes(q));
   let total = 0, totalIn = 0;
   $("#hTree").innerHTML = history_.map(e => {
-    const list = e.sets.filter(pass).sort((a, b) => b.date.localeCompare(a.date)), nIn = list.filter(inApp).length; if (!list.length) return "";
+    const list = e.sets.filter(pass).sort((a, b) => b.date.localeCompare(a.date)), nIn = list.filter(s => inApp(s)).length; if (!list.length) return "";
     total += list.length; totalIn += nIn;
     const y = list.map(s => s.date.slice(0, 4)), y0 = y[y.length - 1], y1 = y[0];
     const group = (t, l) => l.length ? `<div class="hgroup"><h3>${t} <small>${l.length}</small></h3><div class="hgrid">${l.map(s => histTile(s, en)).join("")}</div></div>` : "";
@@ -954,6 +975,11 @@ $("#hLang").addEventListener("click", e => { const b = e.target.closest("[data-l
 $("#hQ").addEventListener("input", renderHistory); $("#hMinor").addEventListener("change", renderHistory);
 
 /* ---------- ilustradores ---------- */
+// «Con sets antiguos»: el mismo interruptor en Rarezas e Ilustradores. Apagado, esos porcentajes hablan solo de lo que coleccionas
+const withOld = () => LS.get("pa-old", false) === true;
+const oldBoxes = () => $$("[data-old]").forEach(i => { i.checked = withOld() });
+$$("[data-old]").forEach(i => { i.onchange = () => LS.set("pa-old", i.checked) }); // va antes que el «change» de su página, que repinta
+const playGroups = gs => { if (withOld()) return gs; const p = playSets(); return gs.filter(g => g.some(r => p.has(r.split(":")[0]))) };
 let artists = null; // clave → { n: nombre más usado, refs: ["set:id", …], groups: [[EN, JP, KR], …] }
 async function loadArtists() {
   if (artists) return artists;
@@ -976,7 +1002,7 @@ async function loadArtists() {
 const setOf = r => setBy(r.split(":")[0]);
 const langOf = r => setOf(r)?.lang || "EN";
 const LORDER = { EN: 0, ES: 1, JP: 2, KR: 3 };
-const RARE = ["SAR", "MUR", "UR", "AR", "MA", "SR"];
+const RARE = ["SAR", "MUR", "UR", "HR", "AR", "MA", "SR"];
 const rareRank = r => { const x = RARE.indexOf(cardOf(r)?.rg); return x < 0 ? 99 : x };
 const pick = (g, lang) => g.find(r => langOf(r) === lang) || g[0]; // la versión que se enseña (inglés por defecto)
 const gHave = g => g.some(r => countOf(r) > 0);
@@ -985,12 +1011,12 @@ async function showArtists() {
   setHead("Explorar", "Ilustradores", "Elige un ilustrador para ver todas sus ilustraciones.");
   $("#ilInfo").textContent = "Cargando cartas…"; $("#ilGrid").innerHTML = ""; $("#ilTable").innerHTML = "";
   const v = LS.get("pa-ilview", {}); $("#ilLang").value = v.lang || ""; $("#ilSort").value = v.sort || "n"; $("#ilQ").value = v.q || ""; $("#ilView").value = v.view === "table" ? "table" : "grid";
-  await loadArtists(); renderArtists();
+  oldBoxes(); await loadArtists(); renderArtists();
 }
 function renderArtists() {
-  const v = { ...LS.get("pa-ilview", {}), lang: $("#ilLang").value, sort: $("#ilSort").value || "n", q: $("#ilQ").value, view: $("#ilView").value }; LS.set("pa-ilview", v); filCount("il", [v.lang, v.sort !== "n"]);
+  const v = { ...LS.get("pa-ilview", {}), lang: $("#ilLang").value, sort: $("#ilSort").value || "n", q: $("#ilQ").value, view: $("#ilView").value }; LS.set("pa-ilview", v); filCount("il", [v.lang, v.sort !== "n", withOld()]);
   const q = norm(v.q.trim());
-  let list = Object.entries(artists).map(([k, a]) => { const gs = v.lang ? a.groups.filter(g => g.some(r => langOf(r) === v.lang)) : a.groups, have = gs.filter(gHave).length; return { k, n: a.n, gs, have, pc: gs.length ? have / gs.length : 0, cards: gs.reduce((n, g) => n + g.length, 0) } })
+  let list = Object.entries(artists).map(([k, a]) => { const all = playGroups(a.groups), gs = v.lang ? all.filter(g => g.some(r => langOf(r) === v.lang)) : all, have = gs.filter(gHave).length; return { k, n: a.n, gs, have, pc: gs.length ? have / gs.length : 0, cards: gs.reduce((n, g) => n + g.length, 0) } })
     .filter(a => a.gs.length && (!q || norm(a.n).includes(q)));
   const cmp = { n: (a, b) => b.gs.length - a.gs.length, az: (a, b) => a.n.localeCompare(b.n, "es"), have: (a, b) => b.have - a.have || b.gs.length - a.gs.length, prog: (a, b) => b.pc - a.pc || b.gs.length - a.gs.length, cards: (a, b) => b.cards - a.cards }[v.sort] || ((a, b) => b.gs.length - a.gs.length);
   list.sort((a, b) => (v.rev ? -1 : 1) * cmp(a, b));
@@ -1023,7 +1049,7 @@ async function showArtist(k) {
   renderArtist();
 }
 // la misma ilustración sale en el set japonés, en su versión inglesa (con otro número) y en la coreana (mismo número que la japonesa)
-const FAMILY = { sv8a: "sv8pt5", sv9jp: "sv9", sv10jp: "sv10", sv11b: "zsv10pt5", sv11w: "rsv10pt5", m1l: "me1", m1s: "me1", m2: "me2", m2a: "me2pt5", m3: "me3", m4: "me4", m5: "me5", m6: "me6", m6a: "me55", m30p: "me30p", sv1s: "sv1", sv1v: "sv1", sv2p: "sv2", sv2d: "sv2", sv2a: "sv3pt5", sv3jp: "sv3", sv3a: "sv4", sv4m: "sv4", sv5m: "sv5", sv5a: "sv6", sv6jp: "sv6", sv7jp: "sv7", sv7a: "sv8", sv8jp: "sv8", s12a: "swsh12pt5", sv1a: "sv2", sv4k: "sv4", sv4a: "sv4pt5", sv5k: "sv5", sv6a: "sv6pt5" };
+const FAMILY = { sv8a: "sv8pt5", sv9jp: "sv9", sv10jp: "sv10", sv11b: "zsv10pt5", sv11w: "rsv10pt5", m1l: "me1", m1s: "me1", m2: "me2", m2a: "me2pt5", m3: "me3", m4: "me4", m5: "me5", m6: "me6", m6a: "me55", m30p: "me30p", sv1s: "sv1", sv1v: "sv1", sv2p: "sv2", sv2d: "sv2", sv2a: "sv3pt5", sv3jp: "sv3", sv3a: "sv4", sv4m: "sv4", sv5m: "sv5", sv5a: "sv6", sv6jp: "sv6", sv7jp: "sv7", sv7a: "sv8", sv8jp: "sv8", s12a: "swsh12pt5", sv1a: "sv2", sv4k: "sv4", sv4a: "sv4pt5", sv5k: "sv5", sv6a: "sv6pt5", s5a: "swsh6", s6a: "swsh7", s7r: "swsh7", s9: "swsh9", s10p: "swsh10" };
 const jpOfKr = code => { const b = code.replace(/kr$/, ""); return sets.some(s => s.code === b && s.lang === "JP") ? b : b + "jp" };
 // números que el set coreano escribe distinto que el japonés (30th Celebration: Mew RGB y energías; Aura Seeker: entrenadores)
 const KR_ID = { m6akr: { R: "RGB-R", G: "RGB-G", B: "RGB-B", GRA: "E1", FIR: "E2", WAT: "E3", LIG: "E4", PSY: "E5", FIG: "E6", DAR: "E7", MET: "E8" },
@@ -1032,7 +1058,7 @@ const KR_ID = { m6akr: { R: "RGB-R", G: "RGB-G", B: "RGB-B", GRA: "E1", FIR: "E2
 // los entrenadores coreanos van en otro orden que los japoneses: la carta trae su gemela en "twin" (mkkrnum.py compara las ilustraciones)
 const jpIdOfKr = (code, id) => cardOf(code + ":" + id)?.twin || KR_ID[code]?.[id] || id;
 // rarezas que en todos los idiomas son otra ilustración: la dorada no es la misma carta que la normal aunque sean del mismo autor
-const ART_RAR = new Set(["AR", "SR", "SAR", "UR", "S", "SSR", "MA", "MUR", "BWR", "FUR", "PIKA"]);
+const ART_RAR = new Set(["AR", "SR", "SAR", "UR", "HR", "S", "SSR", "MA", "MUR", "BWR", "FUR", "PIKA"]);
 const artRar = c => c.solo ? "solo" : ART_RAR.has(c.rg) ? c.rg : ""; // "solo": la japonesa tiene una ilustración que no salió en el set inglés
 const RGBN = { R: -3, G: -2, B: -1 }; // Mew RGB: rojo, verde, azul, en ese orden en todos los idiomas
 const cardNo = r => { const t = String(r.split(":")[1]).replace(/^.*-/, ""); return RGBN[t] ?? (parseInt(t.replace(/\D/g, "")) || 0) };
@@ -1071,15 +1097,17 @@ function renderArtist() {
   const a = artists[curArtist]; if (!a) return;
   const v = { ...LS.get("pa-ilview", {}), alang: $("#aLang").value, show: $("#aShow").value, group: $("#aGroup").value }; LS.set("pa-ilview", v);
   const L = v.alang, okShow = g => (!L || g.some(r => langOf(r) === L)) && (v.show === "all" || (v.show === "have" ? gHave(g) : !gHave(g)));
-  const ng = a.groups.length, gh = a.groups.filter(gHave).length, nsets = new Set(a.refs.map(r => r.split(":")[0])).size;
-  setHead("Ilustrador", a.n, `${ng} ${ng === 1 ? "ilustración" : "ilustraciones"} · tienes ${gh} · ${a.refs.length} ${a.refs.length === 1 ? "carta" : "cartas"} en ${nsets} ${nsets === 1 ? "set" : "sets"}`);
+  oldBoxes(); const play = playGroups(a.groups), groups = play.length ? play : a.groups, refsOf = groups.flat(); // si solo tiene cartas antiguas, se enseñan
+  $("#aOld").parentElement.hidden = !withOld() && (!play.length || play.length === a.groups.length);
+  const ng = groups.length, gh = groups.filter(gHave).length, nsets = new Set(refsOf.map(r => r.split(":")[0])).size;
+  setHead("Ilustrador", a.n, `${ng} ${ng === 1 ? "ilustración" : "ilustraciones"} · tienes ${gh} · ${refsOf.length} ${refsOf.length === 1 ? "carta" : "cartas"} en ${nsets} ${nsets === 1 ? "set" : "sets"}`);
   const rel = r => setOf(r)?.released || "", spec = r => !!setOf(r)?.kind;
   if (v.group !== "set") {
     curPick = {};
-    curGroups = a.groups.filter(okShow).sort((x, y) => { const X = pick(x, "EN"), Y = pick(y, "EN"); return spec(X) - spec(Y) || rel(Y).localeCompare(rel(X)) || cardNo(X) - cardNo(Y) });
+    curGroups = groups.filter(okShow).sort((x, y) => { const X = pick(x, "EN"), Y = pick(y, "EN"); return spec(X) - spec(Y) || rel(Y).localeCompare(rel(X)) || cardNo(X) - cardNo(Y) });
     $("#ilSets").innerHTML = curGroups.length ? `<div class="grid flow ilflat">${curGroups.map((g, i) => artTile(i)).join("")}</div>` : `<p class="muted">Ninguna carta con ese filtro.</p>`;
   } else {
-    const refs = a.refs.filter(r => (!L || langOf(r) === L) && (v.show === "all" || (v.show === "have" ? countOf(r) > 0 : !countOf(r))));
+    const refs = refsOf.filter(r => (!L || langOf(r) === L) && (v.show === "all" || (v.show === "have" ? countOf(r) > 0 : !countOf(r))));
     const by = {}; for (const r of refs) (by[r.split(":")[0]] ??= []).push(r);
     const order = Object.keys(by).sort((x, y) => { const X = sets.find(s => s.code === x), Y = sets.find(s => s.code === y); return (!!X.kind - !!Y.kind) || (Y.released || "").localeCompare(X.released || "") || LORDER[X.lang || "EN"] - LORDER[Y.lang || "EN"] });
     $("#ilSets").innerHTML = order.map(code => {
@@ -1112,7 +1140,7 @@ async function loadTwins() {
 async function showRarity(k) {
   await useOwner(defOwner()); await fresh(owner); cur = null; show("rarity"); renderNav();
   const v = LS.get("pa-rarview", {}); $("#rLang").value = ["", "EN", "ES", "JP", "KR"].includes(v.lang) ? v.lang : ""; $("#rShow").value = v.show || "all";
-  setHead("Explorar", k ? rgName(k) : "Rarezas", "Cargando cartas…"); $("#rarBody").innerHTML = "";
+  setHead("Explorar", k ? rgName(k) : "Rarezas", "Cargando cartas…"); $("#rarBody").innerHTML = ""; oldBoxes();
   await loadAllSets(); await loadTwins(); renderRarity();
 }
 function renderRarity() {
@@ -1121,7 +1149,7 @@ function renderRarity() {
   // el desplegable de idioma solo vale para el resumen; dentro de una rareza se elige con las banderas de cada set
   const L = k ? "" : $("#rLang").value; $("#rLang").parentElement.hidden = !!k;
   const one = !L, // sin idioma elegido, cada carta cuenta una vez aunque esté en varios idiomas
-  base = sets.filter(s => !s.kind && (!L || s.lang === L)), raw = {};
+  play = playSets(), base = sets.filter(s => !s.kind && (!L || s.lang === L) && (withOld() || play.has(s.code))), raw = {};
   for (const st of base) for (const c of setData[st.code].cards) (raw[c.rg] ??= []).push(st.code + ":" + c.id);
   // «una vez»: cada carta cuenta una sola vez aunque esté en varios idiomas; se enseña la que tienes o, si no, la del primer idioma
   const by = {}, gv = {}, own = r => countOf(r) > 0;
@@ -1489,7 +1517,7 @@ function readBackup(txt) {
   const albums = (Array.isArray(d.albums) ? d.albums : []).filter(a => a && okId(a.id) && typeof a.name === "string" && a.name.trim() && dim(a.cols) && dim(a.rows) && Array.isArray(a.slots))
     .map(a => ({ id: a.id, user_id: "local", local: true, name: a.name.trim().slice(0, 60), cols: a.cols, rows: a.rows, slots: a.slots.slice(0, 20000).map(ref) }));
   const wls = (Array.isArray(d.wishlists) ? d.wishlists : []).filter(l => l && okId(l.id) && typeof l.name === "string" && l.name.trim() && Array.isArray(l.items))
-    .map(l => ({ id: l.id, o: "local", name: l.name.trim().slice(0, 60), items: [...new Set(l.items.slice(0, 20000).map(ref).filter(Boolean))] }));
+    .map(l => ({ id: l.id, o: "local", name: l.name.trim().slice(0, 60), items: nowRefs(l.items.slice(0, 20000).map(ref)) }));
   return { c, albums, wls };
 }
 $("#bkFile").onchange = async e => {
@@ -1962,7 +1990,7 @@ function openAlbumDlg(a = null) {
   const size = a ? `${a.cols}x${a.rows}` : "3x3";
   $$("#sizes input").forEach(i => i.checked = i.value === size);
   $("#seedWrap").hidden = !!a; $("#albumDel").hidden = !a; $("#albumErr").textContent = "";
-  $("#albumSeed").innerHTML = `<option value="">Un álbum vacío</option><option value="*own">Todas las cartas que tengo</option>` + sets.map(s => `<option value="${s.code}">Todas las de ${esc(s.name)}</option>`).join("");
+  $("#albumSeed").innerHTML = `<option value="">Un álbum vacío</option><option value="*own">Todas las cartas que tengo</option>` + setOpts(s => `<option value="${s.code}">Todas las de ${esc(s.name)}</option>`);
   $("#albumDlg").showModal(); $("#albumName").focus();
 }
 $("#albumForm").addEventListener("submit", async e => {
@@ -1989,10 +2017,11 @@ $("#albumDel").onclick = async () => {
 };
 
 /* ---------- elegir cartas ---------- */
+function setOpts(f) { const o = sets.filter(s => !inPlay(s)); return sets.filter(inPlay).map(f).join("") + (o.length ? `<optgroup label="Antiguos en inglés">${o.map(f).join("")}</optgroup>` : "") }
 async function openPicker(slot) {
   pickTarget = slot;
   const sel = $("#pickSet");
-  if (!sel.options.length) sel.innerHTML = sets.map(s => `<option value="${s.code}">${esc(s.name)} · ${flag(s.lang)} ${esc(s.lang)}</option>`).join("");
+  if (!sel.options.length) sel.innerHTML = setOpts(s => `<option value="${s.code}">${esc(s.name)} · ${flag(s.lang)} ${esc(s.lang)}</option>`);
   $("#pickQ").value = ""; $("#pickDlg").showModal(); await renderPicker(); $("#pickQ").focus();
 }
 async function renderPicker() {
@@ -2174,7 +2203,7 @@ function lbRender(fast) {
   const ref = lbRef, [code] = ref.split(":"), c = cardOf(ref), n = countOf(ref), k = COL[c.t] || COL.C, box = $("#lbimg");
   box.style.cssText = `--c1:${k[0]};--c2:${k[1]};--tx:${k[2]}`; box.classList.toggle("miss", !n && !peek && !wlNow() && $("#vlist").hidden); box.classList.toggle("art", !!c.art);
   box.classList.toggle("holo", !!c.img && !["C", "U", "R", "BWR", "—"].includes(c.rg)); // R normal y Black White Rare no son holo
-  box.classList.toggle("rainbow", ["SAR", "FUR", "UR", "Secreta"].includes(c.rg));
+  box.classList.toggle("rainbow", ["SAR", "FUR", "UR", "HR", "Secreta"].includes(c.rg));
   const full = imgUrl(code, c, true), src = full && fast && imgUrl(code, c) || full; // pasando rápido, solo la miniatura
   if (src) { if (box.dataset.src !== src) { const th = imgUrl(code, c); box.innerHTML = `<img src="${esc(src)}" alt=""${th && th !== src ? ` style="background-image:url('${esc(th)}')"` : ""}><i class="shine"></i><i class="glare"></i>`; box.dataset.src = src } }
   else { box.dataset.src = ""; box.innerHTML = `<div class="txt">${esc(c.nm)}<small>${esc(c.no + (c.sub ? " · " + c.sub : "") + " · " + c.rar)}</small><small>Sin ilustración todavía</small></div>` }
