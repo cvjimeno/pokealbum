@@ -1,6 +1,6 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=97";
-import { fillPrices, priceTag } from "./escaner/precio.js?v=1";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=99";
+import { fillPrices, priceTag } from "./escaner/precio.js?v=3";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
@@ -173,18 +173,23 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.50.0", APP_BUILD = 97;
+const APP_VERSION = "1.52.0", APP_BUILD = 99;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
 async function checkVersion() {
   try {
     const { version: v } = await (await fetch("version.json", { cache: "no-store" })).json();
-    if (v && newer(v, APP_VERSION)) { newVer = v; $("#ver").classList.add("new"); $("#ver").innerHTML = `<b>!</b> Actualizar a la versión ${v}`; document.body.classList.add("hasupd") }
+    if (v && newer(v, APP_VERSION)) { newVer = v; $("#ver").hidden = false; $("#ver").innerHTML = `<b>!</b> Actualizar a la versión ${v}`; document.body.classList.add("hasupd") }
+    return !!v;
   } catch { }
 }
+$("#verCheck").onclick = async () => {
+  if (newVer) return $("#ver").click();
+  $("#verNow").textContent = "Buscando…"; const ok = await checkVersion(); $("#verNow").textContent = "Versión " + APP_VERSION;
+  if (newVer) $("#verCheck").textContent = `Actualizar a la versión ${newVer}`; else toast(ok ? "Ya tienes la última versión" : "No se pudo comprobar. Inténtalo con conexión", false);
+};
 $("#ver").onclick = async () => {
-  if (!newVer) { checkVersion(); linkNav = true; location.hash = "#/novedades"; return }
   $("#ver").textContent = "Actualizando…";
   try { const r = await navigator.serviceWorker?.getRegistration(); await r?.update() } catch { }
   location.reload();
@@ -194,7 +199,7 @@ async function boot() {
   $("#uiLang").value = UI; $("#uiLang").onchange = e => setUI(e.target.value);
   $("#uiQuick").textContent = UI === "en" ? "🇪🇸 Español" : "🇬🇧 English"; $("#uiQuick").onclick = () => setUI(UI === "en" ? "es" : "en");
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => { });
-  $("#ver").textContent = "Versión " + APP_VERSION; checkVersion(); setInterval(checkVersion, 5 * 60e3);
+  $("#verNow").textContent = "Versión " + APP_VERSION; checkVersion(); setInterval(checkVersion, 5 * 60e3);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) checkVersion() });
   [sets] = await Promise.all([getData("index"), loadLinks()]);
   if (SERVER) {
@@ -209,8 +214,7 @@ async function boot() {
   start();
 }
 async function start() {
-  $("#who").textContent = user ? user.email : (sb ? "" : "Modo local");
-  $("#logout").hidden = !user;
+  $("#who").textContent = user?.email || ""; $("#accCard").hidden = !user;
   if (sb && !user) return onShared() ? showShared() : showLogin();
   owner = myId();
   // si ya has entrado antes en este dispositivo, se pinta con lo guardado y se pone al día por detrás
@@ -235,10 +239,10 @@ async function start() {
 
 // menú lateral en móvil. Abierto, lo de detrás queda inerte (ni toques ni foco) y sin desplazamiento. Al cerrarse, el velo sigue
 // parando toques un momento, para que el mismo toque (o uno doble) no llegue a lo que aparece debajo
-let menuOpen = false, veilT;
+let menuOpen = false, menuAt = 0, veilT;
 const behind = () => [$(".main"), $("#tabbar")];
 function openMenu() {
-  menuOpen = true; clearTimeout(veilT); document.body.classList.remove("closing"); document.body.classList.add("open"); document.documentElement.classList.add("noscroll");
+  menuOpen = true; menuAt = performance.now(); clearTimeout(veilT); document.body.classList.remove("closing"); document.body.classList.add("open"); document.documentElement.classList.add("noscroll");
   behind().forEach(e => { e.inert = true }); $("#menu").setAttribute("aria-expanded", "true"); $("#toast").classList.remove("on");
   watchBack(closeMenu);
 }
@@ -349,14 +353,14 @@ $("#loginForm").addEventListener("submit", async e => {
   if (e.submitter?.value === "link" || !pass) {
     $("#loginMsg").textContent = "Enviando…";
     const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true } });
-    $("#loginMsg").textContent = error ? (/new user|sign ?ups? not allowed|not invited/i.test(error.message) ? "Este email no está invitado en este servidor." : "No se pudo enviar: " + error.message) : "¡Enviado! Abre el enlace en este mismo navegador. Después pon una contraseña en «Compartir y ajustes».";
+    $("#loginMsg").textContent = error ? (/new user|sign ?ups? not allowed|not invited/i.test(error.message) ? "Este email no está invitado en este servidor." : "No se pudo enviar: " + error.message) : "¡Enviado! Abre el enlace en este mismo navegador. Después pon una contraseña en «Ajustes».";
     return;
   }
   $("#loginMsg").textContent = "Entrando…";
   const { error } = await sb.auth.signInWithPassword({ email, password: pass });
   $("#loginMsg").textContent = error ? (/invalid/i.test(error.message) ? "Email o contraseña incorrectos. Si aún no tienes contraseña, pide un enlace." : "No se pudo entrar: " + error.message) : "";
 });
-$("#logout").addEventListener("click", async e => { e.preventDefault(); if (sb) await sb.auth.signOut(); localStorage.removeItem("pa-cache"); location.hash = "" });
+$("#logout").addEventListener("click", async () => { if (sb) await sb.auth.signOut(); localStorage.removeItem("pa-cache"); location.hash = "" });
 $("#goLocal").addEventListener("click", e => { e.preventDefault(); disconnect() });
 
 /* ---------- menú lateral ---------- */
@@ -369,9 +373,11 @@ $("#viewing").onchange = e => { LS.set("pa-viewing", e.target.value === myId() ?
   $("#dexCols").onchange = e => { LS.set("pa-dexcols", +e.target.value); apply() } }
 $("#menu").onclick = () => menuOpen ? closeMenu() : openMenu();
 const menuAsked = () => { try { const x = sessionStorage.getItem("pa-menu"); sessionStorage.removeItem("pa-menu"); return x } catch { } }; // «Menú» pulsado desde el escáner
-$("#scrim").onclick = () => { if (menuOpen) closeMenu() };
+$("#scrim").onclick = () => { if (menuOpen && performance.now() - menuAt > 350) closeMenu() };
 document.addEventListener("keydown", e => { if (e.key === "Escape" && menuOpen) closeMenu() });
 matchMedia("(min-width:900px)").addEventListener("change", closeMenu);
+// «Ajustes» aparece justo donde estaba el botón Menú: un toque doble no debe abrirlo
+$("#side").addEventListener("click", e => { if (menuOpen && performance.now() - menuAt < 350) { e.preventDefault(); e.stopPropagation() } }, true);
 $("#side").addEventListener("click", e => { const a = e.target.closest("a"); if (!a) return; if (menuOpen && a.getAttribute("href") === (location.hash || "#/")) closeMenu(); else if (menuOpen && a.dataset.nav === "search") { closeMenu(); focusFind() } });
 /* el dedo sobre el menú solo mueve la lista del menú. iOS pasa el gesto a la página de detrás si la zona tocada no se desplaza
    (el logo, el pie, una lista que cabe entera) o si la lista está en un extremo: en esos casos se anula. Deslizar a la izquierda lo cierra */
@@ -391,17 +397,17 @@ $("#side").addEventListener("click", e => { const a = e.target.closest("a"); if 
 function renderNav() {
   const h = location.hash || "#/", me = defOwner();
   const link = (href, label, extra = "", icon = "") => `<a href="${href}"${h === href || h.startsWith(href + "@") ? ' aria-current="page"' : ""}>${icon}<span class="lbl">${esc(label)}</span>${extra}</a>`;
-  $("#navAlbums").innerHTML = myAlbums.map(a => link(`#/a/${a.id}`, a.name, `<small>${a.slots.filter(Boolean).length}</small>`, `<i class="dot alb"></i>`)).join("") || `<p class="navempty">Aún no tienes álbumes</p>`;
+  $("#navAlbums").innerHTML = myAlbums.map(a => link(`#/a/${a.id}`, a.name, `<small>${a.slots.filter(Boolean).length}</small>`, `<i class="dot alb"></i>`)).join("") ;
   const wlEd = wlCan(me);
   $("#navWl").innerHTML = wlOf(me).map(l => link(`#/w/${l.id}`, l.name, `<small>${l.items.length}</small>`, `<i class="dot wl">♥</i>`)).join("") || `<p class="navempty">Aún no hay wishlists</p>`;
   $("#newWlSide").hidden = !wlEd;
   const navSet = s => { const h2 = haveIn(s.code, me); return link(`#/s/${s.code}`, s.name, `<small>${Math.round(h2 / s.count * 100)}%</small>`, `<img src="${esc(s.cover)}" alt="" loading="lazy">`) };
   $("#navSpecial").innerHTML = sets.filter(s => s.kind === "special").map(navSet).join("");
-  $("#navShared").innerHTML = sharedOwners.map(o => link(`#/u/${o.id}`, o.name, o.canEdit ? "" : `<small>ver</small>`, `<i class="dot ava">${esc(o.name[0]?.toUpperCase() || "?")}</i>`)).join("");
-  $("#navSharedBox").hidden = !sharedOwners.length;
   $("#viewingBox").hidden = !sharedOwners.length;
-  const v = defOwner(); $("#viewing").innerHTML = `<option value="${esc(myId())}">Mía</option>` + sharedOwners.map(o => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join(""); $("#viewing").value = v;
+  const v = defOwner(); $("#viewing").innerHTML = `<option value="${esc(myId())}">Mía</option>` + sharedOwners.map(o => `<option value="${esc(o.id)}">${esc(o.name)}${o.canEdit ? "" : " · " + tr("solo ver")}</option>`).join(""); $("#viewing").value = v;
+  $("#viewingAva").textContent = (sharedOwners.find(o => o.id === v)?.name || user?.email || "?")[0].toUpperCase();
   $$("[data-nav]").forEach(a => a.toggleAttribute("aria-current", (a.dataset.nav === "home" && (h === "#/" || h === "#" || h === "")) || (a.dataset.nav === "sets" && h === "#/sets") || (a.dataset.nav === "history" && h === "#/historico") || (a.dataset.nav === "search" && h === "#/buscar") || (a.dataset.nav === "scan" && h === "#/escaneadas") || (a.dataset.nav === "artists" && /^#\/il/.test(h)) || (a.dataset.nav === "rarity" && h.startsWith("#/rarezas")) || (a.dataset.nav === "share" && h === "#/compartir") || (a.dataset.nav === "dex" && h.startsWith("#/dex")) || (a.dataset.nav === "dexalbum" && h.startsWith("#/s/dexalbum"))));
+  $$(".navg").forEach(d => d.classList.toggle("here", !!d.querySelector("[aria-current]"))); // plegado, el título marca que estás dentro
   const code = h.startsWith("#/s/") ? h.slice(4).split("@")[0] : "";
   const tab = /^#?\/?$/.test(h) || h.startsWith("#/u/") ? "" : h === "#/escaneadas" ? "scan" : h === "#/sets" || h.startsWith("#/historico") || (code && isRegular(code)) ? "sets" : h === "#/buscar" ? "search" : h.startsWith("#/dex") ? "dex" : "menu";
   $$("#tabbar [data-tab]").forEach(a => a.dataset.tab === tab ? a.setAttribute("aria-current", a.tagName === "A" ? "page" : "true") : a.removeAttribute("aria-current"));
@@ -1488,9 +1494,10 @@ $("#newAlbumSide").onclick = () => openAlbumDlg();
 /* ---------- compartir ---------- */
 async function showShare() {
   await useOwner(myId()); cur = null; show("share");
-  setHead("Ajustes", "Compartir y ajustes", sb ? "Decide quién puede ver o marcar tu colección." : "Modo local: tus cartas se guardan solo en este navegador.");
+  setHead("", "Ajustes", sb ? "Decide quién puede ver o marcar tu colección." : "Modo local: tus cartas se guardan solo en este navegador.");
   const on = !!(sb && user);
   renderServer();
+  if (newVer) $("#verCheck").textContent = `Actualizar a la versión ${newVer}`;
   $("#bkImport").hidden = !!sb; $("#bkMsg").textContent = "";
   $("#statCard").hidden = !GOATCOUNTER; $("#noCount").checked = LS.get("pa-nocount", false) === true;
   $("#shareForm").closest(".card").hidden = !on; $("#nameForm").closest(".card").hidden = !on; $("#passCard").hidden = !on; if (on) $("#passUser").value = user.email;

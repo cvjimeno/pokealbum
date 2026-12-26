@@ -1,7 +1,7 @@
 # Notas de trabajo
 
 ## Estado (13 dic 2026, 1.7.0)
-La web pública (GitHub Pages, publicada con `.github/workflows/pages.yml`) va **sin servidor**: modo local para todos. `config.js` está vacío en el repo y no debe llevar la URL ni la clave de ningún Supabase. Quien tenga servidor propio lo conecta desde «Compartir y ajustes → Servidor» (se guarda en su navegador). Para que un servidor sea privado: `supabase/05_privado.sql` (lista `members` + registros cerrados).
+La web pública (GitHub Pages, publicada con `.github/workflows/pages.yml`) va **sin servidor**: modo local para todos. `config.js` está vacío en el repo y no debe llevar la URL ni la clave de ningún Supabase. Quien tenga servidor propio lo conecta desde «Ajustes → Servidor» (se guarda en su navegador). Para que un servidor sea privado: `supabase/05_privado.sql` (lista `members` + registros cerrados).
 
 ## Versión mínima en el servidor (1.44.0)
 La app envía `X-Client-Info: pokealbum/<versión>` y `supabase/07_version_minima.sql` rechaza (`PT426`) añadir o cambiar cartas desde una versión menor que la mínima. Si alguna vez un fallo de sincronización obliga a cortar versiones viejas: publicar, comprobar que los dispositivos se han actualizado, subir `minima` en ese archivo y ejecutarlo. Se usa esa cabecera porque supabase-js ya la envía siempre, así que no hay permisos CORS nuevos que puedan fallar.
@@ -34,6 +34,15 @@ Se piden desde Histórico; `#/pedir` redirige allí. En `wishes.set_id` va el id
 
 ## La misma carta en otro idioma (1.37.3)
 `artGroups()` empareja EN y JP por set gemelo, ilustrador, Pokémon y clase de rareza (`artRar`): sin la rareza, una dorada se unía con la normal del mismo autor. Los entrenadores coreanos no llevan el número japonés: `mkkrnum.py` (scripts del proyecto) compara las imágenes y pone en la carta coreana `twin`, el número de su gemela. Las japonesas con `solo: 1` tienen una ilustración que no salió en el set inglés gemelo y no se enlazan con él. Al añadir sets KR o JP: `mkrar.py` y después `mkkrnum.py`. Los entrenadores EN↔JP (1.38.0) no tienen Pokémon por el que unirse: `mkenjp.py` compara las imágenes y pone en la japonesa `en`, la referencia de su inglesa (también une VSTAR Universe con la Galería de Galar). Pásalo al final.
+
+## Novedades (1.52.0)
+`#/novedades` y el aviso de Inicio (`newsNote`, `showNews`) leen `CHANGELOG.md`, que se publica con la web. Formato que esperan: `## x.y.z · fecha` y líneas `- `. **La negrita de la primera línea es el titular** que sale en el aviso: ponle el cambio más importante, corto y entendible solo. `pa-ver` guarda la última versión cuyas novedades se vieron; los arreglos (`x.y.1`) no avisan. No se traducen al inglés (`data-notr`).
+
+## Menú lateral (1.51.0)
+- Tres zonas: arriba (marca, ojo y candado en ordenador, y de quién es la colección), la lista, que es lo único que se desplaza, y abajo «Ajustes» con el estado de la sincronización.
+- `.intab`: enlaces que en móvil ya están en `#tabbar`; el menú los esconde ahí. Si cambias la barra, cambia también esto.
+- Desplegables: `.navg[data-g]` con título, `+` (`.navadd`, opcional) y flecha, siempre en la misma columna. Abierto o cerrado se recuerda en `pa-navg`. Plegado y con la página actual dentro, el título va en rojo (`.here`).
+- Idioma, versión, cuenta y cerrar sesión están en Ajustes (`#/compartir`). `#ver` solo sale en el menú si hay versión nueva; `#uiQuick`, solo en la pantalla de entrar.
 
 ## Precio al escanear (1.50.0)
 `escaner/precio.js` pide a TCGdex (`api.tcgdex.net`) la media de 30 días de Cardmarket de cada carta escaneada; lo usan el escáner y la revisión. **No se publican listas de precios en el repo**: no se han podido leer las condiciones de Cardmarket. Si algo falla no se avisa: se enseña el último precio guardado en el dispositivo (`pa-precios`, hasta 30 días) o nada. `sets/tcg.json` dice dónde está cada set en TCGdex; lo genera `mktcg.py` (scripts del proyecto): pásalo después de `mkcm.py` y de ampliar el escáner, y sube el `?v=` en `precio.js`. Un set que no esté ahí (coreanos, chinos, `m7`, `s7r`, `s6a`, `s5a`) sale sin precio.
