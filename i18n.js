@@ -13,6 +13,8 @@ const EN = {
   "Volver": "Back", "Secciones": "Sections", "Menú": "Menu", "Pulsa / para buscar": "Press / to search", "Este set en otros idiomas": "This set in other languages", "Más cartas": "More cards",
   "Navegación": "Navigation", "Inicio": "Home", "Álbum Pokédex": "Pokédex Album", "Ilustradores": "Illustrators", "Mis álbumes": "My albums",
   "Nuevo álbum": "New album", "+ Nuevo álbum": "+ New album", "Colecciones especiales": "Special collections", "Compartidos conmigo": "Shared with me",
+  "Antiguos en inglés": "Older English sets", "Con sets antiguos": "Include older sets", "Secreta (antiguas)": "Secret (older sets)", "Secretas y especiales": "Secret and special", "Arcoíris": "Rainbow",
+  "Para consultarlos. No cuentan en tus porcentajes; si coleccionas alguno, toca ☆ y sube con los demás.": "For reference. They don't count towards your percentages; if you collect one, tap ☆ and it moves up with the rest.",
   "Histórico": "History", "Histórico de todos los sets ›": "History of every set ›",
   "Nombre, código o año…": "Name, code or year…", "Promos y otros": "Promos and others", "Abrir todo": "Open all", "Cerrar todo": "Close all", "✓ En la app": "✓ In the app",
   "No se pudo cargar el histórico. Comprueba la conexión y vuelve a entrar.": "The history could not be loaded. Check your connection and come back.",

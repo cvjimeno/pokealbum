@@ -2,10 +2,18 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
-## 1.49.0 · 26 dic 2026
+## 1.50.0 · 26 dic 2026
 - **Precio al escanear.** Al reconocer una carta en español, inglés o japonés sale su precio orientativo, en la cámara, en la lista y en la revisión: la media de 30 días en Cardmarket.
 - Se consulta en el momento en TCGdex. Si no hay conexión o la carta no tiene precio, sale el último que se vio o, si no hay, nada.
 - Sin precio: coreanas, chinas, Aura Seeker, Blue Sky Stream, Eevee Heroes y Matchless Fighters.
+
+## 1.49.0 · 26 dic 2026
+- **Todos los sets grandes en inglés, desde 1999.** Entran 109: de Jungle a Lost Origin, con sus secretas, las Trainer Gallery y los Shiny Vault. Son 13.800 cartas más para buscar, ver en la ficha de cada Pokémon o añadir a tus álbumes y wishlists.
+- **Van aparte y no bajan tus porcentajes.** En Sets están al final, en «Antiguos en inglés», por serie. Si coleccionas alguno, fíjalo con ☆ y pasa a contar como los demás. Base Set también está ahí.
+- **Rarezas e Ilustradores** tienen el interruptor «Con sets antiguos». Hay rarezas nuevas: arcoíris, LV.X, Prime, LEGEND, Star, Shining…
+- **Lo que tenías marcado en V, GX, EX y demás colecciones especiales sigue igual**, y ahora se ve también en su set.
+- Histórico vuelve a decir cuántos sets están en la app: desde la 1.45 ponía 0.
+- Los antiguos no tienen versión en español y el escáner no los reconoce.
 
 ## 1.48.0 · 26 dic 2026
 - **Inicio nuevo.** «Sigue por aquí» abre con el último set en el que han entrado cartas: cuántas faltan, cuáles son y un botón para verlas todas. Puedes cambiar entre los tres últimos.
