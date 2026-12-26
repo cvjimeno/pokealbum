@@ -577,7 +577,6 @@ body[data-cols="2"]{--dc:2}body[data-cols="3"]{--dc:3}body[data-cols="4"]{--dc:4
 #wrap.gridv .pocket.own .cap b{color:var(--ink)}
 #wrap.gridv .pocket:not(.own) .cap{opacity:.75}
 #wrap.gridv .pocket.hide{display:none}
-.chip:is(.peekbtn,.lockbtn){display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .peekbtn[aria-pressed=true]{background:var(--ink);color:var(--page);border-color:var(--ink)}
 /* «Ver en color»: todo a color sin marcar; las que tienes llevan borde verde y ✓ */
 body.peek :is(#wrap:not(.editing),.grid.flow) .pocket .art{filter:none;opacity:1}
@@ -657,12 +656,8 @@ body.scrolled .mbrand span{opacity:0;visibility:hidden;transform:translateY(-8px
 #mtitle{margin-left:34px}
 .mbar :is(.peekbtn,.lockbtn){border:3px solid transparent;background-clip:padding-box;border-radius:14px}
 .mbar :is(.peekbtn,.lockbtn)[aria-pressed=true]{background-clip:padding-box;border-color:transparent}
-body:has(#login:not([hidden])) :is(.mname,.mbar .peekbtn,.mbar .lockbtn,.sidetg){visibility:hidden}
+body:has(#login:not([hidden])) :is(.mname,.mbar .peekbtn,.mbar .lockbtn){visibility:hidden}
 @media (max-width:359px){.mbrand span{display:none}#mtitle{font-size:14px}}
-.sidetg{display:flex;gap:6px;position:sticky;top:-18px;z-index:2;flex:none;margin:-12px 0 4px;padding:10px 0 4px;background:var(--page)}
-.sidetg .chip{flex:1 1 auto;min-height:38px;padding:0 8px;font-size:13px;white-space:nowrap}
-.sidetg svg{flex:none;width:18px;height:18px}
-@media (max-width:899px){.sidetg{display:none}}
 
 /* ---------- 1.31: barra inferior, idiomas del set, filtros plegados y paneles de la carta grande ---------- */
 .tabbar,.filbtn,.nav kbd{display:none}
@@ -931,3 +926,51 @@ body.wanting:not(:has(.lb:not([hidden]))) .toast{bottom:calc(92px + env(safe-are
   .minebar .binder select{min-height:40px}
 }
 @media (prefers-color-scheme:dark){.lg:not(.ok) img{filter:brightness(0) invert(1);opacity:.24}}
+
+/* ---------- 1.51: menú lateral. Arriba y abajo fijos, en medio la lista; todos los desplegables iguales: título, + y flecha siempre en la misma columna ---------- */
+.side{overflow:hidden;gap:0;padding-bottom:0}
+.side .nav{flex:1 1 0;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;margin:0 -14px;padding:0 14px 14px}
+.side .nav>*{flex:none}
+.sidetop{display:flex;gap:4px;align-items:center;flex:none;margin-bottom:12px}
+.sidetop .brand{flex:1;min-width:0;padding:4px 0 4px 8px;gap:8px}
+@media (min-width:900px){.sidetop .brand{font-size:19px}.sidetop .ball{width:28px;height:28px}}
+.sidetop .iconbtn{width:34px;height:36px;border-radius:10px;color:var(--mute)}
+.sidetop .iconbtn:hover{background:var(--pocket);color:var(--ink)}
+.sidetop .iconbtn svg{width:21px;height:21px}
+.sidetop .iconbtn[aria-pressed=true]{background:var(--gold);color:#1d1a1a}
+.viewing:not([hidden]){position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:10px;flex:none;min-height:52px;margin-bottom:10px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--mute);font:500 12px/1.2 Inter,sans-serif;letter-spacing:0;text-transform:none;cursor:pointer}
+.viewing .dot{grid-row:1/3;width:30px;height:30px;font-size:14px;background:var(--red);color:#fff}
+.viewing>span{align-self:end;margin-top:7px}
+.viewing select{grid-column:2;align-self:start;min-height:0;height:24px;margin:0 0 5px;padding:0 18px 0 0;border:0;border-radius:4px;background:none;color:var(--ink);font:600 15px/1.2 Inter,sans-serif;appearance:none;-webkit-appearance:none;text-overflow:ellipsis;cursor:pointer}
+.viewing:hover{border-color:var(--mute)}
+.viewing::after{content:"";position:absolute;right:16px;top:50%;width:7px;height:7px;margin-top:-6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+.navg{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+.navg>summary.navh{gap:4px;min-height:40px;margin:0;padding:0 10px;border-radius:10px;font:600 14px/1.2 Inter,sans-serif;letter-spacing:0;text-transform:none;color:var(--mute)}
+.navg>summary.navh:hover{background:var(--pocket);color:var(--ink)}
+.navg>summary>span{flex:1;min-width:0}
+.navg>summary .navadd{order:1;width:30px;height:30px;background:none;color:inherit}
+.navg>summary .navadd:hover{background:var(--red);color:#fff}
+.navg>summary::after,.navg:not([open])>summary::after{order:2;flex:none;margin:-4px 3px 0 8px}
+.navg:not([open])>summary::after{margin:0 5px 0 6px}
+.navg.here:not([open])>summary{color:var(--red)}
+.navg .navlist{gap:2px}
+.navempty{margin:4px 10px 8px}
+.side .me{flex:none;margin:0 -14px;padding:8px 14px calc(8px + env(safe-area-inset-bottom));gap:8px}
+.setlink{display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 10px;border-radius:10px;color:var(--ink);text-decoration:none}
+.setlink svg{width:22px;height:22px;flex:none;fill:currentColor}
+.setlink span{display:grid;gap:3px;min-width:0}.setlink b{font:600 15px/1.2 Inter,sans-serif}
+.setlink small{color:var(--mute);font-size:12px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (hover:hover){.setlink:hover{background:var(--pocket)}}
+.setlink[aria-current]{background:color-mix(in srgb,var(--red) 10%,transparent);color:var(--red)}
+.ver[hidden]{display:none}
+.linkbtn{border:0;background:none;padding:8px 0;color:var(--mute);font:500 13px Inter,sans-serif;cursor:pointer}
+body:has(#login:not([hidden])) :is(.sidetop .iconbtn,.side .nav,.setlink){visibility:hidden}
+@media (prefers-color-scheme:dark){.setlink[aria-current]{background:color-mix(in srgb,var(--red) 30%,transparent);color:#fff}.navg.here:not([open])>summary{color:var(--gold)}}
+@media (max-width:899px){
+  .side{width:min(86vw,320px)}
+  .sidetop .iconbtn,.nav .intab{display:none} /* ojo y candado, en la barra de arriba; Buscar, Escanear, Sets y Pokédex, en la de abajo */
+  .nav a,.navg>summary.navh{min-height:46px}
+  .navg>summary .navadd{width:40px;height:40px}
+}
+/* pantallas muy bajas: no hay alto para fijar los extremos, se desplaza todo */
+@media (max-height:480px){.side{overflow-y:auto}.side .nav{flex:none;overflow:visible}}

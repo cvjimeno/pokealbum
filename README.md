@@ -39,7 +39,7 @@ Capturas con una colección de ejemplo (no son datos de nadie real):
 
 > La web cuenta visitas de forma anónima con [GoatCounter](https://www.goatcounter.com) (sin cookies ni datos personales; solo qué secciones se abren y desde qué tipo de dispositivo). Los navegadores conectados a un servidor propio no cuentan, y en «Compartir y ajustes → Estadísticas» puedes desactivarlo en cualquiera. Tus cartas nunca salen de tu navegador.
 >
-> Al ser modo local, si borras los datos del navegador se borra tu colección. Guarda de vez en cuando una **copia de seguridad** en «Compartir y ajustes»; también sirve para llevarla a otro dispositivo. Para que se sincronice sola, monta tu propio servidor 👇
+> Al ser modo local, si borras los datos del navegador se borra tu colección. Guarda de vez en cuando una **copia de seguridad** en «Ajustes»; también sirve para llevarla a otro dispositivo. Para que se sincronice sola, monta tu propio servidor 👇
 
 ## Móntalo tú
 
@@ -54,7 +54,7 @@ Con tu propio proyecto gratuito de [Supabase](https://supabase.com) tienes cuent
 3. **Cierra los registros**: Authentication → Sign In / Providers → desactiva *Allow new users to sign up* (la lista de miembros ya lo impide, esto es una segunda cerradura). Para el primer acceso de cada invitado, créale la cuenta en Authentication → Users → *Add user*, o vuelve a activarlo un momento mientras entra.
 4. **URL de la app**: Authentication → URL Configuration → pon como *Site URL* (y en *Redirect URLs*) la dirección donde vayas a usar la app.
 5. **Conecta la app** con la URL del proyecto y la **clave publicable** (`sb_publishable_…`, en Project Settings → API Keys). Nunca la secreta. Dos formas:
-   - **Sin publicar nada**: abre la web pública (o tu copia) → «Compartir y ajustes» → **Servidor** → Conectar. Se guarda solo en ese navegador. Desde ahí, «Copiar enlace para otro dispositivo» te da un enlace que conecta otro móvil de un toque; pásaselo a tus invitados.
+   - **Sin publicar nada**: abre la web pública (o tu copia) → «Ajustes» → **Servidor** → Conectar. Se guarda solo en ese navegador. Desde ahí, «Copiar enlace para otro dispositivo» te da un enlace que conecta otro móvil de un toque; pásaselo a tus invitados.
    - **Tu propia copia en GitHub Pages**: haz un fork, en Settings → Pages elige *GitHub Actions* como origen y, en Settings → Secrets and variables → Actions → **Variables**, crea `SUPABASE_URL` y `SUPABASE_KEY`. El workflow [`pages.yml`](.github/workflows/pages.yml) los mete en `config.js` al publicar. Sin esas variables, tu copia sale en modo local.
 
 ### Cómo se protege
