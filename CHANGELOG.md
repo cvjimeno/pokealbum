@@ -2,6 +2,9 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.45.1 · 26 dic 2026
+- **El aviso con «Deshacer» ya no tapa los botones.** Con una carta en grande sale algo más compacto y sobre el borde de abajo de la carta, así que «La tengo», +, − y las flechas quedan siempre libres.
+
 ## 1.45.0 · 26 dic 2026
 - **Los sets se piden en Histórico, y en el idioma que quieras.** Busca el set, toca «Pedir» y elige: japonés, coreano, inglés o español, uno o varios. En la misma ventana sale su equivalente en el otro idioma.
 - **«★ Pedidos»** enseña solo lo que está pedido, y de quién es cada petición. Cuando el set llega a la app, sale solo de la lista.
