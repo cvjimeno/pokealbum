@@ -12,7 +12,7 @@ Cada set lleva `lang` ("EN"/"JP") en `sets/index.json`; la web muestra la bander
 ## Sets de la colección física (1.20.0)
 `mknew.py` + `mkfix.py` (scripts del proyecto): EN sv1–sv8 y swsh12/swsh12tg, JP SV/S, KR SV5–SV8 y 151C chino (`lang` CN, datos e imágenes de duanxr/PTCG-CHS-Datasets). Los JP cuyo código choca con el inglés llevan `jp` (sv3jp, sv6jp…). Orden: mknew, mkes, mkkroff, mkfix, mkartist, mkrar, mklogo. Los coreanos de SV1–SV4 y serie S salen de las fichas oficiales (`mkkroff.py`; ce-dric no los tiene).
 
-## Sets antiguos en inglés (1.48.0)
+## Sets antiguos en inglés (1.49.0)
 `mkold.py` (scripts del proyecto) añade las 103 expansiones inglesas anteriores a 2023 y sus 6 apartados (`sma`, `swsh45sv`, `cel25c`, `swsh9tg`–`swsh11tg`). Después, `mkenjp.py` y `mkcm.py`. Sin gemelo ES ni huellas de escáner.
 - **`old: true`** en `sets/index.json` (también `base1`). `inPlay(s)`: no es antiguo o está fijado con ★. Solo esos cuentan en porcentajes. No uses «tiene cartas» para decidirlo: lo marcado en una colección especial (V, GX, EX…) se guarda en su set antiguo.
 - **Sets**: van en `#setsOld`, que se pinta al abrirlo; con búsqueda, año o serie salen mezclados. **Rarezas e Ilustradores**: interruptor común `pa-old`.
@@ -36,7 +36,7 @@ Se piden desde Histórico; `#/pedir` redirige allí. En `wishes.set_id` va el id
 `artGroups()` empareja EN y JP por set gemelo, ilustrador, Pokémon y clase de rareza (`artRar`): sin la rareza, una dorada se unía con la normal del mismo autor. Los entrenadores coreanos no llevan el número japonés: `mkkrnum.py` (scripts del proyecto) compara las imágenes y pone en la carta coreana `twin`, el número de su gemela. Las japonesas con `solo: 1` tienen una ilustración que no salió en el set inglés gemelo y no se enlazan con él. Al añadir sets KR o JP: `mkrar.py` y después `mkkrnum.py`. Los entrenadores EN↔JP (1.38.0) no tienen Pokémon por el que unirse: `mkenjp.py` compara las imágenes y pone en la japonesa `en`, la referencia de su inglesa (también une VSTAR Universe con la Galería de Galar). Pásalo al final.
 
 ## Eevee Heroes y Matchless Fighters (1.46.0)
-`mks5a6a.py` (scripts del proyecto) añade `s6a` y `s5a` (JP, 2021). TCGdex solo trae las numeradas, sin rareza ni nombre japonés: van escritos en el script, leídos de las cartas. **Scrydex sí tiene la serie S completa, con el código `swsh<set>_ja`** (`swsh6a_ja-95`, `swsh6a_ja-logo`): sirve para las secretas que TCGdex no tiene. Desde la 1.48.0 están en `FAMILY` con sus sets ingleses. El escáner se amplió con `escaner/addset.mjs`, que añade sets al final sin rehacer todas las huellas.
+`mks5a6a.py` (scripts del proyecto) añade `s6a` y `s5a` (JP, 2021). TCGdex solo trae las numeradas, sin rareza ni nombre japonés: van escritos en el script, leídos de las cartas. **Scrydex sí tiene la serie S completa, con el código `swsh<set>_ja`** (`swsh6a_ja-95`, `swsh6a_ja-logo`): sirve para las secretas que TCGdex no tiene. Desde la 1.49.0 están en `FAMILY` con sus sets ingleses. El escáner se amplió con `escaner/addset.mjs`, que añade sets al final sin rehacer todas las huellas.
 
 ## Huecos desde 2023 (1.30.0)
 `mk2023.py` (scripts del proyecto) añade EN Crown Zenith (+ Galería de Galar), Paldean Fates y Shrouded Fable, y JP SV1a, SV4K, SV4a, SV5K y SV6a. Los cuatro ingleses tienen gemelo español (`mkes.py`). TCGdex no trae la rareza de las secretas de SV1a y SV4K: sale del orden de los bloques (AR, SR, SAR, UR). Las cartas normales de SV4a tampoco la traen y van «Sin rareza», como en SV8a. Dos imágenes que no existen en TCGdex (`sv4pt5es` 143 grande y `sv1a` 043 pequeña) usan la del otro tamaño. Al repasar `mklinks.py`, `m2akr` 227 y 238 pierden su pareja: están conservadas a mano.
@@ -111,7 +111,7 @@ Cada carta guarda su rareza tal cual (`rar`); `loadSet` le añade `rg`, el grupo
 Barra lateral clara (el rojo solo en lo activo). Sets: pestañas `#fLangTabs` y vista `#fViewSeg` mueven los `<select>` ocultos `#fLang` y `#fView` (así `pa-setsview` no cambia), buscador `#fQ`, fecha `.sdate`. Dentro de un set, lo secundario va en `#morePanel` (botón `#moreBtn`, `pa-more`; `#moreN` cuenta filtros activos). Vista de cartas en `cv` / `pa-cardview` (`v`: binder|grid, `sz`: s|m|l): `#wrap.gridv` pinta las cartas seguidas y enseña `.cap` (nombre y «rareza · número», va en `pocketHTML`). Solo en sets; los álbumes propios son siempre carpeta. Collectr: solo inspiración de diseño (sus términos prohíben scraping).
 
 ## Mejoras inspiradas en TCG Collector (1.10.0)
-- **Inicio** tiene un panel: progreso por idioma, los 3 sets más cerca de completarse y las últimas 12 cartas marcadas (del servidor por `updated_at` si hay cuenta; en modo local, de `pa-recent`).
+- **Inicio**: ver «Inicio (1.48.0)».
 - **Dentro de un set**: desplegables Rareza, Tipo y Orden (número, nombre, rareza por frecuencia en el set). Rareza y tipo se reinician al cambiar de set; el orden se guarda en `pa-cardord`. «Copiar faltas» y «⬇ CSV» respetan esos filtros.
 - **Visor**: «Buscar en Cardmarket» (solo sets EN) y «Copiar nombre».
 - **Sets**: ☆ fija un set arriba (`pa-setfav`) y ⊘ lo oculta (`pa-sethide`), también en Inicio; «Ver ocultos» los enseña atenuados. Se guarda en el navegador, no en Supabase.
@@ -134,6 +134,14 @@ Listas de cartas que se quieren, `#/w/<id>`, separadas de `collection` y de `alb
 - **Permisos**: quien puede marcar tus cartas puede crear, cambiar y borrar tus wishlists. Las listas nuevas son de la colección que se está viendo.
 - **Compartir** (1.47.0): `#/lista/<nombre>/<set>.<id>.<id>~<set>.<id>` (`shareLink`, `readShared`, `showShared`). La lista va dentro del enlace, sin servidor ni cuenta: es una copia del momento. Los enlaces ya enviados tienen que seguir abriéndose: no cambies el formato ni los ids de las cartas. `trackView()` cuenta `/lista/:id`, sin nombre ni cartas.
 - **Modo elegir** (`wlMode`, `body.wanting`): tocar una carta en cualquier página llama a `wlToggle()` y nunca a `change()`. Respeta el candado; el ojo no actúa mientras dura. Fuera de ese modo, las cartas que están en alguna lista llevan un corazón (`.want`).
+
+## Inicio (1.48.0)
+Todo sale de `renderDash()` → `paintDash()`, para la colección que se ve (`owner`), sea propia o compartida.
+- **En marcha** (`underWay`): 10 cartas o el 10 % del set; con menos son «cartas sueltas». Un set antiguo (`old`) solo cuenta si está fijado con ★ (`inPlay`).
+- **Recientes** (`recentMarks`): del servidor por `updated_at` (7 días, o las últimas 24 si no hay); en local, de `pa-log` ([ref, hora]). Al cambiar las repetidas de una carta también se mueve su fecha.
+- **Logros** (`awards`): se calculan siempre; `pa-logros` solo recuerda cuáles se han enseñado ya, para celebrar los nuevos. Los Pokémon cuentan por cartas, no por marcas del Álbum Pokédex.
+- **Mis cartas**: `#/cartas`, `#/repetidas` y `#/nuevas` (con `@dueño`), en la sección `#mine`; tocar abre la carta, nunca marca.
+- «Ver las que faltan» pone el filtro solo para esa visita (`missFor`).
 
 ## Escáner de cartas (1.39.0)
 `escaner/` es una página aparte que no toca la colección: apunta lo que ve en `pa-escaner` y se revisa en la app, en `#/escaneadas` (`showScan`, `saveScan`), que respeta el candado y de quién es la colección. `fotos.js` (compartido con la app) guarda en IndexedDB `pa-fotos` la foto con la que se decidió cada carta (`p` en `pa-escaner`) y `tidyPhotos()` borra las que ya no están en la lista; no salen del dispositivo salvo que el usuario las comparta. Los fotogramas movidos (`sharp` en `core.js`) se saltan hasta 8 veces. `sw.js` guarda las huellas en la caché `pa-scan`, que no se borra al cambiar de versión. Todo se calcula en el dispositivo, sin IA de pago (`core.js`, en `worker.js`): 1) busca los bordes, 2) endereza y compara la huella del dibujo, 3) encaja mejor el recuadro, 4) compara el texto (nombre, ataques y pie) con las cartas del mismo dibujo para saber idioma y set, juntando varios fotogramas. Si no hay margen, marca la carta como dudosa.

@@ -15,7 +15,7 @@ Capturas con una colección de ejemplo (no son datos de nadie real):
 | | |
 |---|---|
 | ![Inicio con el progreso de la colección](docs/img/inicio.webp) | ![Página Sets con pestañas de idioma](docs/img/sets.webp) |
-| Inicio: progreso por idioma, sets casi completos y últimas cartas marcadas | Sets: pestañas de idioma, buscador, código impreso y logo de cada set |
+| Inicio: por dónde seguir, sets en marcha, carta del día, logros y lo nuevo de la semana | Sets: pestañas de idioma, buscador, código impreso y logo de cada set |
 | ![151 en vista cuadrícula](docs/img/151-en-progreso.webp) | ![Una carta en grande](docs/img/carta-grande.webp) |
 | 151 en «Cuadrícula», con el mismo set en otros idiomas arriba | La carta en grande: en qué idiomas existe y más cartas de ese Pokémon |
 | ![Buscar Eevee en todos los sets](docs/img/buscar.webp) | ![Histórico de sets](docs/img/historico.webp) |

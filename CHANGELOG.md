@@ -2,13 +2,22 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
-## 1.48.0 · 26 dic 2026
+## 1.49.0 · 26 dic 2026
 - **Todos los sets grandes en inglés, desde 1999.** Entran 109: de Jungle a Lost Origin, con sus secretas, las Trainer Gallery y los Shiny Vault. Son 13.800 cartas más para buscar, ver en la ficha de cada Pokémon o añadir a tus álbumes y wishlists.
 - **Van aparte y no bajan tus porcentajes.** En Sets están al final, en «Antiguos en inglés», por serie. Si coleccionas alguno, fíjalo con ☆ y pasa a contar como los demás. Base Set también está ahí.
 - **Rarezas e Ilustradores** tienen el interruptor «Con sets antiguos». Hay rarezas nuevas: arcoíris, LV.X, Prime, LEGEND, Star, Shining…
 - **Lo que tenías marcado en V, GX, EX y demás colecciones especiales sigue igual**, y ahora se ve también en su set.
 - Histórico vuelve a decir cuántos sets están en la app: desde la 1.45 ponía 0.
 - Los antiguos no tienen versión en español y el escáner no los reconoce.
+
+## 1.48.0 · 26 dic 2026
+- **Inicio nuevo.** «Sigue por aquí» abre con el último set en el que han entrado cartas: cuántas faltan, cuáles son y un botón para verlas todas. Puedes cambiar entre los tres últimos.
+- **Los cuadros se tocan**: cartas distintas, repetidas, wishlist y Pokémon distintos llevan cada uno a su lista. «Repetidas» se puede copiar para cambiarlas.
+- **Sets en marcha** cuenta solo los sets que estás haciendo (10 cartas o el 10 %). Desaparece el porcentaje sobre todos los sets.
+- **Carta del día**: una carta de la colección, distinta cada día. Tócala para que se dé la vuelta y salga otra.
+- **Logros**: 16 Pokémon en silueta que se descubren al conseguirlos.
+- **Esta semana**: cuántas cartas han entrado y las más raras delante.
+- Las cartas especiales vuelven a tener el brillo arcoíris en grande.
 
 ## 1.47.1 · 26 dic 2026
 - **«Ver en Cardmarket» en cuatro sets japoneses que no lo tenían**: Aura Seeker, Blue Sky Stream, Eevee Heroes y Matchless Fighters (378 cartas).
