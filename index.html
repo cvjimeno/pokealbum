@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=95">
+<link rel="stylesheet" href="style.css?v=96">
 </head>
 <body>
 <div class="app" id="app">
@@ -127,11 +127,10 @@
           <div class="formrow"><a class="btn" href="#/sets">Ver todos los sets</a><a class="btn" href="#/dex">Explorar la Pokédex</a><a class="btn" href="#/compartir">Recuperar una copia</a></div>
         </div>
         <p class="note bknote" id="bkNote" hidden>Tu colección vive solo en este navegador. <a href="#/compartir">Guarda una copia de seguridad</a></p>
-        <div class="stats" id="stats"></div>
         <div class="dash" id="dash"></div>
         <div class="blockh h-alb"><h2>Mis álbumes</h2><button class="btn" id="newAlbum">+ Nuevo álbum</button></div>
         <div class="tiles" id="albumTiles"></div>
-        <div class="blockh h-alb"><h2>Wishlists</h2><button class="btn" id="newWl">+ Nueva wishlist</button></div>
+        <div class="blockh h-alb" id="hWl"><h2>Wishlists</h2><button class="btn" id="newWl">+ Nueva wishlist</button></div>
         <div class="tiles" id="wlTiles"></div>
         <div class="blockh"><h2>Sets</h2><select id="langSel" aria-label="Idioma de los sets"><option value="">🌐 Todos los idiomas</option><option value="EN">🇬🇧 Inglés</option><option value="ES">🇪🇸 Español</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option><option value="CN">🇨🇳 Chino</option></select></div>
         <div class="tiles sets" id="setTiles"></div>
@@ -165,6 +164,14 @@
       </section>
 
       <!-- Wishlist compartida con un enlace: solo ver, sin cuenta -->
+      <!-- Mis cartas: todas, repetidas o las de esta semana -->
+      <section id="mine" hidden>
+        <div class="minebar"><nav class="seg" id="mineTabs" aria-label="Qué cartas"></nav>
+          <label class="binder">Orden <select id="mineOrd" aria-label="Orden"><option value="set">Por set</option><option value="rar">Más raras primero</option><option value="nm">Nombre</option></select></label></div>
+        <p class="empty" id="mineNone" hidden></p>
+        <div class="grid flow" id="mineGrid"></div>
+        <button class="btn more" id="mineMore" type="button" hidden></button>
+      </section>
       <section id="vlist" hidden>
         <p class="muted small vltip">Toca una carta para verla en grande.</p>
         <div class="grid flow" id="vlGrid"></div>
@@ -522,6 +529,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=95"></script>
+<script type="module" src="app.js?v=96"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 import { CW, CH, GW } from "./core.js?v=4";
 import { comparePhoto, fillPhotos, photoBtn, putPhoto, sharePhoto, tidyPhotos } from "./fotos.js?v=1";
 import { fillPrices, price, priceNow, priceTag } from "./precio.js?v=1";
-import { startI18n } from "../i18n.js?v=95";
+import { startI18n } from "../i18n.js?v=96";
 startI18n();
 const $ = s => document.querySelector(s), LS = "pa-escaner", FLAG = { ES: "🇪🇸 ES", EN: "🇬🇧 EN", JP: "🇯🇵 JP", KR: "🇰🇷 KR", CN: "🇨🇳 CN" };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);

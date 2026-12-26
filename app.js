@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=95";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=96";
 import { fillPrices, priceTag } from "./escaner/precio.js?v=1";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
@@ -61,6 +61,7 @@ const setCounts = (code, o = owner) => (ownCounts(o)[code] ??= {});
 // código → set. canon() y langOf() se llaman miles de veces por página: recorrer los 140 sets en cada una se notaba en el móvil
 let byCode = new Map(), byCodeOf = null;
 const setBy = code => { if (byCodeOf !== sets) { byCode = new Map(sets.map(s => [s.code, s])); byCodeOf = sets } return byCode.get(code) };
+const inPlay = s => !s.old || favSets().includes(s.code); // un set antiguo solo cuenta como «lo estás haciendo» si lo fijas con ★
 const isSpecial = code => setBy(code)?.kind === "special";
 const isMarks = code => setBy(code)?.kind === "dex"; // Álbum Pokédex: marcas de «tengo este Pokémon», no son cartas y no suman en los totales
 const isRegular = code => { const s = setBy(code); return !!s && !s.kind };
@@ -165,7 +166,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.48.0", APP_BUILD = 95;
+const APP_VERSION = "1.49.0", APP_BUILD = 96;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -240,7 +241,7 @@ function closeMenu() {
   clearTimeout(veilT); veilT = setTimeout(() => document.body.classList.remove("closing"), 350);
 }
 function show(id) {
-  for (const s of ["login", "home", "sets", "history", "artists", "artist", "rarity", "share", "album", "dex", "mon", "search", "scan", "wlist", "vlist"]) $("#" + s).hidden = s !== id;
+  for (const s of ["login", "home", "sets", "history", "artists", "artist", "rarity", "share", "album", "dex", "mon", "search", "scan", "wlist", "vlist", "mine"]) $("#" + s).hidden = s !== id;
   $("#ring").hidden = id !== "album"; $("#headact").innerHTML = ""; $("#setLangs").hidden = true;
   closeMenu();
   renderNav();
@@ -300,17 +301,19 @@ async function route() {
   if (/^#\/?conectar\?/.test(location.hash)) { takeConnectLink(); return location.reload() }
   navDepth++; closeModals(); trackView();
   if (linkNav) { linkNav = false; requestAnimationFrame(() => window.scrollTo(0, 0)) }
-  $("#back").hidden = $("#mback").hidden = !/^#\/(dex\/|s\/|a\/|u\/|w\/|il\/|historico|escaneadas)/.test(location.hash);
+  $("#back").hidden = $("#mback").hidden = !/^#\/(dex\/|s\/|a\/|u\/|w\/|il\/|historico|escaneadas|cartas|repetidas|nuevas)/.test(location.hash);
   if (onShared()) return showShared();
   if (sb && !user) return showLogin();
   let h = location.hash.replace(/^#\/?/, "");
-  if (h && !/^(s|a|u|w|sets|historico|compartir|pedir|dex|ilustradores|il|rarezas|buscar|escaneadas)(\/|$)/.test(h)) { const [code, who] = h.split("@"); if (sets.some(s => s.code === code)) { location.replace(`#/s/${code}${who ? "@" + who : ""}`); return } h = "" }
+  if (h && !/^(s|a|u|w|sets|historico|compartir|pedir|dex|ilustradores|il|rarezas|buscar|escaneadas|(cartas|repetidas|nuevas)(@.*)?)(\/|$)/.test(h)) { const [code, who] = h.split("@"); if (sets.some(s => s.code === code)) { location.replace(`#/s/${code}${who ? "@" + who : ""}`); return } h = "" }
   const [kind, arg = ""] = h.split("/");
   editing = false; selSlot = null;
+  if (missFor && location.hash !== missFor.h) { view.f = missFor.f; missFor = null }
   if (kind === "s") { const [code, who] = arg.split("@"); if (sets.some(s => s.code === code)) return openSet(code, who) }
   if (kind === "a" && arg) return openAlbum(arg);
   if (kind === "u" && arg) return showHome(arg);
   if (kind === "w" && arg) return showWl(arg);
+  { const [k, who] = kind.split("@"); if (MINE[k]) return showMine(k, who) }
   if (kind === "sets") return showSets();
   if (kind === "historico") return showHistory();
   if (kind === "buscar") return showSearch();
@@ -441,7 +444,7 @@ function repaint() { // la colección que se ve ha cambiado fuera: se repinta la
   if (on("home")) showHome(owner); else if (on("sets")) renderSets(); else if (on("artists") && artists) renderArtists();
   else if (on("album") && cur?.set?.kind === "special" && !editing) renderAlbum();
   else { $$("main [data-ref]").forEach(el => paintEl(el)); if (cur) { stats(); filter() } if (on("search")) searchCount() }
-  if (on("scan")) renderScan();
+  if (on("scan")) renderScan(); if (on("mine")) renderMine();
   if (lbRef) lbRender(); renderNav();
 }
 const pull = (o = owner) => pulling[o] ??= pullNow(o).finally(() => { delete pulling[o] });
@@ -1205,8 +1208,8 @@ function renderSetTiles() {
   const lg = LS.get("pa-lang", "");
   const fav = favSets(), hid = hiddenSets();
   const all = sets.filter(s => !s.kind && (!lg || s.lang === lg) && !hid.includes(s.code)).sort((a, b) => fav.includes(b.code) - fav.includes(a.code));
-  // de entrada, los fijados, los empezados y los más nuevos hasta llegar a 12; el resto, con el botón
-  const must = s => fav.includes(s.code) || haveIn(s.code) > 0; let room = Math.max(0, 12 - all.filter(must).length);
+  // de entrada, los fijados, los que están en marcha y los más nuevos hasta llegar a 12; el resto, con el botón
+  const must = s => fav.includes(s.code) || underWay(s); let room = Math.max(0, 12 - all.filter(must).length);
   const list = homeAll ? all : all.filter(s => must(s) || room-- > 0);
   $("#setsMore").hidden = list.length === all.length; $("#setsMore").textContent = `Ver los ${all.length} sets`;
   $("#setTiles").innerHTML = list.map(s => setTile(s, `#/s/${s.code}${homeSfx}`)).join("") || `<p class="muted">No hay sets en ese idioma.</p>`;
@@ -1220,9 +1223,7 @@ async function showHome(o) {
   await Promise.all(albums.map(fixSlots));
   const name = user?.email ? (mine ? "" : ownerName) : "";
   setHead(mine ? "Tu colección" : "Compartido contigo", mine ? "Hola 👋" : `La colección de ${name}`, mine ? "Elige un set o uno de tus álbumes." : (canEdit ? "Puedes marcar cartas en su colección." : "Solo puedes verla."), mine ? "Inicio" : undefined);
-  const all = ownCounts(), distinct = nCards(all), marks = nMarks(all), copies = Object.entries(all).reduce((a, [k, m]) => a + (isMarks(k) ? 0 : Object.values(m).reduce((x, y) => x + y, 0)), 0);
-  const total = sets.reduce((a, s) => a + (isMarks(s.code) ? 0 : s.count), 0);
-  $("#stats").innerHTML = [[distinct, "cartas distintas"], [copies - distinct, "repetidas"], [albums.length, albums.length === 1 ? "álbum" : "álbumes"], [Math.round(distinct / total * 100) + "%", "de todos los sets"]].map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
+  const marks = nMarks(ownCounts());
   const sfx = mine ? "" : "@" + owner;
   $("#home").classList.toggle("fresh", mine && !user && !marks && !albums.length && !wlOf(owner).length); // primera visita: bienvenida en vez de contadores a cero
   const bk = LS.get("pa-backup", null); $("#bkNote").hidden = !!user || !mine || marks < 20 || (bk && marks - bk.n < 30);
@@ -1237,25 +1238,178 @@ async function showHome(o) {
   $("#sharedTiles").innerHTML = sharedOwners.map(o => `<a class="tile person" href="#/u/${o.id}"><i class="dot ava big">${esc(o.name[0]?.toUpperCase() || "?")}</i><div class="tinfo"><b>${esc(o.name)}</b><small>${o.canEdit ? "Puedes ver y marcar" : "Solo ver"}</small></div></a>`).join("");
   $("#newAlbumTile")?.addEventListener("click", () => openAlbumDlg());
 }
-async function renderDash(sfx) {
-  const o = owner, base = sets.filter(s => !s.kind), have = s => Object.keys(setCounts(s.code, o)).length;
-  const bar = (lbl, h, t, href) => `<a class="drow" href="${href}"><span>${lbl}</span><b>${t ? Math.round(h / t * 100) : 0}%</b><small>${h} / ${t}</small>${meter(h, t)}</a>`;
-  const langs = Object.keys(LANGS).filter(l => base.some(s => s.lang === l)).map(l => { const ls = base.filter(s => s.lang === l); return bar(`${LANGS[l][0]} ${LANGS[l][1]}`, ls.reduce((n, s) => n + have(s), 0), ls.reduce((n, s) => n + s.count, 0), "#/sets") });
-  const near = base.filter(s => { const h = have(s); return h && h < s.count }).sort((a, b) => have(b) / b.count - have(a) / a.count).slice(0, 3);
-  let h = `<div class="dcard"><h3>Progreso por idioma</h3>${langs.join("")}</div>`;
-  h += `<div class="dcard"><h3>Casi completos</h3>${near.length ? near.map(s => bar(`${flag(s.lang)} ${esc(s.name)}`, have(s), s.count, `#/s/${s.code}${sfx}`) + `<small class="dleft">Faltan ${s.count - have(s)}</small>`).join("") : `<p class="muted small">Marca cartas en algún set y aquí verás los que tienes más cerca de completar.</p>`}</div>`;
-  h += `<div class="dcard drecent"><h3>Últimas cartas marcadas</h3><div class="dthumbs" id="dRecent"><p class="muted small">…</p></div></div>`;
-  $("#dash").innerHTML = h;
-  // las últimas: del servidor si hay cuenta (vale entre dispositivos); si no, de este navegador
-  let refs = [];
-  if (sb && user) { const { data } = await sb.from("collection").select("set_code,card_id").eq("user_id", o).neq("set_code", "dexalbum").order("updated_at", { ascending: false }).limit(12); refs = (data || []).map(r => r.set_code + ":" + r.card_id) }
-  else refs = LS.get("pa-recent", []).filter(r => countOf(r, o) > 0 && !isMarks(r.split(":")[0]));
-  refs = refs.filter(r => sets.some(s => s.code === r.split(":")[0]));
-  await Promise.all([...new Set(refs.map(r => r.split(":")[0]))].map(loadSet));
-  if (owner !== o || !$("#dRecent")) return;
-  $("#dRecent").innerHTML = refs.map(r => { const [code] = r.split(":"), c = cardOf(r); if (!c) return ""; const u = imgUrl(code, c); return `<button type="button" data-recent="${esc(r)}" title="${esc(c.nm + " · " + c.no + " · " + (setData[code]?.name || ""))}" aria-label="${esc(c.nm + " · " + c.no + " · " + (setData[code]?.name || ""))}">${u ? `<img src="${esc(u)}" alt="${esc(c.nm)}" loading="lazy">` : `<span>${esc(c.nm)}</span>`}</button>` }).join("") || `<p class="muted small">Todavía no has marcado ninguna carta.</p>`;
+/* Inicio: «Sigue por aquí», cuadros, sets en marcha, logros, carta del día y esta semana */
+const WEEK = 7 * 864e5;
+let homeOld = false, missFor = null, dashRun = 0, goSet = "", dayRef = "", dayKey = "", flipping = false, lgOpen = "";
+const dashRows = {}; // dueño → [{ ref, at }], lo último marcado, por si no hay conexión
+const haveOf = (s, o = owner) => Object.keys(counts[o]?.[s.code] || {}).length;
+const underWay = s => !s.kind && inPlay(s) && (haveOf(s) >= 10 || haveOf(s) / s.count >= .1); // con una o dos cartas sueltas no estás haciendo ese set
+const ownedRefs = (o = owner) => Object.entries(counts[o] || {}).filter(([c]) => setBy(c) && !isMarks(c)).flatMap(([c, m]) => Object.keys(m).map(id => c + ":" + id));
+const loadOwned = (o = owner) => { const need = [...new Set(ownedRefs(o).map(r => r.split(":")[0]))].filter(c => !setData[c]); return (need.length > 8 ? loadAllSets() : Promise.all(need.map(loadSet))).catch(() => { }) };
+const RVAL = { "—": 0, C: 0, U: 0, Promo: 0, Energía: 0, R: 1, Holo: 2, PIKA: 4, Classic: 4, S: 5, SR: 5, AR: 6, MA: 7, SSR: 8, BWR: 8, SAR: 9, Secreta: 9, UR: 10, FUR: 11, MUR: 12 };
+const rarVal = r => RVAL[cardOf(r)?.rg] ?? 3;
+const cardTitle = r => { const c = cardOf(r); return `${c.nm} · ${c.no} · ${setOf(r)?.name || ""}` };
+// sin servidor, cuándo se marcó cada carta se apunta en este navegador
+function logMarks(refs) { if (sb && user) return; const t = Date.now(), old = LS.get("pa-log", null) || LS.get("pa-recent", []).map(r => [r, 0]); LS.set("pa-log", [...refs.map(r => [r, t]), ...old.filter(([r]) => !refs.includes(r))].slice(0, 1500)) }
+// lo marcado en los últimos siete días; si no hay nada, lo último que haya
+async function recentMarks(o) {
+  let rows;
+  if (sb && user) {
+    const q = () => sb.from("collection").select("set_code,card_id,updated_at").eq("user_id", o).neq("set_code", "dexalbum").order("updated_at", { ascending: false }).order("set_code").order("card_id");
+    let { data, error } = await selectAll(() => q().gte("updated_at", new Date(Date.now() - WEEK).toISOString()));
+    if (!error && !data.length) ({ data, error } = await q().limit(24));
+    rows = error || !data ? dashRows[o] || [] : data.map(r => ({ ref: r.set_code + ":" + r.card_id, at: Date.parse(r.updated_at) }));
+    // lo que se acaba de marcar aquí puede no estar aún en el servidor
+    const seen = new Set(rows.map(x => x.ref)); for (const k in touched) if (k.startsWith(o + ":")) { const ref = k.slice(o.length + 1); if (!seen.has(ref)) rows.push({ ref, at: touched[k] }) }
+  } else rows = (LS.get("pa-log", null) || LS.get("pa-recent", []).map(r => [r, 0])).map(([ref, at]) => ({ ref, at }));
+  return dashRows[o] = rows.filter(x => { const c = x.ref.split(":")[0]; return setBy(c) && !isMarks(c) && rawCount(x.ref, o) > 0 }).sort((a, b) => b.at - a.at);
 }
-$("#dash").addEventListener("click", e => { const b = e.target.closest("[data-recent]"); if (b) lbOpen(b.dataset.recent, $$("#dRecent [data-recent]").map(x => x.dataset.recent)) });
+// sets para «Sigue por aquí»: los últimos en los que se han metido cartas, luego los más avanzados y, si no hay ninguno, los más nuevos
+function goSets(rows) {
+  const base = sets.filter(s => !s.kind && !hiddenSets().includes(s.code)), open = base.filter(s => underWay(s) && haveOf(s) < s.count), by = [...new Set(rows.map(x => x.ref.split(":")[0]))].map(setBy);
+  const some = base.filter(s => inPlay(s) && haveOf(s) && haveOf(s) < s.count), lg = LS.get("pa-lang", ""), now = new Date().toISOString().slice(0, 10), prog = (a, b) => haveOf(b) / b.count - haveOf(a) / a.count;
+  const l = [...new Set([...by.filter(s => open.includes(s)), ...open.sort(prog), ...(open.length ? [] : some.sort(prog))])];
+  return (l.length ? l : base.filter(s => (!lg || s.lang === lg) && (s.released || "") <= now).sort(SORTKEY.date).reverse()).slice(0, 3);
+}
+const thumbBtn = (r, k) => { const c = cardOf(r), u = imgUrl(r.split(":")[0], c), t = esc(cardTitle(r)); return `<button type="button" data-${k}="${esc(r)}" title="${t}" aria-label="${t}">${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : `<span>${esc(c.nm)}</span>`}<small>${esc(c.no)}</small></button>` };
+const missingOf = s => (setData[s.code]?.cards || []).filter(c => !countOf(s.code + ":" + c.id)).map(c => s.code + ":" + c.id);
+function goHTML(list, sfx) {
+  const s = list.find(x => x.code === goSet) || list[0]; if (!s) return "";
+  const h = haveOf(s), left = s.count - h, miss = missingOf(s), href = `#/s/${s.code}${sfx}`;
+  return `<section class="dcard dgo"><div class="dhead"><h2>${h ? "Sigue por aquí" : "Empieza por aquí"}</h2>${list.length > 1 ? `<div class="dpick" role="group" aria-label="Elegir set">${list.map(x => `<button type="button" data-go="${x.code}" aria-pressed="${x === s}" title="${esc(x.name)}">${flag(x.lang)} ${esc(abbr(x))}</button>`).join("")}</div>` : ""}</div>
+    <a class="dgoset" href="${href}">${coverImg(s)}<span><b>${esc(s.name)}</b><small>${h} de ${s.count} cartas</small>${meter(h, s.count)}</span><strong>${Math.floor(h / s.count * 100)}%</strong></a>
+    ${miss.length ? `<div class="dmiss">${miss.slice(0, 8).map(r => thumbBtn(r, "miss")).join("")}</div>` : ""}
+    <a class="btn main" href="${href}"${h ? ` data-missall="${href}"` : ""}>${!h ? "Abrir el set" : left === 1 ? "Ver la que falta" : `Ver las ${left} que faltan`}</a></section>`;
+}
+function tilesHTML(sfx) {
+  const m = ownCounts(), n = nCards(m), rep = ownedRefs().reduce((t, r) => t + rawCount(r) - 1, 0), wl = wlOf(owner), want = new Set(wl.flatMap(l => l.items)).size;
+  const t = (n, l, a) => `<a class="stat" ${a}><b>${n}</b><span>${l}</span></a>`;
+  return `<div class="stats">${t(n, n === 1 ? "carta distinta" : "cartas distintas", `href="#/cartas${sfx}"`)}${t(rep, rep === 1 ? "repetida" : "repetidas", `href="#/repetidas${sfx}"`)}${t(want, "en wishlist", wl.length === 1 ? `href="#/w/${wl[0].id}"` : `href="#/" data-towl`)}${t(ownedDex().size, "Pokémon distintos", `href="#/dex" data-dexgo="all"`)}</div>`;
+}
+function setsHTML(sfx) {
+  const base = sets.filter(s => !s.kind), on = base.filter(underWay), full = base.filter(s => haveOf(s) >= s.count), open = on.filter(s => !full.includes(s)).sort((a, b) => haveOf(b) / b.count - haveOf(a) / a.count), few = base.filter(s => haveOf(s) && !on.includes(s) && !full.includes(s)).length;
+  if (!on.length && !full.length) return `<section class="dcard"><h2>Sets en marcha</h2><p class="muted small">Un set entra aquí cuando tienes 10 de sus cartas.</p></section>`;
+  return `<section class="dcard"><h2>Sets en marcha</h2><p class="dsum"><b>${open.length}</b> <span>en marcha</span> <b>${full.length}</b> <span>${full.length === 1 ? "completo" : "completos"}</span></p>
+    ${open.slice(0, 5).map(s => { const h = haveOf(s); return `<a class="drow" href="#/s/${s.code}${sfx}"><span>${flag(s.lang)} ${esc(s.name)}</span><b>${Math.floor(h / s.count * 100)}%</b>${meter(h, s.count)}<small>${s.count - h === 1 ? "Falta 1" : `Faltan ${s.count - h}`}</small></a>` }).join("")}
+    ${few ? `<p class="muted small dfew">${few === 1 ? "Tienes cartas sueltas de otro set." : `Tienes cartas sueltas de otros ${few} sets.`}</p>` : ""}<button class="btn" type="button" data-byprog>Ver todos por progreso</button></section>`;
+}
+// logros: cada uno es un Pokémon, en silueta hasta que se consigue
+const EEVEES = [133, 134, 135, 136, 196, 197, 470, 471, 700], STARTERS = [1, 4, 7, 152, 155, 158, 252, 255, 258, 387, 390, 393, 495, 498, 501, 650, 653, 656, 722, 725, 728, 810, 813, 816, 906, 909, 912];
+function awards(sfx) {
+  const n = nCards(ownCounts()), refs = ownedRefs(), dx = ownedDex(), of = a => a.filter(x => dx.has(x)).length, span = (a, b) => [...dx].filter(x => x >= a && x <= b).length;
+  const rg = ks => refs.filter(r => ks.includes(cardOf(r)?.rg)).length, base = sets.filter(s => !s.kind), full = base.filter(s => haveOf(s) >= s.count).length, best = base.filter(s => haveOf(s)).sort((a, b) => haveOf(b) / b.count - haveOf(a) / a.count)[0];
+  const mine = `#/cartas${sfx}`;
+  return [
+    ["c100", 10, "100 cartas", "Reúne 100 cartas distintas.", n, 100, mine], ["c500", 11, "500 cartas", "Reúne 500 cartas distintas.", n, 500, mine],
+    ["c1000", 12, "1.000 cartas", "Reúne 1.000 cartas distintas.", n, 1000, mine], ["c2500", 149, "2.500 cartas", "Reúne 2.500 cartas distintas.", n, 2500, mine],
+    ["set1", 493, "Primer set", "Completa un set entero.", full ? 1 : best ? haveOf(best) : 0, full ? 1 : best?.count || 1, best && !full ? `#/s/${best.code}${sfx}` : "#/sets"], ["set5", 249, "Cinco sets", "Completa cinco sets.", full, 5, "#/sets"],
+    ["kanto", 151, "Kanto", "Ten una carta de cada uno de los 151 primeros Pokémon.", span(1, 151), 151, "#/dex", "g1"], ["johto", 251, "Johto", "Ten una carta de cada Pokémon de Johto.", span(152, 251), 100, "#/dex", "g2"],
+    ["dex", 479, "Media Pokédex", "Ten cartas de 513 Pokémon distintos.", dx.size, 513, "#/dex", "all"], ["eevee", 133, "Familia Eevee", "Ten una carta de Eevee y de sus ocho evoluciones.", of(EEVEES), 9, "#/dex/133"],
+    ["inicial", 4, "Los iniciales", "Ten una carta de los 27 Pokémon iniciales.", of(STARTERS), 27, "#/dex", "all"], ["zard", 6, "Charizard ×10", "Reúne 10 cartas distintas de Charizard.", refs.filter(r => cardOf(r)?.dex?.includes(6)).length, 10, "#/dex/6"],
+    ["arte", 235, "Galería de arte", "Reúne 25 ilustraciones raras (AR y SAR).", rg(["AR", "SAR"]), 25, "#/rarezas/AR"], ["oro", 1000, "La dorada", "Consigue tu primera carta dorada.", rg(["UR", "MUR", "FUR"]), 1, "#/rarezas/UR"],
+    ["idioma", 441, "Políglota", "Ten cartas en cuatro idiomas.", new Set(refs.map(setOf).filter(s => !s.kind).map(s => s.lang)).size, 4, mine], ["repe", 132, "Para cambiar", "Junta 50 repetidas.", refs.reduce((t, r) => t + rawCount(r) - 1, 0), 50, `#/repetidas${sfx}`],
+  ].map(([id, mon, n, d, h, t, go, dx]) => ({ id, mon, n, d, h: Math.min(h, t), t, go, dx, ok: h >= t })).sort((a, b) => b.ok - a.ok || b.h / b.t - a.h / a.t);
+}
+function awardsHTML(sfx) {
+  const l = awards(sfx), all = LS.get("pa-logros", {}), was = all[owner], got = l.filter(a => a.ok).map(a => a.id), fresh_ = was ? got.filter(id => !was.includes(id)) : []; // la primera vez no se celebra todo de golpe
+  if (!was || fresh_.length) LS.set("pa-logros", { ...all, [owner]: [...new Set([...(was || []), ...got])] });
+  if (fresh_.length) toast(`¡Logro conseguido: ${tr(l.find(a => a.id === fresh_[0]).n)}!`, false);
+  const x = l.find(a => a.id === lgOpen);
+  return `<section class="dcard dlog"><div class="dhead"><h2>Logros</h2><span class="muted small">${got.length} de ${l.length}</span></div><div class="lgs">${l.map(a => `<button type="button" class="lg${a.ok ? " ok" : ""}${fresh_.includes(a.id) ? " new" : ""}" data-lg="${a.id}" aria-expanded="${a === x}" style="--p:${a.h / a.t * 100}%"><i><img src="${THUMB(a.mon)}" alt="" loading="lazy"></i><b>${esc(a.n)}</b><small>${a.ok ? "✓" : `${a.h}/${a.t}`}</small></button>`).join("")}</div>
+    <p class="lginfo" id="lgInfo"${x ? "" : " hidden"}>${x ? `<span>${esc(x.d)}</span> <a href="${x.go}"${x.dx ? ` data-dexgo="${x.dx}"` : ""}>Ver ›</a>` : ""}</p></section>`;
+}
+// carta del día: la misma todo el día para cada colección; las especiales salen antes. Sin cartas, una del set más nuevo
+function dayList(go) {
+  const d = new Date().toDateString(), h = r => { let x = 2166136261; for (const c of d + r) x = Math.imul(x ^ c.charCodeAt(0), 16777619); x = Math.imul(x ^ x >>> 15, 2246822507); return (x ^ x >>> 13) >>> 0 };
+  let l = ownedRefs().filter(r => cardOf(r)?.img); if (!l.length && go) l = (setData[go.code]?.cards || []).filter(c => c.img).map(c => go.code + ":" + c.id);
+  return l.map(r => [r, h(r), rarVal(r) >= 3]).sort((a, b) => b[2] - a[2] || a[1] - b[1]).map(x => x[0]);
+}
+const dayFace = r => { const c = cardOf(r), code = r.split(":")[0], th = imgUrl(code, c), k = RVAL[c.rg] ?? 3; return `<span class="lbimg${k >= 2 ? " holo" : ""}${k >= 9 ? " rainbow" : ""}"><img src="${esc(imgUrl(code, c, true))}" alt="" style="background-image:url('${esc(th)}')"><i class="shine"></i><i class="glare"></i></span>` };
+const dayCap = r => `<button type="button" class="daycap" data-day="${esc(r)}"><b>${esc(cardOf(r).nm)}</b><small>${flag(setOf(r)?.kind ? "" : langOf(r))} ${esc(setOf(r)?.name || "")} · ${esc(cardOf(r).no)}</small></button>`;
+function dayHTML(go) {
+  const key = owner + new Date().toDateString(), l = dayList(go); if (!l.length) return "";
+  if (dayKey !== key || !l.includes(dayRef)) { dayKey = key; dayRef = l[0] }
+  return `<section class="dcard dday"><h2>Carta del día</h2><button type="button" class="dayc" id="dayFlip" aria-label="Dar la vuelta y sacar otra carta"><span class="dayin"><span class="dfront">${dayFace(dayRef)}</span><span class="dback"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#fff"/><path d="M2 16a14 14 0 0 1 28 0z" fill="#f3c449"/><path d="M2 16h28" stroke="#1d1a1a" stroke-width="2.4"/><circle cx="16" cy="16" r="4.6" fill="#fff" stroke="#1d1a1a" stroke-width="2.4"/></svg></span></span></button><div id="dayCap">${dayCap(dayRef)}</div><p class="muted small">${ownedRefs().length ? "Toca la carta para sacar otra." : "Aún no la tienes. Toca la carta para sacar otra."}</p></section>`;
+}
+async function flipDay(go) {
+  const l = dayList(go), box = $("#dayFlip"), inn = box?.querySelector(".dayin"); if (flipping || !inn || l.length < 2) return;
+  flipping = true; const next = l[(l.indexOf(dayRef) + 1) % l.length], calm = matchMedia("(prefers-reduced-motion:reduce)").matches, wait = ms => new Promise(r => setTimeout(r, calm ? 0 : ms));
+  const im = new Image(), ready = new Promise(r => { im.onload = im.onerror = r; setTimeout(r, 2500) }); im.src = imgUrl(next.split(":")[0], cardOf(next), true);
+  inn.classList.add("t1"); await Promise.all([wait(360), ready]);
+  dayRef = next; if (inn.isConnected) { inn.querySelector(".dfront").innerHTML = dayFace(next); $("#dayCap").innerHTML = dayCap(next); inn.classList.add("t2"); await wait(380); inn.classList.remove("t1", "t2") }
+  flipping = false;
+}
+function weekHTML(rows, sfx) {
+  const w = rows.filter(x => Date.now() - x.at < WEEK), n = w.length, ns = new Set(w.map(x => x.ref.split(":")[0])).size, refs = (n ? w : rows).map(x => x.ref).filter(cardOf);
+  if (n) refs.sort((a, b) => rarVal(b) - rarVal(a)); // las más raras delante; a igualdad, las últimas
+  return `<section class="dcard"><h2>${n || !refs.length ? "Esta semana" : "Últimas cartas"}</h2>${n ? `<p class="dsum"><b>+${n}</b> <span>${n === 1 ? "carta" : "cartas"} en ${ns} ${ns === 1 ? "set" : "sets"}</span></p>` : ""}
+    ${refs.length ? `<div class="dthumbs">${refs.slice(0, 12).map(r => thumbBtn(r, "recent")).join("")}</div>` : `<p class="muted small">Todavía no has marcado ninguna carta.</p>`}${n > 12 ? `<a class="btn" href="#/nuevas${sfx}">Ver las ${n}</a>` : ""}</section>`;
+}
+let dashGo = [];
+function paintDash(sfx) {
+  const rows = dashRows[owner] || [], go = dashGo.find(s => s.code === goSet) || dashGo[0], b = $("#dash");
+  b.innerHTML = `<div class="dcol">${goHTML(dashGo, sfx)}${tilesHTML(sfx)}${setsHTML(sfx)}${awardsHTML(sfx)}</div><div class="dcol dside">${dayHTML(go)}${weekHTML(rows, sfx)}</div>`;
+}
+async function renderDash(sfx) {
+  const o = owner, run = ++dashRun, b = $("#dash"); homeOld = false;
+  if (b.dataset.o !== o) { b.dataset.o = o; goSet = lgOpen = ""; b.innerHTML = `<div class="dcol"><div class="dcard dwait" style="height:340px"></div><div class="dcard dwait" style="height:90px"></div></div><div class="dcol dside"><div class="dcard dwait" style="height:430px"></div></div>` }
+  const [rows] = await Promise.all([recentMarks(o).catch(() => dashRows[o] || []), loadOwned(o)]);
+  if (run !== dashRun || owner !== o) return;
+  dashGo = goSets(rows); await Promise.all(dashGo.map(s => loadSet(s.code))).catch(() => { });
+  while (flipping) await new Promise(r => setTimeout(r, 200)); // no se repinta a media vuelta
+  if (run === dashRun && owner === o && !$("#home").hidden) paintDash(sfx);
+}
+$("#dash").addEventListener("click", e => {
+  const b = e.target.closest("button,a"); if (!b) return; const d = b.dataset, list = k => $$(`#dash [data-${k}]`).map(x => x.dataset[k]), sfx = owner === myId() ? "" : "@" + owner;
+  if (d.recent) return lbOpen(d.recent, list("recent"));
+  if (d.miss) return lbOpen(d.miss, missingOf(setOf(d.miss)));
+  if (d.day) return lbOpen(d.day, [d.day]);
+  if (d.go) { goSet = d.go; return paintDash(sfx) }
+  if (b.id === "dayFlip") return flipDay(dashGo.find(s => s.code === goSet) || dashGo[0]);
+  if (d.lg) { lgOpen = lgOpen === d.lg ? "" : d.lg; const a = awards(sfx).find(x => x.id === lgOpen), p = $("#lgInfo"); $$("[data-lg]").forEach(x => x.setAttribute("aria-expanded", x.dataset.lg === lgOpen)); p.hidden = !a; if (a) p.innerHTML = `<span>${esc(a.d)}</span> <a href="${a.go}"${a.dx ? ` data-dexgo="${a.dx}"` : ""}>Ver ›</a>`; return }
+  if (d.missall) { missFor = { h: d.missall, f: view.f }; view.f = "miss" } // solo para esta visita: al salir vuelve el filtro que tenías
+  if (d.dexgo) { dexCat = d.dexgo; dexTheme = ""; $("#dexQ").value = $("#dexType").value = ""; $("#dexMine").checked = d.dexgo === "all" && b.classList.contains("stat") }
+  if ("towl" in d) { e.preventDefault(); $("#hWl").scrollIntoView({ behavior: "smooth", block: "start" }); return }
+  if ("byprog" in d) { LS.set("pa-setsview", { ...LS.get("pa-setsview", {}), lang: "", year: "", serie: "", sort: "prog:desc" }); $("#fQ").value = ""; linkNav = true; location.hash = "#/sets"; return }
+});
+{ // el brillo de la carta del día sigue al dedo o al ratón, como en la vista grande
+  const on = (e, live) => { const f = $("#dayFlip .lbimg"); if (!f || flipping) return; const r = $("#dayFlip").getBoundingClientRect(), x = live ? (e.clientX - r.left) / r.width : .5, y = live ? (e.clientY - r.top) / r.height : .5; f.classList.toggle("live", live); f.style.cssText = `--mx:${x * 100}%;--my:${y * 100}%;--rx:${(.5 - y) * 14}deg;--ry:${(x - .5) * 18}deg` };
+  $("#dash").addEventListener("pointermove", e => on(e, !!e.target.closest("#dayFlip")));
+  $("#dash").addEventListener("pointerleave", e => on(e, false));
+}
+
+/* ---------- mis cartas: todas, repetidas y las de esta semana ---------- */
+const MINE = { cartas: ["Mis cartas", "Todas"], repetidas: ["Repetidas", "Repetidas"], nuevas: ["Esta semana", "Esta semana"] };
+let mineK = "cartas", mineShown = 240;
+async function showMine(k, who) {
+  await useOwner(who || defOwner()); await fresh(owner); cur = null; mineK = k; mineShown = 240; show("mine");
+  setHead(ownerName ? `Colección de ${ownerName}` : "Tu colección", k === "cartas" && ownerName ? "Sus cartas" : MINE[k][0], "Cargando cartas…"); $("#mineGrid").innerHTML = "";
+  const o = owner, at = location.hash; await Promise.all([loadOwned(o), k === "nuevas" ? recentMarks(o).catch(() => { }) : 0]);
+  if (owner === o && location.hash === at && !$("#mine").hidden) renderMine();
+}
+function mineRefs() {
+  const ord = LS.get("pa-mineord", "set"), at = r => cardOf(r) ? setData[r.split(":")[0]].cards.indexOf(cardOf(r)) : 0;
+  let l = mineK === "nuevas" ? (dashRows[owner] || []).filter(x => Date.now() - x.at < WEEK && rawCount(x.ref)).map(x => x.ref) : ownedRefs().filter(r => mineK === "cartas" || rawCount(r) > 1);
+  l = l.filter(cardOf); const pos = new Map(l.map(r => [r, at(r)])), bySet = (a, b) => (setOf(b).released || "").localeCompare(setOf(a).released || "") || setOf(a).code.localeCompare(setOf(b).code) || pos.get(a) - pos.get(b);
+  return l.sort(ord === "nm" ? (a, b) => cardOf(a).nm.localeCompare(cardOf(b).nm, "es") || bySet(a, b) : ord === "rar" ? (a, b) => rarVal(b) - rarVal(a) || bySet(a, b) : bySet);
+}
+function renderMine() {
+  const l = mineRefs(), who = location.hash.split("@")[1], extra = l.reduce((t, r) => t + rawCount(r) - 1, 0);
+  $("#mineTabs").innerHTML = Object.entries(MINE).map(([k, v]) => `<button type="button" data-mine="#/${k}${who ? "@" + who : ""}" aria-pressed="${k === mineK}">${v[1]}</button>`).join("");
+  $("#mineOrd").value = LS.get("pa-mineord", "set");
+  $("#subtitle").textContent = mineK === "repetidas" ? `${extra} ${extra === 1 ? "copia" : "copias"} para cambiar, de ${nCartas(l.length)}` : nCartas(l.length);
+  $("#headact").innerHTML = mineK === "repetidas" && l.length ? `<button class="btn" id="mineCopy">Copiar lista</button>` : "";
+  $("#mineCopy")?.addEventListener("click", async () => {
+    const txt = `${tr("Repetidas")} (${extra}):\n` + l.map(r => { const c = cardOf(r), s = setOf(r), n = rawCount(r) - 1; return `${c.nm} ${c.no} · ${s.name}${s.kind ? "" : ` (${s.lang})`}${n > 1 ? " ×" + n : ""}` }).join("\n");
+    try { await navigator.clipboard.writeText(txt); toast("Lista copiada", false) } catch { prompt(tr("Copia la lista:"), txt) }
+  });
+  $("#mineNone").hidden = !!l.length; $("#mineNone").textContent = { cartas: "Todavía no hay cartas.", repetidas: "No hay repetidas.", nuevas: "Esta semana no ha entrado ninguna carta." }[mineK];
+  $("#mineGrid").innerHTML = l.slice(0, mineShown).map(withFrom).join(""); $("#mineMore").hidden = l.length <= mineShown; $("#mineMore").textContent = `Ver más (${l.length - mineShown})`;
+  $$("#mineGrid [data-ref]").forEach(el => paintEl(el)); lazyImgs($("#mineGrid"));
+}
+$("#mineTabs").addEventListener("click", e => { const b = e.target.closest("[data-mine]"); if (b) { navDepth--; location.replace(b.dataset.mine) } });
+$("#mineOrd").onchange = e => { LS.set("pa-mineord", e.target.value); renderMine() };
+$("#mineMore").onclick = () => { mineShown += 480; renderMine() };
 $("#newAlbum").onclick = () => openAlbumDlg();
 $("#setsMore").onclick = () => { homeAll = true; renderSetTiles() };
 $("#langSel").onchange = e => { LS.set("pa-lang", e.target.value); renderSetTiles(); renderNav() };
@@ -1420,7 +1574,7 @@ function saveScan() {
   if (ownerName && !confirm(tr(`¿Añadir ${n} carta${n === 1 ? "" : "s"} a la colección de ${ownerName}? No es la tuya.`))) return;
   const before = scan.map(x => ({ ...x })), prev = {}, up = {};
   for (const x of add) { const r = canon(x.k), [code, id] = r.split(":"), m = setCounts(code); prev[r] ??= m[id] || 0; m[id] = Math.min(99, (m[id] || 0) + x.n); (up[code] ??= {})[id] = m[id]; touched[owner + ":" + r] = Date.now() }
-  if (!(sb && user)) LS.set("pa-recent", [...new Set([...add.map(x => x.k), ...LS.get("pa-recent", [])])].slice(0, 12));
+  logMarks(add.map(x => canon(x.k)));
   if (!sb && !persisted) { persisted = true; navigator.storage?.persist?.().catch(() => { }) }
   scan = scan.filter(x => !add.includes(x)); scanPut(); saveCounts(); if (sb && user) upsertAll(owner, up).catch(() => setSync("Sin conexión: guardado aquí"));
   last = { owner, scan: before, prev }; renderScan(); renderNav(); setTimeout(tidyPhotos, 4500); /* cuando ya no se puede deshacer */ toast(`${n} carta${n === 1 ? "" : "s"} guardada${n === 1 ? "" : "s"}`);
@@ -1678,12 +1832,12 @@ function change(ref, n, label) {
   const [code, id] = canon(ref).split(":"), m = setCounts(code), prev = m[id] || 0; n = Math.max(0, Math.min(99, n)); if (n === prev) return;
   if (n) m[id] = n; else delete m[id];
   if (!sb && n > prev && !persisted) { persisted = true; navigator.storage?.persist?.().catch(() => { }) } // que el navegador no borre la colección por falta de espacio
-  if (n > prev && !(sb && user)) LS.set("pa-recent", [ref, ...LS.get("pa-recent", []).filter(r => r !== ref)].slice(0, 12));
+  if (n > prev) logMarks([canon(ref)]); homeOld = true;
   last = { ref, owner, prev }; paintRef(ref, n > prev); stats(); saveCounts(); push(code, id);
   if (view.f !== "all") filter();
   toast(label);
 }
-$("#undo").onclick = () => { if (!last || last.owner !== owner) return; if (last.scan) return undoScan(); if (last.wl) { const { wl, ref, on } = last; last = null; wlSet(wl, ref, on); $("#toast").classList.remove("on"); return } const { ref, prev } = last; last = null; const [code, id] = canon(ref).split(":"), m = setCounts(code); if (prev) m[id] = prev; else delete m[id]; paintRef(ref); stats(); saveCounts(); push(code, id); filter(); $("#toast").classList.remove("on") };
+$("#undo").onclick = () => { if (!last || last.owner !== owner) return; if (last.scan) return undoScan(); if (last.wl) { const { wl, ref, on } = last; last = null; wlSet(wl, ref, on); $("#toast").classList.remove("on"); return } const { ref, prev } = last; last = null; const [code, id] = canon(ref).split(":"), m = setCounts(code); if (prev) m[id] = prev; else delete m[id]; paintRef(ref); stats(); saveCounts(); push(code, id); filter(); $("#toast").classList.remove("on"); if (!$("#home").hidden && $("#lb").hidden) showHome(owner) };
 
 let lastScroll = 0; addEventListener("scroll", () => { lastScroll = performance.now() }, { passive: true, capture: true });
 function onPocketClick(e) {
@@ -1706,7 +1860,7 @@ function onPocketClick(e) {
     if (isMarks(ref.split(":")[0])) { linkNav = true; location.hash = "#/dex/" + c.dex?.[0]; return } // un Pokémon no es una carta: se eligen en su ficha
     return wlToggle(wlMode, ref);
   }
-  if (!$("#wlist").hidden || !$("#vlist").hidden) return lbOpen(ref);
+  if (!$("#wlist").hidden || !$("#vlist").hidden || !$("#mine").hidden) return lbOpen(ref);
   if (peek) return lbOpen(ref); // mirando en color no se marca nada
   const n = countOf(ref);
   if (performance.now() - lastScroll < 300) return; // un toque para frenar el scroll no marca ni desmarca
@@ -1723,9 +1877,10 @@ $("#rarBody").addEventListener("click", onPocketClick, true);
 $("#sGrid").addEventListener("click", onPocketClick, true);
 $("#wlGrid").addEventListener("click", onPocketClick, true);
 $("#vlGrid").addEventListener("click", onPocketClick, true);
+$("#mineGrid").addEventListener("click", onPocketClick, true);
 // Mantener pulsado (o clic derecho) = ver en grande. Un toque = marcar/desmarcar.
 let lpT = null, lpFired = false, lpX = 0, lpY = 0;
-for (const root of [$("#pages"), $("#dexCards"), $("#ilSets"), $("#rarBody"), $("#sGrid"), $("#wlGrid"), $("#vlGrid")]) {
+for (const root of [$("#pages"), $("#dexCards"), $("#ilSets"), $("#rarBody"), $("#sGrid"), $("#wlGrid"), $("#vlGrid"), $("#mineGrid")]) {
   root.addEventListener("pointerdown", e => {
     const el = e.target.closest(".pocket[data-ref]"); lpFired = false; if (!el || e.button > 0 || editing) return;
     lpX = e.clientX; lpY = e.clientY; clearTimeout(lpT);
@@ -1736,7 +1891,7 @@ for (const root of [$("#pages"), $("#dexCards"), $("#ilSets"), $("#rarBody"), $(
   root.addEventListener("contextmenu", e => { const el = e.target.closest(".pocket[data-ref]"); if (!el || editing) return; e.preventDefault(); if (!lpFired) { lpFired = true; lbOpen(el.dataset.ref) } });
 }
 $("#secs").addEventListener("change", async e => { if (e.target.id === "thSel") { view.th = e.target.value; saveView(); if (view.th) await loadDex(); renderAlbum(); return } if (e.target.id !== "secSel") return; view.sec = e.target.value; saveView(); cur?.set?.kind === "dex" ? renderAlbum() : filter(); $("#pages").scrollIntoView({ block: "start" }) });
-$$("[data-f]").forEach(b => b.onclick = () => { view.f = b.dataset.f; saveView(); filter() });
+$$("[data-f]").forEach(b => b.onclick = () => { missFor = null; view.f = b.dataset.f; saveView(); filter() });
 // ojo y candado: valen para toda la app. Están dos veces, en la barra de arriba (móvil) y en el menú lateral (ordenador)
 function paintToggles() {
   document.body.classList.toggle("peek", peek && !wlMode);
@@ -2019,7 +2174,8 @@ function lbMarket() {
 function lbRender(fast) {
   const ref = lbRef, [code] = ref.split(":"), c = cardOf(ref), n = countOf(ref), k = COL[c.t] || COL.C, box = $("#lbimg");
   box.style.cssText = `--c1:${k[0]};--c2:${k[1]};--tx:${k[2]}`; box.classList.toggle("miss", !n && !peek && !wlNow() && $("#vlist").hidden); box.classList.toggle("art", !!c.art);
-  box.classList.toggle("holo", !!c.img && !["C", "U", "R", "BWR", "—"].includes(c.rg)); // R normal y Black White Rare no son holo box.classList.toggle("rainbow", ["SAR", "FUR", "UR", "Secreta"].includes(c.rg));
+  box.classList.toggle("holo", !!c.img && !["C", "U", "R", "BWR", "—"].includes(c.rg)); // R normal y Black White Rare no son holo
+  box.classList.toggle("rainbow", ["SAR", "FUR", "UR", "Secreta"].includes(c.rg));
   const full = imgUrl(code, c, true), src = full && fast && imgUrl(code, c) || full; // pasando rápido, solo la miniatura
   if (src) { if (box.dataset.src !== src) { const th = imgUrl(code, c); box.innerHTML = `<img src="${esc(src)}" alt=""${th && th !== src ? ` style="background-image:url('${esc(th)}')"` : ""}><i class="shine"></i><i class="glare"></i>`; box.dataset.src = src } }
   else { box.dataset.src = ""; box.innerHTML = `<div class="txt">${esc(c.nm)}<small>${esc(c.no + (c.sub ? " · " + c.sub : "") + " · " + c.rar)}</small><small>Sin ilustración todavía</small></div>` }
@@ -2048,7 +2204,7 @@ function lbOpen(ref, list) {
   lbList = list || [...new Set($$("main > section:not([hidden]) .pocket[data-ref]:not(.hide)").filter(el => !el.closest(".sec.hide") && cardOf(el.dataset.ref)).map(el => el.dataset.ref))];
   lbRef = ref; lbRender(); $("#lb").hidden = false; document.body.style.overflow = "hidden"; $("#lbtog").focus(); lbSides(); lbAhead(); watchBack(() => lbClose());
 }
-function lbClose(fromPop) { if (fromPop !== true) return modalBack(), lbClose(true); unwatch(); $("#lb").hidden = true; document.body.style.overflow = ""; document.querySelector(`main > section:not([hidden]) [data-ref="${CSS.escape(lbRef)}"] .zoom`)?.focus({ preventScroll: true }); clearTimeout(lbT); lbRef = null; if (!$("#wlist").hidden) renderWl() }
+function lbClose(fromPop) { if (fromPop !== true) return modalBack(), lbClose(true); unwatch(); $("#lb").hidden = true; document.body.style.overflow = ""; document.querySelector(`main > section:not([hidden]) [data-ref="${CSS.escape(lbRef)}"] .zoom`)?.focus({ preventScroll: true }); clearTimeout(lbT); lbRef = null; if (!$("#wlist").hidden) renderWl(); if (homeOld && !$("#home").hidden) showHome(owner); if (!$("#mine").hidden) renderMine() }
 let lbT;
 /* ---------- la misma carta en otros idiomas (debajo) y, en el ordenador, más cartas de ese Pokémon a los lados ---------- */
 const wideLb = matchMedia("(min-width:1180px) and (min-height:560px)");
