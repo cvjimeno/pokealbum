@@ -1,6 +1,6 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=98";
-import { fillPrices, priceTag } from "./escaner/precio.js?v=2";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=99";
+import { fillPrices, priceTag } from "./escaner/precio.js?v=3";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
@@ -173,7 +173,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.51.0", APP_BUILD = 98;
+const APP_VERSION = "1.52.0", APP_BUILD = 99;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -253,7 +253,7 @@ function closeMenu() {
   clearTimeout(veilT); veilT = setTimeout(() => document.body.classList.remove("closing"), 350);
 }
 function show(id) {
-  for (const s of ["login", "home", "sets", "history", "artists", "artist", "rarity", "share", "album", "dex", "mon", "search", "scan", "wlist", "vlist", "mine"]) $("#" + s).hidden = s !== id;
+  for (const s of ["login", "home", "sets", "history", "artists", "artist", "rarity", "share", "album", "dex", "mon", "search", "scan", "wlist", "vlist", "mine", "news"]) $("#" + s).hidden = s !== id;
   $("#ring").hidden = id !== "album"; $("#headact").innerHTML = ""; $("#setLangs").hidden = true;
   closeMenu();
   renderNav();
@@ -313,11 +313,11 @@ async function route() {
   if (/^#\/?conectar\?/.test(location.hash)) { takeConnectLink(); return location.reload() }
   navDepth++; closeModals(); trackView();
   if (linkNav) { linkNav = false; requestAnimationFrame(() => window.scrollTo(0, 0)) }
-  $("#back").hidden = $("#mback").hidden = !/^#\/(dex\/|s\/|a\/|u\/|w\/|il\/|historico|escaneadas|cartas|repetidas|nuevas)/.test(location.hash);
+  $("#back").hidden = $("#mback").hidden = !/^#\/(dex\/|s\/|a\/|u\/|w\/|il\/|historico|escaneadas|cartas|repetidas|nuevas|novedades)/.test(location.hash);
   if (onShared()) return showShared();
   if (sb && !user) return showLogin();
   let h = location.hash.replace(/^#\/?/, "");
-  if (h && !/^(s|a|u|w|sets|historico|compartir|pedir|dex|ilustradores|il|rarezas|buscar|escaneadas|(cartas|repetidas|nuevas)(@.*)?)(\/|$)/.test(h)) { const [code, who] = h.split("@"); if (sets.some(s => s.code === code)) { location.replace(`#/s/${code}${who ? "@" + who : ""}`); return } h = "" }
+  if (h && !/^(s|a|u|w|sets|historico|compartir|pedir|dex|ilustradores|il|rarezas|buscar|escaneadas|novedades|(cartas|repetidas|nuevas)(@.*)?)(\/|$)/.test(h)) { const [code, who] = h.split("@"); if (sets.some(s => s.code === code)) { location.replace(`#/s/${code}${who ? "@" + who : ""}`); return } h = "" }
   const [kind, arg = ""] = h.split("/");
   editing = false; selSlot = null;
   if (missFor && location.hash !== missFor.h) { view.f = missFor.f; missFor = null }
@@ -334,6 +334,7 @@ async function route() {
   if (kind === "il" && arg) return showArtist(decodeURIComponent(arg));
   if (kind === "rarezas") return showRarity(decodeURIComponent(arg));
   if (kind === "compartir") return showShare();
+  if (kind === "novedades") return showNews();
   if (kind === "pedir") return location.replace("#/historico"); // desde la 1.45 los sets se piden en Histórico
   if (kind === "dex") return arg ? showMon(+arg) : showDex();
   showHome(defOwner());
@@ -1261,7 +1262,7 @@ async function showHome(o) {
   const sfx = mine ? "" : "@" + owner;
   $("#home").classList.toggle("fresh", mine && !user && !marks && !albums.length && !wlOf(owner).length); // primera visita: bienvenida en vez de contadores a cero
   const bk = LS.get("pa-backup", null); $("#bkNote").hidden = !!user || !mine || marks < 20 || (bk && marks - bk.n < 30);
-  renderDash(sfx);
+  renderDash(sfx); newsNote($("#home").classList.contains("fresh"));
   $("#albumTiles").innerHTML = albums.map(a => albumTile(a, `#/a/${a.id}`)).join("") + (mine ? `<button class="tile newtile" id="newAlbumTile"><span>+</span>Crear un álbum<small>Tu propia carpeta, con las cartas que quieras</small></button>` : "") || `<p class="muted">Todavía no tiene álbumes.</p>`;
   $("#newAlbum").hidden = !mine;
   wlTiles();
@@ -1272,6 +1273,47 @@ async function showHome(o) {
   $("#sharedTiles").innerHTML = sharedOwners.map(o => `<a class="tile person" href="#/u/${o.id}"><i class="dot ava big">${esc(o.name[0]?.toUpperCase() || "?")}</i><div class="tinfo"><b>${esc(o.name)}</b><small>${o.canEdit ? "Puedes ver y marcar" : "Solo ver"}</small></div></a>`).join("");
   $("#newAlbumTile")?.addEventListener("click", () => openAlbumDlg());
 }
+/* Novedades: salen de CHANGELOG.md, el mismo archivo que se rellena en cada publicación.
+   pa-ver = última versión cuyas novedades se han visto en este navegador. Sin ella (o en la primera visita) no se sabe desde cuál venías. */
+let newsList = null, newsSeen = null;
+const mdText = t => t.replace(/\*\*|`/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+const mdHtml = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\[([^\]]+)\]\((https:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+async function loadNews() {
+  if (newsList) return newsList;
+  const r = await fetch(`CHANGELOG.md?v=${APP_BUILD}`, { cache: "no-cache" }); if (!r.ok) throw new Error("CHANGELOG: " + r.status);
+  return newsList = (await r.text()).split(/^## /m).slice(1).map(b => {
+    const [head, ...ls] = b.split("\n"), [v, date = ""] = head.split(" · "), items = ls.filter(l => l.startsWith("- ")).map(l => l.slice(2));
+    const t0 = mdText(items[0] || ""), bold = items[0]?.match(/^\*\*(.+?)\*\*/)?.[1];
+    const lead = bold && /\s\S+\s/.test(bold) ? bold : t0.split(/[.;(]/)[0]; // si la negrita es una sola palabra («Rarezas»), la frase entera
+    return { v: v.trim(), date: date.trim(), items, lead: mdText(lead).replace(/[.:]$/, "") };
+  }).filter(x => /^\d+\.\d+\.\d+$/.test(x.v) && x.items.length);
+}
+const newsSince = (list, v) => list.filter(x => newer(x.v, v) && !newer(x.v, APP_VERSION));
+// aviso en Inicio al volver tras una versión nueva; los arreglos sueltos (x.y.1) no avisan, pero salen en la página
+async function newsNote(first) {
+  const box = $("#newsNote"), seen = LS.get("pa-ver", null); box.hidden = true;
+  if (first && !seen) return LS.set("pa-ver", APP_VERSION);
+  if (seen && !newer(APP_VERSION, seen)) return;
+  const list = await loadNews().catch(() => null); if (!list || LS.get("pa-ver", null) !== seen) return;
+  const big = (seen ? newsSince(list, seen) : list).filter(x => x.v.endsWith(".0")); if (!big.length) return;
+  const top = big.slice(0, 3), more = seen ? big.length - top.length : 0;
+  box.innerHTML = `<h2>${seen ? `Novedades desde la ${esc(seen)}` : "Novedades"}</h2><button class="iconbtn" type="button" aria-label="Cerrar">×</button><ul data-notr lang="es">${top.map(x => `<li>${esc(x.lead)}</li>`).join("")}</ul><a href="#/novedades">${more > 0 ? `Ver todo (${more} más) ›` : "Ver todo ›"}</a>`;
+  box.querySelector("button").onclick = () => { LS.set("pa-ver", APP_VERSION); box.hidden = true };
+  box.hidden = false;
+}
+async function showNews() {
+  const seen = LS.get("pa-ver", null); if (seen && newer(APP_VERSION, seen)) newsSeen = seen; // se mantiene marcado hasta recargar
+  show("news"); setHead("", "Novedades", `Tienes la versión ${APP_VERSION}`);
+  const box = $("#newsBody"), list = await loadNews().catch(() => null);
+  if (!list) { box.innerHTML = `<p class="empty">No se pudieron cargar las novedades. Comprueba la conexión y vuelve a entrar.</p>`; return }
+  LS.set("pa-ver", APP_VERSION);
+  const fresh = new Set(newsSeen ? newsSince(list, newsSeen).map(x => x.v) : []);
+  const row = (x, i) => `<details class="hera nv"${fresh.has(x.v) || (!fresh.size && !i) ? " open" : ""}><summary><b data-notr lang="es">${esc(x.lead)}</b><span class="nvm">${fresh.has(x.v) ? `<i>Nuevo</i>` : ""}<span data-notr>${esc(x.v)} · ${esc(x.date)}</span></span></summary><ul data-notr lang="es">${x.items.map(t => `<li>${mdHtml(t)}</li>`).join("")}</ul></details>`;
+  const n = Math.max(12, fresh.size), rest = list.slice(n);
+  box.innerHTML = list.slice(0, n).map(row).join("") + (rest.length ? `<button class="btn more" type="button">Ver versiones anteriores</button>` : "");
+  box.querySelector(".more")?.addEventListener("click", e => { e.target.insertAdjacentHTML("beforebegin", rest.map(x => row(x, 1)).join("")); e.target.remove() });
+}
+
 /* Inicio: «Sigue por aquí», cuadros, sets en marcha, logros, carta del día y esta semana */
 const WEEK = 7 * 864e5;
 let homeOld = false, missFor = null, dashRun = 0, goSet = "", dayRef = "", dayKey = "", flipping = false, lgOpen = "";

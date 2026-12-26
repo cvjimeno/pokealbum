@@ -1,6 +1,10 @@
 # Cambios
 
-Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
+Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
+
+## 1.52.0 · 26 dic 2026
+- **Novedades dentro de la app.** Si vuelves después de una versión nueva, Inicio te cuenta lo más importante desde la última vez.
+- **Página «Novedades»**, en Ajustes → «Ver novedades»: qué cambió en cada versión, con las que no habías visto marcadas como «Nuevo».
 
 ## 1.51.0 · 26 dic 2026
 - **Menú lateral más corto y ordenado.** Primero lo de cada día; después «Mis álbumes», «Wishlists», «Explorar» (Histórico, Ilustradores y Rarezas) y «Colecciones especiales». El Álbum Pokédex está ahora en «Mis álbumes».

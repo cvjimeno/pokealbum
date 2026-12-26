@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=98">
+<link rel="stylesheet" href="style.css?v=99">
 </head>
 <body>
 <div class="app" id="app">
@@ -122,6 +122,7 @@
           <div class="formrow"><a class="btn" href="#/sets">Ver todos los sets</a><a class="btn" href="#/dex">Explorar la Pokédex</a><a class="btn" href="#/compartir">Recuperar una copia</a></div>
         </div>
         <p class="note bknote" id="bkNote" hidden>Tu colección vive solo en este navegador. <a href="#/compartir">Guarda una copia de seguridad</a></p>
+        <div class="card newsnote" id="newsNote" hidden></div>
         <div class="dash" id="dash"></div>
         <div class="blockh h-alb"><h2>Mis álbumes</h2><button class="btn" id="newAlbum">+ Nuevo álbum</button></div>
         <div class="tiles" id="albumTiles"></div>
@@ -297,6 +298,12 @@
         <div id="rarBody"></div>
       </section>
 
+      <!-- Novedades de cada versión -->
+      <section id="news" hidden>
+        <p class="muted small" id="newsLang">Las novedades están en español.</p>
+        <div id="newsBody"></div>
+      </section>
+
       <!-- Ajustes -->
       <section id="share" class="panel" hidden>
         <div class="card">
@@ -367,7 +374,7 @@
         <div class="card">
           <h2>Versión</h2>
           <p class="muted small" id="verNow" role="status"></p>
-          <div class="formrow"><button class="btn" id="verCheck" type="button">Buscar actualización</button><a class="btn" href="https://github.com/cvjimeno/pokealbum/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Ver novedades</a></div>
+          <div class="formrow"><button class="btn" id="verCheck" type="button">Buscar actualización</button><a class="btn" href="#/novedades">Ver novedades</a></div>
         </div>
       </section>
 
@@ -541,6 +548,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=98"></script>
+<script type="module" src="app.js?v=99"></script>
 </body>
 </html>

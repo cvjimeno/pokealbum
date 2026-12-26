@@ -35,6 +35,9 @@ Se piden desde Histórico; `#/pedir` redirige allí. En `wishes.set_id` va el id
 ## La misma carta en otro idioma (1.37.3)
 `artGroups()` empareja EN y JP por set gemelo, ilustrador, Pokémon y clase de rareza (`artRar`): sin la rareza, una dorada se unía con la normal del mismo autor. Los entrenadores coreanos no llevan el número japonés: `mkkrnum.py` (scripts del proyecto) compara las imágenes y pone en la carta coreana `twin`, el número de su gemela. Las japonesas con `solo: 1` tienen una ilustración que no salió en el set inglés gemelo y no se enlazan con él. Al añadir sets KR o JP: `mkrar.py` y después `mkkrnum.py`. Los entrenadores EN↔JP (1.38.0) no tienen Pokémon por el que unirse: `mkenjp.py` compara las imágenes y pone en la japonesa `en`, la referencia de su inglesa (también une VSTAR Universe con la Galería de Galar). Pásalo al final.
 
+## Novedades (1.52.0)
+`#/novedades` y el aviso de Inicio (`newsNote`, `showNews`) leen `CHANGELOG.md`, que se publica con la web. Formato que esperan: `## x.y.z · fecha` y líneas `- `. **La negrita de la primera línea es el titular** que sale en el aviso: ponle el cambio más importante, corto y entendible solo. `pa-ver` guarda la última versión cuyas novedades se vieron; los arreglos (`x.y.1`) no avisan. No se traducen al inglés (`data-notr`).
+
 ## Menú lateral (1.51.0)
 - Tres zonas: arriba (marca, ojo y candado en ordenador, y de quién es la colección), la lista, que es lo único que se desplaza, y abajo «Ajustes» con el estado de la sincronización.
 - `.intab`: enlaces que en móvil ya están en `#tabbar`; el menú los esconde ahí. Si cambias la barra, cambia también esto.
