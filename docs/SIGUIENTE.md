@@ -102,7 +102,7 @@ Cada carta guarda su rareza tal cual (`rar`); `loadSet` le añade `rg`, el grupo
 Barra lateral clara (el rojo solo en lo activo). Sets: pestañas `#fLangTabs` y vista `#fViewSeg` mueven los `<select>` ocultos `#fLang` y `#fView` (así `pa-setsview` no cambia), buscador `#fQ`, fecha `.sdate`. Dentro de un set, lo secundario va en `#morePanel` (botón `#moreBtn`, `pa-more`; `#moreN` cuenta filtros activos). Vista de cartas en `cv` / `pa-cardview` (`v`: binder|grid, `sz`: s|m|l): `#wrap.gridv` pinta las cartas seguidas y enseña `.cap` (nombre y «rareza · número», va en `pocketHTML`). Solo en sets; los álbumes propios son siempre carpeta. Collectr: solo inspiración de diseño (sus términos prohíben scraping).
 
 ## Mejoras inspiradas en TCG Collector (1.10.0)
-- **Inicio** tiene un panel: progreso por idioma, los 3 sets más cerca de completarse y las últimas 12 cartas marcadas (del servidor por `updated_at` si hay cuenta; en modo local, de `pa-recent`).
+- **Inicio**: ver «Inicio (1.48.0)».
 - **Dentro de un set**: desplegables Rareza, Tipo y Orden (número, nombre, rareza por frecuencia en el set). Rareza y tipo se reinician al cambiar de set; el orden se guarda en `pa-cardord`. «Copiar faltas» y «⬇ CSV» respetan esos filtros.
 - **Visor**: «Buscar en Cardmarket» (solo sets EN) y «Copiar nombre».
 - **Sets**: ☆ fija un set arriba (`pa-setfav`) y ⊘ lo oculta (`pa-sethide`), también en Inicio; «Ver ocultos» los enseña atenuados. Se guarda en el navegador, no en Supabase.
@@ -125,6 +125,14 @@ Listas de cartas que se quieren, `#/w/<id>`, separadas de `collection` y de `alb
 - **Permisos**: quien puede marcar tus cartas puede crear, cambiar y borrar tus wishlists. Las listas nuevas son de la colección que se está viendo.
 - **Compartir** (1.47.0): `#/lista/<nombre>/<set>.<id>.<id>~<set>.<id>` (`shareLink`, `readShared`, `showShared`). La lista va dentro del enlace, sin servidor ni cuenta: es una copia del momento. Los enlaces ya enviados tienen que seguir abriéndose: no cambies el formato ni los ids de las cartas. `trackView()` cuenta `/lista/:id`, sin nombre ni cartas.
 - **Modo elegir** (`wlMode`, `body.wanting`): tocar una carta en cualquier página llama a `wlToggle()` y nunca a `change()`. Respeta el candado; el ojo no actúa mientras dura. Fuera de ese modo, las cartas que están en alguna lista llevan un corazón (`.want`).
+
+## Inicio (1.48.0)
+Todo sale de `renderDash()` → `paintDash()`, para la colección que se ve (`owner`), sea propia o compartida.
+- **En marcha** (`underWay`): 10 cartas o el 10 % del set; con menos son «cartas sueltas». Un set antiguo (`old`) solo cuenta si está fijado con ★ (`inPlay`).
+- **Recientes** (`recentMarks`): del servidor por `updated_at` (7 días, o las últimas 24 si no hay); en local, de `pa-log` ([ref, hora]). Al cambiar las repetidas de una carta también se mueve su fecha.
+- **Logros** (`awards`): se calculan siempre; `pa-logros` solo recuerda cuáles se han enseñado ya, para celebrar los nuevos. Los Pokémon cuentan por cartas, no por marcas del Álbum Pokédex.
+- **Mis cartas**: `#/cartas`, `#/repetidas` y `#/nuevas` (con `@dueño`), en la sección `#mine`; tocar abre la carta, nunca marca.
+- «Ver las que faltan» pone el filtro solo para esa visita (`missFor`).
 
 ## Escáner de cartas (1.39.0)
 `escaner/` es una página aparte que no toca la colección: apunta lo que ve en `pa-escaner` y se revisa en la app, en `#/escaneadas` (`showScan`, `saveScan`), que respeta el candado y de quién es la colección. `fotos.js` (compartido con la app) guarda en IndexedDB `pa-fotos` la foto con la que se decidió cada carta (`p` en `pa-escaner`) y `tidyPhotos()` borra las que ya no están en la lista; no salen del dispositivo salvo que el usuario las comparta. Los fotogramas movidos (`sharp` en `core.js`) se saltan hasta 8 veces. `sw.js` guarda las huellas en la caché `pa-scan`, que no se borra al cambiar de versión. Todo se calcula en el dispositivo, sin IA de pago (`core.js`, en `worker.js`): 1) busca los bordes, 2) endereza y compara la huella del dibujo, 3) encaja mejor el recuadro, 4) compara el texto (nombre, ataques y pie) con las cartas del mismo dibujo para saber idioma y set, juntando varios fotogramas. Si no hay margen, marca la carta como dudosa.
