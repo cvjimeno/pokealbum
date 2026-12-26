@@ -2,6 +2,14 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.51.0 · 26 dic 2026
+- **Menú lateral más corto y ordenado.** Primero lo de cada día; después «Mis álbumes», «Wishlists», «Explorar» (Histórico, Ilustradores y Rarezas) y «Colecciones especiales». El Álbum Pokédex está ahora en «Mis álbumes».
+- **Todos los desplegables funcionan igual**, con la flecha siempre en el mismo sitio, y se quedan como los dejas.
+- **En el móvil, el menú ya no repite** lo que está en la barra de abajo.
+- **De quién es la colección se elige arriba del todo.** Sustituye a «Compartidos conmigo».
+- **Ajustes siempre a mano**, abajo del menú. Ahí están ahora el idioma, la versión, la cuenta y cerrar sesión. El aviso de actualizar sigue saliendo en el menú.
+- En el ordenador, el ojo y el candado van junto al nombre, como en el móvil.
+
 ## 1.50.0 · 26 dic 2026
 - **Precio al escanear.** Al reconocer una carta en español, inglés o japonés sale su precio orientativo, en la cámara, en la lista y en la revisión: la media de 30 días en Cardmarket.
 - Se consulta en el momento en TCGdex. Si no hay conexión o la carta no tiene precio, sale el último que se vio o, si no hay, nada.

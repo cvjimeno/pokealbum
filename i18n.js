@@ -20,8 +20,8 @@ const EN = {
   "No se pudo cargar el histórico. Comprueba la conexión y vuelve a entrar.": "The history could not be loaded. Check your connection and come back.",
   "Cartas de cada set según el número impreso, sin contar las secretas. No están los mazos ni las promos japonesas. Datos de pokemontcg.io, TCGdex y Bulbapedia.": "Card counts use the printed number, without secret cards. Decks and Japanese promos are not listed. Data from pokemontcg.io, TCGdex and Bulbapedia.",
   "Negro y Blanco": "Black & White", "Platino": "Platinum", "Diamante y Perla": "Diamond & Pearl", "e-Card, VS y web": "e-Card, VS and web", "Base y Gym": "Base and Gym",
-  "Compartir y ajustes": "Sharing & settings", "Ver la colección de": "Viewing the collection of",
-  "Colección que ves": "Collection you are viewing", "Cargando…": "Loading…", "Versión de la app": "App version", "Salir": "Sign out",
+  "Ver la colección de": "Viewing the collection of",
+  "Colección que ves": "Collection you are viewing", "Cargando…": "Loading…", "Versión de la app": "App version", "Cerrar sesión": "Sign out", "Cuenta": "Account", "Has entrado como": "Signed in as", "Versión": "Version", "Buscar actualización": "Check for updates", "Ver novedades": "What's new", "Buscando…": "Checking…", "Ya tienes la última versión": "You have the latest version", "No se pudo comprobar. Inténtalo con conexión": "Could not check. Try again when you are online", "solo ver": "view only",
   "Abrir menú": "Open menu", "‹ Volver": "‹ Back", "Progreso": "Progress", "Aún no tienes álbumes": "You have no albums yet", "Mía": "Mine",
   "Tus colecciones Pokémon, carta a carta.": "Your Pokémon collections, card by card.", "Sin sesión": "Not signed in", "Modo local": "Local mode",
   "Actualizando…": "Updating…", "Cerrar": "Close", "Cancelar": "Cancel", "Crear": "Create", "Guardar": "Save", "Hecho": "Done", "Deshacer": "Undo",
@@ -29,10 +29,10 @@ const EN = {
   "Colección especial": "Special collection", "En otros idiomas": "In other languages", "Ilustraciones especiales": "Special illustrations", "Cartas tuyas de este tipo que no tienen hueco en la edición inglesa. No cuentan en el total.": "Your cards of this type with no slot in the English edition. They don't count towards the total.", "Especial": "Special", "Alguien": "Someone", "otra persona": "someone else",
   // login
   "Entrar": "Sign in", "Entrando…": "Signing in…", "Email": "Email", "Contraseña": "Password", "Enviarme un enlace": "Email me a link", "Enviando…": "Sending…",
-  "Entra con tu email y contraseña. Si aún no tienes contraseña, pide un enlace por email, ábrelo y ponla en «Compartir y ajustes».": "Sign in with your email and password. If you don't have a password yet, ask for a link by email, open it and set one in «Sharing & settings».",
+  "Entra con tu email y contraseña. Si aún no tienes contraseña, pide un enlace por email, ábrelo y ponla en «Ajustes».": "Sign in with your email and password. If you don't have a password yet, ask for a link by email, open it and set one in «Settings».",
   "¿No tienes cuenta en este servidor?": "No account on this server?", "Usar la app en modo local": "Use the app in local mode", ": tus cartas se guardan en este navegador.": ": your cards are saved in this browser.",
   "Este email no está invitado en este servidor.": "This email is not invited to this server.",
-  "¡Enviado! Abre el enlace en este mismo navegador. Después pon una contraseña en «Compartir y ajustes».": "Sent! Open the link in this same browser. Then set a password in «Sharing & settings».",
+  "¡Enviado! Abre el enlace en este mismo navegador. Después pon una contraseña en «Ajustes».": "Sent! Open the link in this same browser. Then set a password in «Settings».",
   "Email o contraseña incorrectos. Si aún no tienes contraseña, pide un enlace.": "Wrong email or password. If you don't have a password yet, ask for a link.",
   // sincronización
   "Sincronizado ✓": "Synced ✓", "Sincronizando…": "Syncing…", "Sin conexión: guardado aquí": "Offline: saved here", "Solo lectura ✓": "Read only ✓",
@@ -87,7 +87,7 @@ const EN = {
   "Sin servidor, lo que pidas se guarda solo en este dispositivo.": "Without a server, your requests are saved on this device only.",
   "No se pudo guardar. Comprueba la conexión y vuelve a tocarlo.": "Couldn't save. Check your connection and tap it again.",
   // compartir y ajustes
-  "Ajustes": "Settings", "Compartir mi colección": "Share my collection", "La otra persona entra en esta misma web con su email y verá tus sets y álbumes en \"Compartidos conmigo\".": "The other person signs in to this same site with their email and will see your sets and albums under \"Shared with me\".",
+  "Ajustes": "Settings", "Compartir mi colección": "Share my collection", "La otra persona entra en esta misma web con su email y podrá elegir tu colección arriba en el menú.": "The other person signs in to this same site with their email and can pick your collection at the top of the menu.",
   "email@ejemplo.com": "email@example.com", "Email con quien compartir": "Email to share with", "Puede marcar cartas": "Can mark cards", "Compartir": "Share",
   "Con contraseña puedes entrar desde cualquier navegador o desde la app del móvil sin esperar al email.": "With a password you can sign in from any browser or the phone app without waiting for the email.",
   "Nueva contraseña (mín. 6)": "New password (min. 6)", "Nueva contraseña": "New password", "Guardar contraseña": "Save password", "Mi nombre": "My name",
