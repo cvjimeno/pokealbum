@@ -3,8 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PokeAlbum</title>
-<meta name="description" content="Tus colecciones Pokémon TCG en carpetas: marca las cartas que tienes, organiza tus propios álbumes y compártelos.">
+<title>App para coleccionar cartas Pokémon TCG, gratis · PokéAlbum</title>
+<meta name="description" content="Álbum online gratis para tu colección de cartas Pokémon: marca las que tienes, mira cuáles te faltan en cada set y escanéalas con la cámara. Sin cuenta.">
+<link rel="canonical" href="https://cvjimeno.github.io/pokealbum/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PokéAlbum">
+<meta property="og:locale" content="es_ES">
+<meta property="og:url" content="https://cvjimeno.github.io/pokealbum/">
+<meta property="og:title" content="App para coleccionar cartas Pokémon TCG, gratis · PokéAlbum">
+<meta property="og:description" content="Álbum online gratis para tu colección de cartas Pokémon: marca las que tienes, mira cuáles te faltan en cada set y escanéalas con la cámara. Sin cuenta.">
+<meta property="og:image" content="https://cvjimeno.github.io/pokealbum/icons/vista-previa.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PokéAlbum: hoja de carpeta con cartas marcadas y huecos por llenar. Proyecto personal, no oficial.">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#8f1224">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -13,7 +25,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=102">
+<link rel="stylesheet" href="style.css?v=103">
+<script>document.documentElement.classList.add("boot")</script>
 </head>
 <body>
 <div class="app" id="app">
@@ -82,7 +95,7 @@
       <div class="headtxt">
         <button class="back" id="back" hidden>‹ Volver</button>
         <p class="kicker" id="kicker"></p>
-        <h1 id="title">PokeAlbum</h1>
+        <h1 id="title">Tu álbum de cartas Pokémon</h1>
         <p id="subtitle"></p>
         <nav class="setlangs" id="setLangs" aria-label="Este set en otros idiomas" hidden></nav>
       </div>
@@ -117,11 +130,12 @@
         <a class="scanleft" id="scanLeft" href="#/escaneadas" hidden></a>
         <div class="card welcome" id="welcome">
           <h2>Empieza tu álbum</h2>
-          <p class="muted">Abre un set y toca las cartas que tienes. Se guardan en este navegador, sin cuenta.</p>
+          <p class="muted">Abre un set y toca las cartas que tienes. No hace falta cuenta: se guardan solo en este navegador.</p>
           <form id="homeQ" class="form"><input id="homeQi" type="search" enterkeyhint="search" placeholder="Busca una carta: Gengar, Pikachu 151…" aria-label="Buscar cartas"><button class="btn main" type="submit">Buscar</button><a class="btn scanbtn" href="escaner/" aria-label="Escanear cartas con la cámara" title="Escanear cartas con la cámara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5V5a2 2 0 0 1 2-2h2.5M16.5 3H19a2 2 0 0 1 2 2v2.5M21 16.5V19a2 2 0 0 1-2 2h-2.5M7.5 21H5a2 2 0 0 1-2-2v-2.5M7 12h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></form>
           <div class="formrow"><a class="btn" href="#/sets">Ver todos los sets</a><a class="btn" href="#/dex">Explorar la Pokédex</a><a class="btn" href="#/compartir">Recuperar una copia</a></div>
+          <p class="muted small">Cuando lleves unas cuantas, guarda una copia en <a href="#/compartir">Ajustes</a>. Si borras los datos del navegador, se pierden.</p>
         </div>
-        <p class="note bknote" id="bkNote" hidden>Tu colección vive solo en este navegador. <a href="#/compartir">Guarda una copia de seguridad</a></p>
+        <p class="note bknote" id="bkNote" hidden>Tu colección vive solo en este navegador: si borras sus datos, se pierde. <a href="#/compartir">Guarda una copia de seguridad</a></p>
         <div class="card newsnote" id="newsNote" hidden></div>
         <div class="dash" id="dash"></div>
         <div class="blockh h-alb"><h2>Mis álbumes</h2><button class="btn" id="newAlbum">+ Nuevo álbum</button></div>
@@ -137,6 +151,28 @@
           <div class="blockh"><h2>Compartidos conmigo</h2></div>
           <div class="tiles" id="sharedTiles"></div>
         </div>
+      </section>
+
+      <!-- Qué es: lo leen los buscadores y quien entra por primera vez. Va sin «hidden» para que se lea sin ejecutar la app; la clase boot lo tapa mientras arranca -->
+      <section id="about" class="card about">
+        <h2>¿Qué es PokéAlbum?</h2>
+        <p>Una app web gratis para llevar tu colección de cartas Pokémon TCG. Es como una carpeta: cada carta tiene su hueco, tocas las que tienes y ves cuáles te faltan.</p>
+        <h3>Qué puedes hacer</h3>
+        <ul>
+          <li>Completar más de 240 sets en español, inglés, japonés y coreano, y ver cuánto te falta de cada uno.</li>
+          <li>Apuntar repetidas y sacar la lista de las cartas que te faltan para cambiar o comprar.</li>
+          <li>Escanear cartas con la cámara del móvil para añadirlas más rápido.</li>
+          <li>Buscar cartas por nombre, número, set, rareza o ilustrador.</li>
+          <li>Ver el precio orientativo de muchas cartas en Cardmarket.</li>
+          <li>Crear tus propios álbumes y wishlists, y completar la Pokédex con tus cartas.</li>
+        </ul>
+        <h3>¿Hace falta crear una cuenta?</h3>
+        <p>No. Entras y empiezas a marcar. Tus cartas se guardan solo en este navegador y nadie más las ve.</p>
+        <h3>¿Puedo perder mi colección?</h3>
+        <p>Sí, si borras los datos del navegador o cambias de móvil. Guarda de vez en cuando una copia de seguridad desde Ajustes: es un archivo que puedes recuperar en cualquier dispositivo.</p>
+        <h3>¿Se puede instalar?</h3>
+        <p>Sí. En el menú del navegador, elige «Añadir a pantalla de inicio» y la tendrás como una app más.</p>
+        <p class="muted small">PokéAlbum es un proyecto personal de <a href="https://carlosvj.com">Carlos VJ</a>. No es una web oficial ni tiene relación con The Pokémon Company, Nintendo, Creatures o GAME FREAK, dueños de los nombres y las imágenes de Pokémon.</p>
       </section>
 
       <!-- Buscador general -->
@@ -548,6 +584,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=102"></script>
+<script type="module" src="app.js?v=103"></script>
 </body>
 </html>
