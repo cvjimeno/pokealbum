@@ -2,6 +2,11 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.48.0 · 26 dic 2026
+- **Precio al escanear.** Al reconocer una carta en español, inglés o japonés sale su precio orientativo, en la cámara, en la lista y en la revisión: la media de 30 días en Cardmarket.
+- Se consulta en el momento en TCGdex. Si no hay conexión o la carta no tiene precio, sale el último que se vio o, si no hay, nada.
+- Sin precio: coreanas, chinas, Aura Seeker, Blue Sky Stream, Eevee Heroes y Matchless Fighters.
+
 ## 1.47.1 · 26 dic 2026
 - **«Ver en Cardmarket» en cuatro sets japoneses que no lo tenían**: Aura Seeker, Blue Sky Stream, Eevee Heroes y Matchless Fighters (378 cartas).
 - **Corregida la 042 de Blue Sky Stream japonés**: es Dragonite V, no Tyranitar V.

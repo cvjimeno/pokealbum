@@ -190,7 +190,7 @@ const EN = {
   "Escáner · en pruebas": "Scanner · beta", "Escanea tus cartas": "Scan your cards", "Ponlas de una en una delante de la cámara y se apuntan solas.": "Hold them in front of the camera one at a time and they are added on their own.",
   "Las imágenes no salen de tu dispositivo.": "Images never leave your device.", "sin guardar": "not saved yet", "Idioma y sets que reconoce": "Languages and sets it knows", "Idioma de las cartas": "Card language", "Cerrar la cámara": "Close the camera",
   "Aquí irán saliendo las cartas. Nada entra en tu colección hasta que lo guardes.": "Cards will show up here. Nothing enters your collection until you save it.",
-  "Abriendo la cámara…": "Opening the camera…", "Buscando una carta…": "Looking for a card…", "Casi… no la muevas": "Almost… hold still", "Reconociendo…": "Recognising…", "Añadida. Pasa a la siguiente.": "Added. Next one.", "Buscando la carta…": "Looking for the card…",
+  "Abriendo la cámara…": "Opening the camera…", "Buscando una carta…": "Looking for a card…", "Casi… no la muevas": "Almost… hold still", "Reconociendo…": "Recognising…", "Añadida. Pasa a la siguiente.": "Added. Next one.", "Precio orientativo: media de 30 días en Cardmarket": "Rough price: 30-day average on Cardmarket", "Buscando la carta…": "Looking for the card…",
   "Esperando a la cámara…": "Waiting for the camera…", "Cargando las cartas (8 MB la primera vez)…": "Loading cards (8 MB the first time)…",
   "No veo los bordes de la carta. Ponla entera dentro del marco, sobre un fondo de otro color.": "I can't see the card's edges. Place it fully inside the frame, on a background of a different colour.",
   "Veo una carta, pero no estoy seguro. Evita el reflejo o acércala un poco.": "I see a card but I'm not sure. Avoid glare or move it closer.",
@@ -198,6 +198,7 @@ const EN = {
 };
 // frases con números o nombres
 const RULES = [
+  [/^Añadida · (.+)\. Pasa a la siguiente\.$/, "Added · $1. Next one."],
   [/^Wishlist de (.+)$/, "$1's wishlist"], [/^♥ (.+) en «(.+)»$/, "♥ $1 on «$2»"], [/^(.+) fuera de «(.+)»$/, "$1 removed from «$2»"], [/^Se creará en la colección de (.+)$/, "It will be created in $1's collection"],
   [/^¿Borrar la wishlist «(.+)»\? Tus cartas y álbumes no cambian\.$/, "Delete the wishlist «$1»? Your cards and albums don't change."],
   [/^Se guardarán en la colección de (.+)$/, "They will be saved to $1's collection"], [/^Añadir (\d+) cartas? a tu colección$/, (m, n) => `Add ${n} card${n === "1" ? "" : "s"} to your collection`], [/^Añadir (\d+) cartas? a la colección de (.+)$/, (m, n, x) => `Add ${n} card${n === "1" ? "" : "s"} to ${x}'s collection`],
