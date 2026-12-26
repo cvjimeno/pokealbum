@@ -2,6 +2,10 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.47.0 · 26 dic 2026
+- **Comparte una wishlist con un enlace.** Botón «Compartir» en cada wishlist: quien lo abra ve las fotos de las cartas, sin cuenta y sin poder cambiar nada. Útil para regalos y cambios.
+- El enlace enseña la lista tal como estaba al compartirla. Si la cambias, vuelve a compartirla.
+
 ## 1.46.0 · 26 dic 2026
 - **Dos sets japoneses de 2021, pedidos desde la app**: Eevee Heroes (S6a, 101 cartas) y Matchless Fighters (S5a, 96 cartas), completos, con las secretas, las arcoíris y las doradas.
 - **Enlazados con las colecciones especiales**: si tienes sus V, VMAX o arcoíris en japonés, se ven en el hueco de su versión inglesa.
