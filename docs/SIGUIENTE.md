@@ -12,6 +12,15 @@ Cada set lleva `lang` ("EN"/"JP") en `sets/index.json`; la web muestra la bander
 ## Sets de la colección física (1.20.0)
 `mknew.py` + `mkfix.py` (scripts del proyecto): EN sv1–sv8 y swsh12/swsh12tg, JP SV/S, KR SV5–SV8 y 151C chino (`lang` CN, datos e imágenes de duanxr/PTCG-CHS-Datasets). Los JP cuyo código choca con el inglés llevan `jp` (sv3jp, sv6jp…). Orden: mknew, mkes, mkkroff, mkfix, mkartist, mkrar, mklogo. Los coreanos de SV1–SV4 y serie S salen de las fichas oficiales (`mkkroff.py`; ce-dric no los tiene).
 
+## Sets antiguos en inglés (1.48.0)
+`mkold.py` (scripts del proyecto) añade las 103 expansiones inglesas anteriores a 2023 y sus 6 apartados (`sma`, `swsh45sv`, `cel25c`, `swsh9tg`–`swsh11tg`). Después, `mkenjp.py` y `mkcm.py`. Sin gemelo ES ni huellas de escáner.
+- **`old: true`** en `sets/index.json` (también `base1`). `inPlay(s)`: no es antiguo o está fijado con ★. Solo esos cuentan en porcentajes. No uses «tiene cartas» para decidirlo: lo marcado en una colección especial (V, GX, EX…) se guarda en su set antiguo.
+- **Sets**: van en `#setsOld`, que se pinta al abrirlo; con búsqueda, año o serie salen mezclados. **Rarezas e Ilustradores**: interruptor común `pa-old`.
+- **Rarezas**: `Rainbow` (EN) = `HR` (JP/KR), grupo `HR`; `HR` en inglés sigue siendo la dorada (`UR`). `Secret` son las secretas anteriores a Sol y Luna.
+- **Ids**: los Unown «!» y «?» de `ex10` son `EXC` y `QUE`, para que valgan en enlaces y copias. `cel25c` usa `15_A1`…: hay cuatro cartas con el número 15.
+- **Wishlists**: `nowRefs()` pasa los ids de colección especial al set al leer (servidor, navegador, copias y enlaces compartidos).
+- Peso: `all.json` pasa de 0,75 a 1,1 MB comprimido.
+
 ## Histórico (1.33.0)
 `sets/history.json` lo genera `mkhist.py` (scripts del proyecto) desde pokemon-tcg-data (EN) y tcgdex data-asia (JP), más una tabla propia con el nombre y el equivalente inglés de cada set japonés. Pásalo cuando salga un set nuevo; al añadir a la app uno que ya está en la lista no hace falta: `inApp()` lo reconoce por el código. Los logos japoneses son de Scrydex, que responde 200 con un «?» si no existe (md5 3ac99084…): el script lo descarta y pone el inglés con su bandera.
 
@@ -27,7 +36,7 @@ Se piden desde Histórico; `#/pedir` redirige allí. En `wishes.set_id` va el id
 `artGroups()` empareja EN y JP por set gemelo, ilustrador, Pokémon y clase de rareza (`artRar`): sin la rareza, una dorada se unía con la normal del mismo autor. Los entrenadores coreanos no llevan el número japonés: `mkkrnum.py` (scripts del proyecto) compara las imágenes y pone en la carta coreana `twin`, el número de su gemela. Las japonesas con `solo: 1` tienen una ilustración que no salió en el set inglés gemelo y no se enlazan con él. Al añadir sets KR o JP: `mkrar.py` y después `mkkrnum.py`. Los entrenadores EN↔JP (1.38.0) no tienen Pokémon por el que unirse: `mkenjp.py` compara las imágenes y pone en la japonesa `en`, la referencia de su inglesa (también une VSTAR Universe con la Galería de Galar). Pásalo al final.
 
 ## Eevee Heroes y Matchless Fighters (1.46.0)
-`mks5a6a.py` (scripts del proyecto) añade `s6a` y `s5a` (JP, 2021). TCGdex solo trae las numeradas, sin rareza ni nombre japonés: van escritos en el script, leídos de las cartas. **Scrydex sí tiene la serie S completa, con el código `swsh<set>_ja`** (`swsh6a_ja-95`, `swsh6a_ja-logo`): sirve para las secretas que TCGdex no tiene. No están en `FAMILY` porque sus sets ingleses (swsh6, swsh7) no están en la app; si se añaden, ponlos ahí y pasa `mkenjp.py`. El escáner se amplió con `escaner/addset.mjs`, que añade sets al final sin rehacer todas las huellas.
+`mks5a6a.py` (scripts del proyecto) añade `s6a` y `s5a` (JP, 2021). TCGdex solo trae las numeradas, sin rareza ni nombre japonés: van escritos en el script, leídos de las cartas. **Scrydex sí tiene la serie S completa, con el código `swsh<set>_ja`** (`swsh6a_ja-95`, `swsh6a_ja-logo`): sirve para las secretas que TCGdex no tiene. Desde la 1.48.0 están en `FAMILY` con sus sets ingleses. El escáner se amplió con `escaner/addset.mjs`, que añade sets al final sin rehacer todas las huellas.
 
 ## Huecos desde 2023 (1.30.0)
 `mk2023.py` (scripts del proyecto) añade EN Crown Zenith (+ Galería de Galar), Paldean Fates y Shrouded Fable, y JP SV1a, SV4K, SV4a, SV5K y SV6a. Los cuatro ingleses tienen gemelo español (`mkes.py`). TCGdex no trae la rareza de las secretas de SV1a y SV4K: sale del orden de los bloques (AR, SR, SAR, UR). Las cartas normales de SV4a tampoco la traen y van «Sin rareza», como en SV8a. Dos imágenes que no existen en TCGdex (`sv4pt5es` 143 grande y `sv1a` 043 pequeña) usan la del otro tamaño. Al repasar `mklinks.py`, `m2akr` 227 y 238 pierden su pareja: están conservadas a mano.
