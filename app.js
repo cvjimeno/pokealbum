@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=92";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=93";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
@@ -158,13 +158,13 @@ if (/^[a-z0-9-]+$/.test(GOATCOUNTER) && !noCount()) {
 // solo la sección (#/s/151, #/dex…): sin ids de usuarios ni de álbumes, sin parámetros
 function trackView() {
   if (!window.goatcounter?.count || noCount()) return;
-  const h = location.hash.replace(/^#\/?/, "").split("?")[0].split("@")[0].replace(/^(a|u|w)\/.+$/, "$1/:id").replace(/^dex\/\d+$/, "dex/:n");
+  const h = location.hash.replace(/^#\/?/, "").split("?")[0].split("@")[0].replace(/^(a|u|w|lista)\/.+$/, "$1/:id").replace(/^dex\/\d+$/, "dex/:n");
   try { goatcounter.count({ path: "/" + h, title: "PokeAlbum" }) } catch { }
 }
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.46.0", APP_BUILD = 92;
+const APP_VERSION = "1.47.0", APP_BUILD = 93;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -201,7 +201,7 @@ async function boot() {
 async function start() {
   $("#who").textContent = user ? user.email : (sb ? "" : "Modo local");
   $("#logout").hidden = !user;
-  if (sb && !user) return showLogin();
+  if (sb && !user) return onShared() ? showShared() : showLogin();
   owner = myId();
   // si ya has entrado antes en este dispositivo, se pinta con lo guardado y se pone al día por detrás
   const c = user && LS.get("pa-cache", null), warm = !!(c?.uid === user?.id && c?.albums && counts[myId()]);
@@ -239,7 +239,7 @@ function closeMenu() {
   clearTimeout(veilT); veilT = setTimeout(() => document.body.classList.remove("closing"), 350);
 }
 function show(id) {
-  for (const s of ["login", "home", "sets", "history", "artists", "artist", "rarity", "share", "album", "dex", "mon", "search", "scan", "wlist"]) $("#" + s).hidden = s !== id;
+  for (const s of ["login", "home", "sets", "history", "artists", "artist", "rarity", "share", "album", "dex", "mon", "search", "scan", "wlist", "vlist"]) $("#" + s).hidden = s !== id;
   $("#ring").hidden = id !== "album"; $("#headact").innerHTML = ""; $("#setLangs").hidden = true;
   closeMenu();
   renderNav();
@@ -300,6 +300,7 @@ async function route() {
   navDepth++; closeModals(); trackView();
   if (linkNav) { linkNav = false; requestAnimationFrame(() => window.scrollTo(0, 0)) }
   $("#back").hidden = $("#mback").hidden = !/^#\/(dex\/|s\/|a\/|u\/|w\/|il\/|historico|escaneadas)/.test(location.hash);
+  if (onShared()) return showShared();
   if (sb && !user) return showLogin();
   let h = location.hash.replace(/^#\/?/, "");
   if (h && !/^(s|a|u|w|sets|historico|compartir|pedir|dex|ilustradores|il|rarezas|buscar|escaneadas)(\/|$)/.test(h)) { const [code, who] = h.split("@"); if (sets.some(s => s.code === code)) { location.replace(`#/s/${code}${who ? "@" + who : ""}`); return } h = "" }
@@ -668,9 +669,10 @@ async function renderWl() {
   const ed = wlCan(l.o) && !locked, miss = l.items.some(r => setBy(r.split(":")[0]) && !setData[r.split(":")[0]]);
   if (miss) { await loadRefs(l.items).catch(() => { }); if (wlPage !== l.id || $("#wlist").hidden) return }
   setHead(l.o === myId() ? "Mi wishlist" : `Wishlist de ${ownerName}`, l.name, nCartas(l.items.length));
-  $("#headact").innerHTML = (ed && l.items.length ? `<button class="btn main" id="wlAdd">+ Añadir cartas</button>` : "") + (l.items.length ? `<button class="btn" id="wlCopy">Copiar lista</button>` : "") + (ed ? `<button class="btn" id="wlSettings">Ajustes</button>` : "");
+  $("#headact").innerHTML = (ed && l.items.length ? `<button class="btn main" id="wlAdd">+ Añadir cartas</button>` : "") + (l.items.length ? `<button class="btn" id="wlShare">Compartir</button><button class="btn" id="wlCopy">Copiar lista</button>` : "") + (ed ? `<button class="btn" id="wlSettings">Ajustes</button>` : "");
   const add = to => { wlStart(l.id); linkNav = true; location.hash = to };
   $("#wlAdd")?.addEventListener("click", () => add("#/buscar"));
+  $("#wlShare")?.addEventListener("click", () => wlShare(l));
   $("#wlCopy")?.addEventListener("click", () => wlCopy(l));
   $("#wlSettings")?.addEventListener("click", () => openWlDlg(l));
   $("#wlEmpty").hidden = !!l.items.length;
@@ -683,6 +685,35 @@ const withFrom = ref => { const s = setOf(ref); return pocketHTML(ref, -1).repla
 async function wlCopy(l) {
   const txt = `${l.name} (${l.items.length}):\n` + [...l.items].reverse().map(r => [r, cardOf(r)]).filter(x => x[1]).map(([r, c]) => `${c.nm} ${c.no} · ${setOf(r).name}${setOf(r).kind ? "" : ` (${setOf(r).lang})`}`).join("\n");
   try { await navigator.clipboard.writeText(txt); toast("Lista copiada", false) } catch { prompt(tr("Copia la lista:"), txt) }
+}
+// compartir: el enlace lleva dentro el nombre y las cartas (#/lista/<nombre>/<set>.<id>.<id>~<set>.<id>). No pasa por el servidor, así que se abre
+// sin cuenta y no da acceso a nada más. A cambio es una foto del momento: si la lista cambia, hay que volver a compartirla
+const onShared = () => /^#\/lista\/./.test(location.hash);
+function shareLink(l) {
+  const by = {}; for (const r of l.items) { const [code, id] = r.split(":"); (by[code] ??= []).push(id) }
+  const nm = encodeURIComponent(l.name.toWellFormed?.() ?? l.name).replace(/[!'()*~.]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase()); // que ninguna app de mensajes corte el enlace
+  return `${location.origin}${location.pathname}#/lista/${nm}/${Object.entries(by).map(([c, ids]) => [c, ...ids].join(".")).join("~")}`;
+}
+function readShared() { // el enlace lo puede haber escrito cualquiera: solo entran cartas con la forma esperada y de sets de la app
+  const [, , n = "", c = ""] = location.hash.split("/"); let name = ""; try { name = decodeURIComponent(n).trim().slice(0, 60) } catch { }
+  return { name: name || "Wishlist", items: cleanRefs(c.split("~").flatMap(g => { const [code, ...ids] = g.split("."); return ids.map(id => code + ":" + id) })).filter(r => setBy(r.split(":")[0])).slice(0, 3000) };
+}
+async function wlShare(l) {
+  const url = shareLink(l), title = `Wishlist «${l.name}»`;
+  if (touch.matches && navigator.share) try { return await navigator.share({ title, text: title, url }) } catch (e) { if (e.name === "AbortError") return } // cerrar el menú de compartir no es un error
+  try { await navigator.clipboard.writeText(url); toast("Enlace copiado: quien lo abra verá las cartas, sin cuenta", false) } catch { prompt(tr("Copia el enlace:"), url) }
+}
+async function showShared() {
+  const at = location.hash, l = readShared(); cur = null; show("vlist");
+  setHead("Wishlist compartida", l.name, "Cargando cartas…"); $("#vlGrid").innerHTML = "";
+  let ok = true; await loadRefs(l.items).catch(() => { ok = false });
+  if (location.hash !== at || $("#vlist").hidden) return;
+  const items = l.items.filter(cardOf);
+  $("#subtitle").textContent = items.length ? nCartas(items.length) : ok ? "Este enlace no tiene cartas. Pide que te lo manden otra vez." : "No se pudieron cargar las cartas. Comprueba la conexión y recarga.";
+  $("#headact").innerHTML = items.length ? `<button class="btn" id="vlCopy">Copiar lista</button>` : "";
+  $("#vlCopy")?.addEventListener("click", () => wlCopy({ name: l.name, items: [...items].reverse() }));
+  $("#vlGrid").innerHTML = items.map(withFrom).join(""); $("#vlGrid").hidden = !items.length;
+  $$("#vlGrid [data-ref]").forEach(el => paintEl(el)); lazyImgs($("#vlGrid"));
 }
 // crear, cambiar el nombre o borrar
 let wlDlgOf = null, wlDlgOwner = "";
@@ -709,7 +740,8 @@ $("#newWlSide").onclick = () => { closeMenu(); openWlDlg(null, defOwner()) };
 // carta en grande: el botón «Wishlist» elige en qué listas está. Dentro de una lista, el botón central es «La quiero» en vez de «La tengo»
 function lbWl() {
   const l = wlNow(), b = $("#lbwish"), mon = isMarks(lbRef.split(":")[0]), on = wlOf(owner).some(x => x.items.includes(canon(lbRef)));
-  b.hidden = mon || !wlCan(owner); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); b.firstElementChild.textContent = on ? "♥" : "♡";
+  const only = !$("#vlist").hidden && !wlMode; $("#lb").classList.toggle("lbview", only); // lista compartida: solo se mira
+  b.hidden = mon || only || !wlCan(owner); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); b.firstElementChild.textContent = on ? "♥" : "♡";
   $("#lb").classList.toggle("lbwant", !!l && !mon); if (!l || mon) return;
   const t = $("#lbtog"), has = l.items.includes(canon(lbRef)), lk = locked && wlCan(l.o);
   t.innerHTML = `${lk ? '<i aria-hidden="true">🔒</i> ' : ""}<span>${has ? "♥ En la wishlist" : "♡ La quiero"}</span>`; t.classList.toggle("on", has); t.classList.toggle("lk", lk); t.disabled = locked || !wlCan(l.o);
@@ -1673,7 +1705,7 @@ function onPocketClick(e) {
     if (isMarks(ref.split(":")[0])) { linkNav = true; location.hash = "#/dex/" + c.dex?.[0]; return } // un Pokémon no es una carta: se eligen en su ficha
     return wlToggle(wlMode, ref);
   }
-  if (!$("#wlist").hidden) return lbOpen(ref);
+  if (!$("#wlist").hidden || !$("#vlist").hidden) return lbOpen(ref);
   if (peek) return lbOpen(ref); // mirando en color no se marca nada
   const n = countOf(ref);
   if (performance.now() - lastScroll < 300) return; // un toque para frenar el scroll no marca ni desmarca
@@ -1689,9 +1721,10 @@ $("#ilSets").addEventListener("click", onPocketClick, true);
 $("#rarBody").addEventListener("click", onPocketClick, true);
 $("#sGrid").addEventListener("click", onPocketClick, true);
 $("#wlGrid").addEventListener("click", onPocketClick, true);
+$("#vlGrid").addEventListener("click", onPocketClick, true);
 // Mantener pulsado (o clic derecho) = ver en grande. Un toque = marcar/desmarcar.
 let lpT = null, lpFired = false, lpX = 0, lpY = 0;
-for (const root of [$("#pages"), $("#dexCards"), $("#ilSets"), $("#rarBody"), $("#sGrid"), $("#wlGrid")]) {
+for (const root of [$("#pages"), $("#dexCards"), $("#ilSets"), $("#rarBody"), $("#sGrid"), $("#wlGrid"), $("#vlGrid")]) {
   root.addEventListener("pointerdown", e => {
     const el = e.target.closest(".pocket[data-ref]"); lpFired = false; if (!el || e.button > 0 || editing) return;
     lpX = e.clientX; lpY = e.clientY; clearTimeout(lpT);
@@ -1984,7 +2017,7 @@ function lbMarket() {
 }
 function lbRender(fast) {
   const ref = lbRef, [code] = ref.split(":"), c = cardOf(ref), n = countOf(ref), k = COL[c.t] || COL.C, box = $("#lbimg");
-  box.style.cssText = `--c1:${k[0]};--c2:${k[1]};--tx:${k[2]}`; box.classList.toggle("miss", !n && !peek && !wlNow()); box.classList.toggle("art", !!c.art);
+  box.style.cssText = `--c1:${k[0]};--c2:${k[1]};--tx:${k[2]}`; box.classList.toggle("miss", !n && !peek && !wlNow() && $("#vlist").hidden); box.classList.toggle("art", !!c.art);
   box.classList.toggle("holo", !!c.img && !["C", "U", "R", "BWR", "—"].includes(c.rg)); // R normal y Black White Rare no son holo box.classList.toggle("rainbow", ["SAR", "FUR", "UR", "Secreta"].includes(c.rg));
   const full = imgUrl(code, c, true), src = full && fast && imgUrl(code, c) || full; // pasando rápido, solo la miniatura
   if (src) { if (box.dataset.src !== src) { const th = imgUrl(code, c); box.innerHTML = `<img src="${esc(src)}" alt=""${th && th !== src ? ` style="background-image:url('${esc(th)}')"` : ""}><i class="shine"></i><i class="glare"></i>`; box.dataset.src = src } }

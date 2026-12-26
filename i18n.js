@@ -130,6 +130,10 @@ const EN = {
   "Imágenes de monsterscollectors.com.": "Images from monsterscollectors.com.",
   "Actualiza PokéAlbum para guardar los cambios: recarga la página": "Update PokéAlbum to save your changes: reload the page",
   // wishlists
+  "Wishlist compartida": "Shared wishlist", "Toca una carta para verla en grande.": "Tap a card to see it large.", "Copia el enlace:": "Copy the link:",
+  "Enlace copiado: quien lo abra verá las cartas, sin cuenta": "Link copied: anyone who opens it will see the cards, no account needed",
+  "Este enlace no tiene cartas. Pide que te lo manden otra vez.": "This link has no cards. Ask for it to be sent again.", "No se pudieron cargar las cartas. Comprueba la conexión y recarga.": "The cards could not be loaded. Check your connection and reload.",
+  "Lista hecha con PokéAlbum, un álbum gratis para tus cartas Pokémon.": "List made with PokéAlbum, a free album for your Pokémon cards.", "Ver PokéAlbum": "See PokéAlbum",
   "Nueva wishlist": "New wishlist", "+ Nueva wishlist": "+ New wishlist", "Mi wishlist": "My wishlist", "Aún no hay wishlists": "No wishlists yet", "Todavía no tiene wishlists.": "No wishlists yet.",
   "Crear una wishlist": "Create a wishlist", "Las cartas que quieres, aparte de las que tienes": "The cards you want, separate from the ones you have",
   "Ajustes de la wishlist": "Wishlist settings", "Borrar wishlist": "Delete wishlist", "Para Navidad, Gengars, Próxima compra…": "For Christmas, Gengars, Next order…",

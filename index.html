@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=92">
+<link rel="stylesheet" href="style.css?v=93">
 </head>
 <body>
 <div class="app" id="app">
@@ -162,6 +162,13 @@
         <div class="wlempty" id="wlEmpty" hidden></div>
         <div class="grid flow" id="wlGrid"></div>
         <p class="src" id="wlNote"></p>
+      </section>
+
+      <!-- Wishlist compartida con un enlace: solo ver, sin cuenta -->
+      <section id="vlist" hidden>
+        <p class="muted small vltip">Toca una carta para verla en grande.</p>
+        <div class="grid flow" id="vlGrid"></div>
+        <div class="card vlpromo"><p>Lista hecha con PokéAlbum, un álbum gratis para tus cartas Pokémon.</p><a class="btn main" href="#/">Ver PokéAlbum</a></div>
       </section>
 
       <!-- Revisar lo escaneado (la cámara está en escaner/) -->
@@ -515,6 +522,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=92"></script>
+<script type="module" src="app.js?v=93"></script>
 </body>
 </html>

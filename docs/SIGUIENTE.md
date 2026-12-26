@@ -123,6 +123,7 @@ Supabase (PostgREST) devuelve como mucho 1000 filas por consulta. En `app.js`:
 Listas de cartas que se quieren, `#/w/<id>`, separadas de `collection` y de `albums`: nada de lo que se marca en un sitio cambia el otro. No confundir con `wishes` (pedir sets, en Histórico).
 - **Datos**: tabla `wishlists` (`06_wishlists.sql`). `pa-wl` es la copia del navegador y `pa-wlops` lo que falta por subir (por carta, no la lista entera, para que dos personas editen a la vez). `wlSync()` sube y luego baja, siempre en fila. Sin la tabla en el servidor funciona igual, se queda en el dispositivo y sube sola al crearla.
 - **Permisos**: quien puede marcar tus cartas puede crear, cambiar y borrar tus wishlists. Las listas nuevas son de la colección que se está viendo.
+- **Compartir** (1.47.0): `#/lista/<nombre>/<set>.<id>.<id>~<set>.<id>` (`shareLink`, `readShared`, `showShared`). La lista va dentro del enlace, sin servidor ni cuenta: es una copia del momento. Los enlaces ya enviados tienen que seguir abriéndose: no cambies el formato ni los ids de las cartas. `trackView()` cuenta `/lista/:id`, sin nombre ni cartas.
 - **Modo elegir** (`wlMode`, `body.wanting`): tocar una carta en cualquier página llama a `wlToggle()` y nunca a `change()`. Respeta el candado; el ojo no actúa mientras dura. Fuera de ese modo, las cartas que están en alguna lista llevan un corazón (`.want`).
 
 ## Escáner de cartas (1.39.0)
