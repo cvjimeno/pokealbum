@@ -1,6 +1,6 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=99";
-import { fillPrices, priceTag } from "./escaner/precio.js?v=3";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=100";
+import { fillPrices, price, priceLoose, priceNow, priceTag } from "./escaner/precio.js?v=4";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
@@ -173,7 +173,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.52.0", APP_BUILD = 99;
+const APP_VERSION = "1.53.0", APP_BUILD = 100;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -2247,7 +2247,17 @@ function lbMarket() {
   const ptid = prod ? "" : ptcgId(ref); // sin número: la ficha por pokemontcg.io, sin filtro; si tampoco, búsqueda por nombre
   const nm = (lang === "ES" && cardOf(code.replace(/es$/, "") + ":" + id) || cardOf(ref)).nm;
   a.href = prod ? `https://www.cardmarket.com/es/Pokemon/Products?idProduct=${prod}&language=${CM_LANGS}` : ptid ? "https://prices.pokemontcg.io/cardmarket/" + ptid : "https://www.cardmarket.com/es/Pokemon/Products/Search?searchString=" + encodeURIComponent(nm);
-  a.textContent = tr(prod || ptid ? "Ver en Cardmarket" : "Buscar en Cardmarket");
+  a.textContent = tr(prod || ptid ? "Ver en Cardmarket" : "Buscar en Cardmarket"); a.title = "";
+  if (prod) lbPrice(ref, prod, a);
+}
+// Precio orientativo dentro del propio enlace. Solo se pide el de la carta abierta, cuando se deja de pasar; sin precio, el enlace se queda como estaba
+const priceKey = ref => { const r = canon(ref), [code, id] = r.split(":"), i = id.indexOf("-"); return isSpecial(code) && i > 0 ? id.slice(0, i) + ":" + id.slice(i + 1) : r };
+let lbEurT; function lbPrice(ref, prod, a) {
+  const k = priceKey(ref), put = () => {
+    const t = priceNow(k), loose = priceLoose(k); if (!t) return;
+    a.innerHTML = `<b>${esc(t)}</b>${loose ? " <span>muy variable</span> · Cardmarket" : " <span>en Cardmarket</span>"}`; a.title = loose ? "Precio muy variable: pocas ventas o muy distintas entre sí" : "Precio orientativo: media de 30 días en Cardmarket";
+  };
+  put(); clearTimeout(lbEurT); lbEurT = setTimeout(() => { if (lbRef === ref && !$("#lb").hidden) price(k, true, prod).then(() => { if (lbRef === ref) put() }) }, 300);
 }
 function lbRender(fast) {
   const ref = lbRef, [code] = ref.split(":"), c = cardOf(ref), n = countOf(ref), k = COL[c.t] || COL.C, box = $("#lbimg");

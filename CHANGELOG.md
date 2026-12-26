@@ -2,6 +2,10 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.53.0 · 27 dic 2026
+- **Precio en la carta en grande.** Al abrir una carta en inglés, español o japonés, el enlace de Cardmarket lleva su precio orientativo: la media de 30 días. También en los sets antiguos en inglés.
+- **Si el precio baila mucho, se dice.** Cuando hay pocas ventas o muy distintas sale un tramo, como «58–103 € muy variable», en vez de una cifra sola. En el escáner también sale el tramo.
+
 ## 1.52.0 · 26 dic 2026
 - **Novedades dentro de la app.** Si vuelves después de una versión nueva, Inicio te cuenta lo más importante desde la última vez.
 - **Página «Novedades»**, en Ajustes → «Ver novedades»: qué cambió en cada versión, con las que no habías visto marcadas como «Nuevo».

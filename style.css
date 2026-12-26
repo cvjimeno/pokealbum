@@ -450,6 +450,7 @@ body[data-cols="2"]{--dc:2}body[data-cols="3"]{--dc:3}body[data-cols="4"]{--dc:4
 /* 1.10: filtros de cartas y visor */
 #cardf select{min-height:40px;font-size:14px}
 .lblinks{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;align-items:center}
+#lbcm b{font-size:15px}#lbcm:has(b){opacity:1}
 .lblinks button{background:none;border:0;color:#fff;opacity:.7;font-size:13px;text-decoration:underline;padding:0}
 :is(#setsGrid,.oldg) .tile .tinfo{padding-right:64px}
 @media (max-width:599px){#cardf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#cardf .binder{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px;font-size:13px}#cardf select{width:100%;min-width:0}#cardf #csv{min-height:38px}}
