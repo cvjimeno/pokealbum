@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=89">
+<link rel="stylesheet" href="style.css?v=91">
 </head>
 <body>
 <div class="app" id="app">
@@ -60,8 +60,7 @@
         </details>
       </div>
 
-      <a href="#/pedir" data-nav="wish" class="navbottom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Pedir sets</a>
-      <a href="#/compartir" data-nav="share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" fill="none" stroke="currentColor" stroke-width="2"/></svg>Compartir y ajustes</a>
+      <a href="#/compartir" data-nav="share" class="navbottom"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" fill="none" stroke="currentColor" stroke-width="2"/></svg>Compartir y ajustes</a>
     </nav>
     <div class="me">
       <label class="viewing" id="viewingBox" hidden>Ver la colección de
@@ -244,7 +243,7 @@
           <div class="seg" id="hLang" role="group" aria-label="Idioma"><button type="button" data-lang="" aria-pressed="true">Todos</button><button type="button" data-lang="EN" aria-pressed="false">🇬🇧 Inglés</button><button type="button" data-lang="JP" aria-pressed="false">🇯🇵 Japonés</button></div>
           <input id="hQ" type="search" enterkeyhint="search" placeholder="Nombre, código o año…" aria-label="Buscar set">
         </div>
-        <div class="setsline"><p class="muted" id="hInfo"></p><label class="check"><input type="checkbox" id="hMinor"> Promos y otros</label><button type="button" class="btn" id="hAll">Abrir todo</button></div>
+        <div class="setsline"><p class="muted" id="hInfo"></p><label class="check"><input type="checkbox" id="hMinor"> Promos y otros</label><button type="button" class="chip" id="hWant" aria-pressed="false" hidden>★ Pedidos</button><button type="button" class="btn" id="hAll">Abrir todo</button></div>
         <div id="hTree"></div>
         <p class="src">Cartas de cada set según el número impreso, sin contar las secretas. No están los mazos ni las promos japonesas. Datos de pokemontcg.io, TCGdex y Bulbapedia.</p>
       </section>
@@ -280,13 +279,6 @@
           <label>Mostrar <select id="rShow"><option value="all">Todas</option><option value="have">Las que tengo</option><option value="miss">Las que me faltan</option></select></label>
         </div>
         <div id="rarBody"></div>
-      </section>
-
-      <!-- Pedir sets -->
-      <section id="wish" hidden>
-        <div class="row wishf" id="wishSeries" role="group" aria-label="Serie"></div>
-        <div class="tiles wishes" id="wishTiles"></div>
-        <p class="src">Lista de sets de pokemontcg.io (ediciones en inglés desde 2020). Las versiones japonesas suelen salir unos meses antes con otro nombre.</p>
       </section>
 
       <!-- Compartir y ajustes -->
@@ -470,6 +462,18 @@
   </form>
 </dialog>
 
+<dialog id="ask" class="dlg" aria-labelledby="askTitle">
+  <form method="dialog">
+    <h2 id="askTitle">Pedir <span id="askName"></span></h2>
+    <p class="muted">¿En qué idioma lo quieres? Puedes elegir varios.</p>
+    <div id="askList"></div>
+    <p class="askerr" id="askErr" role="alert"></p>
+    <p class="muted small">No todos los sets salieron en español o en coreano.</p>
+    <p class="muted small" id="askLocal" hidden>Sin servidor, lo que pidas se guarda solo en este dispositivo.</p>
+    <div class="dlgact"><span></span><button class="btn main" value="close">Hecho</button></div>
+  </form>
+</dialog>
+
 <dialog id="wlPick" class="dlg">
   <form method="dialog" id="wlPickForm">
     <h2>Añadir a wishlist</h2>
@@ -511,6 +515,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=89"></script>
+<script type="module" src="app.js?v=91"></script>
 </body>
 </html>

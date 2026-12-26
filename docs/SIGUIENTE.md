@@ -15,6 +15,9 @@ Cada set lleva `lang` ("EN"/"JP") en `sets/index.json`; la web muestra la bander
 ## Histórico (1.33.0)
 `sets/history.json` lo genera `mkhist.py` (scripts del proyecto) desde pokemon-tcg-data (EN) y tcgdex data-asia (JP), más una tabla propia con el nombre y el equivalente inglés de cada set japonés. Pásalo cuando salga un set nuevo; al añadir a la app uno que ya está en la lista no hace falta: `inApp()` lo reconoce por el código. Los logos japoneses son de Scrydex, que responde 200 con un «?» si no existe (md5 3ac99084…): el script lo descarta y pone el inglés con su bandera.
 
+## Pedir sets (1.45.0)
+Se piden desde Histórico; `#/pedir` redirige allí. En `wishes.set_id` va el id de `history.json` (en el idioma de esa entrada: `s6a` = japonés) o ese id con `:ES` / `:KR` para la edición española o coreana, que no tienen entrada propia. Lo que ya está en la app (`inApp(s, idioma)`) deja de contar como pedido sin borrar la fila. Sin servidor se guarda en `pa-wishes`.
+
 ## Datos juntos, caché de imágenes y coreanas en WebP (1.32.0)
 - **`sets/all.json`** no está en el repo: lo crea `pages.yml` al publicar, con todos los sets. `loadAllSets()` lo usa y, si no está (en local) o le falta alguno, pide los sets uno a uno.
 - **`sw.js`** guarda en `pa-img-1` las miniaturas de TCGdex, pokemontcg.io y Scrydex (máx. 1.500, fuera las más antiguas). Esa caché no se borra al subir de versión. Las coreanas no van: su web no da CORS y el navegador las contaría como mucho más grandes, con riesgo de quedarse sin sitio para las marcas del modo local.
@@ -114,7 +117,7 @@ Supabase (PostgREST) devuelve como mucho 1000 filas por consulta. En `app.js`:
 - Solo las lecturas de una fila (`.single()` / `.maybeSingle()`) pueden ir sin paginar.
 
 ## Wishlists (1.43.0)
-Listas de cartas que se quieren, `#/w/<id>`, separadas de `collection` y de `albums`: nada de lo que se marca en un sitio cambia el otro. No confundir con `wishes` («Pedir sets»).
+Listas de cartas que se quieren, `#/w/<id>`, separadas de `collection` y de `albums`: nada de lo que se marca en un sitio cambia el otro. No confundir con `wishes` (pedir sets, en Histórico).
 - **Datos**: tabla `wishlists` (`06_wishlists.sql`). `pa-wl` es la copia del navegador y `pa-wlops` lo que falta por subir (por carta, no la lista entera, para que dos personas editen a la vez). `wlSync()` sube y luego baja, siempre en fila. Sin la tabla en el servidor funciona igual, se queda en el dispositivo y sube sola al crearla.
 - **Permisos**: quien puede marcar tus cartas puede crear, cambiar y borrar tus wishlists. Las listas nuevas son de la colección que se está viendo.
 - **Modo elegir** (`wlMode`, `body.wanting`): tocar una carta en cualquier página llama a `wlToggle()` y nunca a `change()`. Respeta el candado; el ojo no actúa mientras dura. Fuera de ese modo, las cartas que están en alguna lista llevan un corazón (`.want`).

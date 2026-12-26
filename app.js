@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=89";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=91";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
@@ -101,7 +101,10 @@ function foldAliases(o, sync = true) {
 const saveCounts = () => LS.set("pa-counts", counts);
 const saveView = () => LS.set("pa-view", view);
 const setSync = t => $("#sync").textContent = t;
-function toast(msg, undo = true) { $("#tmsg").textContent = msg; $("#undo").hidden = !undo; $("#toast").classList.add("on"); clearTimeout(tt); tt = setTimeout(() => $("#toast").classList.remove("on"), 3500) }
+// con una carta en grande, el aviso se apoya dentro del borde de abajo de la carta: así no tapa los botones
+function toastSpot() { const b = $("#lbimg"); if (!$("#lb").hidden) document.body.style.setProperty("--lbtoast", Math.max(b.offsetTop + b.offsetHeight - 10, 60) + "px") }
+addEventListener("resize", toastSpot);
+function toast(msg, undo = true) { toastSpot(); $("#tmsg").textContent = msg; $("#undo").hidden = !undo; $("#toast").classList.add("on"); clearTimeout(tt); tt = setTimeout(() => $("#toast").classList.remove("on"), 3500) }
 
 // los datos llevan la versión en la dirección: dentro de una versión no cambian, y sw.js los da de su caché sin esperar a la red
 const getData = async name => { const r = await fetch(`sets/${name}.json?v=${APP_BUILD}`, { cache: "no-cache" }); if (!r.ok) throw new Error(name + ": " + r.status); return r.json() };
@@ -161,7 +164,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.44.0", APP_BUILD = 89;
+const APP_VERSION = "1.45.1", APP_BUILD = 91;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -236,7 +239,7 @@ function closeMenu() {
   clearTimeout(veilT); veilT = setTimeout(() => document.body.classList.remove("closing"), 350);
 }
 function show(id) {
-  for (const s of ["login", "home", "sets", "history", "artists", "artist", "rarity", "share", "album", "wish", "dex", "mon", "search", "scan", "wlist"]) $("#" + s).hidden = s !== id;
+  for (const s of ["login", "home", "sets", "history", "artists", "artist", "rarity", "share", "album", "dex", "mon", "search", "scan", "wlist"]) $("#" + s).hidden = s !== id;
   $("#ring").hidden = id !== "album"; $("#headact").innerHTML = ""; $("#setLangs").hidden = true;
   closeMenu();
   renderNav();
@@ -314,7 +317,7 @@ async function route() {
   if (kind === "il" && arg) return showArtist(decodeURIComponent(arg));
   if (kind === "rarezas") return showRarity(decodeURIComponent(arg));
   if (kind === "compartir") return showShare();
-  if (kind === "pedir") return showWish();
+  if (kind === "pedir") return location.replace("#/historico"); // desde la 1.45 los sets se piden en Histórico
   if (kind === "dex") return arg ? showMon(+arg) : showDex();
   showHome(defOwner());
 }
@@ -384,7 +387,7 @@ function renderNav() {
   $("#navSharedBox").hidden = !sharedOwners.length;
   $("#viewingBox").hidden = !sharedOwners.length;
   const v = defOwner(); $("#viewing").innerHTML = `<option value="${esc(myId())}">Mía</option>` + sharedOwners.map(o => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join(""); $("#viewing").value = v;
-  $$("[data-nav]").forEach(a => a.toggleAttribute("aria-current", (a.dataset.nav === "home" && (h === "#/" || h === "#" || h === "")) || (a.dataset.nav === "sets" && h === "#/sets") || (a.dataset.nav === "history" && h === "#/historico") || (a.dataset.nav === "search" && h === "#/buscar") || (a.dataset.nav === "scan" && h === "#/escaneadas") || (a.dataset.nav === "artists" && /^#\/il/.test(h)) || (a.dataset.nav === "rarity" && h.startsWith("#/rarezas")) || (a.dataset.nav === "share" && h === "#/compartir") || (a.dataset.nav === "wish" && h === "#/pedir") || (a.dataset.nav === "dex" && h.startsWith("#/dex")) || (a.dataset.nav === "dexalbum" && h.startsWith("#/s/dexalbum"))));
+  $$("[data-nav]").forEach(a => a.toggleAttribute("aria-current", (a.dataset.nav === "home" && (h === "#/" || h === "#" || h === "")) || (a.dataset.nav === "sets" && h === "#/sets") || (a.dataset.nav === "history" && h === "#/historico") || (a.dataset.nav === "search" && h === "#/buscar") || (a.dataset.nav === "scan" && h === "#/escaneadas") || (a.dataset.nav === "artists" && /^#\/il/.test(h)) || (a.dataset.nav === "rarity" && h.startsWith("#/rarezas")) || (a.dataset.nav === "share" && h === "#/compartir") || (a.dataset.nav === "dex" && h.startsWith("#/dex")) || (a.dataset.nav === "dexalbum" && h.startsWith("#/s/dexalbum"))));
   const code = h.startsWith("#/s/") ? h.slice(4).split("@")[0] : "";
   const tab = /^#?\/?$/.test(h) || h.startsWith("#/u/") ? "" : h === "#/escaneadas" ? "scan" : h === "#/sets" || h.startsWith("#/historico") || (code && isRegular(code)) ? "sets" : h === "#/buscar" ? "search" : h.startsWith("#/dex") ? "dex" : "menu";
   $$("#tabbar [data-tab]").forEach(a => a.dataset.tab === tab ? a.setAttribute("aria-current", a.tagName === "A" ? "page" : "true") : a.removeAttribute("aria-current"));
@@ -810,42 +813,107 @@ $("#sets").addEventListener("click", e => {
 /* ---------- histórico: todos los sets publicados en inglés y japonés, estén o no en la app ---------- */
 // sets/history.json lo genera mkhist.py; si un set ya está en la app se sabe por su código, sin tocar ese archivo
 let history_ = null, histOpen = null;
-const inApp = s => sets.find(x => x.lang === s.lang && (x.code === s.id || (s.lang === "JP" && x.code === s.id + "jp")));
+const inApp = (s, l = s.lang) => sets.find(x => x.lang === l && (l === "ES" ? x.code === s.id + "es" : l === "KR" ? x.code === s.id + "kr" : x.code === s.id || (l === "JP" && x.code === s.id + "jp")));
 async function showHistory() {
   await useOwner(defOwner()); await fresh(owner); cur = null; show("history");
-  setHead("Sets", "Histórico", "Todos los sets publicados en inglés y japonés desde 1996, estén o no en la app.");
+  setHead("Sets", "Histórico", "Todos los sets publicados en inglés y japonés desde 1996. Si te falta alguno en la app, toca «Pedir» y elige el idioma.");
   if (!history_) {
     $("#hInfo").textContent = "Cargando…";
     try { history_ = await getData("history") } catch { $("#hInfo").textContent = "No se pudo cargar el histórico. Comprueba la conexión y vuelve a entrar."; return }
   }
   histOpen ??= new Set([history_[0].name]);
   $("#hMinor").checked = LS.get("pa-histview", {}).minor !== false; paintHistLang(LS.get("pa-histview", {}).lang || "");
-  if (!$("#history").hidden) renderHistory();
+  if ($("#history").hidden) return;
+  renderHistory();
+  if (await loadWishes() && !$("#history").hidden) renderHistory();
 }
 const paintHistLang = l => $$("#hLang [data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === l));
+/* pedir sets: `wishes.set_id` es el id del histórico (en su idioma) o «id:ES» / «id:KR», las ediciones que no tienen entrada propia */
+const ASK_LANGS = { EN: ["EN", "ES"], JP: ["JP", "KR"] }, askKey = (s, l) => l === s.lang ? s.id : s.id + ":" + l;
+let wishAll = [], histWant = false, askSet = null;
+const wishOnline = () => !!(sb && user);
+async function loadWishes() { // → true si ha cambiado algo
+  const was = JSON.stringify(wishAll);
+  if (wishOnline()) {
+    const { data, error } = await selectAll(() => sb.from("wishes").select("set_id,user_id").order("set_id").order("user_id"));
+    if (error) return false; // sin conexión: se queda lo último que se vio
+    wishAll = data;
+  } else wishAll = LS.get("pa-wishes", []).map(id => ({ set_id: id, user_id: myId() }));
+  return JSON.stringify(wishAll) !== was;
+}
+const asked = (s, l) => wishAll.some(w => w.set_id === askKey(s, l) && w.user_id === myId());
+// lo pedido de un set que aún no está en la app: [{ who, langs }], yo primero
+function wantsOf(s) {
+  const by = {};
+  for (const l of ASK_LANGS[s.lang]) if (!inApp(s, l)) for (const w of wishAll) if (w.set_id === askKey(s, l)) (by[w.user_id] ??= []).push(l);
+  return Object.entries(by).map(([who, langs]) => ({ who, langs })).sort((a, b) => (b.who === myId()) - (a.who === myId()));
+}
+async function askToggle(s, l) {
+  const id = askKey(s, l), me_ = myId(), on = asked(s, l), drop = () => { wishAll = wishAll.filter(w => !(w.set_id === id && w.user_id === me_)) }, add = () => wishAll.push({ set_id: id, user_id: me_ });
+  on ? drop() : add();
+  if (!wishOnline()) return void LS.set("pa-wishes", wishAll.map(w => w.set_id));
+  const { error } = on ? await sb.from("wishes").delete().match({ user_id: me_, set_id: id }) : await sb.from("wishes").insert({ set_id: id });
+  if (!error || error.code === "23505") return; // 23505: ya estaba pedido desde otro dispositivo
+  drop(); if (on) add();
+  return error;
+}
+const histAll = () => history_.flatMap(e => e.sets);
+function askPaint() {
+  const s = askSet, all = histAll(), fam = [s, ...all.filter(x => x !== s && (x.id === s.eq || (s.lang === "EN" && x.eq === s.id)))];
+  $("#askList").innerHTML = fam.map(x => `<div class="askrow"><b>${esc(x.name)}</b>${x.code ? ` <span class="hcode">${esc(x.code)}</span>` : ""}<div>${ASK_LANGS[x.lang].map(l => {
+    const app = inApp(x, l), t = `${LANGS[l][0]} ${LANGS[l][1]}`;
+    return app ? `<a class="btn" href="#/s/${app.code}">${t} · Ya está</a>` : `<button type="button" class="chip" data-id="${esc(x.id)}" data-l="${l}" aria-pressed="${asked(x, l)}">${t}</button>`;
+  }).join("")}</div></div>`).join("");
+}
+function askOpen(id) {
+  askSet = histAll().find(s => s.id === id); if (!askSet) return;
+  $("#askName").textContent = askSet.name; $("#askErr").textContent = ""; $("#askLocal").hidden = wishOnline();
+  askPaint(); $("#ask").showModal();
+}
+$("#askList").addEventListener("click", async e => {
+  if (e.target.closest("a")) return $("#ask").close();
+  const b = e.target.closest("[data-l]"); if (!b || b.disabled) return;
+  const s = histAll().find(x => x.id === b.dataset.id), l = b.dataset.l; $("#askErr").textContent = "";
+  b.disabled = true; const p = askToggle(s, l); b.setAttribute("aria-pressed", asked(s, l));
+  const error = await p; b.disabled = false; b.setAttribute("aria-pressed", asked(s, l));
+  if (error) $("#askErr").textContent = "No se pudo guardar. Comprueba la conexión y vuelve a tocarlo.";
+  const t = $(`#hTree [data-ask="${CSS.escape(s.id)}"]`)?.closest(".htile"); if (t) t.outerHTML = histTile(s, enNames()); // solo su ficha: la página no se mueve
+  paintWant();
+});
+$("#ask").addEventListener("close", () => { if (histWant) renderHistory(); $(`#hTree [data-ask="${CSS.escape(askSet?.id || "")}"]`)?.focus({ preventScroll: true }) });
+window.addEventListener("hashchange", () => { if ($("#ask").open) $("#ask").close() });
+$("#hTree").addEventListener("click", e => { const b = e.target.closest("[data-ask]"); if (b) askOpen(b.dataset.ask) });
+$("#hWant").onclick = () => { histWant = !histWant; renderHistory() };
+function paintWant() {
+  const n = histAll().reduce((t, s) => t + new Set(wantsOf(s).flatMap(w => w.langs)).size, 0);
+  $("#hWant").textContent = n ? `★ Pedidos (${n})` : "★ Pedidos"; $("#hWant").setAttribute("aria-pressed", histWant); $("#hWant").hidden = !n && !histWant;
+}
+const enNames = () => { const en = {}; for (const s of histAll()) if (s.lang === "EN") en[s.id] = s.name; return en };
 function histTile(s, en) {
-  const app = inApp(s), eq = s.eq && en[s.eq], [u, l] = logoOf(s.logo[0]), tag = app ? "a" : "div";
+  const app = inApp(s), eq = s.eq && en[s.eq], [u, l] = logoOf(s.logo[0]), wants = wantsOf(s), mine = wants.find(w => w.who === myId());
   const logo = `<span class="logobox"><img class="cover logo" src="${esc(u)}" alt="" loading="lazy">${l ? `<i class="lflag" title="${LOGO_TIP}">${flag(l)}</i>` : ""}</span>`;
-  return `<${tag} class="htile${app ? " in" : ""}"${app ? ` href="#/s/${app.code}"` : ""}><span class="hmeta">${s.code ? `<span class="hcode">${esc(s.code)}</span>` : ""}<span>${esc(fmtDay(s.date) || s.date.slice(0, 4))}</span></span>${logo}<b>${esc(s.name)}</b>${s.ja ? `<small lang="ja">${esc(s.ja)}</small>` : ""}${eq ? `<small>En inglés: ${esc(eq)}</small>` : ""}${s.n ? `<small>${s.n} cartas</small>` : ""}${app ? `<span class="hin">✓ En la app</span>` : ""}</${tag}>`;
+  const others = wants.filter(w => w !== mine).map(w => `<small class="hwho">Lo pide ${esc(sharedOwners.find(o => o.id === w.who)?.name || "otra persona")} ${w.langs.map(flag).join(" ")}</small>`).join("");
+  const ask = ASK_LANGS[s.lang].some(x => !inApp(s, x)) ? `<button type="button" class="hask${mine ? " on" : ""}" data-ask="${esc(s.id)}">${mine ? `<span>★ Pedido</span> ${mine.langs.map(flag).join(" ")}` : app ? "☆ Otro idioma" : "☆ Pedir"}</button>` : "";
+  return `<div class="htile${app ? " in" : ""}"><span class="hmeta">${s.code ? `<span class="hcode">${esc(s.code)}</span>` : ""}<span>${esc(fmtDay(s.date) || s.date.slice(0, 4))}</span></span>${logo}<b>${app ? `<a href="#/s/${app.code}">${esc(s.name)}</a>` : esc(s.name)}</b>${s.ja ? `<small lang="ja">${esc(s.ja)}</small>` : ""}${eq ? `<small>En inglés: ${esc(eq)}</small>` : ""}${s.n ? `<small>${s.n} cartas</small>` : ""}${others}<span class="hfoot">${app ? `<span class="hin">✓ En la app</span>` : ""}${ask}</span></div>`;
 }
 function renderHistory() {
   const lang = $("#hLang [aria-pressed=true]").dataset.lang, minor = $("#hMinor").checked, q = norm($("#hQ").value.trim());
   LS.set("pa-histview", { lang, minor });
-  const en = {}; for (const e of history_) for (const s of e.sets) if (s.lang === "EN") en[s.id] = s.name;
-  const pass = s => (!lang || s.lang === lang) && (minor || !s.minor) && (!q || norm([s.name, s.ja, s.code, s.id, s.eq && en[s.eq], s.date.slice(0, 4)].filter(Boolean).join(" ")).includes(q));
+  const en = enNames(), all = !!q || histWant; paintWant();
+  const pass = s => (!lang || s.lang === lang) && (minor || !s.minor || histWant) && (!histWant || wantsOf(s).length) && (!q || norm([s.name, s.ja, s.code, s.id, s.eq && en[s.eq], s.date.slice(0, 4)].filter(Boolean).join(" ")).includes(q));
   let total = 0, totalIn = 0;
   $("#hTree").innerHTML = history_.map(e => {
     const list = e.sets.filter(pass).sort((a, b) => b.date.localeCompare(a.date)), nIn = list.filter(inApp).length; if (!list.length) return "";
     total += list.length; totalIn += nIn;
     const y = list.map(s => s.date.slice(0, 4)), y0 = y[y.length - 1], y1 = y[0];
     const group = (t, l) => l.length ? `<div class="hgroup"><h3>${t} <small>${l.length}</small></h3><div class="hgrid">${l.map(s => histTile(s, en)).join("")}</div></div>` : "";
-    return `<details class="hera" data-era="${esc(e.name)}"${q || histOpen.has(e.name) ? " open" : ""}><summary><b>${esc(e.name)}</b><span>${y0 === y1 ? y0 : y0 + "–" + y1}</span><span>${list.length} ${list.length === 1 ? "set" : "sets"}</span>${nIn ? `<span class="hin">✓ ${nIn} en la app</span>` : ""}</summary>${group("🇬🇧 Inglés", list.filter(s => s.lang === "EN" && !s.minor))}${group("🇯🇵 Japonés", list.filter(s => s.lang === "JP"))}${group("Promos y otros", list.filter(s => s.minor))}</details>`;
+    return `<details class="hera" data-era="${esc(e.name)}"${all || histOpen.has(e.name) ? " open" : ""}><summary><b>${esc(e.name)}</b><span>${y0 === y1 ? y0 : y0 + "–" + y1}</span><span>${list.length} ${list.length === 1 ? "set" : "sets"}</span>${nIn ? `<span class="hin">✓ ${nIn} en la app</span>` : ""}</summary>${group("🇬🇧 Inglés", list.filter(s => s.lang === "EN" && !s.minor))}${group("🇯🇵 Japonés", list.filter(s => s.lang === "JP"))}${group("Promos y otros", list.filter(s => s.minor))}</details>`;
   }).join("") || `<p class="muted">Ningún set con esos filtros.</p>`;
   $("#hInfo").textContent = `${total} ${total === 1 ? "set" : "sets"} · ${totalIn} en la app`;
-  $("#hAll").hidden = !!q || !total; paintHistAll();
+  $("#hAll").hidden = all || !total; paintHistAll();
 }
 const paintHistAll = () => { $("#hAll").textContent = $("#hTree .hera:not([open])") ? "Abrir todo" : "Cerrar todo" };
-$("#hTree").addEventListener("toggle", e => { const d = e.target; if (!d.isConnected || $("#hQ").value.trim()) return; histOpen[d.open ? "add" : "delete"](d.dataset.era); paintHistAll() }, true);
+$("#hTree").addEventListener("toggle", e => { const d = e.target; if (!d.isConnected || histWant || $("#hQ").value.trim()) return; histOpen[d.open ? "add" : "delete"](d.dataset.era); paintHistAll() }, true);
 $("#hAll").onclick = () => { const o = !!$("#hTree .hera:not([open])"); $$("#hTree .hera").forEach(d => { d.open = o }) };
 $("#hLang").addEventListener("click", e => { const b = e.target.closest("[data-lang]"); if (b) { paintHistLang(b.dataset.lang); renderHistory() } });
 $("#hQ").addEventListener("input", renderHistory); $("#hMinor").addEventListener("change", renderHistory);
@@ -1889,48 +1957,6 @@ async function showMon(n) {
 
 $("#monMech").addEventListener("click", e => { const a = e.target.closest(".mechcard"); if (!a) return; e.preventDefault(); const col = a.dataset.col; cvOpen(a.dataset.img, a.dataset.big, esc(a.dataset.cap), col ? `#/s/${col}` : location.hash, col ? `Ver colección ${a.dataset.colname} ›` : "Cerrar") });
 const MECHCOL = { BREAK: "break", Radiant: "radiant", "Prism Star": "prism", "Level-Up": "lvx", MEGA: "megacards", "V-UNION": "vunion", VSTAR: "vstar", VMAX: "vmax", V: "v", GX: "gx", EX: "exold", ex: "exnew", "TAG TEAM": "tagteam" };
-/* ---------- pedir sets (lista de deseos) ---------- */
-let catalog = null, wishSeries = "all", wishAll = [], wishLocal = false;
-async function loadWishes() {
-  wishLocal = false;
-  if (sb && user) {
-    const { data, error } = await selectAll(() => sb.from("wishes").select("set_id,user_id").order("set_id").order("user_id"));
-    if (!error) { wishAll = data; return }
-  }
-  wishLocal = true; wishAll = LS.get("pa-wishes", []).map(id => ({ set_id: id, user_id: myId() }));
-}
-async function showWish() {
-  await useOwner(myId()); cur = null; show("wish");
-  setHead("Lista de deseos", "Pedir sets", "Marca con ★ los sets que te gustaría tener en la app. Los más pedidos se añaden antes.");
-  catalog ??= await getData("catalog");
-  await loadWishes(); renderWish();
-}
-function renderWish() {
-  const series = [...new Set(catalog.map(c => c.series))];
-  $("#wishSeries").innerHTML = [["all", "Todos"], ["want", "★ Los míos"], ...series.map(x => [x, x])].map(([k, l]) => `<button class="chip" data-ws="${esc(k)}" aria-pressed="${wishSeries === k}">${esc(l)}</button>`).join("");
-  const cnt = {}, mine = new Set();
-  for (const w of wishAll) { cnt[w.set_id] = (cnt[w.set_id] || 0) + 1; if (w.user_id === myId()) mine.add(w.set_id) }
-  const list = catalog.filter(c => wishSeries === "all" || (wishSeries === "want" ? mine.has(c.id) : c.series === wishSeries));
-  $("#wishTiles").innerHTML = list.map(c => {
-    const on = mine.has(c.id), n = cnt[c.id] || 0, others = n - (on ? 1 : 0);
-    const who = on ? (others ? `Tú y ${others} más` : "Lo has pedido tú") : (n ? `${n} ${n === 1 ? "persona lo quiere" : "personas lo quieren"}` : "");
-    return `<div class="tile wish${on ? " on" : ""}"><div class="logo"><img src="${esc(c.logo)}" alt="" loading="lazy"></div><div class="tinfo"><span class="tag">${esc(c.series)} · ${esc(c.date.slice(0, 4))}</span><b title="${esc(c.name)}">${esc(c.name)}</b><small>${c.count} cartas${who ? " · " + who : ""}</small></div>${c.have ? `<a class="btn" href="#/s/${esc(c.have)}">Ya está</a>` : `<button class="star" data-wish="${esc(c.id)}" aria-pressed="${on}" aria-label="${on ? "Quitar de" : "Añadir a"} la lista de deseos: ${esc(c.name)}">★</button>`}</div>`;
-  }).join("") || `<p class="muted">Aún no has marcado ningún set.</p>`;
-}
-$("#wishSeries").addEventListener("click", e => { const b = e.target.closest("[data-ws]"); if (!b) return; wishSeries = b.dataset.ws; renderWish() });
-$("#wishTiles").addEventListener("click", async e => {
-  const b = e.target.closest("[data-wish]"); if (!b) return;
-  const id = b.dataset.wish, on = wishAll.some(w => w.set_id === id && w.user_id === myId());
-  if (wishLocal) {
-    const l = new Set(LS.get("pa-wishes", [])); on ? l.delete(id) : l.add(id); LS.set("pa-wishes", [...l]);
-  } else {
-    const { error } = on ? await sb.from("wishes").delete().match({ user_id: user.id, set_id: id }) : await sb.from("wishes").insert({ set_id: id });
-    if (error) return toast("No se pudo guardar: " + error.message, false);
-  }
-  if (on) wishAll = wishAll.filter(w => !(w.set_id === id && w.user_id === myId())); else wishAll.push({ set_id: id, user_id: myId() });
-  toast(on ? "Quitado de tu lista" : "★ Añadido a tu lista de deseos", false); renderWish();
-});
-
 /* ---------- vista en grande ---------- */
 // id de pokemontcg.io (set-número) de una carta inglesa o española: de su imagen de pokemontcg.io o del código del set
 const ptcgId = ref => {
@@ -1971,7 +1997,7 @@ function lbRender(fast) {
   $("#lbminus").disabled = !n || ro; $("#lbplus").disabled = $("#lbtog").disabled = ro;
   lbWl(); lbMarket();
   const a = $("#lblink"); if (c.jp) { a.href = "https://www.pokemon-card.com/card-search/details.php/card/" + c.jp; a.hidden = false } else a.hidden = true;
-  lbSync(); lbFlags();
+  lbSync(); lbFlags(); requestAnimationFrame(toastSpot);
 }
 function closeModals() { if (!$("#lb").hidden) lbClose(true); if (!$("#cv").hidden) cvClose(true) }
 function modalPush() { if (!history.state?.modal) history.pushState({ modal: 1 }, "") }
