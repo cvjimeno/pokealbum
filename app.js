@@ -1,5 +1,6 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=96";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=97";
+import { fillPrices, priceTag } from "./escaner/precio.js?v=1";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
@@ -172,7 +173,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.49.0", APP_BUILD = 96;
+const APP_VERSION = "1.50.0", APP_BUILD = 97;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -1575,11 +1576,11 @@ function renderScan() {
   $("#scanList").innerHTML = scan.map(x => {
     const c = cardOf(x.k), [code] = x.k.split(":"), s = setOf(x.k), have = countOf(x.k), on = scanOn(x), opts = scanFix === x.k ? (x.opts || []).filter(r => r !== x.k && cardOf(r)) : [];
     return `<article class="scanrow${on ? " on" : ""}" data-k="${esc(x.k)}"><label><input type="checkbox"${on ? " checked" : ""} aria-label="${esc(c.nm + " · " + c.no)}"><img src="${esc(imgUrl(code, c))}" alt="" loading="lazy"></label>${photoBtn(x)}
-      <div class="scantxt"><b>${esc(c.nm)}</b><small>${flag(s.lang)} ${esc(s.name)} · ${esc(c.no)}</small>${have ? `<small class="muted">${esc(`Ya la tienes ×${have}: márcala si es otra copia`)}</small>` : `<small class="scannew">Nueva</small>`}${x.doubt ? `<small class="scandoubt">${x.doubt === "lang" ? "No lo veo claro: comprueba el idioma" : "Hay otra casi igual: comprueba el set"}</small>` : ""}
+      <div class="scantxt"><b>${esc(c.nm)} ${priceTag(x.k)}</b><small>${flag(s.lang)} ${esc(s.name)} · ${esc(c.no)}</small>${have ? `<small class="muted">${esc(`Ya la tienes ×${have}: márcala si es otra copia`)}</small>` : `<small class="scannew">Nueva</small>`}${x.doubt ? `<small class="scandoubt">${x.doubt === "lang" ? "No lo veo claro: comprueba el idioma" : "Hay otra casi igual: comprueba el set"}</small>` : ""}
       <span class="scanact"><button type="button" data-s="fix" aria-expanded="${scanFix === x.k}">Corregir</button><button type="button" data-s="del">Descartar</button></span></div>
       <div class="scanqty"><button type="button" data-s="less" aria-label="Quitar una"${x.n < 2 ? " disabled" : ""}>−</button><b>${x.n}</b><button type="button" data-s="more" aria-label="Añadir una">+</button></div>
       ${opts.length ? `<div class="scanopts" role="group" aria-label="¿Cuál es?">${opts.map(r => { const o = cardOf(r), so = setOf(r); return `<button type="button" data-to="${esc(r)}"><img src="${esc(imgUrl(r.split(":")[0], o))}" alt="" loading="lazy"><span>${flag(so.lang)} ${esc(o.nm)}<br>${esc(so.abbr || so.name)} ${esc(o.no)}</span></button>` }).join("")}</div>` : ""}</article>`;
-  }).join("") || `<p class="empty">No hay cartas escaneadas. Pulsa «Escanear más» y ponlas delante de la cámara.</p>`; fillPhotos($("#scanList"));
+  }).join("") || `<p class="empty">No hay cartas escaneadas. Pulsa «Escanear más» y ponlas delante de la cámara.</p>`; fillPhotos($("#scanList")); fillPrices($("#scanList"));
   b.hidden = !scan.length; b.disabled = !n || !canEdit || locked;
   b.textContent = !canEdit ? "Solo puedes ver esta colección" : locked ? "Quitar el candado para guardar" : n ? `Añadir ${n} carta${n === 1 ? "" : "s"} ${whose}` : "Elige las cartas que quieres guardar";
 }

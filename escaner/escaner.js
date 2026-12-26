@@ -1,7 +1,8 @@
 // Escáner: apunta las cartas en pa-escaner. No toca la colección: se revisan y guardan en la app (#/escaneadas).
 import { CW, CH, GW } from "./core.js?v=4";
 import { comparePhoto, fillPhotos, photoBtn, putPhoto, sharePhoto, tidyPhotos } from "./fotos.js?v=1";
-import { startI18n } from "../i18n.js?v=96";
+import { fillPrices, price, priceNow, priceTag } from "./precio.js?v=1";
+import { startI18n } from "../i18n.js?v=97";
 startI18n();
 const $ = s => document.querySelector(s), LS = "pa-escaner", FLAG = { ES: "🇪🇸 ES", EN: "🇬🇧 EN", JP: "🇯🇵 JP", KR: "🇰🇷 KR", CN: "🇨🇳 CN" };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -20,10 +21,10 @@ function paint(fresh = -1) {
   $("#total").textContent = list.reduce((n, x) => n + x.n, 0); $("#unit").textContent = list.length === 1 && list[0].n === 1 ? "carta" : "cartas"; $("#empty").hidden = !!list.length; $("#some").hidden = !list.length;
   $("#list").innerHTML = list.map((x, j) => {
     const c = card(byKey.get(x.k)), tw = same(x.k);
-    return `<li data-j="${j}" class="scanrow${j === fresh ? " new" : ""}"><img src="${esc(c.img)}" alt="" loading="lazy">${photoBtn(x)}<div class="scantxt"><b>${esc(name(c))}</b><small>${FLAG[c.lang]} · ${esc(c.set)}${c.rar ? " · " + esc(c.rar) : ""}</small>${x.doubt ? `<small class="scandoubt">${x.doubt === "lang" ? "No lo veo claro: comprueba el idioma" : "Hay otra casi igual: comprueba el set"}</small>` : ""}<span class="scanact"><button type="button" data-a="fix" aria-expanded="${open === j}">Corregir</button></span></div>
+    return `<li data-j="${j}" class="scanrow${j === fresh ? " new" : ""}"><img src="${esc(c.img)}" alt="" loading="lazy">${photoBtn(x)}<div class="scantxt"><b>${esc(name(c))} ${priceTag(x.k)}</b><small>${FLAG[c.lang]} · ${esc(c.set)}${c.rar ? " · " + esc(c.rar) : ""}</small>${x.doubt ? `<small class="scandoubt">${x.doubt === "lang" ? "No lo veo claro: comprueba el idioma" : "Hay otra casi igual: comprueba el set"}</small>` : ""}<span class="scanact"><button type="button" data-a="fix" aria-expanded="${open === j}">Corregir</button></span></div>
       <div class="scanqty"><button data-a="less" aria-label="Quitar una">−</button><b>${x.n}</b><button data-a="more" aria-label="Añadir una">+</button></div>
       ${open === j ? `<div class="fix">${tw.length > 1 ? tw.map(t => `<button data-k="${esc(keyOf(t.i))}" aria-pressed="${t.i === c.i}">${FLAG[t.lang]}${tw.filter(o => o.lang === t.lang).length > 1 ? ` · ${esc(t.code)} ${esc(t.no)}` : ""}</button>`).join("") : ""}${x.alts.map(k => card(byKey.get(k))).filter(a => DB.cards[a.i][6] !== DB.cards[c.i][6]).map(a => `<button class="alti" data-k="${esc(keyOf(a.i))}" data-alt="1"><img src="${esc(a.img)}" alt="">${esc(name(a))}</button>`).join("")}</div>` : ""}</li>`;
-  }).join(""); fillPhotos($("#list"));
+  }).join(""); fillPhotos($("#list")); fillPrices($("#list"));
 }
 const LO = Object.keys(FLAG), same = k => groups.get(DB.cards[byKey.get(k)][6]).map(card).sort((a, b) => LO.indexOf(a.lang) - LO.indexOf(b.lang));
 let lastP = "", lastShot = null, lastAt = 0; // la foto con la que se apuntó la última carta
@@ -89,6 +90,13 @@ function verdict(acc) {
 }
 const jpg = c => new Promise(r => c.toBlob(r, "image/jpeg", .82));
 const put = (r, v, c) => { add(v.i, altsOf(r), !v.lang ? "lang" : !v.set ? "art" : "", jpg(c)); return card(v.i) };
+
+// Avisa de la carta apuntada, con su precio en cuanto llegue (si llega)
+let eurKey = "", eurNow = "";
+function tell(c, ms) {
+  const k = keyOf(c.i), t = `${c.nm} · ${c.no} · ${FLAG[c.lang]}`, w = e => e ? `${t} · ${e}` : t, first = w(eurNow = priceNow(eurKey = k)); say(first, ms);
+  price(k, true).then(e => { if (!e || eurKey !== k || e === eurNow) return; eurNow = e; for (const m of [$("#msg"), $("#note")]) if (!m.hidden && m.textContent === first) return say(w(e), 2500) });
+}
 
 /* ---------- cámara ---------- */
 const V = $("#video"); let stream, run = false, loopId = 0;
@@ -160,7 +168,7 @@ async function loop(me) {
     const q = r.q?.map(([x, y]) => [CW / 2 + (x - CW / 2) * z, CH / 2 + (y - CH / 2) * z]), ok = sure(r), art = ok ? r.top[0].g + 1 : 0, now = performance.now();
     // la misma carta solo vuelve a contar si se ha retirado de verdad (casi un segundo sin verla): un movimiento o un reflejo no la duplican
     if (done && r.top[0]?.g + 1 === done) { if (away && now - away > 900) done = 0; away = 0 } else away ||= now; // aunque se vea mal, si se parece a la misma no se ha retirado
-    if (done && art === done) { other = 0; since = now; last = 0; showQuad(q, true); hint("Añadida. Pasa a la siguiente."); await tick(300); continue }
+    if (done && art === done) { other = 0; since = now; last = 0; showQuad(q, true); hint(eurNow ? `Añadida · ${eurNow}. Pasa a la siguiente.` : "Añadida. Pasa a la siguiente."); await tick(300); continue }
     if (!ok || done && ++other < 2) {
       z = ok ? z : z === 1 ? .77 : 1; if (!ok) other = 0; last = 0; hits = blur = 0; acc = {}; showQuad(); // alterna: carta al tamaño del marco o más lejos
       say4(now); await tick(ok || r.score > .4 ? 60 : now - since < 4500 ? 180 : 400); continue;
@@ -171,7 +179,7 @@ async function loop(me) {
     if ((r.sharp < .12 || r.sharp < top * .6) && ++blur <= 8) { hint("Imagen movida: sujeta el móvil un momento…"); await tick(40); continue }
     hits++; sum(acc, r);
     const v = verdict(acc), n = card(r.top[0].i).nm; hint(hits < 3 ? "Reconociendo…" : `${n}: ${v.lang ? "mirando el número" : "mirando el idioma"}, no la muevas…`);
-    if (hits >= 3 && v.lang && (v.set || hits >= 7) || hits >= 9) { const c = put(r, v, best); done = kept = art; other = away = hits = blur = 0; since = fresh = now; showQuad(q, true); beep(); say(`${c.nm} · ${c.no} · ${FLAG[c.lang]}`, 1500) }
+    if (hits >= 3 && v.lang && (v.set || hits >= 7) || hits >= 9) { const c = put(r, v, best); done = kept = art; other = away = hits = blur = 0; since = fresh = now; showQuad(q, true); beep(); tell(c, 1500) }
     await tick(30);
   }
 }
@@ -201,7 +209,7 @@ async function photo(e) {
   const cx = c.getContext("2d"), show = n => { cx.fillStyle = "#171214"; cx.fillRect(0, 0, CW * 2, CH * 2); cx.drawImage(b, ...geo[n], 0, 0, CW * 2, CH * 2) }; show(0); showQuad();
   const { r } = await ask(crops); show(r.n);
   if (!sure(r)) return say("No la reconozco. Prueba con la carta más centrada y sin reflejos, o puede que su set no esté en la app.", 8000);
-  const acc = {}; sum(acc, r); const c1 = put(r, verdict(acc), c); showQuad(r.q, true); beep(); say(`${c1.nm} · ${c1.no} · ${FLAG[c1.lang]}`, 3000);
+  const acc = {}; sum(acc, r); const c1 = put(r, verdict(acc), c); showQuad(r.q, true); beep(); tell(c1, 3000);
 }
 $("#file").onchange = $("#file2").onchange = photo;
 

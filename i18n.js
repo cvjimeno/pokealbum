@@ -193,7 +193,7 @@ const EN = {
   "Escáner · en pruebas": "Scanner · beta", "Escanea tus cartas": "Scan your cards", "Ponlas de una en una delante de la cámara y se apuntan solas.": "Hold them in front of the camera one at a time and they are added on their own.",
   "Las imágenes no salen de tu dispositivo.": "Images never leave your device.", "sin guardar": "not saved yet", "Idioma y sets que reconoce": "Languages and sets it knows", "Idioma de las cartas": "Card language", "Cerrar la cámara": "Close the camera",
   "Aquí irán saliendo las cartas. Nada entra en tu colección hasta que lo guardes.": "Cards will show up here. Nothing enters your collection until you save it.",
-  "Abriendo la cámara…": "Opening the camera…", "Buscando una carta…": "Looking for a card…", "Casi… no la muevas": "Almost… hold still", "Reconociendo…": "Recognising…", "Añadida. Pasa a la siguiente.": "Added. Next one.", "Buscando la carta…": "Looking for the card…",
+  "Abriendo la cámara…": "Opening the camera…", "Buscando una carta…": "Looking for a card…", "Casi… no la muevas": "Almost… hold still", "Reconociendo…": "Recognising…", "Añadida. Pasa a la siguiente.": "Added. Next one.", "Precio orientativo: media de 30 días en Cardmarket": "Rough price: 30-day average on Cardmarket", "Buscando la carta…": "Looking for the card…",
   "Esperando a la cámara…": "Waiting for the camera…", "Cargando las cartas (8 MB la primera vez)…": "Loading cards (8 MB the first time)…",
   "No veo los bordes de la carta. Ponla entera dentro del marco, sobre un fondo de otro color.": "I can't see the card's edges. Place it fully inside the frame, on a background of a different colour.",
   "Veo una carta, pero no estoy seguro. Evita el reflejo o acércala un poco.": "I see a card but I'm not sure. Avoid glare or move it closer.",
@@ -201,6 +201,7 @@ const EN = {
 };
 // frases con números o nombres
 const RULES = [
+  [/^Añadida · (.+)\. Pasa a la siguiente\.$/, "Added · $1. Next one."],
   [/^Ver las (\d+) que faltan$/, "See the $1 missing"], [/^Faltan (\d+)$/, "$1 missing"], [/^Ver las (\d+)$/, "See all $1"], [/^Tienes cartas sueltas de otros (\d+) sets\.$/, "You have a few cards from $1 other sets."],
   [/^cartas? en (\d+) sets?$/, (m, s) => `card${m.startsWith("cartas") ? "s" : ""} in ${s} set${s === "1" ? "" : "s"}`], [/^¡Logro conseguido: (.+)!$/, "Achievement unlocked: $1!"], [/^(\d+) de (\d+)$/, "$1 of $2"],
   [/^(\d+) copias? para cambiar, de (\d+) cartas?$/, (m, a, b) => `${a} cop${a === "1" ? "y" : "ies"} to trade, from ${b} card${b === "1" ? "" : "s"}`],
