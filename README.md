@@ -32,7 +32,7 @@ Capturas con una colección de ejemplo (no son datos de nadie real):
 - **La carta en grande**: pasa cartas con el dedo, las flechas, la rueda o la barra, salta a la misma ilustración en otro idioma y ábrela en Cardmarket.
 - **Buscar** en todos los sets e idiomas a la vez, por nombre, set, número, ilustrador o rareza («gengar 151»).
 - **Ver en color** enseña a todo color también las que te faltan, y **Bloquear** evita marcar cartas sin querer.
-- **Histórico** de los sets publicados en inglés y japonés desde 1996, estén o no en la app.
+- **Histórico** de los sets publicados en inglés y japonés desde 1996, estén o no en la app. Desde ahí se piden los que faltan, en el idioma que quieras.
 - **Tus propios álbumes**: carpetas con las cartas que quieras, reordenables.
 - **Wishlists**: listas de cartas que quieres, aparte de las que tienes.
 - **Pokédex** con filtros por generación, tipo y **tema**: iniciales, legendarios, singulares (míticos), pseudolegendarios, ultraentes, paradoja, fósiles, bebés y Eevee con sus evoluciones. Tema y generación se combinan (p. ej. legendarios de la Gen 4).
