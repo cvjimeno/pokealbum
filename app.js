@@ -1,6 +1,6 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=100";
-import { fillPrices, price, priceLoose, priceNow, priceTag } from "./escaner/precio.js?v=4";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=101";
+import { fillPrices, price, priceLoose, priceNow, priceTag } from "./escaner/precio.js?v=5";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
@@ -173,7 +173,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.53.0", APP_BUILD = 100;
+const APP_VERSION = "1.54.0", APP_BUILD = 101;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -1725,7 +1725,7 @@ const langFam = s => { const jp = s.lang === "KR" ? jpOfKr(s.code) : s.lang === 
 const LANG_ORD = ["EN", "ES", "JP", "KR", "CN"];
 function paintSetLangs() {
   const s = cur?.kind === "set" && sets.find(x => x.code === cur.code), box = $("#setLangs");
-  const fam = s && !s.kind ? sets.filter(x => !x.kind && langFam(x) === langFam(s)).sort((a, b) => LANG_ORD.indexOf(a.lang) - LANG_ORD.indexOf(b.lang) || a.code.localeCompare(b.code)) : [];
+  const fam = s ? sets.filter(x => !x.kind === !s.kind && langFam(x) === langFam(s)).sort((a, b) => LANG_ORD.indexOf(a.lang) - LANG_ORD.indexOf(b.lang) || a.code.localeCompare(b.code)) : [];
   box.hidden = fam.length < 2; if (box.hidden) { box.innerHTML = ""; return }
   const who = location.hash.split("@")[1];
   box.innerHTML = fam.map(x => { const h = haveIn(x.code), n = LANGS[x.lang]?.[1] || x.lang;
