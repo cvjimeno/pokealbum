@@ -2,6 +2,15 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.48.0 · 26 dic 2026
+- **Inicio nuevo.** «Sigue por aquí» abre con el último set en el que han entrado cartas: cuántas faltan, cuáles son y un botón para verlas todas. Puedes cambiar entre los tres últimos.
+- **Los cuadros se tocan**: cartas distintas, repetidas, wishlist y Pokémon distintos llevan cada uno a su lista. «Repetidas» se puede copiar para cambiarlas.
+- **Sets en marcha** cuenta solo los sets que estás haciendo (10 cartas o el 10 %). Desaparece el porcentaje sobre todos los sets.
+- **Carta del día**: una carta de la colección, distinta cada día. Tócala para que se dé la vuelta y salga otra.
+- **Logros**: 16 Pokémon en silueta que se descubren al conseguirlos.
+- **Esta semana**: cuántas cartas han entrado y las más raras delante.
+- Las cartas especiales vuelven a tener el brillo arcoíris en grande.
+
 ## 1.47.1 · 26 dic 2026
 - **«Ver en Cardmarket» en cuatro sets japoneses que no lo tenían**: Aura Seeker, Blue Sky Stream, Eevee Heroes y Matchless Fighters (378 cartas).
 - **Corregida la 042 de Blue Sky Stream japonés**: es Dragonite V, no Tyranitar V.
