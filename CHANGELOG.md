@@ -2,6 +2,10 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la del menú lateral es la misma que aparece aquí.
 
+## 1.52.0 · 27 dic 2026
+- **Precio en la carta en grande.** Al abrir una carta en inglés, español o japonés, el enlace de Cardmarket lleva su precio orientativo: la media de 30 días. También en los sets antiguos en inglés.
+- **Si el precio baila mucho, se dice.** Cuando hay pocas ventas o muy distintas sale un tramo, como «58–103 € muy variable», en vez de una cifra sola. En el escáner también sale el tramo.
+
 ## 1.51.0 · 26 dic 2026
 - **Menú lateral más corto y ordenado.** Primero lo de cada día; después «Mis álbumes», «Wishlists», «Explorar» (Histórico, Ilustradores y Rarezas) y «Colecciones especiales». El Álbum Pokédex está ahora en «Mis álbumes».
 - **Todos los desplegables funcionan igual**, con la flecha siempre en el mismo sitio, y se quedan como los dejas.
