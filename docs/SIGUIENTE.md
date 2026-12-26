@@ -49,6 +49,9 @@ Se piden desde Histórico; `#/pedir` redirige allí. En `wishes.set_id` va el id
 
 Desde la 1.53.0 también sale en la carta en grande (`lbPrice` en `app.js`), solo para la carta abierta y solo si TCGdex trae el mismo número de producto que `cm.json`. Si la media de 30 días, la de 7 y la tendencia difieren en más de 1,5 veces (`LOOSE`), se enseña el tramo y «muy variable». `tcg.json` cubre ya todos los sets EN, ES y JP: pasa `mktcg.py` al añadir cualquiera. No tienen precio, porque TCGdex no los enlaza: `cel25c`, `sma`, `base6` y cartas sueltas de otros antiguos (sobre todo con dos versiones del mismo nombre).
 
+## McDonald's 2026 (1.54.0)
+Las 15 son reimpresiones: mismo dibujo y texto que la original, y solo cambia el pie («M26 002/015»). `mcd26es` es la edición española; TCGdex y Scrydex no tienen sus imágenes, así que enseña las inglesas. Su huella se hace con la original española y el pie de la reimpresión (`compo.mjs` y luego `addset.mjs mcd26es`, scripts del proyecto). Si salen imágenes en español, cambia `img`/`big` y rehaz la huella. Las banderas para cambiar de idioma salen también en colecciones especiales si hay otra con el mismo código y `es`. No hay McDonald's 2021 en español: si se escanea una, entra como inglesa.
+
 ## Eevee Heroes y Matchless Fighters (1.46.0)
 `mks5a6a.py` (scripts del proyecto) añade `s6a` y `s5a` (JP, 2021). TCGdex solo trae las numeradas, sin rareza ni nombre japonés: van escritos en el script, leídos de las cartas. **Scrydex sí tiene la serie S completa, con el código `swsh<set>_ja`** (`swsh6a_ja-95`, `swsh6a_ja-logo`): sirve para las secretas que TCGdex no tiene. Desde la 1.49.0 están en `FAMILY` con sus sets ingleses. El escáner se amplió con `escaner/addset.mjs`, que añade sets al final sin rehacer todas las huellas.
 
