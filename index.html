@@ -242,6 +242,10 @@
         <p class="muted small fx" id="setsTip">Toca ☆ para fijar un set arriba y ⊘ para ocultarlo.</p>
         <div class="tiles sets" id="setsGrid"></div>
         <div class="settable" id="setsTable" hidden></div>
+        <details class="hera" id="setsOld" hidden><summary><b>Antiguos en inglés</b><span id="setsOldY"></span><span id="setsOldN"></span></summary>
+          <p class="muted small">Para consultarlos. No cuentan en tus porcentajes; si coleccionas alguno, toca ☆ y sube con los demás.</p>
+          <div id="setsOldList"></div>
+        </details>
       </section>
 
       <!-- Histórico -->
@@ -262,6 +266,7 @@
           <label class="fx">Con versión en <select id="ilLang"><option value="">🌐 Cualquier idioma</option><option value="EN">🇬🇧 Inglés</option><option value="ES">🇪🇸 Español</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option></select></label>
           <label class="fx">Vista <select id="ilView"><option value="grid">▦ Cuadrícula</option><option value="table">☰ Tabla</option></select></label>
           <label class="fx">Ordenar <select id="ilSort"><option value="n">Más ilustraciones</option><option value="az">Nombre (A-Z)</option><option value="have">Las que más tengo</option><option value="prog">% que tengo</option></select></label>
+          <label class="check pillchk fx"><input type="checkbox" id="ilOld" data-old> Con sets antiguos</label>
         </div>
         <p class="muted" id="ilInfo"></p>
         <div class="ilgrid" id="ilGrid"></div>
@@ -274,6 +279,7 @@
           <label>Idioma <select id="aLang"><option value="">🌐 Todos (inglés primero)</option><option value="EN">🇬🇧 Inglés</option><option value="ES">🇪🇸 Español</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option></select></label>
           <label>Vista <select id="aGroup"><option value="art">Por ilustración</option><option value="set">Por set</option></select></label>
           <label>Mostrar <select id="aShow"><option value="all">Todas</option><option value="have">Las que tengo</option><option value="miss">Las que me faltan</option></select></label>
+          <label class="check pillchk"><input type="checkbox" id="aOld" data-old> Con sets antiguos</label>
         </div>
         <div id="ilSets"></div>
       </section>
@@ -284,6 +290,7 @@
           <label>Rareza <select id="rSel"></select></label>
           <label>Idioma <select id="rLang"><option value="">🌐 Todos</option><option value="EN">🇬🇧 Inglés</option><option value="ES">🇪🇸 Español</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option><option value="CN">🇨🇳 Chino</option></select></label>
           <label>Mostrar <select id="rShow"><option value="all">Todas</option><option value="have">Las que tengo</option><option value="miss">Las que me faltan</option></select></label>
+          <label class="check pillchk"><input type="checkbox" id="rOld" data-old> Con sets antiguos</label>
         </div>
         <div id="rarBody"></div>
       </section>
