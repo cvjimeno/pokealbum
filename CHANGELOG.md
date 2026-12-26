@@ -2,6 +2,9 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.54.1 · 27 dic 2026
+- **Todo a la misma altura bajo la carta en grande.** El nombre del set, cuando era un enlace, quedaba un poco más bajo que el número, la rareza y el ilustrador.
+
 ## 1.54.0 · 27 dic 2026
 - **El escáner reconoce las promos de McDonald's.** Las de 2026 (30º aniversario) y las de 2021 (25º). Las de 2026 llevan el mismo dibujo que cartas de otros sets; ahora mira el número y el código de abajo para saber cuál es.
 - **McDonald's 2026 en español.** Es una colección aparte de la inglesa, y dentro de cada una puedes pasar a la otra con las banderas de arriba. De momento se ve la imagen inglesa: no hay imágenes en español.

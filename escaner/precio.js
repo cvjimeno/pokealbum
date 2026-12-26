@@ -1,7 +1,7 @@
 // Precio orientativo de una carta (escáner y carta en grande): media de 30 días en Cardmarket, pedida a TCGdex en el momento.
 // Es un extra: si no hay conexión, TCGdex falla o la carta no tiene precio, no se enseña nada ni se avisa.
 // Lo último que se supo se guarda en este dispositivo (pa-precios): vale un día y, si luego no se puede preguntar, hasta 30.
-import { UI } from "../i18n.js?v=101";
+import { UI } from "../i18n.js?v=102";
 const LS = "pa-precios", DAY = 864e5, OLD = 30 * DAY, MAX = 400, WAIT = 5000, REST = 30e3;
 let got = {}; try { got = JSON.parse(localStorage.getItem(LS)) || {} } catch { } // {"set:id": [cuándo, euros o 0 si no tiene, hasta]}; con «hasta», las medias no se ponen de acuerdo y se enseña el tramo
 const save = () => { try { localStorage.setItem(LS, JSON.stringify(Object.fromEntries(Object.entries(got).sort((a, b) => b[1][0] - a[1][0]).slice(0, MAX)))) } catch { } };
@@ -12,7 +12,7 @@ export const priceLoose = k => known(k, OLD)?.[2] > 0; // precio muy variable: p
 export const priceNow = k => text(known(k, OLD)); // lo que ya se sabe, sin esperar
 
 let map; // sets/tcg.json (mktcg.py): dónde está cada set en TCGdex. Las coreanas y las chinas no están: no tienen precio
-const ids = () => map ||= fetch(new URL("../sets/tcg.json?v=101", import.meta.url)).then(r => r.ok ? r.json() : Promise.reject()).catch(() => { map = null; return {} });
+const ids = () => map ||= fetch(new URL("../sets/tcg.json?v=102", import.meta.url)).then(r => r.ok ? r.json() : Promise.reject()).catch(() => { map = null; return {} });
 const LOOSE = 1.5; // de 30 días, de 7 y tendencia: si la mayor pasa de la menor por esto, no se da una cifra sola
 async function ask(k, prod) {
   const [code, id] = k.split(":"), s = (await ids())[code]; if (!s) return;

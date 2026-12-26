@@ -688,8 +688,8 @@ body:has(#login:not([hidden])) :is(.mname,.mbar .peekbtn,.mbar .lockbtn){visibil
 .setlangs a:hover{border-color:var(--mute)}
 .setlangs [aria-current]{background:var(--ink);border-color:var(--ink);color:var(--page)}.setlangs [aria-current] :is(small,b){color:inherit;opacity:.75}
 .lbcap .lbset{color:inherit;opacity:1;font-size:inherit;text-underline-offset:3px}
-.lbcap .lbinfo{display:flex;justify-content:center;gap:5px;max-width:100%;opacity:1;white-space:nowrap;line-height:22px}
-.lbcap .lbinfo>*{display:block;flex:none;opacity:.8}.lbcap .lbinfo>.lbset{flex:0 99 auto;min-width:2.2em;overflow:hidden;text-overflow:ellipsis}
+.lbcap .lbinfo{display:flex;justify-content:center;align-items:baseline;gap:5px;max-width:100%;opacity:1;white-space:nowrap;line-height:22px}
+.lbcap .lbinfo>*{display:block;flex:none;opacity:.8;line-height:inherit}.lbcap .lbinfo>.lbset{flex:0 99 auto;min-width:2.2em;overflow:hidden;text-overflow:ellipsis}
 .lbcap .lbinfo>.lbil{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;opacity:1}.lbcap .lbil a{font-size:inherit}
 .lbbar #lbtog{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:5px;white-space:nowrap}.lbbar #lbtog.lk{font-size:15px}.lbbar #lbtog i{font-style:normal;font-size:15px}.lbbar .main.lk:disabled{opacity:.6}
 .filbtn b{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:99px;background:var(--red);color:#fff;font:700 12px/1 Rubik,sans-serif;padding:0 5px}
