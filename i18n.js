@@ -34,6 +34,9 @@ const EN = {
   "Este email no está invitado en este servidor.": "This email is not invited to this server.",
   "¡Enviado! Abre el enlace en este mismo navegador. Después pon una contraseña en «Compartir y ajustes».": "Sent! Open the link in this same browser. Then set a password in «Sharing & settings».",
   "Email o contraseña incorrectos. Si aún no tienes contraseña, pide un enlace.": "Wrong email or password. If you don't have a password yet, ask for a link.",
+  // novedades
+  "Novedades": "What's new", "Nuevo": "New", "Ver todo ›": "See all ›", "Ver versiones anteriores": "See earlier versions", "Las novedades están en español.": "Release notes are in Spanish.",
+  "No se pudieron cargar las novedades. Comprueba la conexión y vuelve a entrar.": "The release notes could not be loaded. Check your connection and come back.",
   // sincronización
   "Sincronizado ✓": "Synced ✓", "Sincronizando…": "Syncing…", "Sin conexión: guardado aquí": "Offline: saved here", "Solo lectura ✓": "Read only ✓",
   "Guardado en este dispositivo": "Saved on this device", "Guardando…": "Saving…", "No se pudo guardar el álbum": "Couldn't save the album", "No se pudo guardar": "Couldn't save",
@@ -201,6 +204,7 @@ const EN = {
 };
 // frases con números o nombres
 const RULES = [
+  [/^Novedades desde la ([\d.]+)$/, "What's new since $1"], [/^Tienes la versión ([\d.]+)$/, "You have version $1"], [/^Ver todo \((\d+) más\) ›$/, "See all ($1 more) ›"],
   [/^Añadida · (.+)\. Pasa a la siguiente\.$/, "Added · $1. Next one."],
   [/^Ver las (\d+) que faltan$/, "See the $1 missing"], [/^Faltan (\d+)$/, "$1 missing"], [/^Ver las (\d+)$/, "See all $1"], [/^Tienes cartas sueltas de otros (\d+) sets\.$/, "You have a few cards from $1 other sets."],
   [/^cartas? en (\d+) sets?$/, (m, s) => `card${m.startsWith("cartas") ? "s" : ""} in ${s} set${s === "1" ? "" : "s"}`], [/^¡Logro conseguido: (.+)!$/, "Achievement unlocked: $1!"], [/^(\d+) de (\d+)$/, "$1 of $2"],
@@ -272,7 +276,10 @@ export function tr(s) {
   return out === undefined ? s : m[1] + out + m[3];
 }
 const ATTRS = ["placeholder", "aria-label", "title"];
+// data-notr: textos que no se traducen (las novedades, escritas solo en español)
+const skip = n => n.nodeType === 1 && n.hasAttribute("data-notr") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
 function walk(root) {
+  if ((root.nodeType === 1 ? root : root.parentElement)?.closest("[data-notr]")) return;
   if (root.nodeType === 3) { const t = tr(root.nodeValue); if (t !== root.nodeValue) root.nodeValue = t; return }
   if (root.nodeType !== 1 && root.nodeType !== 9 && root.nodeType !== 11) return;
   if (root.nodeType === 1) {
@@ -280,7 +287,7 @@ function walk(root) {
     for (const a of ATTRS) if (root.hasAttribute(a)) { const v = root.getAttribute(a), t = tr(v); if (t !== v) root.setAttribute(a, t) }
     if (root.tagName === "OPTGROUP" && root.label) root.label = tr(root.label);
   }
-  const it = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+  const it = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, skip);
   for (let n = it.nextNode(); n; n = it.nextNode()) {
     if (n.nodeType === 3) { if (n.parentNode?.tagName === "TEXTAREA") continue; const t = tr(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t }
     else { for (const a of ATTRS) if (n.hasAttribute(a)) { const v = n.getAttribute(a), t = tr(v); if (t !== v) n.setAttribute(a, t) } if (n.tagName === "OPTGROUP" && n.label) n.label = tr(n.label) }

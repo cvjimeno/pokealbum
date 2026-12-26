@@ -127,6 +127,7 @@
           <div class="formrow"><a class="btn" href="#/sets">Ver todos los sets</a><a class="btn" href="#/dex">Explorar la Pokédex</a><a class="btn" href="#/compartir">Recuperar una copia</a></div>
         </div>
         <p class="note bknote" id="bkNote" hidden>Tu colección vive solo en este navegador. <a href="#/compartir">Guarda una copia de seguridad</a></p>
+        <div class="card newsnote" id="newsNote" hidden></div>
         <div class="dash" id="dash"></div>
         <div class="blockh h-alb"><h2>Mis álbumes</h2><button class="btn" id="newAlbum">+ Nuevo álbum</button></div>
         <div class="tiles" id="albumTiles"></div>
@@ -300,6 +301,12 @@
           <label class="check pillchk"><input type="checkbox" id="rOld" data-old> Con sets antiguos</label>
         </div>
         <div id="rarBody"></div>
+      </section>
+
+      <!-- Novedades de cada versión -->
+      <section id="news" hidden>
+        <p class="muted small" id="newsLang">Las novedades están en español.</p>
+        <div id="newsBody"></div>
       </section>
 
       <!-- Compartir y ajustes -->
