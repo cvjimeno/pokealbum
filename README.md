@@ -1,3 +1,5 @@
+**Español** · [English](README.en.md)
+
 # PokéAlbum
 
 Álbum de colecciones de cartas Pokémon TCG: cada carta es un hueco de la carpeta, se toca para marcarla y se cuentan las repes. Incluye una Pokédex nacional (1025 Pokémon y sus formas) y un «Álbum Pokédex» para marcar qué Pokémon tienes en alguna carta. Funciona en el móvil como app (PWA) y sin conexión.
@@ -24,6 +26,8 @@ Capturas con una colección de ejemplo (no son datos de nadie real):
 | Buscar en todos los sets e idiomas, con «Ver en color» (borde verde: las que tienes) | Histórico: todos los sets en inglés y japonés desde 1996 |
 | ![Un álbum propio de Eevee y sus evoluciones](docs/img/album-propio.webp) | ![Álbum Pokédex](docs/img/album-pokedex.webp) |
 | Un álbum propio, con cartas de varios sets | Álbum Pokédex: qué Pokémon tienes y cuáles te faltan |
+| ![Inicio en modo oscuro](docs/img/inicio-oscuro.webp) | ![151 en modo oscuro](docs/img/151-oscuro.webp) |
+| Inicio en modo oscuro | Un set en modo oscuro |
 
 | En el móvil | | | |
 |---|---|---|---|

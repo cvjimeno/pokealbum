@@ -2,6 +2,11 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.60.0 · 27 dic 2026
+- **Colores nuevos: negro y mostaza.** El menú y la barra de arriba son negros, y el mostaza marca los botones, el progreso y la sección en la que estás.
+- El modo claro y el oscuro usan ya los mismos colores. Sale uno u otro según lo tengas en el móvil o en el ordenador.
+- En oscuro se ven mejor las cartas que te faltan.
+
 ## 1.59.1 · 27 dic 2026
 - **Cada ilustrador enseña ya todas sus cartas.** Faltaban las de los sets antiguos: de Hisao Nakamura salía 1 y tiene más de 60. Ahora van debajo, en «Sets antiguos», sin tener que activar nada.
 - En la lista de ilustradores pone cuántas antiguas tiene cada uno, y al buscar salen también los que solo tienen cartas antiguas. Los porcentajes no cambian.
