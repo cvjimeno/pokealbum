@@ -1,7 +1,7 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=106";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=107";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
-import { fillPrices, price, priceLoose, priceMark, priceNow, priceTag, priceVal, rank } from "./escaner/precio.js?v=8";
+import { fillPrices, price, priceLoose, priceMark, priceNow, priceTag, priceVal, rank } from "./escaner/precio.js?v=9";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
@@ -174,7 +174,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.58.0", APP_BUILD = 106;
+const APP_VERSION = "1.58.1", APP_BUILD = 107;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -2265,29 +2265,23 @@ async function showMon(n) {
 $("#monMech").addEventListener("click", e => { const a = e.target.closest(".mechcard"); if (!a) return; e.preventDefault(); const col = a.dataset.col; cvOpen(a.dataset.img, a.dataset.big, esc(a.dataset.cap), col ? `#/s/${col}` : location.hash, col ? `Ver colección ${a.dataset.colname} ›` : "Cerrar") });
 const MECHCOL = { BREAK: "break", Radiant: "radiant", "Prism Star": "prism", "Level-Up": "lvx", MEGA: "megacards", "V-UNION": "vunion", VSTAR: "vstar", VMAX: "vmax", V: "v", GX: "gx", EX: "exold", ex: "exnew", "TAG TEAM": "tagteam" };
 /* ---------- vista en grande ---------- */
-// id de pokemontcg.io (set-número) de una carta inglesa o española: de su imagen de pokemontcg.io o del código del set
-const ptcgId = ref => {
-  const [code, id] = canon(ref).split(":"), st = setData[code], en = st?.lang === "ES" ? code.replace(/es$/, "") : code, c = cardOf(en + ":" + id) || cardOf(ref);
-  const m = /images\.pokemontcg\.io\/([^/]+)\/([^/_.]+)/.exec(c?.big || c?.img || ""); if (m) return m[1] + "-" + m[2];
-  return setData[en]?.lang === "EN" && !setData[en].kind && /^\d+$/.test(id) ? en + "-" + id : "";
-};
-// número de producto de Cardmarket (sets/cm.json, lo genera mkcm.py): abre la ficha ya filtrada por idioma. El enlace de pokemontcg.io redirige y pierde el filtro
+// número de producto de Cardmarket (sets/cm.json, lo genera mkcm.py): abre la ficha ya filtrada por idioma. Sin número, se busca por nombre: los enlaces de pokemontcg.io no siempre existen
 const CM_LANGS = "1,4,7"; // inglés, español y japonés
 let cmIds = null, cmLoad = null;
 const cmProduct = ref => {
   const [code, id] = canon(ref).split(":"), en = setData[code]?.lang === "ES" ? code.replace(/es$/, "") : code, c = cardOf(en + ":" + id) || cardOf(ref);
-  const m = /images\.pokemontcg\.io\/([^/]+)\/([^/_.]+)/.exec(c?.big || c?.img || "") || /^(.+)-([^-]+)$/.exec(id);
+  const m = /images\.pokemontcg\.io\/([^/]+)\/([^/.]+?)(?:_hires)?\./.exec(c?.big || c?.img || "") || /^(.+)-([^-]+)$/.exec(id); // en cel25c el número lleva letra: 97_A
   return cmIds?.[m ? m[1] : en]?.[(m ? m[2] : id).replace(/^([A-Za-z]*)0+(?=\d)/, "$1")];
 };
+const cmName = nm => nm.replace(/-(EX|GX)\b/, " $1").replace(/^M (?=.+ EX$)/, "M").replace(/ ?[★δ◇♀♂]/g, "").replace(/ \[.*\]$/, ""); // como los escribe Cardmarket: «MGyarados EX»
 function lbMarket() {
   const ref = lbRef, [code, id] = ref.split(":"), lang = setData[code]?.lang, a = $("#lbcm");
   a.hidden = !["EN", "ES", "JP"].includes(lang); if (a.hidden) return;
   if (!cmIds) cmLoad ??= getData("cm").then(d => { cmIds = d; if (lbRef) lbMarket() }).catch(() => { cmLoad = null });
-  const prod = cmProduct(ref); if (lang === "JP" && !prod) return void (a.hidden = true); // las japonesas solo tienen el número: ni pokemontcg.io ni el nombre en japonés sirven
-  const ptid = prod ? "" : ptcgId(ref); // sin número: la ficha por pokemontcg.io, sin filtro; si tampoco, búsqueda por nombre
+  const prod = cmProduct(ref); if (lang === "JP" && !prod) return void (a.hidden = true); // con el nombre en japonés no se encuentra nada
   const nm = (lang === "ES" && cardOf(code.replace(/es$/, "") + ":" + id) || cardOf(ref)).nm;
-  a.href = prod ? `https://www.cardmarket.com/es/Pokemon/Products?idProduct=${prod}&language=${CM_LANGS}` : ptid ? "https://prices.pokemontcg.io/cardmarket/" + ptid : "https://www.cardmarket.com/es/Pokemon/Products/Search?searchString=" + encodeURIComponent(nm);
-  a.textContent = tr(prod || ptid ? "Ver en Cardmarket" : "Buscar en Cardmarket"); a.title = "";
+  a.href = prod ? `https://www.cardmarket.com/es/Pokemon/Products?idProduct=${prod}&language=${CM_LANGS}` : "https://www.cardmarket.com/es/Pokemon/Products/Search?searchString=" + encodeURIComponent(cmName(nm));
+  a.textContent = tr(prod ? "Ver en Cardmarket" : "Buscar en Cardmarket"); a.title = "";
   if (prod) lbPrice(ref, prod, a);
 }
 // Precio orientativo dentro del propio enlace. Solo se pide el de la carta abierta, cuando se deja de pasar; sin precio, el enlace se queda como estaba
