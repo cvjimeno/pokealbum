@@ -2,6 +2,10 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.59.1 · 27 dic 2026
+- **Cada ilustrador enseña ya todas sus cartas.** Faltaban las de los sets antiguos: de Hisao Nakamura salía 1 y tiene más de 60. Ahora van debajo, en «Sets antiguos», sin tener que activar nada.
+- En la lista de ilustradores pone cuántas antiguas tiene cada uno, y al buscar salen también los que solo tienen cartas antiguas. Los porcentajes no cambian.
+
 ## 1.59.0 · 27 dic 2026
 - **749 cartas antiguas más con precio.** Sobre todo ilustraciones completas, Mega y cartas con dos versiones, como el Venusaur-EX 141 de XY.
 - En esas sale en dólares y pone «en EE. UU.»: nuestra fuente da para ellas el precio de Cardmarket de otra versión, o ninguno. Suele ser más alto que en Europa.

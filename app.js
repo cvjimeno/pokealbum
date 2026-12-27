@@ -1,7 +1,7 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=109";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=110";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
-import { fillPrices, price, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=11";
+import { fillPrices, price, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=12";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
@@ -174,7 +174,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.59.0", APP_BUILD = 109;
+const APP_VERSION = "1.59.1", APP_BUILD = 110;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -990,7 +990,7 @@ $("#hQ").addEventListener("input", renderHistory); $("#hMinor").addEventListener
 const withOld = () => LS.get("pa-old", false) === true;
 const oldBoxes = () => $$("[data-old]").forEach(i => { i.checked = withOld() });
 $$("[data-old]").forEach(i => { i.onchange = () => LS.set("pa-old", i.checked) }); // va antes que el «change» de su página, que repinta
-const playGroups = gs => { if (withOld()) return gs; const p = playSets(); return gs.filter(g => g.some(r => p.has(r.split(":")[0]))) };
+const inPlaySet = p => g => g.some(r => p.has(r.split(":")[0])); // p: playSets()
 let artists = null; // clave → { n: nombre más usado, refs: ["set:id", …], groups: [[EN, JP, KR], …] }
 async function loadArtists() {
   if (artists) return artists;
@@ -1027,19 +1027,22 @@ async function showArtists() {
 function renderArtists() {
   const v = { ...LS.get("pa-ilview", {}), lang: $("#ilLang").value, sort: $("#ilSort").value || "n", q: $("#ilQ").value, view: $("#ilView").value }; LS.set("pa-ilview", v); filCount("il", [v.lang, v.sort !== "n", withOld()]);
   const q = norm(v.q.trim());
-  let list = Object.entries(artists).map(([k, a]) => { const all = playGroups(a.groups), gs = v.lang ? all.filter(g => g.some(r => langOf(r) === v.lang)) : all, have = gs.filter(gHave).length; return { k, n: a.n, gs, have, pc: gs.length ? have / gs.length : 0, cards: gs.reduce((n, g) => n + g.length, 0) } })
-    .filter(a => a.gs.length && (!q || norm(a.n).includes(q)));
+  // sin «Con sets antiguos», las antiguas no suman en el progreso pero se avisa de cuántas hay; y al buscar salen también los autores que solo tienen antiguas
+  const inP = inPlaySet(playSets()), wo = withOld();
+  let list = Object.entries(artists).map(([k, a]) => { const all = v.lang ? a.groups.filter(g => g.some(r => langOf(r) === v.lang)) : a.groups, gs = wo ? all : all.filter(inP), have = gs.filter(gHave).length; return { k, n: a.n, gs, all, old: all.length - gs.length, have, pc: gs.length ? have / gs.length : 0, cards: gs.reduce((n, g) => n + g.length, 0) } })
+    .filter(a => q ? a.all.length && norm(a.n).includes(q) : a.gs.length);
   const cmp = { n: (a, b) => b.gs.length - a.gs.length, az: (a, b) => a.n.localeCompare(b.n, "es"), have: (a, b) => b.have - a.have || b.gs.length - a.gs.length, prog: (a, b) => b.pc - a.pc || b.gs.length - a.gs.length, cards: (a, b) => b.cards - a.cards }[v.sort] || ((a, b) => b.gs.length - a.gs.length);
   list.sort((a, b) => (v.rev ? -1 : 1) * cmp(a, b));
   $("#ilInfo").textContent = `${list.length} ${list.length === 1 ? "ilustrador" : "ilustradores"}`;
   const tb = v.view === "table"; $("#ilGrid").hidden = tb; $("#ilTable").hidden = !tb;
-  const thumbs = (a, k) => a.gs.map(g => pick(g, v.lang || "EN")).sort((x, y) => rareRank(x) - rareRank(y)).slice(0, k).map(r => { const u = imgUrl(r.split(":")[0], cardOf(r)); return u ? `<img data-src="${esc(u)}" alt="" class="art">` : "" }).join("");
+  const oldTxt = a => a.old ? `${a.old} ${a.old === 1 ? "antigua" : "antiguas"}` : "";
+  const thumbs = (a, k) => (a.gs.length ? a.gs : a.all).map(g => pick(g, v.lang || "EN")).sort((x, y) => rareRank(x) - rareRank(y)).slice(0, k).map(r => { const u = imgUrl(r.split(":")[0], cardOf(r)); return u ? `<img data-src="${esc(u)}" alt="" class="art">` : "" }).join("");
   if (tb) {
     const th = (k, n, c) => `<th${c ? ` class="${c}"` : ""} aria-sort="${v.sort === k ? (v.rev ? "ascending" : "descending") : "none"}"><button type="button" class="thsort${v.sort === k ? " on" : ""}" data-ilsort="${k}">${n}<i aria-hidden="true">${v.sort === k ? (v.rev ? "▲" : "▼") : "↕"}</i></button></th>`;
-    $("#ilTable").innerHTML = list.length ? `<table><thead><tr><th></th>${th("az", "Ilustrador")}${th("n", "Ilustraciones", "n")}${th("cards", "Cartas", "n")}${th("have", "Tienes", "n")}${th("prog", "Progreso")}</tr></thead><tbody>` + list.map(a => `<tr onclick="location.hash='#/il/${encodeURIComponent(a.k)}'"><td class="ilmini">${thumbs(a, 1)}</td><td><a href="#/il/${encodeURIComponent(a.k)}"><b>${esc(a.n)}</b></a></td><td class="n">${a.gs.length}</td><td class="n">${a.cards}</td><td class="n">${a.have}</td><td class="pg"><span>${Math.round(a.pc * 100)}%</span>${meter(a.have, a.gs.length)}</td></tr>`).join("") + `</tbody></table>` : `<p class="muted">Ningún ilustrador con ese nombre.</p>`;
+    $("#ilTable").innerHTML = list.length ? `<table><thead><tr><th></th>${th("az", "Ilustrador")}${th("n", "Ilustraciones", "n")}${th("cards", "Cartas", "n")}${th("have", "Tienes", "n")}${th("prog", "Progreso")}</tr></thead><tbody>` + list.map(a => `<tr onclick="location.hash='#/il/${encodeURIComponent(a.k)}'"><td class="ilmini">${thumbs(a, 1)}</td><td><a href="#/il/${encodeURIComponent(a.k)}"><b>${esc(a.n)}</b></a>${a.old ? `<small class="ilold">${oldTxt(a)}</small>` : ""}</td><td class="n">${a.gs.length}</td><td class="n">${a.cards}</td><td class="n">${a.have}</td><td class="pg"><span>${Math.round(a.pc * 100)}%</span>${meter(a.have, a.gs.length)}</td></tr>`).join("") + `</tbody></table>` : `<p class="muted">Ningún ilustrador con ese nombre.</p>`;
     lazyImgs($("#ilTable")); return;
   }
-  $("#ilGrid").innerHTML = list.map(a => `<a class="tile iltile" href="#/il/${encodeURIComponent(a.k)}"><div class="ilthumbs">${thumbs(a, 3)}</div><div class="tinfo"><b>${esc(a.n)}</b><small>${a.gs.length} ${a.gs.length === 1 ? "ilustración" : "ilustraciones"} · tienes ${a.have}</small>${meter(a.have, a.gs.length)}</div></a>`).join("") || `<p class="muted">Ningún ilustrador con ese nombre.</p>`;
+  $("#ilGrid").innerHTML = list.map(a => `<a class="tile iltile" href="#/il/${encodeURIComponent(a.k)}"><div class="ilthumbs">${thumbs(a, 3)}</div><div class="tinfo"><b>${esc(a.n)}</b><small>${a.gs.length ? `${a.gs.length} ${a.gs.length === 1 ? "ilustración" : "ilustraciones"} · tienes ${a.have}${a.old ? " · " : ""}` : ""}${oldTxt(a)}</small>${meter(a.have, a.gs.length)}</div></a>`).join("") || `<p class="muted">Ningún ilustrador con ese nombre.</p>`;
   lazyImgs($("#ilGrid"));
 }
 $("#artists").addEventListener("input", e => { if (e.target.id === "ilQ") renderArtists() });
@@ -1108,19 +1111,20 @@ function renderArtist() {
   const a = artists[curArtist]; if (!a) return;
   const v = { ...LS.get("pa-ilview", {}), alang: $("#aLang").value, show: $("#aShow").value, group: $("#aGroup").value }; LS.set("pa-ilview", v);
   const L = v.alang, okShow = g => (!L || g.some(r => langOf(r) === L)) && (v.show === "all" || (v.show === "have" ? gHave(g) : !gHave(g)));
-  oldBoxes(); const play = playGroups(a.groups), groups = play.length ? play : a.groups, refsOf = groups.flat(); // si solo tiene cartas antiguas, se enseñan
-  $("#aOld").parentElement.hidden = !withOld() && (!play.length || play.length === a.groups.length);
+  // aquí salen siempre todas: primero las de tus sets y, en su apartado, las de los sets antiguos
+  const p = playSets(), inP = inPlaySet(p), groups = a.groups, refsOf = groups.flat();
   const ng = groups.length, gh = groups.filter(gHave).length, nsets = new Set(refsOf.map(r => r.split(":")[0])).size;
   setHead("Ilustrador", a.n, `${ng} ${ng === 1 ? "ilustración" : "ilustraciones"} · tienes ${gh} · ${refsOf.length} ${refsOf.length === 1 ? "carta" : "cartas"} en ${nsets} ${nsets === 1 ? "set" : "sets"}`);
   const rel = r => setOf(r)?.released || "", spec = r => !!setOf(r)?.kind;
   if (v.group !== "set") {
     curPick = {};
-    curGroups = groups.filter(okShow).sort((x, y) => { const X = pick(x, "EN"), Y = pick(y, "EN"); return spec(X) - spec(Y) || rel(Y).localeCompare(rel(X)) || cardNo(X) - cardNo(Y) });
-    $("#ilSets").innerHTML = curGroups.length ? `<div class="grid flow ilflat">${curGroups.map((g, i) => artTile(i)).join("")}</div>` : `<p class="muted">Ninguna carta con ese filtro.</p>`;
+    curGroups = groups.filter(okShow).sort((x, y) => { const X = pick(x, "EN"), Y = pick(y, "EN"); return inP(y) - inP(x) || spec(X) - spec(Y) || rel(Y).localeCompare(rel(X)) || cardNo(X) - cardNo(Y) });
+    const nPlay = curGroups.filter(inP).length, tiles = curGroups.map((g, i) => artTile(i)), old = curGroups.slice(nPlay), flat = t => t.length ? `<div class="grid flow ilflat">${t.join("")}</div>` : "";
+    $("#ilSets").innerHTML = curGroups.length ? flat(tiles.slice(0, nPlay)) + (old.length ? `<section class="sec"><h2>Sets antiguos<span>${old.filter(gHave).length}/${old.length}</span></h2>${flat(tiles.slice(nPlay))}</section>` : "") : `<p class="muted">Ninguna carta con ese filtro.</p>`;
   } else {
     const refs = refsOf.filter(r => (!L || langOf(r) === L) && (v.show === "all" || (v.show === "have" ? countOf(r) > 0 : !countOf(r))));
     const by = {}; for (const r of refs) (by[r.split(":")[0]] ??= []).push(r);
-    const order = Object.keys(by).sort((x, y) => { const X = sets.find(s => s.code === x), Y = sets.find(s => s.code === y); return (!!X.kind - !!Y.kind) || (Y.released || "").localeCompare(X.released || "") || LORDER[X.lang || "EN"] - LORDER[Y.lang || "EN"] });
+    const order = Object.keys(by).sort((x, y) => { const X = sets.find(s => s.code === x), Y = sets.find(s => s.code === y); return p.has(y) - p.has(x) || (!!X.kind - !!Y.kind) || (Y.released || "").localeCompare(X.released || "") || LORDER[X.lang || "EN"] - LORDER[Y.lang || "EN"] });
     $("#ilSets").innerHTML = order.map(code => {
       const st = sets.find(s => s.code === code), rs = by[code], h = rs.filter(r => countOf(r) > 0).length;
       return `<section class="sec"><h2><a href="#/s/${code}">${st.kind ? "" : flag(st.lang) + " "}${esc(st.name)}</a><span>${h}/${rs.length}</span></h2><p class="note">${esc(st.kind === "special" ? "Colección especial" : [st.series, st.released].filter(Boolean).join(" · "))}</p><div class="grid flow">${rs.map(r => pocketHTML(r, -1)).join("")}</div></section>`;
