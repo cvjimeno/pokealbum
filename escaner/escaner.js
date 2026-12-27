@@ -1,13 +1,13 @@
 // Escáner: apunta las cartas en pa-escaner. No toca la colección: se revisan y guardan en la app (#/escaneadas).
 import { CW, CH, GW, guide } from "./core.js?v=5";
 import { comparePhoto, fillPhotos, photoBtn, putPhoto, sharePhoto, tidyPhotos } from "./fotos.js?v=1";
-import { fillPrices, price, priceNow, priceTag } from "./precio.js?v=15";
+import { fillPrices, price, priceNow, priceTag } from "./precio.js?v=16";
 import { area, cells, fits, parseGrid, predict, sheet, shift, toCell, toPage } from "./rejilla.js?v=1";
-import { startI18n } from "../i18n.js?v=115";
+import { startI18n } from "../i18n.js?v=116";
 startI18n();
 const $ = s => document.querySelector(s), LS = "pa-escaner", FLAG = { ES: "🇪🇸 ES", EN: "🇬🇧 EN", JP: "🇯🇵 JP", KR: "🇰🇷 KR", CN: "🇨🇳 CN" };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const DB = await fetch("cartas.json?v=5").then(r => r.json());
+const DB = await fetch("cartas.json?v=6").then(r => r.json());
 const card = i => { const [s, id, nm, no, rar, img] = DB.cards[i]; return { i, s, id, nm, no, rar, img, set: DB.sets[s][0], lang: DB.sets[s][1], code: DB.sets[s][2] || s } };
 const keyOf = i => DB.cards[i][0] + ":" + DB.cards[i][1], byKey = new Map(DB.cards.map((_, i) => [keyOf(i), i]));
 $("#sets").innerHTML = Object.keys(FLAG).map(l => [l, Object.values(DB.sets).filter(s => s[1] === l)]).filter(x => x[1].length).map(([l, x]) => `<b>${FLAG[l]}</b> ${x.map(s => esc(s[0] + (s[2] ? ` (${s[2]})` : ""))).join(" · ")}`).join("<br>");
@@ -66,7 +66,7 @@ let held = 0; const hint = t => { if (performance.now() > held) say(t) };
 let ac; const beep = () => { try { ac ||= new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(.12, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .16); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + .17) } catch { } navigator.vibrate?.(40) };
 
 /* ---------- reconocimiento ---------- */
-const W = new Worker("worker.js?v=9", { type: "module" }); let ready = false, seq = 0; const wait = new Map();
+const W = new Worker("worker.js?v=10", { type: "module" }); let ready = false, seq = 0; const wait = new Map();
 W.onmessage = ({ data }) => { if (data.ready) { ready = true; helper(); return } if (data.error) return say("No se han podido cargar las huellas: " + data.error); wait.get(data.id)?.(data); wait.delete(data.id) };
 W.onerror = () => say("Este navegador no puede ejecutar el escáner. Prueba con Safari o Chrome actualizado.");
 const ask = (crops, track) => new Promise(r => { wait.set(++seq, r); W.postMessage({ id: seq, track, crops: crops.map(d => ({ data: d.data, width: CW * 2, height: CH * 2 })), lang: $("#lang").value }, crops.map(d => d.data.buffer)) });
@@ -74,7 +74,7 @@ const ask = (crops, track) => new Promise(r => { wait.set(++seq, r); W.postMessa
 const team = [W]; let W2 = null;
 function helper() {
   if (W2 || !grid || !ready || !((navigator.hardwareConcurrency || 2) >= 4)) return;
-  W2 = new Worker("worker.js?v=9", { type: "module" }); W2.onmessage = ({ data }) => { if (data.ready) return team.push(W2); if (!data.error) { wait.get(data.id)?.(data); wait.delete(data.id) } }; W2.onerror = () => { };
+  W2 = new Worker("worker.js?v=10", { type: "module" }); W2.onmessage = ({ data }) => { if (data.ready) return team.push(W2); if (!data.error) { wait.get(data.id)?.(data); wait.delete(data.id) } }; W2.onerror = () => { };
 }
 const askCell = (w, d, prev) => new Promise(r => { wait.set(++seq, r); w.postMessage({ id: seq, prev, quick: base.length > 4, crops: [{ data: d.data, width: CW * 2, height: CH * 2 }], lang: $("#lang").value }, [d.data.buffer]) });
 const cv = document.createElement("canvas"); cv.width = CW * 2; cv.height = CH * 2; const cx2 = cv.getContext("2d", { willReadFrequently: true });

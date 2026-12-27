@@ -1,7 +1,7 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=115";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=116";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
-import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=15";
+import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=16";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
@@ -174,7 +174,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.64.0", APP_BUILD = 115;
+const APP_VERSION = "1.65.0", APP_BUILD = 116;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -1035,7 +1035,7 @@ async function loadArtists() {
 }
 const setOf = r => setBy(r.split(":")[0]);
 const langOf = r => setOf(r)?.lang || "EN";
-const LORDER = { EN: 0, ES: 1, JP: 2, KR: 3 };
+const LORDER = { EN: 0, ES: 1, JP: 2, KR: 3, CN: 4 };
 const RARE = ["SAR", "MUR", "UR", "HR", "AR", "MA", "SR"];
 const rareRank = r => { const x = RARE.indexOf(cardOf(r)?.rg); return x < 0 ? 99 : x };
 const pick = (g, lang) => g.find(r => langOf(r) === lang) || g[0]; // la versión que se enseña (inglés por defecto)
@@ -1173,6 +1173,7 @@ async function loadTwins() {
     if (!setData[tw]) continue;
     for (const c of setData[st.code].cards) { const r = tw + ":" + (st.lang === "KR" ? jpIdOfKr(st.code, c.id) : c.id); if (has(r)) join(r, st.code + ":" + c.id) }
   }
+  for (const [cn, jp] of Object.entries(CN_JP)) for (const c of setData[cn]?.cards || []) if (has(jp + ":" + c.id)) join(jp + ":" + c.id, cn + ":" + c.id);
   return twins = find;
 }
 async function showRarity(k) {
@@ -1229,7 +1230,7 @@ function renderRarity() {
   $$("#rarBody .pocket[data-ref]").forEach(el => paintEl(el)); lazyImgs($("#rarBody"));
 }
 // set «familia» de una carta: el inglés equivalente (ES por código, JP por FAMILY, KR por su gemelo JP)
-const famOf = r => { const c = r.split(":")[0], s = setOf(r), l = s?.lang; if (l === "ES") return c.slice(0, -2); if (l === "KR") { const j = sets.some(x => x.code === c.slice(0, -2) + "jp") ? c.slice(0, -2) + "jp" : c.slice(0, -2); return FAMILY[j] || j } return l === "JP" ? FAMILY[c] || c : c };
+const famOf = r => { const c = r.split(":")[0], s = setOf(r), l = s?.lang; if (l === "ES") return c.slice(0, -2); if (l === "KR") { const j = sets.some(x => x.code === c.slice(0, -2) + "jp") ? c.slice(0, -2) + "jp" : c.slice(0, -2); return FAMILY[j] || j } return l === "JP" ? FAMILY[c] || c : FAM_CN[c] || c };
 const secL = {}; // bandera elegida en cada sección de Rarezas
 $("#rarBody").addEventListener("click", e => {
   const b = e.target.closest("[data-slang]"); if (!b) return; e.preventDefault(); e.stopPropagation();
@@ -1791,7 +1792,8 @@ async function openSet(code, who) {
 }
 // el mismo set en otros idiomas: ES y EN comparten código, KR cuelga del japonés y el japonés del inglés (FAMILY).
 // Un set inglés puede salir de dos japoneses (Escarlata ex y Púrpura ex): entonces salen los dos. Todos enseñan lo mismo: bandera, código y progreso
-const FAM_CN = { "151c": "sv3pt5" };
+const FAM_CN = { "151c": "sv3pt5", "30thc": "me55" };
+const CN_JP = { "30thc": "m6a" }; // sets chinos con los mismos números que el japonés: carta a carta son la misma
 const langFam = s => { const jp = s.lang === "KR" ? jpOfKr(s.code) : s.lang === "ES" ? s.code.replace(/es$/, "") : s.code; return FAMILY[jp] || FAM_CN[jp] || jp };
 const LANG_ORD = ["EN", "ES", "JP", "KR", "CN"], byLang = (a, b) => LANG_ORD.indexOf(a.lang) - LANG_ORD.indexOf(b.lang) || a.code.localeCompare(b.code);
 function paintSetLangs() {
