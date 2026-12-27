@@ -24,7 +24,7 @@ const EN = {
   "Abrir menú": "Open menu", "‹ Volver": "‹ Back", "Progreso": "Progress", "Aún no tienes álbumes": "You have no albums yet", "Mía": "Mine",
   "Tus colecciones Pokémon, carta a carta.": "Your Pokémon collections, card by card.", "Sin sesión": "Not signed in", "Modo local": "Local mode",
   "Actualizando…": "Updating…", "Cerrar": "Close", "Cancelar": "Cancel", "Crear": "Create", "Guardar": "Save", "Hecho": "Done", "Deshacer": "Undo",
-  "Quitar filtros": "Clear filters", "Nombre o número": "Name or number",
+  "Quitar filtros": "Clear filters", "Nombre o n.º": "Name or no.",
   "Quitar": "Remove", "Ajustes": "Settings", "Terminar": "Finish", "✎ Organizar": "✎ Arrange", "Explorar": "Explore", "Colección": "Collection",
   "Colección especial": "Special collection", "En otros idiomas": "In other languages", "Ilustraciones especiales": "Special illustrations", "Cartas tuyas de este tipo que no tienen hueco en la edición inglesa. No cuentan en el total.": "Your cards of this type with no slot in the English edition. They don't count towards the total.", "Especial": "Special", "Alguien": "Someone", "otra persona": "someone else",
   // login
