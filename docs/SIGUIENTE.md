@@ -194,7 +194,7 @@ Todo sale de `renderDash()` → `paintDash()`, para la colección que se ve (`ow
 
 ## Escáner de binder (1.63.0)
 `escaner/rejilla.js`, sin DOM: `cells()` da los huecos de la guía, `predict()` los corrige con las cartas ya encontradas, `shift()` sigue el movimiento de la mano y `sheet()` lleva lo visto en cada hueco y decide cuándo se apunta la hoja. En `escaner.js`: `gridLoop` (cámara) y `gridPhoto` (foto).
-- **Otro tamaño**: basta un botón `data-g="3x3"` (columnas × filas, de 2 a 4) en `#mode`, en `escaner/index.html`.
+- **Tamaño**: cualquiera de 2×2 a 4×4 (columnas × filas). Se elige en `#pick`, arrastrando sobre una plantilla; el último queda en `pa-escaner-size`.
 - La hoja se apunta entera, no carta a carta: al encuadrar, una carta puede caer en el hueco de al lado. Con huecos sin reconocer espera 3,5 s desde la última. Volver a enseñar la última hoja no la duplica.
 - Si cambian más de la mitad de las cartas, es otra hoja. Con menos, solo se apuntan las cambiadas.
 - Pide vídeo a 1920×1080. Con más de 4 huecos usa `quick` en `recognize()`: se queda con el primer recuadro claro. Hasta dos `worker.js` a la vez.
