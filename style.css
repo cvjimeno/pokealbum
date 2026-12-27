@@ -612,6 +612,13 @@ body.peek #wrap.gridv:not(.editing) .pocket:not(.own) .cap{opacity:1}
 .lockbtn[aria-pressed=true]{background:var(--gold);color:#1d1a1a;border-color:var(--gold)}
 .lockbtn[aria-pressed=true] .open,.lockbtn[aria-pressed=false] .shut{display:none}
 #sGrid{row-gap:30px;margin-top:12px}
+.terms{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 4px}
+.terms .chip{display:inline-flex;align-items:center;gap:6px;max-width:100%}.terms .chip b{font-weight:600;overflow:hidden;text-overflow:ellipsis}.terms .chip span{color:var(--mute);font-weight:500}.terms .chip i{font-style:normal;color:light-dark(var(--red),#ff8a98)}
+.terms>span{color:var(--mute);font-size:14px}
+@media (max-width:599px){#search .tools input[type=search]{flex:1 1 100%}#search .tools select{flex:1 1 28%;padding-left:10px;padding-right:4px;font-size:14px}}
+.snote{margin:12px 0 4px}.snote p{margin:0 0 4px}
+.stips ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px 28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.stips li{display:flex;align-items:center;gap:12px}.stips .chip{min-height:44px}.stips li span{color:var(--mute);line-height:1.35}
 #search .btn.more,#home .btn.more{display:flex;margin:34px auto 10px}
 #home .btn.more{margin-top:18px}
 #home:not(.fresh) .welcome{display:none}

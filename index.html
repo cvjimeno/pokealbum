@@ -25,7 +25,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=103">
+<link rel="stylesheet" href="style.css?v=104">
 <script>document.documentElement.classList.add("boot")</script>
 </head>
 <body>
@@ -182,8 +182,12 @@
           <a class="btn scanbtn" href="escaner/" aria-label="Escanear cartas con la cámara" title="Escanear cartas con la cámara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5V5a2 2 0 0 1 2-2h2.5M16.5 3H19a2 2 0 0 1 2 2v2.5M21 16.5V19a2 2 0 0 1-2 2h-2.5M7.5 21H5a2 2 0 0 1-2-2v-2.5M7 12h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
           <select id="sLang" aria-label="Idioma"><option value="">🌐 Todos los idiomas</option><option value="EN">🇬🇧 Inglés</option><option value="ES">🇪🇸 Español</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option><option value="CN">🇨🇳 Chino</option></select>
           <select id="sHave" aria-label="Filtro"><option value="">Todas</option><option value="have">Tengo</option><option value="miss">Me faltan</option></select>
+          <select id="sOrd" aria-label="Orden"><option value="">Orden</option><option value="new">Nuevas primero</option><option value="old">Antiguas primero</option><option value="rar">Más raras primero</option></select>
         </div></div>
+        <div class="terms" id="sTerms" role="group" aria-label="Lo que ha entendido el buscador" hidden></div>
+        <div class="snote" id="sNote" role="status" hidden></div>
         <p class="muted small" id="sInfo" role="status"></p>
+        <div class="stips" id="sTips" hidden></div>
         <div class="grid flow" id="sGrid"></div>
         <button class="btn more" id="sMore" type="button" hidden></button>
       </section>
@@ -584,6 +588,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=103"></script>
+<script type="module" src="app.js?v=104"></script>
 </body>
 </html>

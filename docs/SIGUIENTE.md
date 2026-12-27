@@ -70,10 +70,18 @@ Las 15 son reimpresiones: mismo dibujo y texto que la original, y solo cambia el
 ## Pokédex en todas las cartas (1.25.0)
 `mkdexfill.py` (scripts del proyecto) pone `dex` por el nombre de la especie (PokeAPI, `pokemon_species_names.csv`) en las cartas que no lo traen, sobre todo KR. Pásalo al añadir sets; de paso compara con las que ya lo tenían.
 
+## Buscador (1.56.0)
+`buscador.js` no toca la página: `buildIndex()` prepara las cartas, `parse()` convierte el texto en términos y `search()` los aplica; `renderSearch()` (app.js) pinta. Si cambia, sube su `?v=` en `app.js` y `sw.js`.
+- **Orden al interpretar**: comillas (texto tal cual), años, número/total, generación, nombre completo de set o serie (2+ palabras), Pokémon, palabras del vocabulario (`RARITIES`, `CARD_TYPES`, `MECHS`…), código de set y, si nada encaja, texto suelto.
+- Todo se suma («y»), salvo dos rarezas, años, idiomas, tipos de carta o generaciones, que son «o». La coma y «o» unen el término anterior y el siguiente.
+- «UR» y «HR» significan cosas distintas en inglés y en japonés: esos códigos sacan las dos; «dorada» y «arcoíris» son exactas.
+- Un Pokémon se busca por `dex`, así que solo salen juntos los que están en el nombre de la carta, no los del dibujo de fondo. Las promos de las colecciones especiales no tienen fecha y no salen al buscar por año.
+- Las erratas solo se miran cuando una palabra no está en ninguna carta.
+
 ## Bloqueo, búsqueda y copia (1.25.0)
 - **Bloquear** (`pa-lockall`, uno para todo, solo en ese navegador): `change()` no marca y los álbumes no se organizan. Desde la 1.29.0 el candado y el ojo (`pa-peek`, clase `peek` en `body`) están en la barra de arriba (móvil) y en el menú lateral (ordenador); `paintToggles()` pinta las dos copias.
 - **Barra de arriba** (1.29.0): `watchTitle()` pone `scrolled` en `body` cuando el título de la página queda tapado; solo entonces la barra enseña el nombre de la página.
-- **Buscar** (`#/buscar`): busca por palabras en nombre, número, set, código, rareza, ilustrador y especie en es/en/ja (por `dex`). La consulta no va en la URL para que no acabe en las estadísticas.
+- **Buscar** (`#/buscar`): ver «Buscador (1.56.0)». La consulta no va en la URL para que no acabe en las estadísticas.
 - **Colección por defecto**: `pa-viewing` guarda de quién se ve («me» = la propia). Sin elección, si tienes menos de 10 cartas y te comparten una sola colección, se abre esa.
 - **Copia de seguridad**: JSON con `counts` y álbumes propios. Importar solo en modo local, suma y no borra.
 
