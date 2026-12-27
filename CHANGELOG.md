@@ -2,6 +2,11 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.67.0 · 28 dic 2026
+- **El escáner distingue mejor el chino del japonés y el coreano.** Ahora encaja la foto con cada idioma por separado y compara el nombre de la carta con más detalle. Si no lo tiene claro, te pide que lo revises.
+- También se equivoca menos entre inglés y español sin avisar. A cambio, tarda un poco más en reconocer cada carta.
+- **Los dos sets chinos llevan su logo en chino**: 151 y 30 aniversario. El de 151 era la foto de un sobre.
+
 ## 1.66.1 · 28 dic 2026
 - **Un solo botón para el binder en el escáner.** «Binder M×N» abre directamente el tamaño, con el último ya marcado. Al elegirlo, el botón dice cuál es, por ejemplo «Binder 3×4».
 

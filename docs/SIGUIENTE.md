@@ -15,6 +15,12 @@ La app envía `X-Client-Info: pokealbum/<versión>` y `supabase/07_version_minim
 - Si cambia la dirección de la web: `canonical`, `og:url`, `og:image` y `sitemap.xml`.
 - `icons/vista-previa.png` (1200×630) no lleva arte de Pokémon a propósito y dice que no es oficial. La genera `vista-previa.html` (scripts del proyecto, carpeta `seo`).
 
+## Idioma en el escáner (1.67.0)
+Al confundir idiomas, casi nunca fallaban las letras: fallaba el encaje. `recognize()` ajustaba el recuadro a la candidata que más se parecía y comparaba todas con ese recuadro; como cada idioma viene de imágenes recortadas distinto, la buena quedaba corrida unos 2 px y podía perder. Ahora ajusta cada idioma por su cuenta (`idx.langs`, lo pone `worker.js`), empezando por el favorito y dejando los que ya están descartados. Cuesta alrededor de 1,5 veces más por imagen.
+- **`nombre.bin`** (2,3 MB, se baja después, como `pie.bin`): la franja del nombre con más detalle (`NAME` en `core.js`), solo para las cartas que comparten dibujo con una china. Se promedia con el parecido del texto. Lo genera `escaner/mknombre.mjs` (scripts del proyecto): pásalo si entra un set chino o uno con esos mismos dibujos, **siempre que cambien las posiciones de `cartas.json`**, y sube su `?v=`.
+- Simulado con las 176 chinas del 30 aniversario: de 12 idiomas mal a 1, y ese avisa. Sigue flojo inglés/español en ese set (5 de 32), pero avisa. `escaner/z.mjs` compara la versión vieja y la nueva con las mismas fotos.
+- **Logos chinos**: `mklogocn.py`, desde los sobres oficiales.
+
 ## 30th Celebration en chino (1.65.0)
 `30thc` (chino simplificado) sale de `mk30cn.py` (scripts del proyecto), con datos e imágenes de duanxr/PTCG-CHS-Datasets. Lleva los mismos ids que `m6a`, también en energías y Mew RGB, y `CN_JP` en `app.js` une cada carta con su japonesa (por ahí llega a la inglesa, la española y la coreana). `151c` no está en `CN_JP`: sus secretas llevan otro número. Pasa `mk30cn.py` después de `mklinks.py`, que no conoce `30thc`. La edición en chino tradicional (Taiwán y Hong Kong, M6aF) no está. En el escáner entró con `addset.mjs`.
 
