@@ -195,7 +195,7 @@ Todo sale de `renderDash()` → `paintDash()`, para la colección que se ve (`ow
 - **En marcha** (`underWay`): 10 cartas o el 10 % del set; con menos son «cartas sueltas». Un set antiguo (`old`) solo cuenta si está fijado con ★ (`inPlay`).
 - **Recientes** (`recentMarks`): del servidor por `updated_at` (7 días, o las últimas 24 si no hay); en local, de `pa-log` ([ref, hora]). Al cambiar las repetidas de una carta también se mueve su fecha.
 - **Logros** (`awards`, con niveles desde la 1.56.0): se calculan siempre; `pa-logros` guarda, por dueño, el nivel más alto ya enseñado de cada uno, para celebrar los nuevos. Para añadir uno basta una línea en la lista. Los Pokémon cuentan por cartas distintas, no por repetidas ni por marcas del Álbum Pokédex.
-- **Mis cartas**: `#/cartas`, `#/repetidas` y `#/nuevas` (con `@dueño`), en la sección `#mine`; tocar abre la carta, nunca marca.
+- **Mis cartas**: `#/cartas`, `#/repetidas` y `#/nuevas` (con `@dueño`), en la sección `#mine`; tocar abre la carta, nunca marca. Filtros (1.68.0) en `mf`: cada opción cuenta las cartas que pasan los demás filtros (`mineFilter(l, but)`), y solo salen opciones con cartas. Se conservan entre pestañas y al volver atrás; entrar por un enlace los quita (`mineKeep`).
 - «Ver las que faltan» pone el filtro solo para esa visita (`missFor`).
 
 ## Escáner de binder (1.63.0)
