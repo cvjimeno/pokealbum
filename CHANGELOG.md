@@ -2,6 +2,10 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.58.2 · 27 dic 2026
+- **Las coreanas también tienen «Ver en Cardmarket».** Abre la ficha de la misma carta japonesa, con solo las ofertas en coreano. Sin precio, porque sería el de la japonesa.
+- Las cartas de Celebrations Classic Collection abren la inglesa y no la promo japonesa del 25.º aniversario.
+
 ## 1.58.1 · 27 dic 2026
 - **Arreglados los enlaces a Cardmarket que fallaban.** Pasaba en Celebrations Classic Collection y podía pasar en muchas cartas antiguas: 1.148 cartas más abren ya su ficha.
 - Las cartas de Team Magma vs Team Aqua, y otras 36, llevaban a una carta equivocada y enseñaban su precio. Corregido.

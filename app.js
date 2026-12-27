@@ -1,7 +1,7 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=107";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=108";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
-import { fillPrices, price, priceLoose, priceMark, priceNow, priceTag, priceVal, rank } from "./escaner/precio.js?v=9";
+import { fillPrices, price, priceLoose, priceMark, priceNow, priceTag, priceVal, rank } from "./escaner/precio.js?v=10";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
@@ -174,7 +174,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.58.1", APP_BUILD = 107;
+const APP_VERSION = "1.58.2", APP_BUILD = 108;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -2266,7 +2266,7 @@ $("#monMech").addEventListener("click", e => { const a = e.target.closest(".mech
 const MECHCOL = { BREAK: "break", Radiant: "radiant", "Prism Star": "prism", "Level-Up": "lvx", MEGA: "megacards", "V-UNION": "vunion", VSTAR: "vstar", VMAX: "vmax", V: "v", GX: "gx", EX: "exold", ex: "exnew", "TAG TEAM": "tagteam" };
 /* ---------- vista en grande ---------- */
 // número de producto de Cardmarket (sets/cm.json, lo genera mkcm.py): abre la ficha ya filtrada por idioma. Sin número, se busca por nombre: los enlaces de pokemontcg.io no siempre existen
-const CM_LANGS = "1,4,7"; // inglés, español y japonés
+const CM_LANGS = "1,4,7", CM_KR = "10"; // inglés, español y japonés; coreano
 let cmIds = null, cmLoad = null;
 const cmProduct = ref => {
   const [code, id] = canon(ref).split(":"), en = setData[code]?.lang === "ES" ? code.replace(/es$/, "") : code, c = cardOf(en + ":" + id) || cardOf(ref);
@@ -2276,8 +2276,12 @@ const cmProduct = ref => {
 const cmName = nm => nm.replace(/-(EX|GX)\b/, " $1").replace(/^M (?=.+ EX$)/, "M").replace(/ ?[★δ◇♀♂]/g, "").replace(/ \[.*\]$/, ""); // como los escribe Cardmarket: «MGyarados EX»
 function lbMarket() {
   const ref = lbRef, [code, id] = ref.split(":"), lang = setData[code]?.lang, a = $("#lbcm");
-  a.hidden = !["EN", "ES", "JP"].includes(lang); if (a.hidden) return;
+  a.hidden = !["EN", "ES", "JP", "KR"].includes(lang); if (a.hidden) return;
   if (!cmIds) cmLoad ??= getData("cm").then(d => { cmIds = d; if (lbRef) lbMarket() }).catch(() => { cmLoad = null });
+  if (lang === "KR") { // Cardmarket no tiene fichas coreanas: las ofertas están en la de su gemela japonesa. Sin precio, que sería el de la japonesa
+    const [kc, kid] = canon(ref).split(":"), p = cmProduct(jpOfKr(kc) + ":" + jpIdOfKr(kc, kid)); if (!p) return void (a.hidden = true);
+    a.href = `https://www.cardmarket.com/es/Pokemon/Products?idProduct=${p}&language=${CM_KR}`; a.textContent = tr("Ver en Cardmarket"); a.title = tr("Ofertas en coreano, en la ficha de la japonesa"); return;
+  }
   const prod = cmProduct(ref); if (lang === "JP" && !prod) return void (a.hidden = true); // con el nombre en japonés no se encuentra nada
   const nm = (lang === "ES" && cardOf(code.replace(/es$/, "") + ":" + id) || cardOf(ref)).nm;
   a.href = prod ? `https://www.cardmarket.com/es/Pokemon/Products?idProduct=${prod}&language=${CM_LANGS}` : "https://www.cardmarket.com/es/Pokemon/Products/Search?searchString=" + encodeURIComponent(cmName(nm));
