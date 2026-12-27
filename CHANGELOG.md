@@ -2,6 +2,10 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.64.0 · 27 dic 2026
+- **Las cartas coreanas ya tienen precio orientativo.** Es el de su gemela japonesa, porque Cardmarket tiene las dos en la misma ficha y no da un precio aparte para la coreana. Sale en la carta en grande, en el escáner y al ordenar por precio, siempre con el aviso de que es el de la japonesa.
+- El enlace de la carta sigue abriendo las ofertas en coreano. Aura Seeker y Blue Sky Stream aún no tienen precio, tampoco en japonés.
+
 ## 1.63.0 · 27 dic 2026
 - **Escanea una hoja entera del binder.** En el escáner, debajo de la cámara, elige «2×2» o «4×4». Encaja la hoja en la cuadrícula y cada carta reconocida se marca con su recuadro verde.
 - Cuando están todas, se apuntan de golpe y pasas la hoja. Si alguna no se reconoce o el hueco está vacío, espera unos segundos y apunta las demás. Con «Deshacer» quitas la hoja entera. Si vuelves a una hoja anterior, sus cartas cuentan otra vez.

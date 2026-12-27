@@ -61,6 +61,9 @@ Se piden desde Sets. En `wishes.set_id` va el id de `history.json` (en el idioma
 
 Desde la 1.53.0 también sale en la carta en grande (`lbPrice` en `app.js`), solo para la carta abierta y solo si TCGdex trae el mismo número de producto que `cm.json`. Si la media de 30 días, la de 7 y la tendencia difieren en más de 1,5 veces (`LOOSE`), se enseña el tramo y «muy variable». `tcg.json` cubre ya todos los sets EN, ES y JP: pasa `mktcg.py` al añadir cualquiera. No tienen precio, porque TCGdex no los enlaza (o los enlaza mal): `cel25c`, `sma`, `ex4` y cartas sueltas de otros antiguos (sobre todo con dos versiones del mismo nombre).
 
+### Coreanas (1.64.0)
+Cardmarket tiene la coreana en la ficha de su gemela japonesa, así que se enseña ese precio, marcado como «(JP)» o «la japonesa» (`priceKR`). `mktcgkr.mjs` (scripts del proyecto) copia en `sets/tcg.json` la entrada japonesa con los números coreanos (`twin` y `KR_ID`): **pásalo el último**, después de `mktcg.py`, `tp3.py` y `mkkrnum.py`. Sin precio: `m7kr` y `s7rkr` (tampoco lo tienen en japonés) y 8 sueltas.
+
 ### Ordenar por precio (1.58.0)
 `rank()` en `escaner/precio.js`, desde `eurAsk()` en `app.js`; solo se pide al elegir ese orden. La lista de TCGdex no trae precios ni sabe ordenar por ellos, pero sí filtrar: `cards?id=eq:a|b|c&pricing.cardmarket=notnull:&pricing.cardmarket.avg30=gte:3` (hasta 100 cartas por petición). Partiendo por la mitad los tramos de `STEP` se coloca un set entero con unas 15-20 peticiones, una detrás de otra; después se pide el precio exacto de las 40 más caras desde 5 €. **`notnull` tiene que ir primero**: sin él, una sola carta sin precio de Cardmarket deja la petición colgada. Los tramos se guardan un día en `pa-tramos`. Los datos del filtro no están documentados por TCGdex: si un día dejan de ir, se queda el orden normal sin avisar.
 
