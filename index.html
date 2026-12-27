@@ -25,7 +25,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=121">
+<link rel="stylesheet" href="style.css?v=122">
 <script>document.documentElement.classList.add("boot")</script>
 </head>
 <body>
@@ -209,9 +209,10 @@
           <button class="linkbtn" type="button" id="mineClear" hidden>Quitar filtros</button>
         </div>
         <div class="morepanel" id="minePanel" hidden>
-          <div class="mtypes" id="mineTypes" role="group" aria-label="Tipo"></div>
+          <div id="mineTypeBox"><p class="mtlab" aria-hidden="true"><span>Tipo</span><b id="mineTypeNow"></b></p>
+            <div class="mtypes" id="mineTypes" role="group" aria-label="Tipo"></div></div>
           <div class="minesel">
-            <input id="mineQ" type="search" enterkeyhint="search" placeholder="Nombre o n.º" aria-label="Buscar">
+            <label>Nombre o número <input id="mineQ" type="search" enterkeyhint="search" autocomplete="off"></label>
             <label>Set <select id="mineSet"></select></label>
             <label>Rareza <select id="mineRar"></select></label>
             <label>Ilustrador <select id="mineIl"></select></label>
@@ -587,6 +588,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=121"></script>
+<script type="module" src="app.js?v=122"></script>
 </body>
 </html>

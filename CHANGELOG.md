@@ -2,6 +2,10 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.68.2 · 28 dic 2026
+- **Los tipos, solo con puntos de color.** En los filtros de tus cartas se ven todos de un vistazo, sin deslizar. Al tocar uno, arriba pone cuál es y cuántas cartas tiene.
+- Las cajas de los filtros miden todas lo mismo, y la de nombre o número lleva su título.
+
 ## 1.68.1 · 28 dic 2026
 - **Las repetidas se cuentan por copias.** En «Repetidas», las banderas y los filtros suman todas las copias de sobra: si tienes una carta 10 veces, son 9 repetidas. Antes contaban 1 por carta.
 - Arriba lo dice más claro, por ejemplo «54 repetidas, de 13 cartas distintas».
