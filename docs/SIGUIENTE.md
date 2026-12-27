@@ -15,6 +15,9 @@ La app envía `X-Client-Info: pokealbum/<versión>` y `supabase/07_version_minim
 - Si cambia la dirección de la web: `canonical`, `og:url`, `og:image` y `sitemap.xml`.
 - `icons/vista-previa.png` (1200×630) no lleva arte de Pokémon a propósito y dice que no es oficial. La genera `vista-previa.html` (scripts del proyecto, carpeta `seo`).
 
+## 30th Celebration en chino (1.65.0)
+`30thc` (chino simplificado) sale de `mk30cn.py` (scripts del proyecto), con datos e imágenes de duanxr/PTCG-CHS-Datasets. Lleva los mismos ids que `m6a`, también en energías y Mew RGB, y `CN_JP` en `app.js` une cada carta con su japonesa (por ahí llega a la inglesa, la española y la coreana). `151c` no está en `CN_JP`: sus secretas llevan otro número. Pasa `mk30cn.py` después de `mklinks.py`, que no conoce `30thc`. La edición en chino tradicional (Taiwán y Hong Kong, M6aF) no está. En el escáner entró con `addset.mjs`.
+
 ## Idiomas (1.8.0)
 Cada set lleva `lang` ("EN"/"JP") en `sets/index.json`; la web muestra la bandera (🇬🇧/🇯🇵) y hay un desplegable «Idioma» en Inicio (guardado en `pa-lang`) que filtra también el menú lateral. Sets EN de dic 2024 a nov 2026 desde pokemon-tcg-data (`mkseten.py`) y JP desde tcgdex/cards-database (`mkjp.py`, sin imágenes: la ruta assets.tcgdex.net/ja/... no funcionó). Los scripts están en la carpeta de scripts del proyecto, no en el repo. Coreanos (🇰🇷, códigos `<id>kr`, 15 sets 2025-2026): datos del repo ce-dric/pokecard-kr (`mkkr.py`) e imágenes enlazadas de pokemoncard.co.kr/public-assets/.../images/{SV|MEGA}/<COD>/<COD>_<nnn>.png (no se copian sus imágenes con marca de agua).
 

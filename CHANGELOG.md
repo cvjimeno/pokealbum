@@ -2,6 +2,11 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.65.0 · 27 dic 2026
+- **El set del 30 aniversario, también en chino.** Es la edición en chino simplificado (30thC), con sus 176 cartas: las 165 numeradas, las 8 energías y los 3 Mew de colores.
+- Dentro del set, la bandera 🇨🇳 está junto a las de inglés, español, japonés y coreano. También sale en la carta en grande, para ver la misma carta en cada idioma.
+- El escáner ya las reconoce. No tienen precio orientativo.
+
 ## 1.64.0 · 27 dic 2026
 - **Las cartas coreanas ya tienen precio orientativo.** Es el de su gemela japonesa, porque Cardmarket tiene las dos en la misma ficha y no da un precio aparte para la coreana. Sale en la carta en grande, en el escáner y al ordenar por precio, siempre con el aviso de que es el de la japonesa.
 - El enlace de la carta sigue abriendo las ofertas en coreano. Aura Seeker y Blue Sky Stream aún no tienen precio, tampoco en japonés.
