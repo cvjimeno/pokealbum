@@ -2,6 +2,10 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.70.0 · 28 dic 2026
+- **Los logros tienen su propia página.** Salen de Inicio y están en el menú lateral, en «Explorar», con un trofeo. En Inicio solo verás un aviso cuando subas de nivel.
+- **Cada logro enseña qué te falta y qué ya cuenta.** En Kanto, por ejemplo, salen los Pokémon que te faltan; en Galería de arte, las cartas que te sirven de tus sets; en Sets, los que tienes más cerca de completar.
+
 ## 1.69.0 · 28 dic 2026
 - **Quita todos los filtros con un toque.** Cuando hay alguno puesto, «Filtros» lleva un globito con una X en la esquina. Funciona igual en tus cartas, dentro de un set, en Sets, en la Pokédex y en Ilustradores.
 - Dentro de un set, el tipo se elige también con los puntos de color, y las cajas de los filtros miden todas lo mismo.

@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=124";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=125";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
 import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=22";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
@@ -174,7 +174,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.69.0", APP_BUILD = 124;
+const APP_VERSION = "1.70.0", APP_BUILD = 125;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -254,7 +254,7 @@ function closeMenu() {
   clearTimeout(veilT); veilT = setTimeout(() => document.body.classList.remove("closing"), 350);
 }
 function show(id) {
-  for (const s of ["login", "home", "sets", "artists", "artist", "rarity", "share", "album", "dex", "mon", "search", "scan", "wlist", "vlist", "mine", "news"]) $("#" + s).hidden = s !== id;
+  for (const s of ["login", "home", "sets", "artists", "artist", "rarity", "share", "album", "dex", "mon", "search", "scan", "wlist", "vlist", "mine", "awards", "award", "news"]) $("#" + s).hidden = s !== id;
   $("#about").hidden = true; document.documentElement.classList.remove("boot"); // «Qué es» solo sale en la primera visita (showHome)
   $("#ring").hidden = id !== "album"; $("#headact").innerHTML = ""; $("#setLangs").hidden = true;
   closeMenu();
@@ -317,7 +317,7 @@ $$("[data-fil]").forEach(b => b.onclick = () => { filOpen[b.dataset.fil] = !filO
 paintFil();
 
 let navDepth = -1;
-function backTarget() { const h = location.hash; return h.startsWith("#/dex/") ? "#/dex" : h.startsWith("#/il/") ? "#/ilustradores" : "#/" }
+function backTarget() { const h = location.hash; return h.startsWith("#/dex/") ? "#/dex" : h.startsWith("#/il/") ? "#/ilustradores" : h.startsWith("#/logros/") ? "#/logros" : "#/" }
 $("#back").onclick = () => { if (navDepth > 0) history.back(); else location.hash = backTarget() };
 let linkNav = false, mineKeep = false;
 document.addEventListener("click", e => { const a = e.target.closest('a[href^="#/"]'); if (a && !e.defaultPrevented) linkNav = true });
@@ -326,11 +326,11 @@ async function route() {
   navDepth++; closeModals(); trackView();
   mineKeep = !linkNav; // al volver o cambiar de pestaña, «Mis cartas» conserva sus filtros; al entrar por un enlace, empieza sin ellos
   if (linkNav) { linkNav = false; requestAnimationFrame(() => window.scrollTo(0, 0)) }
-  $("#back").hidden = $("#mback").hidden = !/^#\/(dex\/|s\/|a\/|u\/|w\/|il\/|escaneadas|cartas|repetidas|nuevas|novedades)/.test(location.hash);
+  $("#back").hidden = $("#mback").hidden = !/^#\/(dex\/|s\/|a\/|u\/|w\/|il\/|escaneadas|cartas|repetidas|nuevas|novedades|logros\/)/.test(location.hash);
   if (onShared()) return showShared();
   if (sb && !user) return showLogin();
   let h = location.hash.replace(/^#\/?/, "");
-  if (h && !/^(s|a|u|w|sets|historico|compartir|pedir|dex|ilustradores|il|rarezas|buscar|escaneadas|novedades|(cartas|repetidas|nuevas)(@.*)?)(\/|$)/.test(h)) { const [code, who] = h.split("@"); if (sets.some(s => s.code === code)) { location.replace(`#/s/${code}${who ? "@" + who : ""}`); return } h = "" }
+  if (h && !/^(s|a|u|w|sets|historico|compartir|pedir|dex|ilustradores|il|rarezas|buscar|escaneadas|novedades|logros|(cartas|repetidas|nuevas)(@.*)?)(\/|$)/.test(h)) { const [code, who] = h.split("@"); if (sets.some(s => s.code === code)) { location.replace(`#/s/${code}${who ? "@" + who : ""}`); return } h = "" }
   const [kind, arg = ""] = h.split("/");
   editing = false; selSlot = null;
   if (missFor && location.hash !== missFor.h) { view.f = missFor.f; missFor = null }
@@ -347,6 +347,7 @@ async function route() {
   if (kind === "rarezas") return showRarity(decodeURIComponent(arg));
   if (kind === "compartir") return showShare();
   if (kind === "novedades") return showNews();
+  if (kind === "logros") return showAwards(arg);
   if (kind === "historico" || kind === "pedir") { navDepth--; return location.replace("#/sets") } // desde la 1.62 todo está en Sets
   if (kind === "dex") return arg ? showMon(+arg) : showDex();
   showHome(defOwner());
@@ -418,7 +419,7 @@ function renderNav() {
   $("#viewingBox").hidden = !sharedOwners.length;
   const v = defOwner(); $("#viewing").innerHTML = `<option value="${esc(myId())}">Mía</option>` + sharedOwners.map(o => `<option value="${esc(o.id)}">${esc(o.name)}${o.canEdit ? "" : " · " + tr("solo ver")}</option>`).join(""); $("#viewing").value = v;
   $("#viewingAva").textContent = (sharedOwners.find(o => o.id === v)?.name || user?.email || "?")[0].toUpperCase();
-  $$("[data-nav]").forEach(a => a.toggleAttribute("aria-current", (a.dataset.nav === "home" && (h === "#/" || h === "#" || h === "")) || (a.dataset.nav === "sets" && h === "#/sets") || (a.dataset.nav === "search" && h === "#/buscar") || (a.dataset.nav === "scan" && h === "#/escaneadas") || (a.dataset.nav === "artists" && /^#\/il/.test(h)) || (a.dataset.nav === "rarity" && h.startsWith("#/rarezas")) || (a.dataset.nav === "share" && h === "#/compartir") || (a.dataset.nav === "dex" && h.startsWith("#/dex")) || (a.dataset.nav === "dexalbum" && h.startsWith("#/s/dexalbum"))));
+  $$("[data-nav]").forEach(a => a.toggleAttribute("aria-current", (a.dataset.nav === "home" && (h === "#/" || h === "#" || h === "")) || (a.dataset.nav === "sets" && h === "#/sets") || (a.dataset.nav === "search" && h === "#/buscar") || (a.dataset.nav === "scan" && h === "#/escaneadas") || (a.dataset.nav === "artists" && /^#\/il/.test(h)) || (a.dataset.nav === "rarity" && h.startsWith("#/rarezas")) || (a.dataset.nav === "awards" && h.startsWith("#/logros")) || (a.dataset.nav === "share" && h === "#/compartir") || (a.dataset.nav === "dex" && h.startsWith("#/dex")) || (a.dataset.nav === "dexalbum" && h.startsWith("#/s/dexalbum"))));
   $$(".navg").forEach(d => d.classList.toggle("here", !!d.querySelector("[aria-current]"))); // plegado, el título marca que estás dentro
   const code = h.startsWith("#/s/") ? h.slice(4).split("@")[0] : "";
   const tab = /^#?\/?$/.test(h) || h.startsWith("#/u/") ? "" : h === "#/escaneadas" ? "scan" : h === "#/sets" || (code && isRegular(code)) ? "sets" : h === "#/buscar" ? "search" : h.startsWith("#/dex") ? "dex" : "menu";
@@ -472,6 +473,7 @@ function repaint() { // la colección que se ve ha cambiado fuera: se repinta la
   else if (on("album") && cur?.set?.kind === "special" && !editing) renderAlbum();
   else { $$("main [data-ref]").forEach(el => paintEl(el)); if (cur) { stats(); filter() } if (on("search")) searchCount() }
   if (on("scan")) renderScan(); if (on("mine")) { const o = owner; loadOwned(o).then(() => { if (owner === o && on("mine")) renderMine() }) } // los datos de las cartas recién bajadas pueden no estar aún
+  for (const id of ["awards", "award"]) if (on(id)) { const o = owner; loadOwned(o).then(() => { if (owner === o && on(id)) id === "award" ? renderAward() : renderAwards() }) }
   if (lbRef) lbRender(); renderNav();
 }
 const pull = (o = owner) => pulling[o] ??= pullNow(o).finally(() => { delete pulling[o] });
@@ -1363,9 +1365,9 @@ async function showNews() {
   box.querySelector(".more")?.addEventListener("click", e => { e.target.insertAdjacentHTML("beforebegin", rest.map(x => row(x, 1)).join("")); e.target.remove() });
 }
 
-/* Inicio: «Sigue por aquí», cuadros, sets en marcha, logros, carta del día y esta semana */
+/* Inicio: «Sigue por aquí», cuadros, sets en marcha, carta del día y esta semana */
 const WEEK = 7 * 864e5;
-let homeOld = false, missFor = null, dashRun = 0, goSet = "", dayRef = "", dayKey = "", flipping = false, lgOpen = "";
+let homeOld = false, missFor = null, dashRun = 0, goSet = "", dayRef = "", dayKey = "", flipping = false;
 const dashRows = {}; // dueño → [{ ref, at }], lo último marcado, por si no hay conexión
 const haveOf = (s, o = owner) => Object.keys(counts[o]?.[s.code] || {}).length;
 const underWay = s => !s.kind && inPlay(s) && (haveOf(s) >= 10 || haveOf(s) / s.count >= .1); // con una o dos cartas sueltas no estás haciendo ese set
@@ -1422,40 +1424,81 @@ function setsHTML(sfx) {
 const EEVEES = [133, 134, 135, 136, 196, 197, 470, 471, 700], STARTERS = [1, 4, 7, 152, 155, 158, 252, 255, 258, 387, 390, 393, 495, 498, 501, 650, 653, 656, 722, 725, 728, 810, 813, 816, 906, 909, 912];
 const TIERS = ["", "Bronce", "Plata", "Oro", "Platino", "Diamante"], EACH = [1, 2, 3, 4, 5], span = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const miles = n => String(n).replace(/\B(?=(\d{3})+$)/g, ".");
-function awards(sfx) {
+function awards() {
   const n = nCards(ownCounts()), refs = ownedRefs(), per = {}; for (const r of refs) for (const x of new Set(cardOf(r)?.dex || [])) per[x] = (per[x] || 0) + 1; // cartas distintas de cada Pokémon: las repetidas no cuentan
   const rg = ks => refs.filter(r => ks.includes(cardOf(r)?.rg)).length, base = sets.filter(s => !s.kind), full = base.filter(s => haveOf(s) >= s.count).length, best = full ? null : base.filter(s => haveOf(s)).sort((a, b) => haveOf(b) / b.count - haveOf(a) / a.count)[0];
-  const mine = `#/cartas${sfx}`, num = h => (i, l) => [h, l[i]], each = a => i => [a.filter(x => per[x] > i).length, a.length]; // [llevas, hacen falta] para el nivel i + 1
+  const num = h => (i, l) => [h, l[i]], each = a => i => [a.filter(x => per[x] > i).length, a.length]; // [llevas, hacen falta] para el nivel i + 1
+  // qué enseña la página de cada logro: lo que falta para el siguiente nivel (o lo que valdría, si vale cualquiera) y lo que ya cuenta
+  const dist = "Cuentan cartas distintas: las repetidas no suman.", tap = "Toca un Pokémon para ver sus cartas.";
+  const mons = (a, each = true) => lv => { const t = each ? Math.min(lv + 1, EACH.length) : 1; return { kind: { t, per }, any: !each, need: a.filter(x => (per[x] || 0) < t), got: a.filter(x => (per[x] || 0) >= t), note: each ? `${dist} ${tap}` : tap } };
+  const cards = (f, all) => () => { // las que valdrían, de los sets en los que ya tienes cartas; primero, los más avanzados
+    const from = base.filter(s => setData[s.code] && inPlay(s) && (all || haveOf(s))).sort((a, b) => haveOf(b) / b.count - haveOf(a) / a.count);
+    return { kind: "cards", any: true, need: from.flatMap(s => missingOf(s)).filter(r => f(cardOf(r))), got: refs.filter(r => f(cardOf(r))), note: all ? dist : `${dist} Las que te sirven son de sets en los que ya tienes cartas.` } };
+  const isRg = ks => c => ks.includes(c?.rg), href = s => `#/s/${s.code}`, setRow = s => { const h = haveOf(s); return { href: href(s), name: `${flag(s.lang)} ${esc(s.name)}`, b: `${Math.floor(h / s.count * 100)}%`, m: [h, s.count], small: h >= s.count ? "" : s.count - h === 1 ? "Falta 1" : `Faltan ${s.count - h}` } };
+  const setsSee = () => ({ kind: "rows", any: "Más cerca de completar", need: base.filter(s => haveOf(s) && haveOf(s) < s.count).sort((a, b) => haveOf(b) / b.count - haveOf(a) / a.count).map(setRow), got: base.filter(s => haveOf(s) >= s.count).map(setRow), note: "Vale cualquier set, con todas sus cartas." });
+  const byLang = {}; for (const r of refs) { const s = setOf(r); if (!s.kind) byLang[s.lang] = (byLang[s.lang] || 0) + 1 }
+  const langRow = x => ({ name: `${flag(x)} <span>${LANGS[x][1]}</span>`, b: byLang[x] || 0 });
+  const langsSee = () => ({ kind: "rows", need: Object.keys(LANGS).filter(x => !byLang[x]).map(langRow), got: Object.keys(LANGS).filter(x => byLang[x]).map(langRow), note: "Basta con una carta de cada idioma." });
   return [
-    ["cartas", [10, 11, 12], "Cartas", [100, 500, 1000, 2500, 5000], num(n), t => `Reúne ${miles(t)} cartas distintas.`, mine],
-    ["sets", [493], "Sets", [1, 2, 5, 10, 25], (i, l) => !i && best ? [haveOf(best), best.count] : [full, l[i]], t => t < 2 ? "Completa un set entero." : `Completa ${t} sets.`, best ? `#/s/${best.code}${sfx}` : "#/sets"],
-    ["kanto", [151], "Kanto", EACH, each(span(1, 151)), t => t < 2 ? "Ten una carta de cada uno de los 151 primeros Pokémon." : `Ten ${t} cartas distintas de cada uno de los 151 primeros Pokémon.`, "#/dex", "g1"],
-    ["johto", [251], "Johto", EACH, each(span(152, 251)), t => t < 2 ? "Ten una carta de cada Pokémon de Johto." : `Ten ${t} cartas distintas de cada Pokémon de Johto.`, "#/dex", "g2"],
-    ["dex", [479], "Pokédex", [100, 250, 500, 750, 1025], num(Object.keys(per).length), t => `Ten cartas de ${miles(t)} Pokémon distintos.`, "#/dex", "all"],
-    ["eevee", [133], "Familia Eevee", EACH, each(EEVEES), t => t < 2 ? "Ten una carta de Eevee y de sus ocho evoluciones." : `Ten ${t} cartas distintas de Eevee y de cada una de sus ocho evoluciones.`, "#/dex/133"],
-    ["inicial", [4], "Los iniciales", EACH, each(STARTERS), t => t < 2 ? "Ten una carta de los 27 Pokémon iniciales." : `Ten ${t} cartas distintas de cada uno de los 27 Pokémon iniciales.`, "#/dex", "all"],
-    ["zard", [6], "Charizard", [1, 3, 10, 25, 50], num(per[6] || 0), t => t < 2 ? "Consigue tu primera carta de Charizard." : `Reúne ${t} cartas distintas de Charizard.`, "#/dex/6"],
-    ["arte", [235], "Galería de arte", [10, 25, 50, 100, 250], num(rg(["AR", "SAR"])), t => `Reúne ${t} ilustraciones raras (AR y SAR).`, "#/rarezas/AR"],
-    ["oro", [1000], "Doradas", [1, 2, 5, 10, 25], num(rg(["UR", "MUR", "FUR"])), t => t < 2 ? "Consigue tu primera carta dorada." : `Reúne ${t} cartas doradas.`, "#/rarezas/UR"],
-    ["idioma", [441], "Políglota", [2, 3, 4, 5], num(new Set(refs.map(setOf).filter(s => !s.kind).map(s => s.lang)).size), t => `Ten cartas en ${t} idiomas.`, mine],
-    ["repe", [132], "Para cambiar", [10, 50, 100, 250, 500], num(refs.reduce((t, r) => t + rawCount(r) - 1, 0)), t => `Junta ${t} repetidas.`, `#/repetidas${sfx}`],
-  ].map(([id, mons, nm, l, at, txt, go, dx]) => {
+    ["cartas", [10, 11, 12], "Cartas", [100, 500, 1000, 2500, 5000], num(n), t => `Reúne ${miles(t)} cartas distintas.`, () => ({ kind: "cards", got: refs, note: dist, link: ["#/cartas", "Ver mis cartas"] })],
+    ["sets", [493], "Sets", [1, 2, 5, 10, 25], (i, l) => !i && best ? [haveOf(best), best.count] : [full, l[i]], t => t < 2 ? "Completa un set entero." : `Completa ${t} sets.`, setsSee],
+    ["kanto", [151], "Kanto", EACH, each(span(1, 151)), t => t < 2 ? "Ten una carta de cada uno de los 151 primeros Pokémon." : `Ten ${t} cartas distintas de cada uno de los 151 primeros Pokémon.`, mons(span(1, 151))],
+    ["johto", [251], "Johto", EACH, each(span(152, 251)), t => t < 2 ? "Ten una carta de cada Pokémon de Johto." : `Ten ${t} cartas distintas de cada Pokémon de Johto.`, mons(span(152, 251))],
+    ["dex", [479], "Pokédex", [100, 250, 500, 750, 1025], num(Object.keys(per).length), t => `Ten cartas de ${miles(t)} Pokémon distintos.`, mons(span(1, 1025), false)],
+    ["eevee", [133], "Familia Eevee", EACH, each(EEVEES), t => t < 2 ? "Ten una carta de Eevee y de sus ocho evoluciones." : `Ten ${t} cartas distintas de Eevee y de cada una de sus ocho evoluciones.`, mons(EEVEES)],
+    ["inicial", [4], "Los iniciales", EACH, each(STARTERS), t => t < 2 ? "Ten una carta de los 27 Pokémon iniciales." : `Ten ${t} cartas distintas de cada uno de los 27 Pokémon iniciales.`, mons(STARTERS)],
+    ["zard", [6], "Charizard", [1, 3, 10, 25, 50], num(per[6] || 0), t => t < 2 ? "Consigue tu primera carta de Charizard." : `Reúne ${t} cartas distintas de Charizard.`, cards(c => c?.dex?.includes(6), true)],
+    ["arte", [235], "Galería de arte", [10, 25, 50, 100, 250], num(rg(["AR", "SAR"])), t => `Reúne ${t} ilustraciones raras (AR y SAR).`, cards(isRg(["AR", "SAR"]))],
+    ["oro", [1000], "Doradas", [1, 2, 5, 10, 25], num(rg(["UR", "MUR", "FUR"])), t => t < 2 ? "Consigue tu primera carta dorada." : `Reúne ${t} cartas doradas.`, cards(isRg(["UR", "MUR", "FUR"]))],
+    ["idioma", [441], "Políglota", [2, 3, 4, 5], num(Object.keys(byLang).length), t => `Ten cartas en ${t} idiomas.`, langsSee],
+    ["repe", [132], "Para cambiar", [10, 50, 100, 250, 500], num(refs.reduce((t, r) => t + rawCount(r) - 1, 0)), t => `Junta ${t} repetidas.`, () => ({ kind: "cards", got: refs.filter(r => rawCount(r) > 1), note: "Cuentan todas las copias de más de cada carta.", link: ["#/repetidas", "Ver mis repetidas"] })],
+  ].map(([id, art, nm, l, at, txt, see]) => {
     let lv = 0; while (lv < l.length) { const [h, t] = at(lv, l); if (h < t) break; lv++ }
     const max = lv === l.length, [h, t] = at(max ? lv - 1 : lv, l);
-    return { id, mon: mons[Math.min(Math.max(lv, 1), mons.length) - 1], n: nm, l, lv, max, h: Math.min(h, t), t, d: txt(l[max ? lv - 1 : lv]), go, dx };
+    return { id, mon: art[Math.min(Math.max(lv, 1), art.length) - 1], n: nm, l, lv, max, h: Math.min(h, t), t, d: txt(l[max ? lv - 1 : lv]), see: () => see(lv) };
   }).sort((a, b) => b.lv - a.lv || b.h / b.t - a.h / a.t);
 }
 const stars = a => `<span class="lgst" role="img" aria-label="${esc(tr(`Nivel ${a.lv} de ${a.l.length}`))}">${"★".repeat(a.lv)}<u>${"★".repeat(a.l.length - a.lv)}</u></span>`;
-const awardInfo = a => `<b>${a.lv ? `Nivel ${a.lv} · ${TIERS[a.lv]}` : "Aún sin estrellas"}</b><span>${a.max ? "¡Todas las estrellas!" : esc(a.d)}</span>${a.max ? "" : `<small>${a.h === a.t - 1 ? "Falta 1" : `Faltan ${miles(a.t - a.h)}`} para ${TIERS[a.lv + 1]}</small>`}
-    <span class="lgsteps">${a.l.map((t, i) => `<i class="t${i + 1}${i < a.lv ? " on" : ""}">${a.l === EACH ? "×" : ""}${miles(t)}</i>`).join("")}</span><a href="${a.go}"${a.dx ? ` data-dexgo="${a.dx}"` : ""}>Ver ›</a>`;
-function awardsHTML(sfx) {
-  const l = awards(sfx), all = LS.get("pa-logros", {}), was = all[owner], up = was && !Array.isArray(was) ? l.filter(a => a.lv > (was[a.id] || 0)) : []; // la primera vez (o viniendo de los logros sin niveles) no se celebra todo de golpe
+const medal = a => `<i class="medal t${a.max ? a.lv : a.lv + 1}" style="--p:${a.h / a.t * 100}%"><img src="${THUMB(a.mon)}" alt="" loading="lazy"></i>`;
+// los que han subido de nivel desde la última vez. La primera vez (o viniendo de los logros sin niveles) no se celebra todo de golpe
+function awardsUp(l) {
+  const all = LS.get("pa-logros", {}), was = all[owner], up = was && !Array.isArray(was) ? l.filter(a => a.lv > (was[a.id] || 0)) : [];
   if (!was || Array.isArray(was) || up.length) LS.set("pa-logros", { ...all, [owner]: Object.fromEntries(l.map(a => [a.id, Math.max(a.lv, was?.[a.id] || 0)])) });
-  if (up.length) toast(`¡${tr(up[0].n)}: ${tr(`Nivel ${up[0].lv} · ${TIERS[up[0].lv]}`)}!`, false);
-  const x = l.find(a => a.id === lgOpen), sum = f => l.reduce((t, a) => t + f(a), 0);
-  return `<section class="dcard dlog"><div class="dhead"><h2>Logros</h2><span class="muted small">★ ${sum(a => a.lv)} de ${sum(a => a.l.length)}</span></div><div class="lgs">${l.map(a => `<button type="button" class="lg t${a.lv}${a.lv ? " ok" : ""}${up.includes(a) ? " new" : ""}" data-lg="${a.id}" aria-expanded="${a === x}" style="--p:${a.h / a.t * 100}%"><i class="t${a.max ? a.lv : a.lv + 1}"><img src="${THUMB(a.mon)}" alt="" loading="lazy"></i><b>${esc(a.n)}</b>${stars(a)}<small>${a.max ? "Máximo" : `${miles(a.h)}/${miles(a.t)}`}</small></button>`).join("")}</div>
-    <div class="lginfo" id="lgInfo"${x ? "" : " hidden"}>${x ? awardInfo(x) : ""}</div></section>`;
+  if (up.length) toast(`🏆 ${tr(up[0].n)}: ${tr(`Nivel ${up[0].lv} · ${TIERS[up[0].lv]}`)}`, false);
+  return up;
 }
+
+/* ---------- logros: la lista (#/logros) y qué cuenta y qué falta en cada uno (#/logros/<id>) ---------- */
+let awFor = "", awShown = {};
+async function showAwards(id) {
+  await useOwner(defOwner()); await fresh(owner); cur = null;
+  const o = owner, at = location.hash, box = id ? "award" : "awards", key = o + ":" + id; show(box);
+  setHead(id ? "Logros" : ownerName ? `Colección de ${ownerName}` : "Tu colección", id ? "Logro" : "Logros", "Cargando cartas…");
+  if (awFor !== key) { if (id || !awFor.startsWith(o)) $("#" + box).innerHTML = ""; awFor = key; awShown = { need: 60, got: 60 } }
+  await Promise.all([loadOwned(o), id && loadDex().catch(() => { }), id === "zard" && loadAllSets().catch(() => { })]);
+  if (owner === o && location.hash === at && !$("#" + box).hidden) id ? renderAward(id) : renderAwards();
+}
+function renderAwards() {
+  const l = awards(), up = awardsUp(l), sum = f => l.reduce((t, a) => t + f(a), 0);
+  $("#subtitle").textContent = `★ ${sum(a => a.lv)} de ${sum(a => a.l.length)}`;
+  $("#awards").innerHTML = `<div class="lgs">${l.map(a => `<a class="lg${a.lv ? " ok" : ""} t${a.lv}${up.includes(a) ? " new" : ""}" href="#/logros/${a.id}">${medal(a)}<b>${esc(a.n)}</b>${stars(a)}<small>${a.max ? "Máximo" : `${miles(a.h)}/${miles(a.t)}`}</small></a>`).join("")}</div>`;
+}
+function renderAward(id = location.hash.split("/")[2]) {
+  const a = awards().find(x => x.id === id); if (!a) return location.replace("#/logros");
+  const { need = [], got = [], kind, any, note, link } = a.see();
+  setHead("Logros", a.n, a.max ? "¡Todas las estrellas!" : a.d);
+  const mon = n => { const s = dex?.byN?.[n]; return s ? `<a class="mon-tile" href="#/dex/${n}" style="--tc:var(--type-${s.t[0]})"><span class="num">${pad(n)}</span><img src="${THUMB(n)}" alt="" loading="lazy" decoding="async"><b>${esc(s.es)}</b><small>${kind.t > 1 && (kind.per[n] || 0) < kind.t ? `${kind.per[n] || 0} de ${kind.t}` : nCartas(kind.per[n] || 0)}</small></a>` : "" };
+  const row = x => `<${x.href ? `a href="${x.href}"` : "div"} class="drow"><span>${x.name}</span><b>${x.b}</b>${x.m ? meter(...x.m) : ""}<small>${x.small || ""}</small></${x.href ? "a" : "div"}>`;
+  const block = (k, title, l) => { if (!l.length) return ""; const n = awShown[k], part = l.slice(0, n);
+    return `<div class="blockh"><h2>${title} (${miles(l.length)})</h2></div>${kind === "rows" ? `<div class="dcard">${part.map(row).join("")}</div>` : kind === "cards" ? `<div class="grid flow">${part.map(withFrom).join("")}</div>` : `<div class="dexgrid">${part.map(mon).join("")}</div>`}${l.length > n ? `<button class="btn more" type="button" data-awmore="${k}">Ver más (${l.length - n})</button>` : ""}` };
+  $("#award").innerHTML = `<div class="dcard lghead t${a.lv}"><div class="lg${a.lv ? " ok" : ""} t${a.lv}">${medal(a)}</div><div class="lginfo"><b>${a.lv ? `Nivel ${a.lv} · ${TIERS[a.lv]}` : "Aún sin estrellas"}</b>${stars(a)}
+    ${a.max ? "" : `${meter(a.h, a.t)}<small><span>${miles(a.h)} de ${miles(a.t)}</span> · <span>${a.t - a.h === 1 ? "Falta 1" : `Faltan ${miles(a.t - a.h)}`} para ${TIERS[a.lv + 1]}</span></small>`}
+    <span class="lgsteps">${a.l.map((t, i) => `<i class="t${i + 1}${i < a.lv ? " on" : ""}">${a.l === EACH ? "×" : ""}${miles(t)}</i>`).join("")}</span></div>
+    <p class="muted small">${note}</p>${link ? `<a class="btn" href="${link[0]}">${link[1]}</a>` : ""}</div>${a.max ? "" : block("need", any === true ? "Te sirven" : any || "Te faltan", need)}${block("got", "Ya cuentan", got)}`;
+  $$("#award [data-ref]").forEach(el => paintEl(el)); lazyImgs($("#award"));
+}
+$("#award").addEventListener("click", e => { const k = e.target.closest("[data-awmore]")?.dataset.awmore; if (k) { awShown[k] += 240; renderAward() } });
+
 // carta del día: la misma todo el día para cada colección; las especiales salen antes. Sin cartas, una del set más nuevo
 function dayList(go) {
   const d = new Date().toDateString(), h = r => { let x = 2166136261; for (const c of d + r) x = Math.imul(x ^ c.charCodeAt(0), 16777619); x = Math.imul(x ^ x >>> 15, 2246822507); return (x ^ x >>> 13) >>> 0 };
@@ -1486,11 +1529,12 @@ function weekHTML(rows, sfx) {
 let dashGo = [];
 function paintDash(sfx) {
   const rows = dashRows[owner] || [], go = dashGo.find(s => s.code === goSet) || dashGo[0], b = $("#dash");
-  b.innerHTML = `<div class="dcol">${goHTML(dashGo, sfx)}${tilesHTML(sfx)}${setsHTML(sfx)}${awardsHTML(sfx)}</div><div class="dcol dside">${dayHTML(go)}${weekHTML(rows, sfx)}</div>`;
+  b.innerHTML = `<div class="dcol">${goHTML(dashGo, sfx)}${tilesHTML(sfx)}${setsHTML(sfx)}</div><div class="dcol dside">${dayHTML(go)}${weekHTML(rows, sfx)}</div>`;
+  awardsUp(awards()); // los logros viven en su página: aquí solo se avisa al subir de nivel
 }
 async function renderDash(sfx) {
   const o = owner, run = ++dashRun, b = $("#dash"); homeOld = false;
-  if (b.dataset.o !== o) { b.dataset.o = o; goSet = lgOpen = ""; b.innerHTML = `<div class="dcol"><div class="dcard dwait" style="height:340px"></div><div class="dcard dwait" style="height:90px"></div></div><div class="dcol dside"><div class="dcard dwait" style="height:430px"></div></div>` }
+  if (b.dataset.o !== o) { b.dataset.o = o; goSet = ""; b.innerHTML = `<div class="dcol"><div class="dcard dwait" style="height:340px"></div><div class="dcard dwait" style="height:90px"></div></div><div class="dcol dside"><div class="dcard dwait" style="height:430px"></div></div>` }
   const [rows] = await Promise.all([recentMarks(o).catch(() => dashRows[o] || []), loadOwned(o)]);
   if (run !== dashRun || owner !== o) return;
   dashGo = goSets(rows); await Promise.all(dashGo.map(s => loadSet(s.code))).catch(() => { });
@@ -1504,7 +1548,6 @@ $("#dash").addEventListener("click", e => {
   if (d.day) return lbOpen(d.day, [d.day]);
   if (d.go) { goSet = d.go; return paintDash(sfx) }
   if (b.id === "dayFlip") return flipDay(dashGo.find(s => s.code === goSet) || dashGo[0]);
-  if (d.lg) { lgOpen = lgOpen === d.lg ? "" : d.lg; const a = awards(sfx).find(x => x.id === lgOpen), p = $("#lgInfo"); $$("[data-lg]").forEach(x => x.setAttribute("aria-expanded", x.dataset.lg === lgOpen)); p.hidden = !a; if (a) p.innerHTML = awardInfo(a); return }
   if (d.missall) { missFor = { h: d.missall, f: view.f }; view.f = "miss" } // solo para esta visita: al salir vuelve el filtro que tenías
   if (d.dexgo) { dexCat = d.dexgo; dexTheme = ""; $("#dexQ").value = $("#dexType").value = ""; $("#dexMine").checked = d.dexgo === "all" && b.classList.contains("stat") }
   if ("towl" in d) { e.preventDefault(); $("#hWl").scrollIntoView({ behavior: "smooth", block: "start" }); return }
@@ -2067,7 +2110,7 @@ function onPocketClick(e) {
     if (isMarks(ref.split(":")[0])) { linkNav = true; location.hash = "#/dex/" + c.dex?.[0]; return } // un Pokémon no es una carta: se eligen en su ficha
     return wlToggle(wlMode, ref);
   }
-  if (!$("#wlist").hidden || !$("#vlist").hidden || !$("#mine").hidden) return lbOpen(ref);
+  if (!$("#wlist").hidden || !$("#vlist").hidden || !$("#mine").hidden || !$("#award").hidden) return lbOpen(ref);
   if (peek) return lbOpen(ref); // mirando en color no se marca nada
   const n = countOf(ref);
   if (performance.now() - lastScroll < 300) return; // un toque para frenar el scroll no marca ni desmarca
@@ -2085,9 +2128,10 @@ $("#sGrid").addEventListener("click", onPocketClick, true);
 $("#wlGrid").addEventListener("click", onPocketClick, true);
 $("#vlGrid").addEventListener("click", onPocketClick, true);
 $("#mineGrid").addEventListener("click", onPocketClick, true);
+$("#award").addEventListener("click", onPocketClick, true);
 // Mantener pulsado (o clic derecho) = ver en grande. Un toque = marcar/desmarcar.
 let lpT = null, lpFired = false, lpX = 0, lpY = 0;
-for (const root of [$("#pages"), $("#dexCards"), $("#ilSets"), $("#rarBody"), $("#sGrid"), $("#wlGrid"), $("#vlGrid"), $("#mineGrid")]) {
+for (const root of [$("#pages"), $("#dexCards"), $("#ilSets"), $("#rarBody"), $("#sGrid"), $("#wlGrid"), $("#vlGrid"), $("#mineGrid"), $("#award")]) {
   root.addEventListener("pointerdown", e => {
     const el = e.target.closest(".pocket[data-ref]"); lpFired = false; if (!el || e.button > 0 || editing) return;
     lpX = e.clientX; lpY = e.clientY; clearTimeout(lpT);
@@ -2447,7 +2491,7 @@ function lbOpen(ref, list) {
   lbList = list || [...new Set($$("main > section:not([hidden]) .pocket[data-ref]:not(.hide)").filter(el => !el.closest(".sec.hide") && cardOf(el.dataset.ref)).map(el => el.dataset.ref))];
   lbRef = ref; lbRender(); $("#lb").hidden = false; document.body.style.overflow = "hidden"; $("#lbtog").focus(); lbSides(); lbAhead(); watchBack(() => lbClose());
 }
-function lbClose(fromPop) { if (fromPop !== true) return modalBack(), lbClose(true); unwatch(); $("#lb").hidden = true; document.body.style.overflow = ""; document.querySelector(`main > section:not([hidden]) [data-ref="${CSS.escape(lbRef)}"] .zoom`)?.focus({ preventScroll: true }); clearTimeout(lbT); lbRef = null; if (!$("#wlist").hidden) renderWl(); if (homeOld && !$("#home").hidden) showHome(owner); if (!$("#mine").hidden) renderMine() }
+function lbClose(fromPop) { if (fromPop !== true) return modalBack(), lbClose(true); unwatch(); $("#lb").hidden = true; document.body.style.overflow = ""; document.querySelector(`main > section:not([hidden]) [data-ref="${CSS.escape(lbRef)}"] .zoom`)?.focus({ preventScroll: true }); clearTimeout(lbT); lbRef = null; if (!$("#wlist").hidden) renderWl(); if (homeOld && !$("#home").hidden) showHome(owner); if (!$("#mine").hidden) renderMine(); if (!$("#award").hidden) renderAward() }
 let lbT;
 /* ---------- la misma carta en otros idiomas (debajo) y, en el ordenador, más cartas de ese Pokémon a los lados ---------- */
 const wideLb = matchMedia("(min-width:1180px) and (min-height:560px)");
