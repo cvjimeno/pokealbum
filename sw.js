@@ -28,8 +28,8 @@ async function scanData(e) {
   if (res.ok) { const p = new URL(e.request.url).pathname, copy = res.clone(); e.waitUntil((async () => { for (const k of await c.keys()) if (new URL(k.url).pathname === p) await c.delete(k); await c.put(e.request, copy) })().catch(() => { })) }
   return res;
 }
-const V = "pa-v110";
-const SHELL = ["./", "index.html", "style.css?v=110", "app.js?v=110", "i18n.js?v=110", "buscador.js?v=1", "escaner/fotos.js?v=1", "escaner/precio.js?v=12", "config.js", "manifest.webmanifest", "sets/index.json?v=110", "sets/links.json?v=110", "icons/icon-192.png"];
+const V = "pa-v111";
+const SHELL = ["./", "index.html", "style.css?v=111", "app.js?v=111", "i18n.js?v=111", "buscador.js?v=1", "escaner/fotos.js?v=1", "escaner/precio.js?v=13", "config.js", "manifest.webmanifest", "sets/index.json?v=111", "sets/links.json?v=111", "icons/icon-192.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "no-cache" }))))); self.skipWaiting() });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== IMG && k !== SCAN).map(k => caches.delete(k))))); self.clients.claim() });
 self.addEventListener("fetch", e => {
