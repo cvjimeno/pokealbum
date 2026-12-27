@@ -2,6 +2,11 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.69.0 · 28 dic 2026
+- **Quita todos los filtros con un toque.** Cuando hay alguno puesto, «Filtros» lleva un globito con una X en la esquina. Funciona igual en tus cartas, dentro de un set, en Sets, en la Pokédex y en Ilustradores.
+- Dentro de un set, el tipo se elige también con los puntos de color, y las cajas de los filtros miden todas lo mismo.
+- En tus cartas, las banderas van en su propia fila y «Filtros» se queda fijo junto a «Orden»: ya no se mueve nada, tengas los idiomas que tengas.
+
 ## 1.68.3 · 28 dic 2026
 - **Los puntos de color de los tipos, en una sola línea** también en el móvil.
 - «Quitar filtros» sale ahora junto a «Orden», para que al filtrar no se muevan los botones.

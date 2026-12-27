@@ -1,7 +1,7 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=123";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=124";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
-import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=21";
+import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=22";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
@@ -174,7 +174,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.68.3", APP_BUILD = 123;
+const APP_VERSION = "1.69.0", APP_BUILD = 124;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -303,7 +303,16 @@ document.addEventListener("keydown", e => {
 /* ---------- filtros plegados en móvil (Sets, Pokédex, Ilustradores) ---------- */
 const filOpen = LS.get("pa-fil", {});
 function paintFil() { $$("[data-fcol]").forEach(s => { const on = !!filOpen[s.dataset.fcol]; s.classList.toggle("fopen", on); s.querySelector(".filbtn").setAttribute("aria-expanded", on) }) }
-function filCount(k, vals) { const n = vals.filter(Boolean).length, b = $(`[data-fil="${k}"] b`); b.hidden = !n; b.textContent = n }
+function filCount(k, vals) { const n = vals.filter(Boolean).length, b = $(`[data-fil="${k}"] b`); b.hidden = !n; b.textContent = n; $(`[data-filx="${k}"]`).hidden = !n }
+// el globito con la X de «Filtros» deja a cero todo lo que cuenta su número
+const FILX = {
+  sets: () => { for (const id of ["#fYear", "#fSerie"]) $(id).value = ""; $("#fSort").value = "date:desc"; $("#fHidden").checked = $("#fApp").checked = false; renderSets() },
+  dex: () => { $("#dexType").value = dexTheme = ""; dexCat = "all"; $("#dexMine").checked = false; dexShown = 200; renderDex() },
+  il: () => { $("#ilLang").value = ""; $("#ilSort").value = "n"; LS.set("pa-old", false); oldBoxes(); renderArtists() },
+  set: () => { Object.assign(cf, { rar: "", t: "", il: "" }); if (cur.kind === "set") { cf.o = "no"; LS.set("pa-cardord", "no"); view.sec = "all"; view.th = "" } view.rep = false; saveView(); renderAlbum() },
+  mine: () => { mf = { ...MF0 }; $("#mineQ").value = ""; mineShown = 240; renderMine() },
+};
+$$("[data-filx]").forEach(b => b.onclick = () => { FILX[b.dataset.filx](); b.previousElementSibling.focus({ preventScroll: true }) });
 $$("[data-fil]").forEach(b => b.onclick = () => { filOpen[b.dataset.fil] = !filOpen[b.dataset.fil]; LS.set("pa-fil", filOpen); paintFil() });
 paintFil();
 
@@ -1569,9 +1578,9 @@ function paintMineFil(all) {
   sel("#mineRar", "rar", r => [cardOf(r).rg], "Todas", rgName, () => (a, b) => (RINFO[a]?.i ?? 99) - (RINFO[b]?.i ?? 99));
   const names = {}; if (all.length) for (const r of all) for (const a of ilsOf(cardOf(r))) names[ilKey(a)] ??= a;
   sel("#mineIl", "il", r => ilsOf(cardOf(r)).map(ilKey), "Todos", k => names[k] || k, n => (a, b) => n[b] - n[a] || a.localeCompare(b));
-  const on = mfActive(), n = on.filter(k => k !== "l").length, open = LS.get("pa-minefil", false);
-  $(".minefil").hidden = !all.length && !on.length; $("#minePanel").hidden = !open || $(".minefil").hidden; $("#mineFil").setAttribute("aria-expanded", open);
-  $("#mineFil b").hidden = !n; $("#mineFil b").textContent = n; $("#mineClear").hidden = !on.length;
+  const n = mfActive().length, open = LS.get("pa-minefil", false), none = !all.length && !n, b = $("#mineFil");
+  b.parentElement.hidden = none; $("#minePanel").hidden = !open || none; b.setAttribute("aria-expanded", open);
+  b.firstElementChild.hidden = $('[data-filx="mine"]').hidden = !n; b.firstElementChild.textContent = n;
 }
 const setMf = (k, v) => { mf[k] = v; mineShown = 240; renderMine() };
 $("#mine").addEventListener("click", e => {
@@ -1581,7 +1590,6 @@ $("#mine").addEventListener("click", e => {
 for (const [id, k] of [["#mineSet", "set"], ["#mineRar", "rar"], ["#mineIl", "il"]]) $(id).onchange = e => setMf(k, e.target.value);
 $("#mineQ").oninput = e => setMf("q", e.target.value);
 $("#mineFil").onclick = () => { LS.set("pa-minefil", !LS.get("pa-minefil", false)); renderMine() };
-$("#mineClear").onclick = () => { mf = { ...MF0 }; $("#mineQ").value = ""; mineShown = 240; renderMine(); $("#mineFil").focus({ preventScroll: true }) };
 $("#mineTabs").addEventListener("click", e => { const b = e.target.closest("[data-mine]"); if (b) { navDepth--; location.replace(b.dataset.mine) } });
 $("#mineOrd").onchange = e => { LS.set("pa-mineord", e.target.value); renderMine() };
 $("#mineMore").onclick = () => { mineShown += 480; renderMine() };
@@ -1910,7 +1918,7 @@ function renderAlbum() {
     const rars = Object.keys(freq).filter(r => r && r !== "—").sort((a, b) => (RINFO[a]?.i ?? 99) - (RINFO[b]?.i ?? 99)), ts = Object.keys(TYPES).filter(t => s.cards.some(c => c.t === t));
     if (!rars.includes(cf.rar)) cf.rar = ""; if (!ts.includes(cf.t)) cf.t = "";
     $("#fRar").innerHTML = `<option value="">Todas</option>` + rars.map(r => `<option value="${esc(r)}">${esc(rgName(r))} (${freq[r]})</option>`).join(""); $("#fRar").value = cf.rar; $("#fRar").parentElement.hidden = rars.length < 2;
-    $("#fT").innerHTML = `<option value="">Todos</option>` + ts.map(t => `<option value="${t}">${TYPES[t]}</option>`).join(""); $("#fT").value = cf.t; $("#fT").parentElement.hidden = ts.length < 2;
+    $("#fTBox").hidden = ts.length < 2; paintSetTypes(ts);
     const eur = cf.o === "eur" && eurOk(s), eurOpt = $('#fOrd [value="eur"]'); eurOpt.hidden = eurOpt.disabled = !eurOk(s); $("#fOrd").value = cf.o === "eur" && !eur ? "no" : cf.o;
     const ils = {}; for (const c of s.cards) for (const a of ilsOf(c)) { const k = ilKey(a); (ils[k] ??= { n: a, c: 0 }).c++ }
     const ilk = Object.keys(ils).sort((a, b) => ils[b].c - ils[a].c || a.localeCompare(b)); if (!ils[cf.il]) cf.il = "";
@@ -2021,7 +2029,7 @@ function filter() {
   $("#rep").setAttribute("aria-pressed", view.rep); $("#wrap").classList.toggle("repmode", view.rep && !editing);
   // número de filtros activos en el botón «Filtros»
   const nf = cur.kind === "set" ? [cf.rar, cf.t, cf.il, view.sec !== "all", $("#fOrd").value !== "no", view.rep, cur.set?.kind === "dex" && view.th].filter(Boolean).length : view.rep ? 1 : 0;
-  $("#moreN").hidden = !nf; $("#moreN").textContent = nf;
+  $("#moreN").hidden = $('[data-filx="set"]').hidden = !nf; $("#moreN").textContent = nf;
 }
 let persisted = false;
 const LOCKMSG = "🔒 Está bloqueado: quita el candado, junto al ojo, para hacer cambios";
@@ -2136,7 +2144,17 @@ $("#binder").onchange = e => {
   renderAlbum();
 };
 const missing = () => curRefs().filter(r => !countOf(r)).map(cardOf).filter(c => c && (cur.kind !== "set" || cfOk(c)));
-$("#cardf").addEventListener("change", e => { cf.rar = $("#fRar").value; cf.t = $("#fT").value; cf.il = $("#fIl").value; if (e.target.id === "fOrd") { cf.o = $("#fOrd").value; LS.set("pa-cardord", cf.o); renderAlbum() } else filter() });
+// tipos de un set: los mismos puntos de color que en «Mis cartas»; el número es cuántas cartas de ese tipo tiene el set
+function paintSetTypes(ts) {
+  const n = t => cur.set.cards.filter(c => c.t === t).length;
+  $("#fT").innerHTML = ts.map(t => `<button type="button" data-ct="${t}" aria-pressed="${cf.t === t}" title="${TYPES[t]}" aria-label="${TYPES[t]}: ${n(t)}"><i class="tc-${t}"></i></button>`).join("");
+  $("#fTNow").innerHTML = cf.t ? `<span>${TYPES[cf.t]}</span> · ${n(cf.t)}` : "";
+}
+$("#fT").addEventListener("click", e => {
+  const b = e.target.closest("[data-ct]"); if (!b) return; const t = b.dataset.ct; cf.t = cf.t === t ? "" : t;
+  paintSetTypes([...$("#fT").children].map(x => x.dataset.ct)); filter(); $(`#fT [data-ct="${t}"]`).focus({ preventScroll: true });
+});
+$("#cardf").addEventListener("change", e => { cf.rar = $("#fRar").value; cf.il = $("#fIl").value; if (e.target.id === "fOrd") { cf.o = $("#fOrd").value; LS.set("pa-cardord", cf.o); renderAlbum() } else filter() });
 $("#csv").onclick = () => {
   const name = cur.kind === "set" ? cur.set.name : cur.album.name, q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const rows = [["Número", "Nombre", "Detalle", "Rareza", "Tipo", "Ilustrador"], ...missing().map(c => [c.no, c.nm, c.sub || "", c.rar, TYPES[c.t] || "", c.il || ""])];
