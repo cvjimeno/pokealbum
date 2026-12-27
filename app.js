@@ -1,7 +1,7 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=108";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=109";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
-import { fillPrices, price, priceLoose, priceMark, priceNow, priceTag, priceVal, rank } from "./escaner/precio.js?v=10";
+import { fillPrices, price, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=11";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
@@ -174,7 +174,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.58.2", APP_BUILD = 108;
+const APP_VERSION = "1.59.0", APP_BUILD = 109;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -2286,7 +2286,7 @@ function lbMarket() {
   const nm = (lang === "ES" && cardOf(code.replace(/es$/, "") + ":" + id) || cardOf(ref)).nm;
   a.href = prod ? `https://www.cardmarket.com/es/Pokemon/Products?idProduct=${prod}&language=${CM_LANGS}` : "https://www.cardmarket.com/es/Pokemon/Products/Search?searchString=" + encodeURIComponent(cmName(nm));
   a.textContent = tr(prod ? "Ver en Cardmarket" : "Buscar en Cardmarket"); a.title = "";
-  if (prod) lbPrice(ref, prod, a);
+  lbPrice(ref, prod || -1, a); // sin número, solo puede salir el de EE. UU.
 }
 // Precio orientativo dentro del propio enlace. Solo se pide el de la carta abierta, cuando se deja de pasar; sin precio, el enlace se queda como estaba
 const priceKey = ref => { const r = canon(ref), [code, id] = r.split(":"), i = id.indexOf("-"); return isSpecial(code) && i > 0 ? id.slice(0, i) + ":" + id.slice(i + 1) : r };
@@ -2295,7 +2295,7 @@ const eurOk = s => s.kind === "special" || !s.kind && ["EN", "ES", "JP"].include
 const byEur = refs => refs.map((r, i) => [r, i, priceVal(priceKey(r))]).sort((a, b) => b[2] - a[2] || a[1] - b[1]).map(([r]) => r);
 const eurTags = root => root.querySelectorAll("[data-ref]").forEach(el => { const t = priceMark(priceKey(el.dataset.ref)); if (t) el.querySelector(".pk")?.insertAdjacentHTML("beforeend", `<b class="peur">${esc(t)}</b>`) });
 let eurJob = null; // { job, alive } mientras se piden
-const eurNote = (el, on) => { el.hidden = !on; el.textContent = tr(eurJob ? "Buscando precios…" : "Precios orientativos en Cardmarket. ↕ es muy variable.") };
+const eurNote = (el, on) => { el.hidden = !on; el.textContent = tr(eurJob ? "Buscando precios…" : "Precios orientativos en Cardmarket. ↕ es muy variable; en $, precio de EE. UU.") };
 async function eurAsk(job, refs, alive, draw) {
   if (eurJob?.job === job && eurJob.alive()) return; const me = eurJob = { job, alive }, mine = () => eurJob === me && alive();
   const note = () => { for (const [el, root] of [[$("#eurNote"), $("#pages")], [$("#mineEur"), $("#mineGrid")]]) if (!el.hidden) eurNote(el, !!eurJob || !!root.querySelector(".peur")) }; note();
@@ -2307,6 +2307,7 @@ async function eurAsk(job, refs, alive, draw) {
 let lbEurT; function lbPrice(ref, prod, a) {
   const k = priceKey(ref), put = () => {
     const t = priceNow(k), loose = priceLoose(k); if (!t) return;
+    if (priceUS(k)) { a.innerHTML = `<b>${esc(t)}</b> <span>en EE. UU.</span> · Cardmarket`; a.title = tr("Precio en TCGplayer, de Estados Unidos: suele ser más alto que en Cardmarket"); return }
     a.innerHTML = `<b>${esc(t)}</b>${loose ? " <span>muy variable</span> · Cardmarket" : " <span>en Cardmarket</span>"}`; a.title = loose ? "Precio muy variable: pocas ventas o muy distintas entre sí" : "Precio orientativo: media de 30 días en Cardmarket";
   };
   put(); clearTimeout(lbEurT); lbEurT = setTimeout(() => { if (lbRef === ref && !$("#lb").hidden) price(k, true, prod).then(() => { if (lbRef === ref) put() }) }, 300);
