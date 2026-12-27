@@ -24,17 +24,20 @@ Cada set lleva `lang` ("EN"/"JP") en `sets/index.json`; la web muestra la bander
 ## Sets antiguos en inglés (1.49.0)
 `mkold.py` (scripts del proyecto) añade las 103 expansiones inglesas anteriores a 2023 y sus 6 apartados (`sma`, `swsh45sv`, `cel25c`, `swsh9tg`–`swsh11tg`). Después, `mkenjp.py` y `mkcm.py`. Sin gemelo ES ni huellas de escáner.
 - **`old: true`** en `sets/index.json` (también `base1`). `inPlay(s)`: no es antiguo o está fijado con ★. Solo esos cuentan en porcentajes. No uses «tiene cartas» para decidirlo: lo marcado en una colección especial (V, GX, EX…) se guarda en su set antiguo.
-- **Sets**: van en `#setsOld`, que se pinta al abrirlo; con búsqueda, año o serie salen mezclados. **Rarezas e Ilustradores**: interruptor común `pa-old`. La ficha de un ilustrador (1.59.1) no lo usa: enseña siempre todas, con las antiguas al final; la lista avisa de cuántas hay (`a.old`) y al buscar incluye a los que solo tienen antiguas.
+- **Sets**: salen en su era como los demás (1.62.0), con un aviso de que no cuentan. **Rarezas e Ilustradores**: interruptor común `pa-old`. La ficha de un ilustrador (1.59.1) no lo usa: enseña siempre todas, con las antiguas al final; la lista avisa de cuántas hay (`a.old`) y al buscar incluye a los que solo tienen antiguas.
 - **Rarezas**: `Rainbow` (EN) = `HR` (JP/KR), grupo `HR`; `HR` en inglés sigue siendo la dorada (`UR`). `Secret` son las secretas anteriores a Sol y Luna.
 - **Ids**: los Unown «!» y «?» de `ex10` son `EXC` y `QUE`, para que valgan en enlaces y copias. `cel25c` usa `15_A1`…: hay cuatro cartas con el número 15.
 - **Wishlists**: `nowRefs()` pasa los ids de colección especial al set al leer (servidor, navegador, copias y enlaces compartidos).
 - Peso: `all.json` pasa de 0,75 a 1,1 MB comprimido.
 
-## Histórico (1.33.0)
+## Sets por eras (1.62.0)
+Sets e Histórico son la misma página, `#/sets` (`#/historico` y `#/pedir` redirigen). `setItems()` junta los sets de la app con los de `history.json` que no están (`out`: solo se pueden pedir; su `code` puede coincidir con el de un set inglés, no lo uses para mirar cartas). `eraBody` pinta cada era al abrirla y `pa-eras` guarda las abiertas; con búsqueda, año, era o «Pedidos» salen todas abiertas sin guardarlo. `flat` en `pa-setsview` es la lista seguida. La tabla (`.setrows`) pasa a dos líneas por debajo de 760 px. «Otro idioma» de un set que ya está sale dentro del set, en `paintSetLangs()`.
+
+## Lista de todos los sets publicados (1.33.0)
 `sets/history.json` lo genera `mkhist.py` (scripts del proyecto) desde pokemon-tcg-data (EN) y tcgdex data-asia (JP), más una tabla propia con el nombre y el equivalente inglés de cada set japonés. Pásalo cuando salga un set nuevo; al añadir a la app uno que ya está en la lista no hace falta: `inApp()` lo reconoce por el código. Los logos japoneses son de Scrydex, que responde 200 con un «?» si no existe (md5 3ac99084…): el script lo descarta y pone el inglés con su bandera.
 
 ## Pedir sets (1.45.0)
-Se piden desde Histórico; `#/pedir` redirige allí. En `wishes.set_id` va el id de `history.json` (en el idioma de esa entrada: `s6a` = japonés) o ese id con `:ES` / `:KR` para la edición española o coreana, que no tienen entrada propia. Lo que ya está en la app (`inApp(s, idioma)`) deja de contar como pedido sin borrar la fila. Sin servidor se guarda en `pa-wishes`.
+Se piden desde Sets. En `wishes.set_id` va el id de `history.json` (en el idioma de esa entrada: `s6a` = japonés) o ese id con `:ES` / `:KR` para la edición española o coreana, que no tienen entrada propia. Lo que ya está en la app (`inApp(s, idioma)`) deja de contar como pedido sin borrar la fila. Sin servidor se guarda en `pa-wishes`.
 
 ## Datos juntos, caché de imágenes y coreanas en WebP (1.32.0)
 - **`sets/all.json`** no está en el repo: lo crea `pages.yml` al publicar, con todos los sets. `loadAllSets()` lo usa y, si no está (en local) o le falta alguno, pide los sets uno a uno.
@@ -169,7 +172,7 @@ Supabase (PostgREST) devuelve como mucho 1000 filas por consulta. En `app.js`:
 - Solo las lecturas de una fila (`.single()` / `.maybeSingle()`) pueden ir sin paginar.
 
 ## Wishlists (1.43.0)
-Listas de cartas que se quieren, `#/w/<id>`, separadas de `collection` y de `albums`: nada de lo que se marca en un sitio cambia el otro. No confundir con `wishes` (pedir sets, en Histórico).
+Listas de cartas que se quieren, `#/w/<id>`, separadas de `collection` y de `albums`: nada de lo que se marca en un sitio cambia el otro. No confundir con `wishes` (pedir sets, en Sets).
 - **Datos**: tabla `wishlists` (`06_wishlists.sql`). `pa-wl` es la copia del navegador y `pa-wlops` lo que falta por subir (por carta, no la lista entera, para que dos personas editen a la vez). `wlSync()` sube y luego baja, siempre en fila. Sin la tabla en el servidor funciona igual, se queda en el dispositivo y sube sola al crearla.
 - **Permisos**: quien puede marcar tus cartas puede crear, cambiar y borrar tus wishlists. Las listas nuevas son de la colección que se está viendo.
 - **Compartir** (1.47.0): `#/lista/<nombre>/<set>.<id>.<id>~<set>.<id>` (`shareLink`, `readShared`, `showShared`). La lista va dentro del enlace, sin servidor ni cuenta: es una copia del momento. Los enlaces ya enviados tienen que seguir abriéndose: no cambies el formato ni los ids de las cartas. `trackView()` cuenta `/lista/:id`, sin nombre ni cartas.
