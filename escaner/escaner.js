@@ -1,7 +1,8 @@
 // Escáner: apunta las cartas en pa-escaner. No toca la colección: se revisan y guardan en la app (#/escaneadas).
-import { CW, CH, GW } from "./core.js?v=4";
+import { CW, CH, GW, guide } from "./core.js?v=5";
 import { comparePhoto, fillPhotos, photoBtn, putPhoto, sharePhoto, tidyPhotos } from "./fotos.js?v=1";
 import { fillPrices, price, priceNow, priceTag } from "./precio.js?v=14";
+import { area, cells, fits, parseGrid, predict, sheet, shift, toCell, toPage } from "./rejilla.js?v=1";
 import { startI18n } from "../i18n.js?v=112";
 startI18n();
 const $ = s => document.querySelector(s), LS = "pa-escaner", FLAG = { ES: "🇪🇸 ES", EN: "🇬🇧 EN", JP: "🇯🇵 JP", KR: "🇰🇷 KR", CN: "🇨🇳 CN" };
@@ -17,25 +18,26 @@ let list = [], open = -1; // [{k, n, alts:[claves], doubt, p: foto}]
 try { list = JSON.parse(localStorage.getItem(LS) || "[]").filter(x => byKey.has(x.k)).map(x => ({ k: x.k, n: x.n, alts: (x.alts || x.opts || []).filter(k => byKey.has(k)), doubt: x.doubt, on: x.on, p: x.p })) } catch { }
 const save = () => { try { localStorage.setItem(LS, JSON.stringify(list.map(x => ({ ...x, opts: [...new Set([...same(x.k).map(c => keyOf(c.i)), ...x.alts])] })))) } catch { } };
 const name = c => `${c.nm} · ${c.no}`;
-function paint(fresh = -1) {
+function paint(fresh = 0) {
   $("#total").textContent = list.reduce((n, x) => n + x.n, 0); $("#unit").textContent = list.length === 1 && list[0].n === 1 ? "carta" : "cartas"; $("#empty").hidden = !!list.length; $("#some").hidden = !list.length;
   $("#list").innerHTML = list.map((x, j) => {
     const c = card(byKey.get(x.k)), tw = same(x.k);
-    return `<li data-j="${j}" class="scanrow${j === fresh ? " new" : ""}"><img src="${esc(c.img)}" alt="" loading="lazy">${photoBtn(x)}<div class="scantxt"><b>${esc(name(c))} ${priceTag(x.k)}</b><small>${FLAG[c.lang]} · ${esc(c.set)}${c.rar ? " · " + esc(c.rar) : ""}</small>${x.doubt ? `<small class="scandoubt">${x.doubt === "lang" ? "No lo veo claro: comprueba el idioma" : "Hay otra casi igual: comprueba el set"}</small>` : ""}<span class="scanact"><button type="button" data-a="fix" aria-expanded="${open === j}">Corregir</button></span></div>
+    return `<li data-j="${j}" class="scanrow${j < fresh ? " new" : ""}"><img src="${esc(c.img)}" alt="" loading="lazy">${photoBtn(x)}<div class="scantxt"><b>${esc(name(c))} ${priceTag(x.k)}</b><small>${FLAG[c.lang]} · ${esc(c.set)}${c.rar ? " · " + esc(c.rar) : ""}</small>${x.doubt ? `<small class="scandoubt">${x.doubt === "lang" ? "No lo veo claro: comprueba el idioma" : "Hay otra casi igual: comprueba el set"}</small>` : ""}<span class="scanact"><button type="button" data-a="fix" aria-expanded="${open === j}">Corregir</button></span></div>
       <div class="scanqty"><button data-a="less" aria-label="Quitar una">−</button><b>${x.n}</b><button data-a="more" aria-label="Añadir una">+</button></div>
       ${open === j ? `<div class="fix">${tw.length > 1 ? tw.map(t => `<button data-k="${esc(keyOf(t.i))}" aria-pressed="${t.i === c.i}">${FLAG[t.lang]}${tw.filter(o => o.lang === t.lang).length > 1 ? ` · ${esc(t.code)} ${esc(t.no)}` : ""}</button>`).join("") : ""}${x.alts.map(k => card(byKey.get(k))).filter(a => DB.cards[a.i][6] !== DB.cards[c.i][6]).map(a => `<button class="alti" data-k="${esc(keyOf(a.i))}" data-alt="1"><img src="${esc(a.img)}" alt="">${esc(name(a))}</button>`).join("")}</div>` : ""}</li>`;
   }).join(""); fillPhotos($("#list")); fillPrices($("#list"));
 }
 const LO = Object.keys(FLAG), same = k => groups.get(DB.cards[byKey.get(k)][6]).map(card).sort((a, b) => LO.indexOf(a.lang) - LO.indexOf(b.lang));
 let lastP = "", lastShot = null, lastAt = 0; // la foto con la que se apuntó la última carta
-function add(i, alts, doubt, snap) {
+function add(...a) { note(...a); open = -1; save(); paint(1) }
+function note(i, alts, doubt, snap) {
   const k = keyOf(i), at = list.findIndex(x => x.k === k); let x;
   if (at >= 0) { x = list.splice(at, 1)[0]; x.n++ } else x = { k, n: 1, alts: alts.map(keyOf), doubt };
   if (snap) { // la foto nueva sustituye a la anterior de esa carta
     const p = x.p = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); lastP = p; lastShot = null; lastAt = performance.now();
     snap.then(async b => { if (!b) return; if (lastP === p) lastShot = b; await putPhoto(p, b); fillPhotos($("#list")); tidyPhotos() });
   }
-  list.unshift(x); open = -1; save(); paint(0);
+  list.unshift(x); return x;
 }
 $("#list").addEventListener("click", e => {
   const b = e.target.closest("button"), j = +e.target.closest("li")?.dataset.j, x = list[j]; if (!b || !x) return;
@@ -46,7 +48,7 @@ $("#list").addEventListener("click", e => {
   else if (b.dataset.k) { const o = list.find(y => y !== x && y.k === b.dataset.k); if (o) { o.n += x.n; o.p ||= x.p; list.splice(j, 1) } else { if (b.dataset.alt) x.alts.push(x.k); x.k = b.dataset.k } x.doubt = ""; open = -1 }
   save(); paint(); tidyPhotos();
 });
-$("#clear").onclick = () => { const old = list; list = []; open = -1; save(); paint(); lastShot = null; setTimeout(tidyPhotos, 4500); say("Lista vaciada", 4000, () => { list = old; save(); paint() }) };
+$("#clear").onclick = () => { const old = list; list = []; open = -1; save(); paint(); lastShot = null; page?.forget(); setTimeout(tidyPhotos, 4500); say("Lista vaciada", 4000, () => { list = old; save(); paint() }) };
 $("#copy").onclick = async () => {
   const t = list.map(x => { const c = card(byKey.get(x.k)); return `${x.n} × ${c.nm} ${c.no} · ${c.set} (${c.lang})` }).join("\n");
   try { await navigator.clipboard.writeText(t); $("#copy").textContent = "Copiada"; setTimeout(() => $("#copy").textContent = "Copiar lista", 1500) } catch { if (navigator.share) navigator.share({ text: t }).catch(() => { }) }
@@ -64,10 +66,17 @@ let held = 0; const hint = t => { if (performance.now() > held) say(t) };
 let ac; const beep = () => { try { ac ||= new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(.12, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .16); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + .17) } catch { } navigator.vibrate?.(40) };
 
 /* ---------- reconocimiento ---------- */
-const W = new Worker("worker.js?v=8", { type: "module" }); let ready = false, seq = 0; const wait = new Map();
-W.onmessage = ({ data }) => { if (data.ready) { ready = true; return } if (data.error) return say("No se han podido cargar las huellas: " + data.error); wait.get(data.id)?.(data); wait.delete(data.id) };
+const W = new Worker("worker.js?v=9", { type: "module" }); let ready = false, seq = 0; const wait = new Map();
+W.onmessage = ({ data }) => { if (data.ready) { ready = true; helper(); return } if (data.error) return say("No se han podido cargar las huellas: " + data.error); wait.get(data.id)?.(data); wait.delete(data.id) };
 W.onerror = () => say("Este navegador no puede ejecutar el escáner. Prueba con Safari o Chrome actualizado.");
 const ask = (crops, track) => new Promise(r => { wait.set(++seq, r); W.postMessage({ id: seq, track, crops: crops.map(d => ({ data: d.data, width: CW * 2, height: CH * 2 })), lang: $("#lang").value }, crops.map(d => d.data.buffer)) });
+// Binder: un hueco cada vez, repartidos entre dos procesos si el dispositivo da para ello. El segundo se abre cuando el primero ya ha bajado los datos
+const team = [W]; let W2 = null;
+function helper() {
+  if (W2 || !grid || !ready || !((navigator.hardwareConcurrency || 2) >= 4)) return;
+  W2 = new Worker("worker.js?v=9", { type: "module" }); W2.onmessage = ({ data }) => { if (data.ready) return team.push(W2); if (!data.error) { wait.get(data.id)?.(data); wait.delete(data.id) } }; W2.onerror = () => { };
+}
+const askCell = (w, d, prev) => new Promise(r => { wait.set(++seq, r); w.postMessage({ id: seq, prev, crops: [{ data: d.data, width: CW * 2, height: CH * 2 }], lang: $("#lang").value }, [d.data.buffer]) });
 const cv = document.createElement("canvas"); cv.width = CW * 2; cv.height = CH * 2; const cx2 = cv.getContext("2d", { willReadFrequently: true });
 function crop(src, x, y, w, h) { cx2.fillStyle = "#777"; cx2.fillRect(0, 0, cv.width, cv.height); cx2.imageSmoothingQuality = "high"; cx2.drawImage(src, x, y, w, h, 0, 0, cv.width, cv.height); return cx2.getImageData(0, 0, cv.width, cv.height) }
 const sure = r => r && (r.score >= .62 || r.score >= .48 && r.margin >= .15);
@@ -98,6 +107,96 @@ function tell(c, ms) {
   price(k, true).then(e => { if (!e || eurKey !== k || e === eurNow) return; eurNow = e; for (const m of [$("#msg"), $("#note")]) if (!m.hidden && m.textContent === first) return say(w(e), 2500) });
 }
 
+/* ---------- 1 carta o una hoja de binder ---------- */
+let grid = null, base = [], page = null; // rejilla elegida, sus huecos de guía y lo visto en cada uno
+const MASK = $("#mask").getAttribute("d"), GD = $("#gd").getAttribute("d");
+const settled = c => { const v = verdict(c.acc); return c.hits >= 2 && v.lang && v.set || c.hits >= 4 };
+const size = () => grid ? { width: { ideal: 1920 }, height: { ideal: 1080 } } : { width: { ideal: 1280 }, height: { ideal: 720 } }; // con 16 cartas en la imagen hacen falta más píxeles
+function setGrid(g) {
+  grid = parseGrid(g); base = grid ? cells(grid) : []; page = grid && sheet(base.length, settled, sum); found = {}; at = base; helper();
+  try { sessionStorage.setItem(LS + "-grid", grid ? g : "") } catch { }
+  for (const b of $("#mode").querySelectorAll("button")) b.setAttribute("aria-pressed", b.dataset.g === (grid ? g : ""));
+  const f = n => n.toFixed(1), box = ({ x, y, w }) => { const h = w * 335 / GW, r = w * .055, X = x - w / 2, Y = y - h / 2; return `M${f(X + r)} ${f(Y)}h${f(w - 2 * r)}a${f(r)} ${f(r)} 0 0 1 ${f(r)} ${f(r)}v${f(h - 2 * r)}a${f(r)} ${f(r)} 0 0 1 ${f(-r)} ${f(r)}h${f(2 * r - w)}a${f(r)} ${f(r)} 0 0 1 ${f(-r)} ${f(-r)}v${f(2 * r - h)}a${f(r)} ${f(r)} 0 0 1 ${f(r)} ${f(-r)}Z` };
+  $("#gd").setAttribute("d", grid ? base.map(box).join("") : GD); $("#mask").setAttribute("d", grid ? `M0 0H${CW}V${CH}H0Z` + base.map(box).join("") : MASK);
+  $("#cells").innerHTML = base.map(() => "<polygon/>").join(""); $("#stage").classList.toggle("grid", !!grid); $("#stage").classList.remove("hit"); showQuad();
+}
+$("#mode").onclick = async e => {
+  const b = e.target.closest("button"); if (!b || b.getAttribute("aria-pressed") === "true") return;
+  loopId++; setGrid(b.dataset.g); held = 0; say(""); const t = stream?.getVideoTracks()[0]; if (!run || !t) return;
+  await t.applyConstraints({ ...size(), frameRate: { ideal: 24, max: 30 } }).catch(() => { }); if (stream?.getVideoTracks()[0] !== t || !run) return; setZoom(zoom); loop(++loopId);
+};
+// Dónde está ahora cada hueco: la guía corregida con las cartas encontradas hace poco y con lo que se ha movido la mano desde entonces
+let found = {}, at = [], mot = { x: 0, y: 0 }, key = null; // found[i]: {q: recuadro en la imagen, m: movimiento acumulado al verlo, t}
+const TW = CW >> 2, TH = CH >> 2, mini = document.createElement("canvas"); mini.width = TW; mini.height = TH; const mx = mini.getContext("2d", { willReadFrequently: true });
+const now4 = f => f.q.map(([x, y]) => [x + mot.x - f.m.x, y + mot.y - f.m.y]);
+function place() {
+  const all = Object.entries(found), t = performance.now(), late = all.filter(([, f]) => t - f.t < 4000), use = late.length >= 3 ? late : all, k = base[0].w * .5;
+  at = predict(base, Object.fromEntries(use.map(([i, f]) => [i, now4(f)]))).map((c, i) => ({ ...c, x: Math.max(base[i].x - k, Math.min(base[i].x + k, c.x)), y: Math.max(base[i].y - k, Math.min(base[i].y + k, c.y)) }));
+}
+function follow() { // en cada imagen de la cámara
+  mx.drawImage(live, 0, 0, TW, TH); const d = mx.getImageData(0, 0, TW, TH).data, g = new Uint8Array(TW * TH); for (let i = 0; i < g.length; i++) g[i] = (d[i * 4] + 2 * d[i * 4 + 1] + d[i * 4 + 2]) >> 2;
+  if (key) { const s = shift(key.g, g, TW, TH); mot = { x: key.x + s.x * 4, y: key.y + s.y * 4 }; if (Math.hypot(s.x, s.y) > 2.5 || s.d > 12) key = { g, ...mot } } else key = { g, ...mot };
+  place(); drawCells();
+}
+function drawCells() {
+  [...$("#cells").children].forEach((p, i) => {
+    const f = found[i], c = page.cells[i], wait = !c.lock && !f && page.cells.some(x => x.noted); // tras apuntar la hoja, los huecos que no se han reconocido
+    const q = f ? toPage(f.c, at[i]) : wait || c.lock ? toPage(guide(), at[i]) : null;
+    p.setAttribute("points", q ? q.map(v => v.map(n => n.toFixed(1)).join()).join(" ") : ""); p.setAttribute("class", c.lock ? "ok" : wait ? "lost" : "");
+  });
+}
+// Recorte de un hueco, de la cámara o de una foto. view: qué trozo de la imagen se ve (x, y, escala)
+const cellCrop = (src, view, cell) => { const [x, y, w, h] = area(cell); return crop(src, view.x + x * view.k, view.y + y * view.k, w * view.k, h * view.k) };
+const camView = () => { const vw = V.videoWidth, vh = V.videoHeight, k = Math.min(vw / CW, vh / CH) / cut; return { x: (vw - CW * k) / 2, y: (vh - CH * k) / 2, k } };
+// Apunta varias cartas de una vez, con un solo «Deshacer»
+function addPage(cs) {
+  const old = list.map(x => ({ ...x })); [...cs].reverse().forEach(c => { const v = verdict(c.acc); note(v.i, altsOf(c.r), !v.lang ? "lang" : !v.set ? "art" : "", c.snap) });
+  lastShot = null; lastP = ""; open = -1; save(); paint(new Set(cs.map(c => verdict(c.acc).i)).size); beep(); return () => { list = old; open = -1; save(); paint() };
+}
+const added = (n, left) => `${n} ${n === 1 ? "carta apuntada" : "cartas apuntadas"}.${left ? ` ${left} ${left === 1 ? "hueco" : "huecos"} sin reconocer.` : ""}`;
+async function gridLoop(me) {
+  if (page.photo) page = sheet(base.length, settled, sum); // venía de una foto suelta
+  const S = page, N = base.length, busy = new Set(); let fresh = performance.now(), good = fresh, turned = 0, idle = false; found = {}; at = base; key = null;
+  const lane = async k => {
+    while (me === loopId) {
+      const t = performance.now(), w = team[k]; if (!w || !V.videoWidth || !ready) { if (!k) { hint(ready ? "Esperando a la cámara…" : "Cargando las cartas (8 MB la primera vez)…"); fresh = good = t } await tick(200); continue }
+      if (t - fresh > IDLE) return me === loopId && pause("Cámara apagada para no gastar batería. Pulsa «Seguir» para continuar.");
+      const i = S.pick(busy); if (i < 0 || idle && k) { await tick(200); continue } busy.add(i);
+      const cell = at[i], m = mot, f = found[i], { r } = await askCell(w, cellCrop(V, camView(), cell), f ? toCell(now4(f), cell) : null); busy.delete(i); if (me !== loopId) return;
+      const now = performance.now(), q = r.q && toPage(r.q, cell), ok = sure(r) && fits(q, cell), c = S.cells[i], was = c.lock;
+      if (ok) { found[i] = { q, c: r.q, m, t: now }; good = now } else if (f && now - f.t > 2500) delete found[i];
+      S.see(i, ok ? r.top[0].g + 1 : 0, r, now); place();
+      if (c.lock && !c.noted && (!was || !c.snap)) { fresh = now; cellCrop(V, camView(), at[i]); c.snap = jpg(cv) }
+      if (now - good > 2500) { found = {}; at = base; key = null; good = now } // se ha perdido la hoja: se vuelve a la guía
+      if (S.turned !== turned) { turned = S.turned; fresh = now }
+      const { add, again } = S.due(now), n = S.cells.filter(x => x.lock).length, done = S.cells.some(x => x.noted) && !S.cells.some(x => x.lock && !x.noted);
+      if (add.length) { fresh = now; const undo = addPage(add); say(added(add.length, N - n), 6000, () => { undo(); S.last = [] }) }
+      else if (again) say("Esta hoja ya está apuntada. Pasa a la siguiente.", 2500);
+      else hint(done ? "Hoja apuntada. Pasa a la siguiente." : n ? `${n} de ${N}. Mantén el móvil quieto…` : now - fresh < 5000 ? "Encaja la hoja en la cuadrícula…" : "No reconozco las cartas. Encaja cada una en su hueco, con luz y sin reflejos.");
+      idle = done; $("#stage").classList.toggle("hit", done); await tick(done ? 250 : 20);
+    }
+  };
+  await Promise.all([lane(0), lane(1)]);
+}
+async function gridPhoto(b) {
+  const me = ++loopId, w = b.width, h = b.height, N = base.length, S = page = Object.assign(sheet(N, () => true, sum), { photo: true }), c = $("#still"), cx = c.getContext("2d"); let best = null; found = {}; at = base; mot = { x: 0, y: 0 };
+  c.hidden = false; view("cam"); held = 0; $("#stage").classList.remove("hit");
+  const show = v => { cx.fillStyle = "#171214"; cx.fillRect(0, 0, CW * 2, CH * 2); cx.drawImage(b, v.x, v.y, CW * v.k, CH * v.k, 0, 0, CW * 2, CH * 2) };
+  for (const z of [1, .86, .74]) { // la hoja llena la foto, o hay algo de mesa alrededor
+    const k = Math.max(w / CW, h / CH) * z, v = { x: (w - CW * k) / 2, y: (h - CH * k) / 2, k }, got = {}; let cs = base; show(v); found = {}; at = base; drawCells();
+    for (let pass = 0; pass < 2 && Object.keys(got).length < N; pass++) {
+      const todo = base.map((_, i) => i).filter(i => !got[i]);
+      await Promise.all(team.map(async wk => { while (todo.length) { const i = todo.shift(), cell = cs[i], { r } = await askCell(wk, cellCrop(b, v, cell), null); if (me !== loopId) return; const q = r.q && toPage(r.q, cell); if (sure(r) && fits(q, cell)) got[i] = { r, q }; say(`Mirando la hoja… ${Object.keys(got).length} de ${N}`) } })); if (me !== loopId) return;
+      cs = predict(base, Object.fromEntries(Object.entries(got).map(([i, g]) => [i, g.q])));
+    }
+    if (!best || Object.keys(got).length > Object.keys(best.got).length) best = { got, v, cs }; if (Object.keys(got).length * 2 >= N) break;
+  }
+  const { got, v, cs } = best, n = Object.keys(got).length; show(v); at = cs; found = {};
+  for (const [i, { r, q }] of Object.entries(got)) { S.see(+i, r.top[0].g + 1, r, 0); found[i] = { q, c: toCell(q, cs[i]), m: mot, t: 0 }; cellCrop(b, v, cs[i]); S.cells[i].snap = jpg(cv) }
+  if (!n) { drawCells(); return say("No reconozco las cartas. Haz la foto de frente, con la hoja llenando la imagen y sin reflejos.", 8000) }
+  const undo = addPage(S.cells.filter(c => c.lock)); S.cells.forEach(c => c.noted = c.lock); drawCells(); say(added(n, N - n), 8000, undo);
+}
+
 /* ---------- cámara ---------- */
 const V = $("#video"); let stream, run = false, loopId = 0;
 let opening = false; // un segundo toque mientras el navegador pide permiso no abre otra cámara
@@ -105,7 +204,7 @@ async function start() { if (opening) return; opening = true; try { await open1(
 async function open1() {
   beepUnlock(); held = 0; say("Abriendo la cámara…");
   if (!navigator.mediaDevices?.getUserMedia) return say("Este navegador no deja usar la cámara. Usa «Usar una foto».", 6000);
-  let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 24, max: 30 } } }) }
+  let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, ...size(), frameRate: { ideal: 24, max: 30 } } }) }
   catch (e) { if (e.name === "NotAllowedError") try { localStorage.removeItem(LS + "-cam") } catch { } return say(e.name === "NotAllowedError" ? "Sin permiso para la cámara. Actívalo en los ajustes del navegador o usa una foto." : "No se ha podido abrir la cámara. Puedes usar una foto.", 7000) }
   view("cam"); try { localStorage.setItem(LS + "-cam", 1) } catch { } live.hidden = false; stream?.getTracks().forEach(t => t.stop()); stream = st;
   if (document.hidden) return pause(OFF); // se ha salido mientras se abría
@@ -119,7 +218,7 @@ function setupZoom() { const t = stream.getVideoTracks()[0], c = t.getCapabiliti
 function setZoom(v) { zoom = Math.max(1, Math.min(ZMAX, v)); $("#zoom").textContent = (Math.round(zoom * 10) / 10).toLocaleString("es") + "×"; applyZoom() }
 async function applyZoom() { // de una en una: al pellizcar llegan muchas seguidas. Lo que la cámara no alcance, se recorta
   if (!cap) { cut = zoom; return } if (zBusy) return; zBusy = true;
-  for (let v = 0; v !== zoom && cap;) { v = zoom; const h = Math.max(cap.min, Math.min(cap.max, v)); try { await cap.t.applyConstraints({ advanced: [{ zoom: h }] }); cut = Math.max(1, v / h) } catch { cap = null; cut = zoom } }
+  for (let v = 0; v !== zoom && cap;) { v = zoom; const h = Math.max(cap.min, Math.min(cap.max, v)); try { await cap.t.applyConstraints({ ...(grid ? size() : {}), advanced: [{ zoom: h }] }); cut = Math.max(1, v / h) } catch { cap = null; cut = zoom } }
   zBusy = false;
 }
 $("#zoom").onclick = () => setZoom(zoom < 1.45 ? 1.5 : zoom < 1.95 ? 2 : zoom < 2.95 ? 3 : 1);
@@ -135,7 +234,7 @@ function resume() { run = true; $("#stage").classList.add("live"); $("#pause").t
 // Pausar apaga la cámara de verdad (el punto verde del móvil desaparece); se queda la última imagen
 const OFF = "Cámara apagada. Pulsa «Seguir» para continuar.";
 function pause(why = "En pausa, con la cámara apagada") {
-  run = false; loopId++; $("#stage").classList.remove("live"); $("#pause").textContent = "Seguir"; $("#zoom").hidden = true; showQuad();
+  run = false; loopId++; $("#stage").classList.remove("live"); $("#pause").textContent = "Seguir"; $("#zoom").hidden = true; showQuad(); if (grid) { found = {}; drawCells() }
   stream?.getTracks().forEach(t => t.stop()); stream = null; cap = null; V.srcObject = null; ac?.suspend?.().catch(() => { }); held = 0; say(why);
 }
 const frame = z => { const vw = V.videoWidth, vh = V.videoHeight, k = Math.min(vw / CW, vh / CH) * z / cut; return crop(V, (vw - CW * k) / 2, (vh - CH * k) / 2, CW * k, CH * k) };
@@ -146,6 +245,7 @@ const nextFrame = f => V.requestVideoFrameCallback ? V.requestVideoFrameCallback
 let painting = 0; function paintLive(me = ++painting) {
   if (!run || me !== painting) return; nextFrame(() => paintLive(me)); if (!V.videoWidth) return;
   const vw = V.videoWidth, vh = V.videoHeight, k = Math.min(vw / CW, vh / CH) / cut; lx.drawImage(V, (vw - CW * k) / 2, (vh - CH * k) / 2, CW * k, CH * k, 0, 0, live.width, live.height);
+  if (grid) follow();
 }
 // ¿Ha cambiado la imagen? Se mira en miniatura, que no cuesta nada, para no analizar dos veces lo mismo
 const tiny = document.createElement("canvas"); tiny.width = 24; tiny.height = 31; const tx = tiny.getContext("2d", { willReadFrequently: true });
@@ -155,6 +255,7 @@ const best = document.createElement("canvas"); best.width = CW * 2; best.height 
 const IDLE = 60e3; // sin cartas nuevas durante un minuto, se apaga
 let kept = 0; // al seguir tras una pausa, la carta que ya se apuntó no se repite
 async function loop(me) {
+  if (grid) return gridLoop(me);
   let z = 1, last = 0, hits = 0, blur = 0, top = 0, acc = {}, told = 0, since = performance.now(), fresh = since, seen = null, tries = 0, at = 0;
   let done = kept, away = 0, other = 0, r = null; // done: último dibujo añadido · away: desde cuándo no hay carta delante · other: fotogramas seguidos con otra
   const say4 = now => { if (r && (now - since < 4500 || now - told > 3000)) { told = now; hint(why(r, now - since)) } };
@@ -203,6 +304,7 @@ addEventListener("pagehide", () => { if (stream) pause(OFF) });
 async function photo(e) {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
   if (run) pause(); let b; try { b = await createImageBitmap(f, { imageOrientation: "from-image" }) } catch { return say("No se ha podido leer la foto.", 5000) }
+  if (grid) return gridPhoto(b);
   const w = b.width, h = b.height, fit = Math.min(w / GW, h / 335), crops = [], geo = [];
   for (const z of [1, .84, .7, .58, .48, .4, .33]) { const k = fit * z, x = (w - CW * k) / 2, y = (h - CH * k) / 2; geo.push([x, y, CW * k, CH * k]); crops.push(crop(b, x, y, CW * k, CH * k)) }
   const c = $("#still"); c.hidden = false; view("cam"); held = 0; say("Buscando la carta…");
@@ -214,12 +316,14 @@ async function photo(e) {
 $("#file").onchange = $("#file2").onchange = photo;
 
 /* ---------- guardar la foto con la que se decidió la última carta; si hace rato de eso, lo que se ve ahora ---------- */
-$("#shot").onclick = async () => sharePhoto(lastShot && (!run || performance.now() - lastAt < 15e3) ? lastShot : await jpg(live));
+// En binder, la hoja entera con todos sus píxeles
+const whole = () => { const v = camView(), c = document.createElement("canvas"); c.width = CW * v.k; c.height = CH * v.k; c.getContext("2d").drawImage(V, v.x, v.y, c.width, c.height, 0, 0, c.width, c.height); return jpg(c) };
+$("#shot").onclick = async () => sharePhoto(grid ? await (run && V.videoWidth ? whole() : jpg(live)) : lastShot && (!run || performance.now() - lastAt < 15e3) ? lastShot : await jpg(live));
 
 $("#lang").value = (() => { try { return localStorage.getItem(LS + "-lang") || "" } catch { return "" } })();
 $("#lang").onchange = e => { try { localStorage.setItem(LS + "-lang", e.target.value) } catch { } };
 $("#menu").onclick = () => { try { sessionStorage.setItem("pa-menu", 1) } catch { } }; // la app lo abre al cargar
-paint(); if (list.length) save(); tidyPhotos();
+setGrid((() => { try { return sessionStorage.getItem(LS + "-grid") } catch { } })()); paint(); if (list.length) save(); tidyPhotos();
 // Si la cámara ya se ha usado aquí, se abre directamente al entrar en «Escanear»; no al volver atrás ni al recargar
 if (performance.getEntriesByType("navigation")[0]?.type === "navigate") {
   const st = await navigator.permissions?.query({ name: "camera" }).then(p => p.state).catch(() => ""); let used; try { used = localStorage.getItem(LS + "-cam") } catch { }
