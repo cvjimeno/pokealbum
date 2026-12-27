@@ -130,22 +130,24 @@ export function textCode(img, q, dx = 0, dy = 0) {
 }
 export const packBits = y => { const b = new Uint8Array(BITS / 8); for (let i = 0; i < BITS; i++) if (y[i] > 0) b[i >> 3] |= 1 << (i & 7); return b };
 
-/* ---------- pie: código del set y número, para cartas con el mismo dibujo e idioma en varios sets ---------- */
-const FX = [.035, .345], FY = [.925, .978], FM = 5; // zona de la carta y margen de búsqueda
-export const FW = 96, FH = 23, FOOT = FW * FH / 2;   // bytes por carta: dos píxeles por byte
-export function foot(img, q, m = FM) {
-  const [a, b, c, d, e, f, g, k] = homography(q), D = img.data, iw = img.width, ih = img.height, w = FW + 2 * m, h = FH + 2 * m, L = new Float32Array(w * h), l = i => .3 * D[i] + .59 * D[i + 1] + .11 * D[i + 2];
-  for (let y = 0, o = 0; y < h; y++) for (let x = 0; x < w; x++, o++) {
-    const u = FX[0] + (x - m + .5) / FW * (FX[1] - FX[0]), v = FY[0] + (y - m + .5) / FH * (FY[1] - FY[0]), z = 1 / (g * u + k * v + 1);
+/* ---------- zonas guardadas con más detalle que el texto ---------- */
+// PIE: código del set y número, para cartas con el mismo dibujo e idioma en varios sets. NAME: el nombre, para las que existen en chino:
+// el chino, el japonés y el coreano se parecen demasiado en el resumen del texto. x, y: zona de la carta; m: margen de búsqueda; r: radio del fondo que se resta
+export const PIE = { x: [.035, .345], y: [.925, .978], w: 96, h: 23, m: 5, r: 4, sub: [[.5, .5]] };
+export const NAME = { x: [.13, .66], y: [.025, .135], w: 96, h: 28, m: 4, r: 6, sub: [[.25, .25], [.75, .25], [.25, .75], [.75, .75]] };
+export function patch(img, q, Z, m = Z.m) {
+  const { x: FX, y: FY, w: FW, h: FH } = Z, [a, b, c, d, e, f, g, k] = homography(q), D = img.data, iw = img.width, ih = img.height, w = FW + 2 * m, h = FH + 2 * m, L = new Float32Array(w * h), l = i => .3 * D[i] + .59 * D[i + 1] + .11 * D[i + 2];
+  for (let y = 0, o = 0; y < h; y++) for (let x = 0; x < w; x++, o++) for (const [jx, jy] of Z.sub) {
+    const u = FX[0] + (x - m + jx) / FW * (FX[1] - FX[0]), v = FY[0] + (y - m + jy) / FH * (FY[1] - FY[0]), z = 1 / (g * u + k * v + 1);
     const X = Math.min(iw - 1.01, Math.max(0, (a * u + b * v + c) * z - .5)), Y = Math.min(ih - 1.01, Math.max(0, (d * u + e * v + f) * z - .5)), i = ((Y | 0) * iw + (X | 0)) * 4, j = i + iw * 4, fx = X % 1, fy = Y % 1;
-    L[o] = (l(i) * (1 - fx) + l(i + 4) * fx) * (1 - fy) + (l(j) * (1 - fx) + l(j + 4) * fx) * fy;
+    L[o] += ((l(i) * (1 - fx) + l(i + 4) * fx) * (1 - fy) + (l(j) * (1 - fx) + l(j + 4) * fx) * fy) / Z.sub.length;
   }
-  const s = box(L, w, h, 4); for (let i = 0; i < L.length; i++) L[i] -= s[i]; return L;
+  const s = box(L, w, h, Z.r); for (let i = 0; i < L.length; i++) L[i] -= s[i]; return L;
 }
-export function packFoot(L) { let t = 0; for (const v of L) t += v * v; const s = 3 / Math.sqrt(t / L.length + 1), o = new Uint8Array(FOOT), n = v => Math.max(0, Math.min(15, Math.round(v * s) + 8)); for (let i = 0; i < FOOT; i++) o[i] = n(L[2 * i]) | n(L[2 * i + 1]) << 4; return o }
-// pie.bin: [cuántas], sus posiciones (u32) y su pie
-export function parseFoot(buf) { const n = new Uint32Array(buf, 0, 1)[0], at = new Map([...new Uint32Array(buf, 4, n)].map((i, k) => [i, 4 + 4 * n + k * FOOT])); return { at, B: new Uint8Array(buf) } }
-function footDot({ at, B }, L, i) { // mejor parecido moviendo la zona unos píxeles
+export function packPatch(L) { let t = 0; for (const v of L) t += v * v; const s = 3 / Math.sqrt(t / L.length + 1), o = new Uint8Array(L.length / 2), n = v => Math.max(0, Math.min(15, Math.round(v * s) + 8)); for (let i = 0; i < o.length; i++) o[i] = n(L[2 * i]) | n(L[2 * i + 1]) << 4; return o }
+// pie.bin y nombre.bin: [cuántas], sus posiciones (u32) y su zona, a dos píxeles por byte
+export function parsePatch(buf, Z) { const n = new Uint32Array(buf, 0, 1)[0], at = new Map([...new Uint32Array(buf, 4, n)].map((i, k) => [i, 4 + 4 * n + k * Z.w * Z.h / 2])); return { Z, at, B: new Uint8Array(buf) } }
+function patchDot({ Z: { w: FW, h: FH, m: FM }, at, B }, L, i) { // mejor parecido moviendo la zona unos píxeles
   const o = at.get(i); if (o === undefined) return 0; const R = new Float32Array(FW * FH), W = FW + 2 * FM; let rr = 0, best = 0;
   for (let k = 0; k < R.length; k++) { R[k] = (k & 1 ? B[o + (k >> 1)] >> 4 : B[o + (k >> 1)] & 15) - 8; rr += R[k] * R[k] }
   for (let dy = 0; dy <= 2 * FM; dy++) for (let dx = 0; dx <= 2 * FM; dx++) { let s = 0, t = 0; for (let y = 0, k = 0; y < FH; y++) for (let x = 0, p = (y + dy) * W + dx; x < FW; x++, k++, p++) { const v = L[p]; s += R[k] * v; t += v * v } s /= Math.sqrt(rr * t + 1); if (s > best) best = s }
@@ -220,15 +222,25 @@ export function recognize(img2, idx, ok = () => true, prev = null, quick = false
   const seen = qs ? (qs[0]?.z || 0) / 4 : 99; if (!best) return { score: 0, margin: 0, top: [], text: [], q: null, seen };
   best.seen = seen;
   if (best.score > .42) { const r = refine(img, idx, best.q, best.top[0].i); if (r.s > best.score) { const m = match(r.q); if (m && m.score >= best.score) best = { ...m, seen } } }
-  // Ajuste fino con el propio texto: mueve el recuadro hasta que las letras casan con alguna de las candidatas
-  const c = idx.members.get(best.top[0].g).filter(ok), text = q => { const y = textCode(img2, q.map(([x, y]) => [x * 2, y * 2])), t = c.map(i => textDot(idx, y, i)); return [Math.max(...t), t] };
-  let q = best.q, [s, t] = text(q);
-  for (const st of [3, 1.5, .7]) for (let go = 2; go-- && s < .88;) {
-    let hit = false;
-    for (const [ks, x, y] of MOVES) for (const z of [st, -st]) { const e = q.map((p, k) => ks & 1 << k ? [p[0] + x * z, p[1] + y * z] : p), r = text(e); if (r[0] > s + .004) { q = e;[s, t] = r; hit = true; break } }
-    if (!hit) break;
+  // Ajuste fino con el propio texto: mueve el recuadro hasta que las letras casan. Cada idioma por su cuenta: sus imágenes no están recortadas
+  // igual y, encajado con otro idioma, el bueno queda corrido un par de píxeles y puede perder
+  let q0 = best.q; const sets = new Map(), big = q => q.map(([x, y]) => [x * 2, y * 2]); let z = -1; best.text = [];
+  for (const i of idx.members.get(best.top[0].g)) if (ok(i)) { const l = idx.langs?.[i]; sets.has(l) ? sets.get(l).push(i) : sets.set(l, [i]) }
+  const named = idx.name && [...sets.values()].flat().every(i => idx.name.at.has(i)); // o la tienen todas, o no se puede comparar
+  // primero el que más se parece de entrada; los demás salen de su recuadro, ya casi encajado, y les bastan pasos cortos
+  const y0 = textCode(img2, big(q0)), order = [...sets.values()].map(c => [Math.max(...c.map(i => textDot(idx, y0, i))), c]).sort((a, b) => b[0] - a[0]);
+  for (const [n, [, c]] of order.entries()) {
+    const text = q => { const y = textCode(img2, big(q)), t = c.map(i => textDot(idx, y, i)); return [Math.max(...t), t] };
+    let q = q0, [s, t] = text(q);
+    for (const st of n ? [1.5, .7] : [3, 1.5, .7]) for (let go = 2; go-- && s < .88 && !(n && (s < z - .5 || z > .86 && s < z - .2));) { // ni si ya está descartado
+      let hit = false;
+      for (const [ks, x, y] of MOVES) for (const z of [st, -st]) { const e = q.map((p, k) => ks & 1 << k ? [p[0] + x * z, p[1] + y * z] : p), r = text(e); if (r[0] > s + .004) { q = e;[s, t] = r; hit = true; break } }
+      if (!hit) break;
+    }
+    if (!n) q0 = q; if (s > z) { z = s; best.q = q }
+    const F = idx.foot && c.some(i => idx.foot.at.has(i)) ? patch(img2, big(q), PIE) : null, N = named ? patch(img2, big(q), NAME) : null;
+    c.forEach((i, k) => best.text.push([i, N ? (t[k] + patchDot(idx.name, N, i)) / 2 : t[k], F ? patchDot(idx.foot, F, i) : 0]));
   }
-  best.q = q; const F = idx.foot && c.some(i => idx.foot.at.has(i)) ? foot(img2, q.map(([x, y]) => [x * 2, y * 2])) : null;
-  best.text = c.map((i, k) => [i, t[k], F ? footDot(idx.foot, F, i) : 0]).sort((a, b) => b[1] - a[1]);
+  best.text.sort((a, b) => b[1] - a[1]);
   best.sharp = crisp(img2); return best;
 }

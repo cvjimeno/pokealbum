@@ -20,7 +20,7 @@ async function image(e) {
   } catch (err) { if (!hit) return fetch(e.request) }
   return hit; // la grande no llega: al menos, la pequeña que ya viste
 }
-// Las huellas del escáner pesan 10 MB: van aparte para no bajarlas en cada versión. Solo se queda la última de cada archivo.
+// Las huellas del escáner pesan 13 MB: van aparte para no bajarlas en cada versión. Solo se queda la última de cada archivo.
 const SCAN = "pa-scan";
 async function scanData(e) {
   const c = await caches.open(SCAN), hit = await c.match(e.request); if (hit) return hit;
@@ -28,15 +28,15 @@ async function scanData(e) {
   if (res.ok) { const p = new URL(e.request.url).pathname, copy = res.clone(); e.waitUntil((async () => { for (const k of await c.keys()) if (new URL(k.url).pathname === p) await c.delete(k); await c.put(e.request, copy) })().catch(() => { })) }
   return res;
 }
-const V = "pa-v118";
-const SHELL = ["./", "index.html", "style.css?v=118", "app.js?v=118", "i18n.js?v=118", "buscador.js?v=1", "escaner/fotos.js?v=1", "escaner/precio.js?v=16", "config.js", "manifest.webmanifest", "sets/index.json?v=118", "sets/links.json?v=118", "icons/icon-192.png"];
+const V = "pa-v119";
+const SHELL = ["./", "index.html", "style.css?v=119", "app.js?v=119", "i18n.js?v=119", "buscador.js?v=1", "escaner/fotos.js?v=1", "escaner/precio.js?v=17", "config.js", "manifest.webmanifest", "sets/index.json?v=119", "sets/links.json?v=119", "icons/icon-192.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "no-cache" }))))); self.skipWaiting() });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== IMG && k !== SCAN).map(k => caches.delete(k))))); self.clients.claim() });
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (e.request.method === "GET" && e.request.destination === "image" && IMG_HOSTS.includes(u.hostname)) return e.respondWith(image(e));
   if (e.request.method !== "GET" || u.origin !== location.origin) return;
-  if (/\/escaner\/(huellas\.bin|pie\.bin|cartas\.json)$/.test(u.pathname) && u.searchParams.has("v")) e.respondWith(scanData(e));
+  if (/\/escaner\/(huellas\.bin|pie\.bin|nombre\.bin|cartas\.json)$/.test(u.pathname) && u.searchParams.has("v")) e.respondWith(scanData(e));
   else if (u.pathname.includes("/cards/")) {           // imágenes: primero caché
     e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => { const c = res.clone(); caches.open(V).then(x => x.put(e.request, c)); return res })));
   } else if (u.searchParams.has("v")) {           // con versión en la dirección (código y datos): no cambian, primero caché

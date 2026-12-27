@@ -1,6 +1,6 @@
 // Hoja de binder: dónde cae cada carta de una rejilla de cols × rows. Sin DOM, para poder probarlo fuera de la página.
 // Medidas en las unidades de la imagen que se ve (CW × CH).
-import { CW, CH, GW, GH } from "./core.js?v=5";
+import { CW, CH, GW, GH } from "./core.js?v=6";
 const GX = 6, GY = 5, PAD = 13; // separación entre cartas (mm, con 63 × 88 de carta) y margen de la imagen
 export const parseGrid = s => { const m = /^([2-4])x([2-4])$/.exec(s || ""); return m && { cols: +m[1], rows: +m[2] } };
 // Huecos de la rejilla de guía, de izquierda a derecha y de arriba abajo: centro y ancho de cada carta
