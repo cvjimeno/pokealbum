@@ -2,6 +2,11 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.57.0 · 27 dic 2026
+- **Ordena las cartas por precio.** Dentro de un set, en Filtros › Orden › Precio, las más caras salen primero y cada carta enseña su precio en Cardmarket.
+- También en Mis cartas y Repetidas, con «Más caras primero».
+- Las más caras llevan el precio y las demás un tramo (1–2 €). ↕ avisa de que es muy variable. Las que no tienen precio, como las coreanas, van al final.
+
 ## 1.56.0 · 27 dic 2026
 - **Los logros tienen niveles.** Cada uno sube de bronce a plata, oro, platino y diamante, con una estrella por nivel: 100, 500, 1.000 cartas…; 1, 2, 5 sets completos; 1, 2, 5 doradas.
 - **Kanto, Johto, los iniciales y la familia Eevee** piden una carta de cada Pokémon, luego dos distintas de cada uno, luego tres… Las repetidas de la misma carta no cuentan.
