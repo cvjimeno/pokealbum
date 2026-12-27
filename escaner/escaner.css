@@ -31,7 +31,7 @@ body:has(#some:not([hidden])) :is(#art,.lead,.fine){display:none}
 #cells polygon{fill:none;stroke:var(--gold);stroke-width:2;stroke-linejoin:round}#cells .ok{stroke:#2fbf71;stroke-width:3;fill:#2fbf7126}#cells .lost{stroke:#fff;stroke-width:1.5;stroke-dasharray:5 5}
 #mode{display:flex;gap:6px;align-items:center;justify-content:center;padding:10px 12px 0}
 #mode button{min-width:92px;min-height:44px;padding:0 14px;border:1px solid #ffffff40;border-radius:99px;background:none;color:#fff;font:600 14px/1 Inter,sans-serif;cursor:pointer}#mode [aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1d1a1a}
-#size:not([hidden]){display:flex;align-items:center;justify-content:center;gap:8px}#size svg{width:18px;height:21px;fill:var(--gold)}#size b{font-weight:700}
+#size{display:flex;align-items:center;justify-content:center;gap:8px}#size svg{width:18px;height:21px;fill:currentColor}#size b{font-weight:700}
 /* elegir el tamaño de la hoja: plantilla de 4 × 4 en la que se arrastra el dedo */
 #pick:not([hidden]){position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4%;background:#171214ed;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #pickN{font:800 34px/1 Rubik,sans-serif;font-variant-numeric:tabular-nums}#pick p{margin:0;padding:0 24px;font-size:14px;text-align:center;color:#ffffffc4;text-wrap:balance}

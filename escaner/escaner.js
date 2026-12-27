@@ -3,7 +3,7 @@ import { CW, CH, GW, guide } from "./core.js?v=5";
 import { comparePhoto, fillPhotos, photoBtn, putPhoto, sharePhoto, tidyPhotos } from "./fotos.js?v=1";
 import { fillPrices, price, priceNow, priceTag } from "./precio.js?v=16";
 import { area, cells, fits, parseGrid, predict, sheet, shift, toCell, toPage } from "./rejilla.js?v=1";
-import { startI18n } from "../i18n.js?v=117";
+import { startI18n } from "../i18n.js?v=118";
 startI18n();
 const $ = s => document.querySelector(s), LS = "pa-escaner", FLAG = { ES: "🇪🇸 ES", EN: "🇬🇧 EN", JP: "🇯🇵 JP", KR: "🇰🇷 KR", CN: "🇨🇳 CN" };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -117,7 +117,8 @@ function setGrid(g) {
   try { sessionStorage.setItem(LS + "-grid", grid ? g : "") } catch { }
   if (grid) try { localStorage.setItem(LS + "-size", g) } catch { }
   for (const b of $("#mode").querySelectorAll("[data-g]")) b.setAttribute("aria-pressed", (b.dataset.g === "binder") === !!grid);
-  $("#size").hidden = !grid; if (grid) { const { cols: c, rows: r } = grid; $("#size b").textContent = `${c}×${r}`; $("#size").setAttribute("aria-label", `Cambiar tamaño: ${c} columnas por ${r} filas`); $("#size path").setAttribute("d", base.map(h => `M${12.5 - c * 2.5 + h.c * 5} ${14.5 - r * 3.5 + h.r * 7}h4v6h-4z`).join("")) }
+  const { cols: c, rows: r } = grid || parseGrid(lastSize()); $("#size b").textContent = grid ? `${c}×${r}` : "M×N"; $("#size").setAttribute("aria-label", grid ? `Binder: ${c} columnas por ${r} filas` : "Binder: elegir columnas y filas");
+  $("#size path").setAttribute("d", cells({ cols: c, rows: r }).map(h => `M${12.5 - c * 2.5 + h.c * 5} ${14.5 - r * 3.5 + h.r * 7}h4v6h-4z`).join(""));
   const f = n => n.toFixed(1), box = ({ x, y, w }) => { const h = w * 335 / GW, r = w * .055, X = x - w / 2, Y = y - h / 2; return `M${f(X + r)} ${f(Y)}h${f(w - 2 * r)}a${f(r)} ${f(r)} 0 0 1 ${f(r)} ${f(r)}v${f(h - 2 * r)}a${f(r)} ${f(r)} 0 0 1 ${f(-r)} ${f(r)}h${f(2 * r - w)}a${f(r)} ${f(r)} 0 0 1 ${f(-r)} ${f(-r)}v${f(2 * r - h)}a${f(r)} ${f(r)} 0 0 1 ${f(r)} ${f(-r)}Z` };
   $("#gd").setAttribute("d", grid ? base.map(box).join("") : GD); $("#mask").setAttribute("d", grid ? `M0 0H${CW}V${CH}H0Z` + base.map(box).join("") : MASK);
   $("#cells").innerHTML = base.map(() => "<polygon/>").join(""); $("#stage").classList.toggle("grid", !!grid); $("#stage").classList.remove("hit"); showQuad();
@@ -126,11 +127,11 @@ async function useGrid(g) {
   loopId++; setGrid(g); held = 0; say(""); const t = stream?.getVideoTracks()[0]; if (!run || !t) return;
   await t.applyConstraints({ ...size(), frameRate: { ideal: 24, max: 30 } }).catch(() => { }); if (stream?.getVideoTracks()[0] !== t || !run || picking) return; setZoom(zoom); loop(++loopId);
 }
-const lastSize = () => { let g; try { g = localStorage.getItem(LS + "-size") } catch { } return parseGrid(g) ? g : "" };
-$("#mode").onclick = e => {
-  const b = e.target.closest("button"); if (!b) return; if (b.id === "size") return picking ? closePick() : openPick();
-  if (b.getAttribute("aria-pressed") === "true") return b.dataset.g && !picking ? openPick() : undefined;
-  const last = lastSize(); closePick(false); useGrid(b.dataset.g && (last || "3x3")); if (b.dataset.g && !last) openPick(); // la primera vez se pregunta el tamaño
+function lastSize() { let g; try { g = localStorage.getItem(LS + "-size") } catch { } return parseGrid(g) ? g : "3x3" } // la hoja usada la última vez; si no, la más común
+$("#mode").onclick = e => { // «Binder» abre siempre el tamaño, con el último ya marcado
+  const b = e.target.closest("button"); if (!b) return; if (picking) { closePick(!!b.dataset.g); if (b.dataset.g) return }
+  if (!b.dataset.g) { if (grid) useGrid(""); return }
+  if (!grid) useGrid(lastSize()); openPick();
 };
 // Tamaño de la hoja: se arrastra el dedo (o se toca) sobre una plantilla de 4 × 4, como al insertar una tabla. Mientras se elige no se escanea
 let picking = null; const P = $("#pick"), PG = $("#pickG"); // picking: {cols, rows, id: puntero que arrastra}
