@@ -30,11 +30,18 @@ export function warp(img, q, w, h) {
   return out;
 }
 
-// Media por cajas de radio r, separable
+// Media por cajas de radio r, separable. Suma corrida: cuesta lo mismo con cualquier radio (puede dar un cero algo negativo)
 function box(src, w, h, r) {
-  const t = new Float32Array(w * h), o = new Float32Array(w * h);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0, n = 0; for (let k = Math.max(0, x - r); k <= Math.min(w - 1, x + r); k++) { s += src[y * w + k]; n++ } t[y * w + x] = s / n }
-  for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) { let s = 0, n = 0; for (let k = Math.max(0, y - r); k <= Math.min(h - 1, y + r); k++) { s += t[k * w + x]; n++ } o[y * w + x] = s / n }
+  const t = new Float32Array(w * h), o = new Float32Array(w * h), S = new Float64Array(w);
+  for (let y = 0; y < h; y++) {
+    const p = y * w; let s = 0, n = Math.min(w, r + 1); for (let k = 0; k < n; k++) s += src[p + k];
+    for (let x = 0; x < w; x++) { t[p + x] = s / n; if (x + r + 1 < w) { s += src[p + x + r + 1]; n++ } if (x >= r) { s -= src[p + x - r]; n-- } }
+  }
+  let n = Math.min(h, r + 1); for (let k = 0; k < n; k++) for (let x = 0; x < w; x++) S[x] += t[k * w + x];
+  for (let y = 0; y < h; y++) {
+    const p = y * w, a = (y + r + 1) * w, b = (y - r) * w; for (let x = 0; x < w; x++) o[p + x] = S[x] / n;
+    if (y + r + 1 < h) { for (let x = 0; x < w; x++) S[x] += t[a + x]; n++ } if (y >= r) { for (let x = 0; x < w; x++) S[x] -= t[b + x]; n-- }
+  }
   return o;
 }
 
@@ -50,7 +57,7 @@ export function features(img, q) {
   const s1 = box(L, W, H, 1), m = box(s1, W, H, 7), d2 = new Float32Array(W * H);
   for (let i = 0; i < W * H; i++) { out[i] = s1[i] - m[i]; d2[i] = out[i] * out[i] }
   const v = box(d2, W, H, 7); let n = 0;
-  for (let i = 0; i < W * H; i++) { out[i] /= Math.sqrt(v[i]) + .06; n += out[i] * out[i] }
+  for (let i = 0; i < W * H; i++) { out[i] /= Math.sqrt(Math.max(0, v[i])) + .06; n += out[i] * out[i] }
   n = 1 / Math.sqrt(n + 1e-9); for (let i = 0; i < W * H; i++) out[i] *= n;
   // color: sin la media (balance de blancos) y con peso 0,6
   let mr = 0, mb = 0, k = 0; const C = CX * CY, o = W * H;
@@ -116,7 +123,7 @@ export function textCode(img, q, dx = 0, dy = 0) {
       L[p] = (l(i) * (1 - fx) + l(i + 4) * fx) * (1 - fy) + (l(j) * (1 - fx) + l(j + 4) * fx) * fy;
     }
     const m = box(L, TW, h, 4), v = new Float32Array(TW * h); for (let i = 0; i < v.length; i++) { L[i] -= m[i]; v[i] = L[i] * L[i] }
-    const s = box(v, TW, h, 8); for (let i = 0; i < v.length; i++) { const w = L[i] / (Math.sqrt(s[i]) + 6); S[o] = w * flip[o]; tot += w * w; o++ }
+    const s = box(v, TW, h, 8); for (let i = 0; i < v.length; i++) { const w = L[i] / (Math.sqrt(Math.max(0, s[i])) + 6); S[o] = w * flip[o]; tot += w * w; o++ }
   }
   for (let w = 1; w < N2; w *= 2) for (let i = 0; i < N2; i += w * 2) for (let j = i; j < i + w; j++) { const x = S[j], y = S[j + w]; S[j] = x + y; S[j + w] = x - y } // Walsh-Hadamard
   const out = new Float32Array(BITS), n = 1.2533 / (BITS * Math.sqrt(tot + 1e-6)); for (let i = 0; i < BITS; i++) out[i] = S[pickAt[i]] * n; return out;
@@ -160,7 +167,9 @@ function project({ d, s, off, T }, f) {
   for (let i = 0, o = 0; i < d; i++) { let z = 0; for (let j = 0; j < RAW; j++) z += T[o++] * f[j]; y[i] = z * s[i] - off[i]; n += y[i] * y[i] }
   n = 1 / Math.sqrt(n); for (let i = 0; i < d; i++) y[i] *= n; return y;
 }
-const dot = ({ d, X }, y, i) => { let z = 0; for (let j = 0, o = i * d; j < d; j++) z += X[o + j] * y[j]; return z / 400 };
+const dot = ({ d, X }, y, i) => { // d es múltiplo de 4: de cuatro en cuatro tarda bastante menos
+  let a = 0, b = 0, c = 0, e = 0; for (let j = 0, o = i * d; j < d; j += 4, o += 4) { a += X[o] * y[j]; b += X[o + 1] * y[j + 1]; c += X[o + 2] * y[j + 2]; e += X[o + 3] * y[j + 3] } return (a + b + c + e) / 400;
+};
 const textDot = ({ B }, y, i) => { let z = 0; for (let j = 0, o = i * BITS / 8; j < BITS; j++) z += B[o + (j >> 3)] >> (j & 7) & 1 ? y[j] : -y[j]; return z };
 
 // Encaja el cuadrilátero con la carta i (Gauss-Newton amortiguado sobre la huella): corrige bordes mal cogidos
@@ -196,7 +205,8 @@ function crisp({ data: d, width: w, height: h }) {
   for (const s of [1, w, w + 1, 1 - w]) { let n = 0, f = 1; for (let y = h * .2 | 0; y < h * .85; y += 3) for (let x = w * .25 | 0; x < w * .75; x += 3) { const k = y * w + x, c = L(k * 4); n += (L((k + s) * 4) - c) ** 2; f += (L((k + s * 4) * 4) - c) ** 2 } worst = Math.min(worst, n / f) }
   return worst;
 }
-export function recognize(img2, idx, ok = () => true, prev = null) {
+// quick: para los huecos de un binder, que ya se sabe dónde están. En cuanto un recuadro da una carta clara no prueba los demás (el ajuste de después lo afina)
+export function recognize(img2, idx, ok = () => true, prev = null, quick = false) {
   const img = half(img2), match = q => {
     const y = project(idx, features(img, q)), by = new Map();
     for (let i = 0; i < idx.n; i++) if (ok(i)) { const s = dot(idx, y, i), g = idx.groups[i], b = by.get(g); if (s > .15 && !(b && b[0] >= s)) by.set(g, [s, i]) }
@@ -204,7 +214,9 @@ export function recognize(img2, idx, ok = () => true, prev = null) {
     return top.length ? { score: top[0].s, margin: top[0].s - (top[1]?.s ?? 0), top, q } : null;
   };
   let best = prev && match(prev), qs = null; if (best && best.score < .7) best = null;
-  if (!best) { qs = quads(img); for (const q of [...qs.map(x => x.q), guide()]) { const m = match(q); if (m && !(best?.score >= m.score)) best = m } }
+  const clear = () => quick && best && best.score >= .8 && best.margin >= .15;
+  if (!best && quick) best = match(guide());
+  if (!best || quick && !clear() && best.q !== prev) { qs = quads(img); for (const q of [...qs.map(x => x.q), ...quick ? [] : [guide()]]) { const m = match(q); if (m && !(best?.score >= m.score)) best = m; if (clear()) break } }
   const seen = qs ? (qs[0]?.z || 0) / 4 : 99; if (!best) return { score: 0, margin: 0, top: [], text: [], q: null, seen };
   best.seen = seen;
   if (best.score > .42) { const r = refine(img, idx, best.q, best.top[0].i); if (r.s > best.score) { const m = match(r.q); if (m && m.score >= best.score) best = { ...m, seen } } }

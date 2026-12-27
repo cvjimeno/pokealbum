@@ -186,6 +186,13 @@ Todo sale de `renderDash()` → `paintDash()`, para la colección que se ve (`ow
 - **Mis cartas**: `#/cartas`, `#/repetidas` y `#/nuevas` (con `@dueño`), en la sección `#mine`; tocar abre la carta, nunca marca.
 - «Ver las que faltan» pone el filtro solo para esa visita (`missFor`).
 
+## Escáner de binder (1.63.0)
+`escaner/rejilla.js`, sin DOM: `cells()` da los huecos de la guía, `predict()` los corrige con las cartas ya encontradas, `shift()` sigue el movimiento de la mano y `sheet()` lleva lo visto en cada hueco y decide cuándo se apunta la hoja. En `escaner.js`: `gridLoop` (cámara) y `gridPhoto` (foto).
+- **Otro tamaño**: basta un botón `data-g="3x3"` (columnas × filas, de 2 a 4) en `#mode`, en `escaner/index.html`.
+- La hoja se apunta entera, no carta a carta: al encuadrar, una carta puede caer en el hueco de al lado. Con huecos sin reconocer espera 3,5 s desde la última. Volver a enseñar la última hoja no la duplica.
+- Si cambian más de la mitad de las cartas, es otra hoja. Con menos, solo se apuntan las cambiadas.
+- Pide vídeo a 1920×1080. Con más de 4 huecos usa `quick` en `recognize()`: se queda con el primer recuadro claro. Hasta dos `worker.js` a la vez.
+
 ## Escáner de cartas (1.39.0)
 `escaner/` es una página aparte que no toca la colección: apunta lo que ve en `pa-escaner` y se revisa en la app, en `#/escaneadas` (`showScan`, `saveScan`), que respeta el candado y de quién es la colección. `fotos.js` (compartido con la app) guarda en IndexedDB `pa-fotos` la foto con la que se decidió cada carta (`p` en `pa-escaner`) y `tidyPhotos()` borra las que ya no están en la lista; no salen del dispositivo salvo que el usuario las comparta. Los fotogramas movidos (`sharp` en `core.js`) se saltan hasta 8 veces. `sw.js` guarda las huellas en la caché `pa-scan`, que no se borra al cambiar de versión. Todo se calcula en el dispositivo, sin IA de pago (`core.js`, en `worker.js`): 1) busca los bordes, 2) endereza y compara la huella del dibujo, 3) encaja mejor el recuadro, 4) compara el texto (nombre, ataques y pie) con las cartas del mismo dibujo para saber idioma y set, juntando varios fotogramas. Si no hay margen, marca la carta como dudosa.
 - La página usa `../style.css` (barras, botones, filas `.scanrow`) y `escaner.css` solo añade lo propio: al subir versión, cambia también los `?v=` de `style.css` en `escaner/index.html` y de `i18n.js` en `escaner.js`. La barra inferior está copiada de `index.html`: si cambia una, cambia la otra. `data-s` en `body` es `home` o `cam`.
