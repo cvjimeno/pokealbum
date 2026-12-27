@@ -25,7 +25,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=119">
+<link rel="stylesheet" href="style.css?v=120">
 <script>document.documentElement.classList.add("boot")</script>
 </head>
 <body>
@@ -203,6 +203,20 @@
       <section id="mine" hidden>
         <div class="minebar"><nav class="seg" id="mineTabs" aria-label="Qué cartas"></nav>
           <label class="binder">Orden <select id="mineOrd" aria-label="Orden"><option value="set">Por set</option><option value="rar">Más raras primero</option><option value="eur">Más caras primero</option><option value="nm">Nombre</option></select></label></div>
+        <div class="minefil">
+          <div class="mflags" id="mineLangs" role="group" aria-label="Idioma de las cartas"></div>
+          <button class="chip filbtn" type="button" id="mineFil" aria-expanded="false" aria-controls="minePanel">Filtros<b hidden></b></button>
+          <button class="linkbtn" type="button" id="mineClear" hidden>Quitar filtros</button>
+        </div>
+        <div class="morepanel" id="minePanel" hidden>
+          <div class="mtypes" id="mineTypes" role="group" aria-label="Tipo"></div>
+          <div class="minesel">
+            <input id="mineQ" type="search" enterkeyhint="search" placeholder="Nombre o n.º" aria-label="Buscar">
+            <label>Set <select id="mineSet"></select></label>
+            <label>Rareza <select id="mineRar"></select></label>
+            <label>Ilustrador <select id="mineIl"></select></label>
+          </div>
+        </div>
         <p class="empty" id="mineNone" hidden></p>
         <p class="muted small" id="mineEur" hidden></p>
         <div class="grid flow" id="mineGrid"></div>
@@ -573,6 +587,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=119"></script>
+<script type="module" src="app.js?v=120"></script>
 </body>
 </html>

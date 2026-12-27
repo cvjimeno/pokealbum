@@ -1,7 +1,7 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=119";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=120";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
-import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=17";
+import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=18";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
@@ -174,7 +174,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.67.0", APP_BUILD = 119;
+const APP_VERSION = "1.68.0", APP_BUILD = 120;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -310,11 +310,12 @@ paintFil();
 let navDepth = -1;
 function backTarget() { const h = location.hash; return h.startsWith("#/dex/") ? "#/dex" : h.startsWith("#/il/") ? "#/ilustradores" : "#/" }
 $("#back").onclick = () => { if (navDepth > 0) history.back(); else location.hash = backTarget() };
-let linkNav = false;
+let linkNav = false, mineKeep = false;
 document.addEventListener("click", e => { const a = e.target.closest('a[href^="#/"]'); if (a && !e.defaultPrevented) linkNav = true });
 async function route() {
   if (/^#\/?conectar\?/.test(location.hash)) { takeConnectLink(); return location.reload() }
   navDepth++; closeModals(); trackView();
+  mineKeep = !linkNav; // al volver o cambiar de pestaña, «Mis cartas» conserva sus filtros; al entrar por un enlace, empieza sin ellos
   if (linkNav) { linkNav = false; requestAnimationFrame(() => window.scrollTo(0, 0)) }
   $("#back").hidden = $("#mback").hidden = !/^#\/(dex\/|s\/|a\/|u\/|w\/|il\/|escaneadas|cartas|repetidas|nuevas|novedades)/.test(location.hash);
   if (onShared()) return showShared();
@@ -461,7 +462,7 @@ function repaint() { // la colección que se ve ha cambiado fuera: se repinta la
   if (on("home")) showHome(owner); else if (on("sets")) renderSets(); else if (on("artists") && artists) renderArtists();
   else if (on("album") && cur?.set?.kind === "special" && !editing) renderAlbum();
   else { $$("main [data-ref]").forEach(el => paintEl(el)); if (cur) { stats(); filter() } if (on("search")) searchCount() }
-  if (on("scan")) renderScan(); if (on("mine")) renderMine();
+  if (on("scan")) renderScan(); if (on("mine")) { const o = owner; loadOwned(o).then(() => { if (owner === o && on("mine")) renderMine() }) } // los datos de las cartas recién bajadas pueden no estar aún
   if (lbRef) lbRender(); renderNav();
 }
 const pull = (o = owner) => pulling[o] ??= pullNow(o).finally(() => { delete pulling[o] });
@@ -1508,11 +1509,22 @@ $("#dash").addEventListener("click", e => {
 
 /* ---------- mis cartas: todas, repetidas y las de esta semana ---------- */
 const MINE = { cartas: ["Mis cartas", "Todas"], repetidas: ["Repetidas", "Repetidas"], nuevas: ["Esta semana", "Esta semana"] };
-let mineK = "cartas", mineShown = 240;
+let mineK = "cartas", mineShown = 240, mineFor = "";
+const MF0 = { l: "", t: "", rar: "", set: "", il: "", q: "" }; let mf = { ...MF0 }; // filtros: idioma, tipo, rareza, set, ilustrador y texto
+const mineSetOf = r => r.split(":")[0];
+const MFOK = {
+  l: r => langOf(r) === mf.l, t: r => cardOf(r).t === mf.t, rar: r => cardOf(r).rg === mf.rar, set: r => mineSetOf(r) === mf.set, il: r => ilsOf(cardOf(r)).some(a => ilKey(a) === mf.il),
+  q: r => { const c = cardOf(r); return norm(`${c.nm} ${c.no} ${c.sub || ""} ${(c.dex || []).map(n => dex?.byN?.[n]).map(s => s ? `${s.es} ${s.en}` : "").join(" ")}`).includes(norm(mf.q.trim())) },
+};
+const mfActive = () => Object.keys(MF0).filter(k => mf[k].trim());
+// las cartas que pasan los filtros; con «but», todos menos ese: así cada opción dice cuántas saldrían al elegirla
+const mineFilter = (l, but) => { const ks = mfActive().filter(k => k !== but); return l.filter(r => ks.every(k => MFOK[k](r))) };
 async function showMine(k, who) {
+  const keep = mineKeep;
   await useOwner(who || defOwner()); await fresh(owner); cur = null; mineK = k; mineShown = 240; show("mine");
+  if (!keep || mineFor !== owner) { mf = { ...MF0 }; $("#mineQ").value = "" } mineFor = owner;
   setHead(ownerName ? `Colección de ${ownerName}` : "Tu colección", k === "cartas" && ownerName ? "Sus cartas" : MINE[k][0], "Cargando cartas…"); $("#mineGrid").innerHTML = "";
-  const o = owner, at = location.hash; await Promise.all([loadOwned(o), k === "nuevas" ? recentMarks(o).catch(() => { }) : 0]);
+  const o = owner, at = location.hash; await Promise.all([loadOwned(o), loadDex().catch(() => { }) /* «pikachu» encuentra también las coreanas y japonesas */, k === "nuevas" ? recentMarks(o).catch(() => { }) : 0]);
   if (owner === o && location.hash === at && !$("#mine").hidden) renderMine();
 }
 function mineRefs() {
@@ -1523,21 +1535,51 @@ function mineRefs() {
   return l.sort(ord === "nm" ? (a, b) => cardOf(a).nm.localeCompare(cardOf(b).nm, "es") || bySet(a, b) : ord === "rar" ? (a, b) => rarVal(b) - rarVal(a) || bySet(a, b) : bySet);
 }
 function renderMine() {
-  const l = mineRefs(), who = location.hash.split("@")[1], extra = l.reduce((t, r) => t + rawCount(r) - 1, 0);
+  const all = mineRefs(), l = mineFilter(all), who = location.hash.split("@")[1], extra = l.reduce((t, r) => t + rawCount(r) - 1, 0);
   $("#mineTabs").innerHTML = Object.entries(MINE).map(([k, v]) => `<button type="button" data-mine="#/${k}${who ? "@" + who : ""}" aria-pressed="${k === mineK}">${v[1]}</button>`).join("");
-  $("#mineOrd").value = LS.get("pa-mineord", "set");
+  $("#mineOrd").value = LS.get("pa-mineord", "set"); paintMineFil(all);
   $("#subtitle").textContent = mineK === "repetidas" ? `${extra} ${extra === 1 ? "copia" : "copias"} para cambiar, de ${nCartas(l.length)}` : nCartas(l.length);
   $("#headact").innerHTML = mineK === "repetidas" && l.length ? `<button class="btn" id="mineCopy">Copiar lista</button>` : "";
   $("#mineCopy")?.addEventListener("click", async () => {
     const txt = `${tr("Repetidas")} (${extra}):\n` + l.map(r => { const c = cardOf(r), s = setOf(r), n = rawCount(r) - 1; return `${c.nm} ${c.no} · ${s.name}${s.kind ? "" : ` (${s.lang})`}${n > 1 ? " ×" + n : ""}` }).join("\n");
     try { await navigator.clipboard.writeText(txt); toast("Lista copiada", false) } catch { prompt(tr("Copia la lista:"), txt) }
   });
-  $("#mineNone").hidden = !!l.length; $("#mineNone").textContent = { cartas: "Todavía no hay cartas.", repetidas: "No hay repetidas.", nuevas: "Esta semana no ha entrado ninguna carta." }[mineK];
+  $("#mineNone").hidden = !!l.length; $("#mineGrid").hidden = !l.length; $("#mineNone").textContent = { cartas: "Todavía no hay cartas.", repetidas: "No hay repetidas.", nuevas: "Esta semana no ha entrado ninguna carta." }[mineK]; if (all.length) $("#mineNone").textContent = "Ninguna carta con ese filtro.";
   $("#mineGrid").innerHTML = l.slice(0, mineShown).map(withFrom).join(""); $("#mineMore").hidden = l.length <= mineShown; $("#mineMore").textContent = `Ver más (${l.length - mineShown})`;
   $$("#mineGrid [data-ref]").forEach(el => paintEl(el)); lazyImgs($("#mineGrid"));
   const eurOn = $("#mineOrd").value === "eur"; eurNote($("#mineEur"), eurOn && !!l.length);
-  if (eurOn) { const k = mineK, o = owner; eurTags($("#mineGrid")); eurAsk("@" + o + k, l, () => !$("#mine").hidden && mineK === k && owner === o && $("#mineOrd").value === "eur", renderMine) }
+  if (eurOn) { const k = mineK, o = owner; eurTags($("#mineGrid")); eurAsk("@" + o + k + JSON.stringify(mf), l, () => !$("#mine").hidden && mineK === k && owner === o && $("#mineOrd").value === "eur", renderMine) }
 }
+function paintMineFil(all) {
+  const count = (k, of) => { const n = {}; for (const r of mineFilter(all, k)) for (const x of new Set(of(r))) n[x] = (n[x] || 0) + 1; if (mf[k]) n[mf[k]] ??= 0; return n };
+  const vals = of => new Set(all.flatMap(of)), has = of => vals(of).size; // opciones que hay sin filtrar: con una sola no hay nada que elegir
+  const chip = (k, v, n, html, name) => `<button type="button" data-mf="${k}" data-v="${v}" aria-pressed="${mf[k] === v}" title="${esc(name)}" aria-label="${esc(name)}: ${n}"${n ? "" : ' class="zero"'}>${html}<span>${n}</span></button>`;
+  const sel = (id, k, of, any, label, sort) => {
+    const n = count(k, of), el = $(id); el.innerHTML = `<option value="">${any}</option>` + Object.keys(n).filter(x => x && x !== "—").sort(sort(n)).map(x => `<option value="${esc(x)}">${esc(label(x))} (${n[x]})</option>`).join("");
+    el.value = mf[k]; el.parentElement.hidden = has(of) < 2 && !mf[k];
+  };
+  const lOf = r => [langOf(r)], tOf = r => [cardOf(r).t].filter(t => TYPES[t]), nl = count("l", lOf), nt = count("t", tOf);
+  // las que se quedan a cero no desaparecen, solo se atenúan: así los botones no bailan al filtrar
+  const chips = (k, of, keys, n, html, name) => { const v = vals(of); return v.size < 2 && !mf[k] ? "" : keys.filter(x => v.has(x) || mf[k] === x).map(x => chip(k, x, n[x] || 0, html(x), name(x))).join("") };
+  $("#mineLangs").innerHTML = chips("l", lOf, Object.keys(LANGS), nl, x => `<i>${flag(x)}</i>`, x => LANGS[x][1]);
+  $("#mineTypes").innerHTML = chips("t", tOf, Object.keys(TYPES), nt, x => `<i class="tc-${x}"></i><em>${TYPES[x]}</em>`, x => TYPES[x]);
+  sel("#mineSet", "set", r => [mineSetOf(r)], "Todos", c => { const s = setBy(c); return `${s.kind ? "" : flag(s.lang) + " "}${s.name}` }, () => (a, b) => (setBy(b).released || "").localeCompare(setBy(a).released || "") || a.localeCompare(b));
+  sel("#mineRar", "rar", r => [cardOf(r).rg], "Todas", rgName, () => (a, b) => (RINFO[a]?.i ?? 99) - (RINFO[b]?.i ?? 99));
+  const names = {}; if (all.length) for (const r of all) for (const a of ilsOf(cardOf(r))) names[ilKey(a)] ??= a;
+  sel("#mineIl", "il", r => ilsOf(cardOf(r)).map(ilKey), "Todos", k => names[k] || k, n => (a, b) => n[b] - n[a] || a.localeCompare(b));
+  const on = mfActive(), n = on.filter(k => k !== "l").length, open = LS.get("pa-minefil", false);
+  $(".minefil").hidden = !all.length && !on.length; $("#minePanel").hidden = !open || $(".minefil").hidden; $("#mineFil").setAttribute("aria-expanded", open);
+  $("#mineFil b").hidden = !n; $("#mineFil b").textContent = n; $("#mineClear").hidden = !on.length;
+}
+const setMf = (k, v) => { mf[k] = v; mineShown = 240; renderMine() };
+$("#mine").addEventListener("click", e => {
+  const b = e.target.closest("[data-mf]"); if (!b) return; const { mf: k, v } = b.dataset;
+  setMf(k, mf[k] === v ? "" : v); $(`#mine [data-mf="${k}"][data-v="${v}"]`)?.focus({ preventScroll: true }); // se ha vuelto a pintar: el teclado sigue donde estaba
+});
+for (const [id, k] of [["#mineSet", "set"], ["#mineRar", "rar"], ["#mineIl", "il"]]) $(id).onchange = e => setMf(k, e.target.value);
+$("#mineQ").oninput = e => setMf("q", e.target.value);
+$("#mineFil").onclick = () => { LS.set("pa-minefil", !LS.get("pa-minefil", false)); renderMine() };
+$("#mineClear").onclick = () => { mf = { ...MF0 }; $("#mineQ").value = ""; mineShown = 240; renderMine(); $("#mineFil").focus({ preventScroll: true }) };
 $("#mineTabs").addEventListener("click", e => { const b = e.target.closest("[data-mine]"); if (b) { navDepth--; location.replace(b.dataset.mine) } });
 $("#mineOrd").onchange = e => { LS.set("pa-mineord", e.target.value); renderMine() };
 $("#mineMore").onclick = () => { mineShown += 480; renderMine() };

@@ -2,6 +2,13 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.68.0 · 28 dic 2026
+- **Filtra tus cartas y tus repetidas por idioma.** En «Mis cartas», «Repetidas» y «Esta semana», toca una bandera para ver solo las de ese idioma. Al lado pone cuántas hay.
+- En «Filtros» puedes elegir también por tipo, con su color, por set, rareza, ilustrador o nombre. Se pueden combinar, y cada opción dice cuántas cartas tiene.
+- «Copiar lista» de Repetidas copia solo las que estás viendo.
+- La búsqueda entiende el nombre en español o inglés aunque la carta sea coreana o japonesa.
+- Arreglado: al recargar «Repetidas» o «Sus cartas» de otra persona, podían salir 0 cartas.
+
 ## 1.67.0 · 28 dic 2026
 - **El escáner distingue mejor el chino del japonés y el coreano.** Ahora encaja la foto con cada idioma por separado y compara el nombre de la carta con más detalle. Si no lo tiene claro, te pide que lo revises.
 - También se equivoca menos entre inglés y español sin avisar. A cambio, tarda un poco más en reconocer cada carta.
