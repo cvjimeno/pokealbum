@@ -2,6 +2,9 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.66.1 · 28 dic 2026
+- **Un solo botón para el binder en el escáner.** «Binder M×N» abre directamente el tamaño, con el último ya marcado. Al elegirlo, el botón dice cuál es, por ejemplo «Binder 3×4».
+
 ## 1.66.0 · 27 dic 2026
 - **Binder de cualquier tamaño, de 2×2 a 4×4.** Pulsa «Binder» en el escáner y arrastra el dedo sobre la plantilla: se iluminan las columnas y filas, y al soltar la cuadrícula llena la cámara. También vale tocar una casilla.
 - El tamaño elegido queda al lado, por ejemplo «3×4»; tócalo para cambiarlo. La próxima vez sale el último que usaste.
