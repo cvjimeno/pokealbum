@@ -70,7 +70,7 @@ Las 15 son reimpresiones: mismo dibujo y texto que la original, y solo cambia el
 ## Pokédex en todas las cartas (1.25.0)
 `mkdexfill.py` (scripts del proyecto) pone `dex` por el nombre de la especie (PokeAPI, `pokemon_species_names.csv`) en las cartas que no lo traen, sobre todo KR. Pásalo al añadir sets; de paso compara con las que ya lo tenían.
 
-## Buscador (1.56.0)
+## Buscador (1.57.0)
 `buscador.js` no toca la página: `buildIndex()` prepara las cartas, `parse()` convierte el texto en términos y `search()` los aplica; `renderSearch()` (app.js) pinta. Si cambia, sube su `?v=` en `app.js` y `sw.js`.
 - **Orden al interpretar**: comillas (texto tal cual), años, número/total, generación, nombre completo de set o serie (2+ palabras), Pokémon, palabras del vocabulario (`RARITIES`, `CARD_TYPES`, `MECHS`…), código de set y, si nada encaja, texto suelto.
 - Todo se suma («y»), salvo dos rarezas, años, idiomas, tipos de carta o generaciones, que son «o». La coma y «o» unen el término anterior y el siguiente.
@@ -81,7 +81,7 @@ Las 15 son reimpresiones: mismo dibujo y texto que la original, y solo cambia el
 ## Bloqueo, búsqueda y copia (1.25.0)
 - **Bloquear** (`pa-lockall`, uno para todo, solo en ese navegador): `change()` no marca y los álbumes no se organizan. Desde la 1.29.0 el candado y el ojo (`pa-peek`, clase `peek` en `body`) están en la barra de arriba (móvil) y en el menú lateral (ordenador); `paintToggles()` pinta las dos copias.
 - **Barra de arriba** (1.29.0): `watchTitle()` pone `scrolled` en `body` cuando el título de la página queda tapado; solo entonces la barra enseña el nombre de la página.
-- **Buscar** (`#/buscar`): ver «Buscador (1.56.0)». La consulta no va en la URL para que no acabe en las estadísticas.
+- **Buscar** (`#/buscar`): ver «Buscador (1.57.0)». La consulta no va en la URL para que no acabe en las estadísticas.
 - **Colección por defecto**: `pa-viewing` guarda de quién se ve («me» = la propia). Sin elección, si tienes menos de 10 cartas y te comparten una sola colección, se abre esa.
 - **Copia de seguridad**: JSON con `counts` y álbumes propios. Importar solo en modo local, suma y no borra.
 
@@ -173,7 +173,7 @@ Listas de cartas que se quieren, `#/w/<id>`, separadas de `collection` y de `alb
 Todo sale de `renderDash()` → `paintDash()`, para la colección que se ve (`owner`), sea propia o compartida.
 - **En marcha** (`underWay`): 10 cartas o el 10 % del set; con menos son «cartas sueltas». Un set antiguo (`old`) solo cuenta si está fijado con ★ (`inPlay`).
 - **Recientes** (`recentMarks`): del servidor por `updated_at` (7 días, o las últimas 24 si no hay); en local, de `pa-log` ([ref, hora]). Al cambiar las repetidas de una carta también se mueve su fecha.
-- **Logros** (`awards`): se calculan siempre; `pa-logros` solo recuerda cuáles se han enseñado ya, para celebrar los nuevos. Los Pokémon cuentan por cartas, no por marcas del Álbum Pokédex.
+- **Logros** (`awards`, con niveles desde la 1.56.0): se calculan siempre; `pa-logros` guarda, por dueño, el nivel más alto ya enseñado de cada uno, para celebrar los nuevos. Para añadir uno basta una línea en la lista. Los Pokémon cuentan por cartas distintas, no por repetidas ni por marcas del Álbum Pokédex.
 - **Mis cartas**: `#/cartas`, `#/repetidas` y `#/nuevas` (con `@dueño`), en la sección `#mine`; tocar abre la carta, nunca marca.
 - «Ver las que faltan» pone el filtro solo para esa visita (`missFor`).
 
