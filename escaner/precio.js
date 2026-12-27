@@ -1,7 +1,7 @@
 // Precio orientativo de una carta (escáner y carta en grande): media de 30 días en Cardmarket, pedida a TCGdex en el momento.
 // Es un extra: si no hay conexión, TCGdex falla o la carta no tiene precio, no se enseña nada ni se avisa.
 // Lo último que se supo se guarda en este dispositivo (pa-precios): vale un día y, si luego no se puede preguntar, hasta 30.
-import { UI } from "../i18n.js?v=112";
+import { UI } from "../i18n.js?v=114";
 const LS = "pa-precios", DAY = 864e5, OLD = 30 * DAY, MAX = 1500, WAIT = 5000, REST = 30e3;
 let got = {}; try { got = JSON.parse(localStorage.getItem(LS)) || {} } catch { } // {"set:id": [cuándo, euros o 0 si no tiene, hasta, 1 si son dólares]}; con «hasta», las medias no se ponen de acuerdo y se enseña el tramo
 const save = () => { try { localStorage.setItem(LS, JSON.stringify(Object.fromEntries(Object.entries(got).sort((a, b) => b[1][0] - a[1][0]).slice(0, MAX)))) } catch { } };

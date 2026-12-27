@@ -21,7 +21,7 @@ export const widthOf = q => (side(q, 0, 1) + side(q, 3, 2)) / 4 + (side(q, 0, 3)
 export function predict(base, found) {
   const F = Object.entries(found).map(([i, q]) => { const g = base[i], [x, y] = middle(q); return { u: (g.x - CW / 2) / CW, v: (g.y - CH / 2) / CH, d: [x - g.x, y - g.y, widthOf(q) - g.w] } });
   if (!F.length) return base;
-  const M = [[.05, 0, 0], [0, .06, 0], [0, 0, .06]], B = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+  const M = [[.05, 0, 0], [0, .01, 0], [0, 0, .01]], B = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
   for (const { u, v, d } of F) { const f = [1, u, v]; for (let a = 0; a < 3; a++) { for (let b = 0; b < 3; b++) M[a][b] += f[a] * f[b]; for (let k = 0; k < 3; k++) B[a][k] += f[a] * d[k] } }
   for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) if (r !== c) { const k = M[r][c] / M[c][c]; for (let j = 0; j < 3; j++) { M[r][j] -= k * M[c][j]; B[r][j] -= k * B[c][j] } } // definida positiva: no hace falta pivotar
   return base.map(g => { const f = [1, (g.x - CW / 2) / CW, (g.y - CH / 2) / CH], o = k => f.reduce((s, z, a) => s + z * B[a][k] / M[a][a], 0); return { ...g, x: g.x + o(0), y: g.y + o(1), w: g.w + Math.max(-.25 * g.w, Math.min(.25 * g.w, o(2))) } });
@@ -34,33 +34,35 @@ export const fits = (q, cell) => { const [x, y] = middle(q), w = widthOf(q); ret
 // se encuadra, una carta puede verse en el hueco de al lado. settled(c): si las lecturas de un hueco bastan para darlo por seguro.
 const empty = () => ({ art: 0, hits: 0, acc: {}, r: null, lock: false, noted: false, was: 0, next: null, miss: 0, tries: 0, at: 0, snap: null });
 export function sheet(n, settled, read) { // read(acc, r): añade una lectura a las anteriores
-  const S = { cells: Array.from({ length: n }, empty), lastLock: 0, last: [], turned: 0 }, chg = new Set();
+  const S = { cells: Array.from({ length: n }, empty), lastLock: 0, lastChg: -1e9, last: [], turned: 0 }, chg = new Set();
   const take = (c, art, r) => { Object.assign(c, { art, hits: 0, acc: {}, lock: false, noted: false, next: null, miss: 0, tries: 0, snap: null }); more(c, r) };
   const more = (c, r) => { c.hits++; c.r = r; read(c.acc, r) };
   // más de la mitad de las cartas ya no son las que eran: es otra hoja, y lo que quede de la anterior se olvida
-  const changed = i => { chg.add(i); if (chg.size * 2 > S.cells.filter((c, k) => c.lock || chg.has(k)).length) { S.cells.forEach((c, k) => { if (!chg.has(k)) Object.assign(c, empty()); c.was = 0 }); chg.clear(); S.turned++ } };
+  const changed = (i, now) => { chg.add(i); S.lastChg = now; if (chg.size * 2 > S.cells.filter((c, k) => c.lock || chg.has(k)).length) { S.cells.forEach((c, k) => { if (!chg.has(k)) Object.assign(c, empty()); c.was = 0 }); chg.clear(); S.turned++ } };
   S.see = (i, art, r, now) => {
     const c = S.cells[i]; c.at = now;
-    if (!art) { c.miss++; c.tries++; c.next = null; if (c.lock && c.miss >= 5) { const was = c.noted ? c.art : 0; Object.assign(c, empty(), { was, at: now }); changed(i) } return }
+    if (!art) { c.miss++; c.tries++; c.next = null; if (c.lock && c.miss >= 5) { const was = c.noted ? c.art : 0; Object.assign(c, empty(), { was, at: now }); changed(i, now) } return }
     c.miss = 0;
     if (c.art === art) { c.next = null; if (c.noted) return; more(c, r) }
     else if (!c.lock) take(c, art, r);
-    else { if (c.next?.art !== art) { c.next = { art, r }; return } const first = c.next.r; take(c, art, first); more(c, r); changed(i) } // dos lecturas seguidas de otra carta
+    else { if (c.next?.art !== art) { c.next = { art, r }; return } const first = c.next.r; take(c, art, first); more(c, r); changed(i, now) } // dos lecturas seguidas de otra carta
     if (!c.lock && settled(c)) { c.lock = true; S.lastLock = now }
   };
   // Cartas que toca apuntar ahora ([] si aún no). Con huecos sin reconocer, espera a haberlos mirado varias veces
   S.due = now => {
     const fresh = S.cells.filter(c => c.lock && !c.noted), rest = S.cells.filter(c => !c.lock);
     if (!fresh.length || rest.length && !(now - S.lastLock > 3500 && rest.every(c => c.tries >= 4))) return { add: [], again: false };
+    if (rest.length + chg.size && now - S.lastChg < 2500) return { add: [], again: false }; // se está pasando la hoja: puede que falten por cambiar más
     // la misma hoja otra vez (se apartó el móvil, o la rejilla quedó corrida un hueco): no se apunta dos veces
     const bag = [...S.last], known = fresh.filter(c => { const k = bag.indexOf(c.art); if (k >= 0) bag.splice(k, 1); return k >= 0 }), same = known.length >= fresh.length * .6;
     const add = fresh.filter(c => !(same && known.includes(c)) && c.was !== c.art); fresh.forEach(c => c.noted = true);
     S.last = S.cells.filter(c => c.lock).map(c => c.art); chg.clear(); return { add, again: !add.length };
   };
   S.forget = () => { S.last = []; S.cells.forEach((c, i) => S.cells[i] = empty()); chg.clear() };
-  // Siguiente hueco por mirar: el que lleva más tiempo sin mirarse; los que ya están seguros, una de cada cuatro veces
+  // Siguiente hueco por mirar: el que lleva más tiempo sin mirarse. Mientras se lee una hoja, los que ya están seguros van una de cada cuatro veces;
+  // con la hoja apuntada, todos por igual y primero los que parecen haber cambiado, para enterarse pronto de que se ha pasado
   let turn = 0; S.pick = busy => {
-    const free = S.cells.map((c, i) => [c, i]).filter(([, i]) => !busy.has(i)), a = free.filter(([c]) => !c.lock), b = free.filter(([c]) => c.lock), l = b.length && (!a.length || ++turn % 4 === 0) ? b : a;
+    const free = S.cells.map((c, i) => [c, i]).filter(([, i]) => !busy.has(i)), a = free.filter(([c]) => !c.lock), b = free.filter(([c]) => c.lock), hot = b.filter(([c]) => c.next), l = hot.length ? hot : b.some(([c]) => c.noted) ? free : b.length && (!a.length || ++turn % 4 === 0) ? b : a;
     return l.sort((x, y) => x[0].at - y[0].at)[0]?.[1] ?? -1;
   };
   return S;

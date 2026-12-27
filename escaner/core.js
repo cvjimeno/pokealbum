@@ -30,7 +30,7 @@ export function warp(img, q, w, h) {
   return out;
 }
 
-// Media por cajas de radio r, separable. Suma corrida: cuesta lo mismo con cualquier radio
+// Media por cajas de radio r, separable. Suma corrida: cuesta lo mismo con cualquier radio (puede dar un cero algo negativo)
 function box(src, w, h, r) {
   const t = new Float32Array(w * h), o = new Float32Array(w * h), S = new Float64Array(w);
   for (let y = 0; y < h; y++) {
@@ -57,7 +57,7 @@ export function features(img, q) {
   const s1 = box(L, W, H, 1), m = box(s1, W, H, 7), d2 = new Float32Array(W * H);
   for (let i = 0; i < W * H; i++) { out[i] = s1[i] - m[i]; d2[i] = out[i] * out[i] }
   const v = box(d2, W, H, 7); let n = 0;
-  for (let i = 0; i < W * H; i++) { out[i] /= Math.sqrt(v[i]) + .06; n += out[i] * out[i] }
+  for (let i = 0; i < W * H; i++) { out[i] /= Math.sqrt(Math.max(0, v[i])) + .06; n += out[i] * out[i] }
   n = 1 / Math.sqrt(n + 1e-9); for (let i = 0; i < W * H; i++) out[i] *= n;
   // color: sin la media (balance de blancos) y con peso 0,6
   let mr = 0, mb = 0, k = 0; const C = CX * CY, o = W * H;
@@ -123,7 +123,7 @@ export function textCode(img, q, dx = 0, dy = 0) {
       L[p] = (l(i) * (1 - fx) + l(i + 4) * fx) * (1 - fy) + (l(j) * (1 - fx) + l(j + 4) * fx) * fy;
     }
     const m = box(L, TW, h, 4), v = new Float32Array(TW * h); for (let i = 0; i < v.length; i++) { L[i] -= m[i]; v[i] = L[i] * L[i] }
-    const s = box(v, TW, h, 8); for (let i = 0; i < v.length; i++) { const w = L[i] / (Math.sqrt(s[i]) + 6); S[o] = w * flip[o]; tot += w * w; o++ }
+    const s = box(v, TW, h, 8); for (let i = 0; i < v.length; i++) { const w = L[i] / (Math.sqrt(Math.max(0, s[i])) + 6); S[o] = w * flip[o]; tot += w * w; o++ }
   }
   for (let w = 1; w < N2; w *= 2) for (let i = 0; i < N2; i += w * 2) for (let j = i; j < i + w; j++) { const x = S[j], y = S[j + w]; S[j] = x + y; S[j + w] = x - y } // Walsh-Hadamard
   const out = new Float32Array(BITS), n = 1.2533 / (BITS * Math.sqrt(tot + 1e-6)); for (let i = 0; i < BITS; i++) out[i] = S[pickAt[i]] * n; return out;

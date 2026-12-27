@@ -5,10 +5,10 @@ const get = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u.
 const ready = Promise.all([get("cartas.json?v=5").then(r => r.json()), get("huellas.bin?v=4").then(r => r.arrayBuffer())])
   .then(([c, b]) => { idx = parseIndex(b, c.cards.map(x => x[6])); langs = c.cards.map(([s]) => c.sets[s][1]); postMessage({ ready: true }); get("pie.bin?v=3").then(r => r.arrayBuffer()).then(b => { idx.foot = parseFoot(b) }).catch(() => { }) }) // sin el pie funciona igual, pero duda más entre sets
   .catch(e => postMessage({ error: String(e.message || e) }));
-onmessage = async ({ data: { id, crops, lang, track, prev } }) => {
+onmessage = async ({ data: { id, crops, lang, track, prev, quick } }) => {
   await ready; if (!idx) return;
   const only = lang ? i => langs[i] === lang : undefined;
-  if (prev !== undefined) return postMessage({ id, r: recognize(crops[0], idx, only, prev, true) }); // binder: un hueco, con su recuadro anterior (o null)
+  if (prev !== undefined) return postMessage({ id, r: recognize(crops[0], idx, only, prev, quick) }); // binder: un hueco, con su recuadro anterior (o null)
   if (track !== lastZ) last = null; lastZ = track; // track: zoom del recorte; al cambiar, el recuadro anterior no vale
   let best = null; const t = performance.now();
   for (const [n, img] of crops.entries()) { const r = recognize(img, idx, only, track ? last : null); if (!best || r.score > best.score) best = { ...r, n } }

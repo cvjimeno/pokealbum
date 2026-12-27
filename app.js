@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=112";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=114";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
 import { fillPrices, price, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=14";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
@@ -174,7 +174,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.61.0", APP_BUILD = 112;
+const APP_VERSION = "1.63.0", APP_BUILD = 114;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -254,7 +254,7 @@ function closeMenu() {
   clearTimeout(veilT); veilT = setTimeout(() => document.body.classList.remove("closing"), 350);
 }
 function show(id) {
-  for (const s of ["login", "home", "sets", "history", "artists", "artist", "rarity", "share", "album", "dex", "mon", "search", "scan", "wlist", "vlist", "mine", "news"]) $("#" + s).hidden = s !== id;
+  for (const s of ["login", "home", "sets", "artists", "artist", "rarity", "share", "album", "dex", "mon", "search", "scan", "wlist", "vlist", "mine", "news"]) $("#" + s).hidden = s !== id;
   $("#about").hidden = true; document.documentElement.classList.remove("boot"); // «Qué es» solo sale en la primera visita (showHome)
   $("#ring").hidden = id !== "album"; $("#headact").innerHTML = ""; $("#setLangs").hidden = true;
   closeMenu();
@@ -269,7 +269,7 @@ function setHead(kicker, title, sub, short = title) {
 
 let headIO = null;
 function watchTitle() {
-  const bar = $(".mbar").offsetHeight; headIO?.disconnect(); headIO = null; if (!bar) return;
+  const bar = $(".mbar").offsetHeight; document.documentElement.style.setProperty("--mbar", bar + "px"); headIO?.disconnect(); headIO = null; if (!bar) return;
   headIO = new IntersectionObserver(es => { const e = es[es.length - 1]; document.body.classList.toggle("scrolled", !e.isIntersecting && e.boundingClientRect.top < bar) }, { rootMargin: `-${bar}px 0px 0px 0px` });
   headIO.observe($("#title"));
 }
@@ -308,7 +308,7 @@ $$("[data-fil]").forEach(b => b.onclick = () => { filOpen[b.dataset.fil] = !filO
 paintFil();
 
 let navDepth = -1;
-function backTarget() { const h = location.hash; return h.startsWith("#/dex/") ? "#/dex" : h.startsWith("#/il/") ? "#/ilustradores" : h === "#/historico" ? "#/sets" : "#/" }
+function backTarget() { const h = location.hash; return h.startsWith("#/dex/") ? "#/dex" : h.startsWith("#/il/") ? "#/ilustradores" : "#/" }
 $("#back").onclick = () => { if (navDepth > 0) history.back(); else location.hash = backTarget() };
 let linkNav = false;
 document.addEventListener("click", e => { const a = e.target.closest('a[href^="#/"]'); if (a && !e.defaultPrevented) linkNav = true });
@@ -316,7 +316,7 @@ async function route() {
   if (/^#\/?conectar\?/.test(location.hash)) { takeConnectLink(); return location.reload() }
   navDepth++; closeModals(); trackView();
   if (linkNav) { linkNav = false; requestAnimationFrame(() => window.scrollTo(0, 0)) }
-  $("#back").hidden = $("#mback").hidden = !/^#\/(dex\/|s\/|a\/|u\/|w\/|il\/|historico|escaneadas|cartas|repetidas|nuevas|novedades)/.test(location.hash);
+  $("#back").hidden = $("#mback").hidden = !/^#\/(dex\/|s\/|a\/|u\/|w\/|il\/|escaneadas|cartas|repetidas|nuevas|novedades)/.test(location.hash);
   if (onShared()) return showShared();
   if (sb && !user) return showLogin();
   let h = location.hash.replace(/^#\/?/, "");
@@ -330,7 +330,6 @@ async function route() {
   if (kind === "w" && arg) return showWl(arg);
   { const [k, who] = kind.split("@"); if (MINE[k]) return showMine(k, who) }
   if (kind === "sets") return showSets();
-  if (kind === "historico") return showHistory();
   if (kind === "buscar") return showSearch();
   if (kind === "escaneadas") return showScan();
   if (kind === "ilustradores") return showArtists();
@@ -338,7 +337,7 @@ async function route() {
   if (kind === "rarezas") return showRarity(decodeURIComponent(arg));
   if (kind === "compartir") return showShare();
   if (kind === "novedades") return showNews();
-  if (kind === "pedir") return location.replace("#/historico"); // desde la 1.45 los sets se piden en Histórico
+  if (kind === "historico" || kind === "pedir") { navDepth--; return location.replace("#/sets") } // desde la 1.62 todo está en Sets
   if (kind === "dex") return arg ? showMon(+arg) : showDex();
   showHome(defOwner());
 }
@@ -409,10 +408,10 @@ function renderNav() {
   $("#viewingBox").hidden = !sharedOwners.length;
   const v = defOwner(); $("#viewing").innerHTML = `<option value="${esc(myId())}">Mía</option>` + sharedOwners.map(o => `<option value="${esc(o.id)}">${esc(o.name)}${o.canEdit ? "" : " · " + tr("solo ver")}</option>`).join(""); $("#viewing").value = v;
   $("#viewingAva").textContent = (sharedOwners.find(o => o.id === v)?.name || user?.email || "?")[0].toUpperCase();
-  $$("[data-nav]").forEach(a => a.toggleAttribute("aria-current", (a.dataset.nav === "home" && (h === "#/" || h === "#" || h === "")) || (a.dataset.nav === "sets" && h === "#/sets") || (a.dataset.nav === "history" && h === "#/historico") || (a.dataset.nav === "search" && h === "#/buscar") || (a.dataset.nav === "scan" && h === "#/escaneadas") || (a.dataset.nav === "artists" && /^#\/il/.test(h)) || (a.dataset.nav === "rarity" && h.startsWith("#/rarezas")) || (a.dataset.nav === "share" && h === "#/compartir") || (a.dataset.nav === "dex" && h.startsWith("#/dex")) || (a.dataset.nav === "dexalbum" && h.startsWith("#/s/dexalbum"))));
+  $$("[data-nav]").forEach(a => a.toggleAttribute("aria-current", (a.dataset.nav === "home" && (h === "#/" || h === "#" || h === "")) || (a.dataset.nav === "sets" && h === "#/sets") || (a.dataset.nav === "search" && h === "#/buscar") || (a.dataset.nav === "scan" && h === "#/escaneadas") || (a.dataset.nav === "artists" && /^#\/il/.test(h)) || (a.dataset.nav === "rarity" && h.startsWith("#/rarezas")) || (a.dataset.nav === "share" && h === "#/compartir") || (a.dataset.nav === "dex" && h.startsWith("#/dex")) || (a.dataset.nav === "dexalbum" && h.startsWith("#/s/dexalbum"))));
   $$(".navg").forEach(d => d.classList.toggle("here", !!d.querySelector("[aria-current]"))); // plegado, el título marca que estás dentro
   const code = h.startsWith("#/s/") ? h.slice(4).split("@")[0] : "";
-  const tab = /^#?\/?$/.test(h) || h.startsWith("#/u/") ? "" : h === "#/escaneadas" ? "scan" : h === "#/sets" || h.startsWith("#/historico") || (code && isRegular(code)) ? "sets" : h === "#/buscar" ? "search" : h.startsWith("#/dex") ? "dex" : "menu";
+  const tab = /^#?\/?$/.test(h) || h.startsWith("#/u/") ? "" : h === "#/escaneadas" ? "scan" : h === "#/sets" || (code && isRegular(code)) ? "sets" : h === "#/buscar" ? "search" : h.startsWith("#/dex") ? "dex" : "menu";
   $$("#tabbar [data-tab]").forEach(a => a.dataset.tab === tab ? a.setAttribute("aria-current", a.tagName === "A" ? "page" : "true") : a.removeAttribute("aria-current"));
 }
 
@@ -803,63 +802,125 @@ async function useOwner(o) {
   paintToggles(); wlFresh(owner);
 }
 
-/* ---------- página de sets ---------- */
+/* ---------- página de sets: todos los publicados, por eras, estén o no en la app ---------- */
 async function showSets() {
   await useOwner(defOwner()); await fresh(owner); cur = null; show("sets");
-  setHead(ownerName ? `Colección de ${ownerName}` : "Colección", "Sets", "Todos los sets de la app, con filtros y orden.");
-  const base = sets.filter(s => !s.kind), v = LS.get("pa-setsview", {});
+  setHead(ownerName ? `Colección de ${ownerName}` : "Colección", "Sets", "Todos los sets por eras, desde 1996. Si falta alguno en la app, toca «Pedir».");
+  histWant = false; paintSets();
+  const had = !!history_; await loadHist();
+  if ($("#sets").hidden) return;
+  if (!had) paintSets();
+  if (await loadWishes() && !$("#sets").hidden) renderSets();
+}
+// filtros según lo guardado y lo que haya cargado; luego la lista
+function paintSets() {
+  const all = setItems(), v = LS.get("pa-setsview", {});
   const opts = (id, first, vals) => { const el = $(id); el.innerHTML = `<option value="">${first}</option>` + vals.map(x => `<option>${esc(x)}</option>`).join("") };
-  opts("#fYear", "Todos", [...new Set(base.map(s => s.year))].sort((x, y) => y - x));
-  opts("#fSerie", "Todas", [...new Set(base.map(s => s.series).filter(Boolean))]);
-  $("#fHidden").checked = !!v.hid; $("#fLang").value = v.lang || ""; $("#fYear").value = v.year || ""; $("#fSerie").value = v.serie || ""; $("#fSort").innerHTML = SORTS.map(([k, n, a, d]) => `<option value="${k}:${a ? "asc" : "desc"}">${n} ${a ? "↑ " + a : "↓ " + d}</option><option value="${k}:${a ? "desc" : "asc"}">${n} ${a ? "↓ " + d : "↑ " + a}</option>`).join(""); $("#fSort").value = normSort(v.sort); $("#fView").value = v.view || "grid";
+  opts("#fYear", "Todos", [...new Set(all.map(s => +s.year))].sort((x, y) => y - x));
+  opts("#fSerie", "Todas", eraNames(all));
+  $("#fHidden").checked = !!v.hid; $("#fApp").checked = !!v.app; $("#fEras").setAttribute("aria-pressed", !v.flat); $("#fLang").value = v.lang || ""; $("#fYear").value = v.year || ""; $("#fSerie").value = v.serie || ""; $("#fSort").innerHTML = SORTS.map(([k, n, a, d]) => `<option value="${k}:${a ? "asc" : "desc"}">${n} ${a ? "↑ " + a : "↓ " + d}</option><option value="${k}:${a ? "desc" : "asc"}">${n} ${a ? "↓ " + d : "↑ " + a}</option>`).join(""); $("#fSort").value = normSort(v.sort); $("#fView").value = v.view || "grid";
   renderSets();
 }
-function renderSets() {
-  const v = { lang: $("#fLang").value, year: $("#fYear").value, serie: $("#fSerie").value, sort: $("#fSort").value, view: $("#fView").value, hid: $("#fHidden").checked };
-  LS.set("pa-setsview", v); filCount("sets", [v.year, v.serie, v.hid, normSort(v.sort) !== "date:desc"]);
-  $$("#fLangTabs [data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === v.lang)); $$("#fViewSeg [data-v]").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v.view));
-  const fq = norm($("#fQ").value.trim());
-  const [sk, sd] = normSort(v.sort).split(":"), cmp = (a, b) => (sd === "desc" ? -1 : 1) * (SORTKEY[sk](a, b) || SORTKEY.date(b, a) * (sd === "desc" ? -1 : 1));
-  const fav = favSets(), hid = hiddenSets();
-  const all = sets.filter(s => !s.kind && (!v.lang || s.lang === v.lang) && (!v.year || String(s.year) === v.year) && (!v.serie || s.series === v.serie) && (!fq || norm(s.name + " " + s.code + " " + abbr(s) + " " + (s.series || "")).includes(fq)));
-  // los antiguos van aparte, salvo que busques o filtres por año o serie: entonces salen con los demás
-  const apart = !fq && !v.year && !v.serie, play = playSets(), pass = apart ? all.filter(s => play.has(s.code)) : all, old = apart ? all.filter(s => !play.has(s.code) && (v.hid || !hid.includes(s.code))).sort(cmp) : [];
-  const list = pass.filter(s => v.hid || !hid.includes(s.code)).sort((a, b) => fav.includes(b.code) - fav.includes(a.code) || cmp(a, b)), nh = pass.length - list.length;
-  $("#setsInfo").textContent = `${list.length} ${list.length === 1 ? "set" : "sets"} · ${list.reduce((n, s) => n + s.count, 0)} cartas` + (nh ? ` · ${nh} ${nh === 1 ? "oculto" : "ocultos"}` : "");
-  const tb = v.view === "table"; $("#setsGrid").hidden = tb; $("#setsTable").hidden = !tb;
-  const table = list => `<table><thead><tr><th></th>${[["name", "Set"], ["code", "Código"], ["serie", "Serie"], ["date", "Fecha"], ["count", "Cartas", "n"], ["prog", "Progreso"]].map(([k, n, c]) => `<th${c ? ` class="${c}"` : ""} aria-sort="${sk === k ? (sd === "asc" ? "ascending" : "descending") : "none"}"><button type="button" class="thsort${sk === k ? " on" : ""}" data-sort="${k}">${n}<i aria-hidden="true">${sk === k ? (sd === "asc" ? "▲" : "▼") : "↕"}</i></button></th>`).join("")}</tr></thead><tbody>` + list.map(s => {
-      const h = Object.keys(setCounts(s.code)).length, pc = Math.round(h / s.count * 100);
-      return `<tr class="${hid.includes(s.code) ? "hidd" : ""}" onclick="location.hash='#/s/${s.code}'"><td><img src="${esc(s.cover)}" alt="" loading="lazy"></td><td><a href="#/s/${s.code}"><b>${flag(s.lang)} ${esc(s.name)}</b></a>${pinBtns(s.code, fav, hid)}</td><td>${esc(abbr(s))}</td><td>${esc(s.series || "")}</td><td>${esc(s.released || s.year)}</td><td class="n">${s.count}</td><td class="pg"><span>${h}/${s.count} · ${pc}%</span>${meter(h, s.count)}</td></tr>`;
-    }).join("") + `</tbody></table>`;
-  const tiles = list => list.map(s => {
-    const h = Object.keys(setCounts(s.code)).length;
-    return `<a class="tile set${s.logo ? " haslogo" : ""}${hid.includes(s.code) ? " hidd" : ""}" href="#/s/${s.code}" title="${esc(abbr(s))}"><span class="shead"><span class="sdate">${esc(fmtDay(s.released) || s.year)}</span><span class="scode">${esc(abbr(s))}</span></span>${coverImg(s)}<div class="tinfo"><b>${esc(s.name)}</b><small>${flag(s.lang)} ${esc(LANGS[s.lang]?.[1] || s.lang)}${s.series ? " · " + esc(s.series) : ""}</small><small>${h} de ${s.count} cartas</small>${meter(h, s.count)}</div>${pinBtns(s.code, fav, hid)}</a>`;
-  }).join("");
-  if (tb) $("#setsTable").innerHTML = table(list); else $("#setsGrid").innerHTML = tiles(list) || `<p class="muted">Ningún set con esos filtros.</p>`;
-  const box = $("#setsOld"), ys = old.map(s => +s.year); box.hidden = !old.length; if (!old.length) return;
-  $("#setsOldN").textContent = `${old.length} ${old.length === 1 ? "set" : "sets"}`; $("#setsOldY").textContent = `${Math.min(...ys)}–${Math.max(...ys)}`;
-  // cerrado no se pinta: son más de cien. Por fecha salen agrupados por serie
-  oldPaint = () => {
-    const eras = sk === "date" ? [...new Set(old.map(s => s.series))] : [""];
-    $("#setsOldList").innerHTML = eras.map(e => { const l = e ? old.filter(s => s.series === e) : old; return `${e ? `<h3>${esc(e)}</h3>` : ""}${tb ? `<div class="settable">${table(l)}</div>` : `<div class="tiles sets oldg">${tiles(l)}</div>`}` }).join("");
-  };
-  box.open = LS.get("pa-oldopen", false); if (box.open) oldPaint(); else $("#setsOldList").innerHTML = "";
+// Lista única: los sets de la app y, con `out`, los de sets/history.json que aún no están (solo se pueden pedir).
+// Un código de `out` puede coincidir con el de un set inglés de la app (sm7 japonés e inglés): no se usa para mirar cartas ni abrir nada
+function setItems() {
+  const l = sets.filter(s => !s.kind); if (!history_) return l;
+  for (const e of history_) for (const h of e.sets) {
+    const app = inApp(h);
+    if (!app) l.push({ out: h, code: h.id, lang: h.lang, name: h.name, year: +h.date.slice(0, 4), released: h.date, series: e.name, count: h.n, abbr: h.code || "", logo: h.logo });
+    else if (app.kind) l.push({ ...app, series: e.name, released: app.released || h.date, year: +h.date.slice(0, 4), abbr: h.code, logo: app.logo || h.logo }); // McDonald's: en la app es una colección especial
+  }
+  return l;
 }
-let oldPaint = () => { };
-$("#setsOld").addEventListener("toggle", e => { const o = e.target.open; LS.set("pa-oldopen", o); if (o && !$("#setsOldList").firstChild) oldPaint() });
+// eras de más nueva a más antigua, en el orden de history.json (sin él, por el set más reciente de cada una)
+function eraNames(list) {
+  const last = {}; for (const s of list) if (s.series && (s.released || "") > (last[s.series] || "")) last[s.series] = s.released;
+  const names = Object.keys(last).sort((a, b) => last[b].localeCompare(last[a])); if (!history_) return names;
+  const o = history_.map(e => e.name); return names.sort((a, b) => o.indexOf(a) - o.indexOf(b));
+}
+const setHave = s => s.out ? 0 : haveIn(s.code);
+let eraBody = {}, eraForced = false; // cuerpo de cada era: se pinta al abrirla
+function renderSets() {
+  const v = { lang: $("#fLang").value, year: $("#fYear").value, serie: $("#fSerie").value, sort: $("#fSort").value, view: $("#fView").value, hid: $("#fHidden").checked, app: $("#fApp").checked, flat: $("#fEras").getAttribute("aria-pressed") !== "true" };
+  LS.set("pa-setsview", v); filCount("sets", [v.year, v.serie, v.hid, v.app, normSort(v.sort) !== "date:desc"]);
+  $$("#fLangTabs [data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === v.lang)); $$("#fViewSeg [data-v]").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v.view));
+  const q = norm($("#fQ").value.trim()), en = history_ ? enNames() : {}, hist = {}, tb = v.view === "table";
+  if (history_) { for (const h of histAll()) { const app = inApp(h); if (app) hist[app.code] = h } paintWant() }
+  const histOf = s => s.out || hist[s.code];
+  const [sk, sd] = normSort(v.sort).split(":"), dir = sd === "desc" ? -1 : 1, cmp = (a, b) => dir * SORTKEY[sk](a, b) || SORTKEY.date(b, a);
+  const fav = favSets(), hid = hiddenSets(), isHid = s => !s.out && hid.includes(s.code);
+  const text = s => { const h = histOf(s); return norm([s.name, s.code, abbr(s), s.series, s.series && tr(s.series), s.year, h?.ja, h?.eq && en[h.eq]].filter(Boolean).join(" ")) };
+  const pass = setItems().filter(s => (!v.lang || s.lang === v.lang) && (!v.year || String(s.year) === v.year) && (!v.serie || s.series === v.serie) && (!v.app || !s.out) && (!histWant || (histOf(s) && wantsOf(histOf(s)).length)) && (!q || text(s).includes(q)));
+  const list = pass.filter(s => v.hid || !isHid(s)).sort(cmp), nh = pass.length - list.length, mine = list.filter(s => !s.out), out = list.filter(s => s.out).sort((a, b) => !!a.out.minor - !!b.out.minor);
+  $("#setsInfo").innerHTML = [`${mine.length} ${mine.length === 1 ? "set" : "sets"} en la app`, out.length ? `${out.length} sin añadir` : "", nh ? `${nh} ${nh === 1 ? "oculto" : "ocultos"}` : "", histFail ? "No se pudo cargar la lista de los que faltan" : ""].filter(Boolean).map(t => `<span>${t}</span>`).join(" · ");
+
+  const count = s => s.count ? `${s.count} cartas` : "";
+  const who = s => { // lo pedido de este set, tuyo o de otra persona
+    const h = histOf(s), w = h ? wantsOf(h) : [], me_ = w.find(x => x.who === myId());
+    const others = w.filter(x => x !== me_).map(x => `<small class="hwho">Lo pide ${esc(sharedOwners.find(o => o.id === x.who)?.name || "otra persona")} ${x.langs.map(flag).join(" ")}</small>`).join("");
+    const ask = s.out || me_ ? `<button type="button" class="hask${me_ ? " on" : ""}" data-ask="${esc(h.id)}" data-al="${h.lang}" aria-label="${esc(`${me_ ? tr("★ Pedido") : tr("☆ Pedir")}: ${s.name}`)}">${me_ ? `<span>★ Pedido</span> ${me_.langs.map(flag).join(" ")}` : "☆ Pedir"}</button>` : "";
+    return { others, ask };
+  };
+  const pins = s => s.out || s.kind ? "" : pinBtns(s.code, fav, hid);
+  const tile = s => {
+    const h = setHave(s), w = who(s), eq = s.out?.eq && en[s.out.eq], head = `<span class="shead"><span class="sdate">${esc(fmtDay(s.released) || s.year)}</span>${abbr(s) ? `<span class="scode">${esc(abbr(s))}</span>` : ""}</span>${coverImg(s)}`;
+    const lang = `<small>${flag(s.lang)} ${esc(LANGS[s.lang]?.[1] || s.lang)}${v.flat && s.series ? " · " + esc(s.series) : ""}</small>`;
+    if (s.out) return `<div class="tile set haslogo out">${head}<div class="tinfo"><b>${esc(s.name)}</b>${s.out.ja ? `<small lang="ja">${esc(s.out.ja)}</small>` : ""}${lang}${eq ? `<small>En inglés: ${esc(eq)}</small>` : ""}${s.count ? `<small>${count(s)}</small>` : ""}${w.others}</div>${w.ask}</div>`;
+    const a = `<a class="tile set${s.logo ? " haslogo" : ""}${isHid(s) ? " hidd" : ""}" href="#/s/${s.code}" title="${esc(abbr(s))}">${head}<div class="tinfo"><b>${esc(s.name)}</b>${lang}<small>${h} de ${s.count} cartas</small>${meter(h, s.count)}${w.others}</div>${pins(s)}</a>`;
+    return w.ask ? `<div class="tilew">${a}${w.ask}</div>` : a;
+  };
+  const row = s => {
+    const h = setHave(s), w = who(s), code = abbr(s), name = `${flag(s.lang)} ${esc(s.name)}`;
+    return `<tr class="${isHid(s) ? "hidd" : ""}${s.out ? "out" : ""}"${s.out ? "" : ` data-go="${s.code}"`}><td class="im">${coverImg(s)}</td><td class="sn">${s.out ? `<b>${name}</b>` : `<a href="#/s/${s.code}"><b>${name}</b></a>`}${code ? `<span class="scode">${esc(code)}</span>` : ""}${w.others}</td><td class="cd">${esc(code)}</td>${v.flat ? `<td class="se">${esc(s.series || "")}</td>` : ""}<td class="dt">${esc(fmtDay(s.released) || s.year)}</td><td class="n">${s.count || ""}</td><td class="pg">${s.out ? `<span class="sum">${count(s)}</span>` : `<span>${h}/${s.count} · ${Math.round(h / s.count * 100)}%</span>${meter(h, s.count)}`}</td><td class="ac">${w.ask}${pins(s)}</td></tr>`;
+  };
+  const cols = [["name", "Set"], ["code", "Código", "cd"], ...(v.flat ? [["serie", "Era", "se"]] : []), ["date", "Fecha"], ["count", "Cartas", "n"], ["prog", "Progreso"]];
+  const body = (l, miss) => tb
+    ? `<div class="settable setrows"><table><thead><tr><th></th>${cols.map(([k, n, c]) => `<th${c ? ` class="${c}"` : ""} aria-sort="${sk === k ? (sd === "asc" ? "ascending" : "descending") : "none"}"><button type="button" class="thsort${sk === k ? " on" : ""}" data-sort="${k}">${n}<i aria-hidden="true">${sk === k ? (sd === "asc" ? "▲" : "▼") : "↕"}</i></button></th>`).join("")}<th></th></tr></thead><tbody>${l.map(row).join("")}${miss.length ? `<tr class="sub"><td colspan="${cols.length + 2}"><b>Sin añadir todavía</b> <small>${miss.length}</small></td></tr>${miss.map(row).join("")}` : ""}</tbody></table></div>`
+    : (l.length ? `<div class="tiles sets setgrid">${l.map(tile).join("")}</div>` : "") + (miss.length ? `<h3 class="outh">Sin añadir todavía <small>${miss.length}</small></h3><div class="tiles sets setgrid">${miss.map(tile).join("")}</div>` : "");
+  const favs = l => [...l].sort((a, b) => fav.includes(b.code) - fav.includes(a.code)), box = $("#setsList"); eraBody = {};
+  eraForced = !!(q || v.year || v.serie || histWant);
+  if (v.flat) box.innerHTML = list.length ? body(favs(mine), out) : "";
+  else {
+    const eras = eraNames(list), open = LS.get("pa-eras", null) || eraNames(setItems()).slice(0, 1), top = eraForced ? [] : mine.filter(s => fav.includes(s.code));
+    if (sk === "date" && sd === "asc") eras.reverse();
+    box.innerHTML = (top.length ? `<section class="favs"><h2>★ Fijados</h2>${body(top, [])}</section>` : "") + eras.map(e => {
+      const l = mine.filter(s => s.series === e), miss = out.filter(s => s.series === e), all = [...l, ...miss], y = all.map(s => +s.year), y0 = Math.min(...y), y1 = Math.max(...y), n = l.filter(s => setHave(s)).length, on = eraForced || open.includes(e);
+      eraBody[e] = () => (l.some(s => !inPlay(s)) ? `<p class="muted small">Los sets antiguos en inglés no cuentan en tus porcentajes. Si coleccionas alguno, fíjalo con ☆.</p>` : "") + body(l, miss);
+      return `<details class="hera" data-era="${esc(e)}"${on ? " open" : ""}><summary><b>${esc(e)}</b><span>${y0 === y1 ? y0 : y0 + "–" + y1}</span><span>${all.length} ${all.length === 1 ? "set" : "sets"}</span>${n ? `<span class="hin">${n} ${n === 1 ? "empezado" : "empezados"}</span>` : ""}</summary><div class="erab">${on ? eraBody[e]() : ""}</div></details>`;
+    }).join("");
+  }
+  if (!list.length) box.innerHTML = `<p class="muted">Ningún set con esos filtros.</p>`;
+  $("#hAll").hidden = v.flat || eraForced || !list.length; paintEraAll();
+}
+const paintEraAll = () => { $("#hAll").textContent = $("#setsList .hera:not([open])") ? "Abrir todo" : "Cerrar todo" };
+$("#setsList").addEventListener("toggle", e => {
+  const d = e.target, n = d.dataset?.era; if (!n || !d.isConnected) return;
+  const b = d.querySelector(".erab"); if (d.open && !b.firstChild) b.innerHTML = eraBody[n]();
+  // el título se queda pegado arriba: al cerrar una era larga, la página vuelve a él
+  if (!d.open && d.getBoundingClientRect().top < 0) d.scrollIntoView({ block: "start" });
+  if (eraForced) return;
+  LS.set("pa-eras", $$("#setsList .hera[open]").map(x => x.dataset.era)); paintEraAll();
+}, true);
+$("#hAll").onclick = () => { const o = !!$("#setsList .hera:not([open])"); $$("#setsList .hera").forEach(d => { d.open = o }) };
 $("#sets").addEventListener("change", renderSets);
 $("#fQ").addEventListener("input", renderSets);
 $("#fLangTabs").addEventListener("click", e => { const b = e.target.closest("[data-lang]"); if (b) { $("#fLang").value = b.dataset.lang; renderSets() } });
 $("#fViewSeg").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b) { $("#fView").value = b.dataset.v; renderSets() } });
+$("#fEras").onclick = e => { const b = e.currentTarget; b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); renderSets() };
+$("#hWant").onclick = () => { histWant = !histWant; renderSets() };
+$("#setsList").addEventListener("click", e => {
+  const b = e.target.closest("[data-ask]"); if (b) return askOpen(b.dataset.ask, b.dataset.al);
+  const r = e.target.closest("[data-go]"); if (r && !e.target.closest("a,button")) { linkNav = true; location.hash = "#/s/" + r.dataset.go }
+});
 // código impreso en las cartas (mkabbr.py): PAL, TWM, M2, SV2a…
-const abbr = s => s.abbr || s.code.toUpperCase();
+const abbr = s => s.abbr ?? s.code.toUpperCase();
 // fecha corta para las tarjetas de set: «16 sep 2026»
-const fmtDay = d => /^\d{4}-\d\d-\d\d/.test(d || "") ? new Date(d.slice(0, 10) + "T12:00").toLocaleDateString(UI === "en" ? "en-GB" : "es-ES", { day: "numeric", month: "short", year: "numeric" }).replace(".", "") : "";
+const fmtDay = d => /^\d{4}-\d\d-\d\d/.test(d || "") ? new Date(d.slice(0, 10) + "T12:00").toLocaleDateString(UI === "en" ? "en-GB" : "es-ES", { day: "numeric", month: "short", year: "numeric" }).replace(".", "").replace("sept ", "sep ") : "";
 // orden: clave + sentido; cada columna de la tabla ordena al tocar su encabezado (otra vez = al revés)
-const SORTS = [["date", "Fecha", "antiguos primero", "nuevos primero"], ["name", "Nombre", "A-Z", "Z-A"], ["code", "Código", "A-Z", "Z-A"], ["serie", "Serie", "A-Z", "Z-A"], ["count", "Nº de cartas", "menos primero", "más primero"], ["prog", "% completado", "menos primero", "más primero"]];
+const SORTS = [["date", "Fecha", "antiguos primero", "nuevos primero"], ["name", "Nombre", "A-Z", "Z-A"], ["code", "Código", "A-Z", "Z-A"], ["serie", "Era", "A-Z", "Z-A"], ["count", "Nº de cartas", "menos primero", "más primero"], ["prog", "% completado", "menos primero", "más primero"]];
 const FIRST = { date: "desc", name: "asc", code: "asc", serie: "asc", count: "desc", prog: "desc" };
 const normSort = v => /^\w+:(asc|desc)$/.test(v || "") && FIRST[v.split(":")[0]] ? v : ({ dateasc: "date:asc", name: "name:asc", code: "code:asc", prog: "prog:desc", count: "count:desc" })[v] || "date:desc";
-const setProg = s => Object.keys(setCounts(s.code)).length / s.count;
+const setProg = s => s.out ? -1 : setHave(s) / s.count;
 const SORTKEY = { date: (a, b) => (a.released || "").localeCompare(b.released || ""), name: (a, b) => a.name.localeCompare(b.name, "es"), code: (a, b) => abbr(a).localeCompare(abbr(b), "es", { numeric: true }), serie: (a, b) => (a.series || "").localeCompare(b.series || "", "es"), count: (a, b) => a.count - b.count, prog: (a, b) => setProg(a) - setProg(b) };
 $("#sets").addEventListener("click", e => {
   const b = e.target.closest("[data-sort]"); if (!b) return;
@@ -872,29 +933,19 @@ $("#sets").addEventListener("click", e => {
   const b = e.target.closest("[data-fav],[data-hide]"); if (!b) return;
   e.preventDefault(); e.stopPropagation();
   const k = b.dataset.fav ? "pa-setfav" : "pa-sethide", code = b.dataset.fav || b.dataset.hide, l = LS.get(k, []), on = !l.includes(code);
-  LS.set(k, on ? [...l, code] : l.filter(x => x !== code)); renderSets();
+  LS.set(k, on ? [...l, code] : l.filter(x => x !== code));
+  const era = b.closest(".hera")?.dataset.era, y = b.getBoundingClientRect().top; renderSets();
+  const t = era && $(`#setsList [data-era="${CSS.escape(era)}"] [data-${b.dataset.fav ? "fav" : "hide"}="${CSS.escape(code)}"]`); // «Fijados» crece o mengua por encima: lo que tocas no se mueve
+  if (t) window.scrollBy({ top: t.getBoundingClientRect().top - y, behavior: "instant" });
   const nm = sets.find(x => x.code === code)?.name || code;
   toast(b.dataset.fav ? (on ? `${nm} fijado arriba` : `${nm} ya no está fijado`) : (on ? `${nm} oculto. Márcalo en «Ver ocultos» para recuperarlo` : `${nm} vuelve a verse`), false);
 }, true);
 
 /* ---------- histórico: todos los sets publicados en inglés y japonés, estén o no en la app ---------- */
 // sets/history.json lo genera mkhist.py; si un set ya está en la app se sabe por su código, sin tocar ese archivo
-let history_ = null, histOpen = null;
+let history_ = null, histFail = false;
 const inApp = (s, l = s.lang) => sets.find(x => x.lang === l && (l === "ES" ? x.code === s.id + "es" : l === "KR" ? x.code === s.id + "kr" : x.code === s.id || (l === "JP" && x.code === s.id + "jp")));
-async function showHistory() {
-  await useOwner(defOwner()); await fresh(owner); cur = null; show("history");
-  setHead("Sets", "Histórico", "Todos los sets publicados en inglés y japonés desde 1996. Si te falta alguno en la app, toca «Pedir» y elige el idioma.");
-  if (!history_) {
-    $("#hInfo").textContent = "Cargando…";
-    try { history_ = await getData("history") } catch { $("#hInfo").textContent = "No se pudo cargar el histórico. Comprueba la conexión y vuelve a entrar."; return }
-  }
-  histOpen ??= new Set([history_[0].name]);
-  $("#hMinor").checked = LS.get("pa-histview", {}).minor !== false; paintHistLang(LS.get("pa-histview", {}).lang || "");
-  if ($("#history").hidden) return;
-  renderHistory();
-  if (await loadWishes() && !$("#history").hidden) renderHistory();
-}
-const paintHistLang = l => $$("#hLang [data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === l));
+async function loadHist() { if (!history_) try { history_ = await getData("history"); histFail = false } catch { histFail = true } }
 /* pedir sets: `wishes.set_id` es el id del histórico (en su idioma) o «id:ES» / «id:KR», las ediciones que no tienen entrada propia */
 const ASK_LANGS = { EN: ["EN", "ES"], JP: ["JP", "KR"] }, askKey = (s, l) => l === s.lang ? s.id : s.id + ":" + l;
 let wishAll = [], histWant = false, askSet = null;
@@ -926,64 +977,36 @@ async function askToggle(s, l) {
 }
 const histAll = () => history_.flatMap(e => e.sets);
 function askPaint() {
-  const s = askSet, all = histAll(), fam = [s, ...all.filter(x => x !== s && (x.id === s.eq || (s.lang === "EN" && x.eq === s.id)))];
+  const s = askSet, all = histAll(), fam = [s, ...all.filter(x => x !== s && ((x.lang === "EN" && x.id === s.eq) || (s.lang === "EN" && x.eq === s.id)))];
   $("#askList").innerHTML = fam.map(x => `<div class="askrow"><b>${esc(x.name)}</b>${x.code ? ` <span class="hcode">${esc(x.code)}</span>` : ""}<div>${ASK_LANGS[x.lang].map(l => {
     const app = inApp(x, l), t = `${LANGS[l][0]} ${LANGS[l][1]}`;
-    return app ? `<a class="btn" href="#/s/${app.code}">${t} · Ya está</a>` : `<button type="button" class="chip" data-id="${esc(x.id)}" data-l="${l}" aria-pressed="${asked(x, l)}">${t}</button>`;
+    return app ? `<a class="btn" href="#/s/${app.code}">${t} · Ya está</a>` : `<button type="button" class="chip" data-id="${esc(x.id)}" data-sl="${x.lang}" data-l="${l}" aria-pressed="${asked(x, l)}">${t}</button>`;
   }).join("")}</div></div>`).join("");
 }
-function askOpen(id) {
-  askSet = histAll().find(s => s.id === id); if (!askSet) return;
+function askOpen(id, lang) { // el mismo id puede ser un set inglés y otro japonés (sm7)
+  askSet = histAll().find(s => s.id === id && s.lang === lang); if (!askSet) return;
   $("#askName").textContent = askSet.name; $("#askErr").textContent = ""; $("#askLocal").hidden = wishOnline();
   askPaint(); $("#ask").showModal();
 }
 $("#askList").addEventListener("click", async e => {
   if (e.target.closest("a")) return $("#ask").close();
   const b = e.target.closest("[data-l]"); if (!b || b.disabled) return;
-  const s = histAll().find(x => x.id === b.dataset.id), l = b.dataset.l; $("#askErr").textContent = "";
+  const s = histAll().find(x => x.id === b.dataset.id && x.lang === b.dataset.sl), l = b.dataset.l; $("#askErr").textContent = "";
   b.disabled = true; const p = askToggle(s, l); b.setAttribute("aria-pressed", asked(s, l));
   const error = await p; b.disabled = false; b.setAttribute("aria-pressed", asked(s, l));
   if (error) $("#askErr").textContent = "No se pudo guardar. Comprueba la conexión y vuelve a tocarlo.";
-  const t = $(`#hTree [data-ask="${CSS.escape(s.id)}"]`)?.closest(".htile"); if (t) t.outerHTML = histTile(s, enNames()); // solo su ficha: la página no se mueve
   paintWant();
 });
-$("#ask").addEventListener("close", () => { if (histWant) renderHistory(); $(`#hTree [data-ask="${CSS.escape(askSet?.id || "")}"]`)?.focus({ preventScroll: true }) });
+$("#ask").addEventListener("close", () => {
+  if (cur?.kind === "set") return paintSetLangs(); if ($("#sets").hidden) return;
+  renderSets(); $(`#setsList [data-ask="${CSS.escape(askSet?.id || "")}"][data-al="${askSet?.lang}"]`)?.focus({ preventScroll: true });
+});
 window.addEventListener("hashchange", () => { if ($("#ask").open) $("#ask").close() });
-$("#hTree").addEventListener("click", e => { const b = e.target.closest("[data-ask]"); if (b) askOpen(b.dataset.ask) });
-$("#hWant").onclick = () => { histWant = !histWant; renderHistory() };
 function paintWant() {
   const n = histAll().reduce((t, s) => t + new Set(wantsOf(s).flatMap(w => w.langs)).size, 0);
   $("#hWant").textContent = n ? `★ Pedidos (${n})` : "★ Pedidos"; $("#hWant").setAttribute("aria-pressed", histWant); $("#hWant").hidden = !n && !histWant;
 }
 const enNames = () => { const en = {}; for (const s of histAll()) if (s.lang === "EN") en[s.id] = s.name; return en };
-function histTile(s, en) {
-  const app = inApp(s), eq = s.eq && en[s.eq], [u, l] = logoOf(s.logo[0]), wants = wantsOf(s), mine = wants.find(w => w.who === myId());
-  const logo = `<span class="logobox"><img class="cover logo" src="${esc(u)}" alt="" loading="lazy">${l ? `<i class="lflag" title="${LOGO_TIP}">${flag(l)}</i>` : ""}</span>`;
-  const others = wants.filter(w => w !== mine).map(w => `<small class="hwho">Lo pide ${esc(sharedOwners.find(o => o.id === w.who)?.name || "otra persona")} ${w.langs.map(flag).join(" ")}</small>`).join("");
-  const ask = ASK_LANGS[s.lang].some(x => !inApp(s, x)) ? `<button type="button" class="hask${mine ? " on" : ""}" data-ask="${esc(s.id)}">${mine ? `<span>★ Pedido</span> ${mine.langs.map(flag).join(" ")}` : app ? "☆ Otro idioma" : "☆ Pedir"}</button>` : "";
-  return `<div class="htile${app ? " in" : ""}"><span class="hmeta">${s.code ? `<span class="hcode">${esc(s.code)}</span>` : ""}<span>${esc(fmtDay(s.date) || s.date.slice(0, 4))}</span></span>${logo}<b>${app ? `<a href="#/s/${app.code}">${esc(s.name)}</a>` : esc(s.name)}</b>${s.ja ? `<small lang="ja">${esc(s.ja)}</small>` : ""}${eq ? `<small>En inglés: ${esc(eq)}</small>` : ""}${s.n ? `<small>${s.n} cartas</small>` : ""}${others}<span class="hfoot">${app ? `<span class="hin">✓ En la app</span>` : ""}${ask}</span></div>`;
-}
-function renderHistory() {
-  const lang = $("#hLang [aria-pressed=true]").dataset.lang, minor = $("#hMinor").checked, q = norm($("#hQ").value.trim());
-  LS.set("pa-histview", { lang, minor });
-  const en = enNames(), all = !!q || histWant; paintWant();
-  const pass = s => (!lang || s.lang === lang) && (minor || !s.minor || histWant) && (!histWant || wantsOf(s).length) && (!q || norm([s.name, s.ja, s.code, s.id, s.eq && en[s.eq], s.date.slice(0, 4)].filter(Boolean).join(" ")).includes(q));
-  let total = 0, totalIn = 0;
-  $("#hTree").innerHTML = history_.map(e => {
-    const list = e.sets.filter(pass).sort((a, b) => b.date.localeCompare(a.date)), nIn = list.filter(s => inApp(s)).length; if (!list.length) return "";
-    total += list.length; totalIn += nIn;
-    const y = list.map(s => s.date.slice(0, 4)), y0 = y[y.length - 1], y1 = y[0];
-    const group = (t, l) => l.length ? `<div class="hgroup"><h3>${t} <small>${l.length}</small></h3><div class="hgrid">${l.map(s => histTile(s, en)).join("")}</div></div>` : "";
-    return `<details class="hera" data-era="${esc(e.name)}"${all || histOpen.has(e.name) ? " open" : ""}><summary><b>${esc(e.name)}</b><span>${y0 === y1 ? y0 : y0 + "–" + y1}</span><span>${list.length} ${list.length === 1 ? "set" : "sets"}</span>${nIn ? `<span class="hin">✓ ${nIn} en la app</span>` : ""}</summary>${group("🇬🇧 Inglés", list.filter(s => s.lang === "EN" && !s.minor))}${group("🇯🇵 Japonés", list.filter(s => s.lang === "JP"))}${group("Promos y otros", list.filter(s => s.minor))}</details>`;
-  }).join("") || `<p class="muted">Ningún set con esos filtros.</p>`;
-  $("#hInfo").textContent = `${total} ${total === 1 ? "set" : "sets"} · ${totalIn} en la app`;
-  $("#hAll").hidden = all || !total; paintHistAll();
-}
-const paintHistAll = () => { $("#hAll").textContent = $("#hTree .hera:not([open])") ? "Abrir todo" : "Cerrar todo" };
-$("#hTree").addEventListener("toggle", e => { const d = e.target; if (!d.isConnected || histWant || $("#hQ").value.trim()) return; histOpen[d.open ? "add" : "delete"](d.dataset.era); paintHistAll() }, true);
-$("#hAll").onclick = () => { const o = !!$("#hTree .hera:not([open])"); $$("#hTree .hera").forEach(d => { d.open = o }) };
-$("#hLang").addEventListener("click", e => { const b = e.target.closest("[data-lang]"); if (b) { paintHistLang(b.dataset.lang); renderHistory() } });
-$("#hQ").addEventListener("input", renderHistory); $("#hMinor").addEventListener("change", renderHistory);
 
 /* ---------- ilustradores ---------- */
 // «Con sets antiguos»: el mismo interruptor en Rarezas e Ilustradores. Apagado, esos porcentajes hablan solo de lo que coleccionas
@@ -1229,7 +1252,7 @@ const logoOf = e => Array.isArray(e) ? e : [e, ""];
 const LOGO_TIP = "Set en este idioma; el logo es de otro idioma porque no hay uno publicado en el suyo";
 const coverImg = s => {
   if (!s.logo?.length) return `<img class="cover" src="${esc(s.cover)}" alt="" loading="lazy">`;
-  const [u, l] = logoOf(s.logo[0]), fb = [...s.logo.slice(1).map(e => logoOf(e).join("|")), s.cover + "|*"].join(" ");
+  const [u, l] = logoOf(s.logo[0]), fb = [...s.logo.slice(1).map(e => logoOf(e).join("|")), ...(s.cover ? [s.cover + "|*"] : [])].join(" ");
   return `<span class="logobox"><img class="cover logo" src="${esc(u)}" data-fb="${esc(fb)}" alt="" loading="lazy"><i class="lflag" data-lang="${s.lang}" title="${LOGO_TIP}"${l ? "" : " hidden"}>${flag(s.lang)}</i></span>`;
 };
 // si un logo no carga, prueba el siguiente y al final la carta de portada (antes de que otro listener oculte la imagen)
@@ -1474,7 +1497,7 @@ $("#dash").addEventListener("click", e => {
   if (d.missall) { missFor = { h: d.missall, f: view.f }; view.f = "miss" } // solo para esta visita: al salir vuelve el filtro que tenías
   if (d.dexgo) { dexCat = d.dexgo; dexTheme = ""; $("#dexQ").value = $("#dexType").value = ""; $("#dexMine").checked = d.dexgo === "all" && b.classList.contains("stat") }
   if ("towl" in d) { e.preventDefault(); $("#hWl").scrollIntoView({ behavior: "smooth", block: "start" }); return }
-  if ("byprog" in d) { LS.set("pa-setsview", { ...LS.get("pa-setsview", {}), lang: "", year: "", serie: "", sort: "prog:desc" }); $("#fQ").value = ""; linkNav = true; location.hash = "#/sets"; return }
+  if ("byprog" in d) { LS.set("pa-setsview", { ...LS.get("pa-setsview", {}), lang: "", year: "", serie: "", sort: "prog:desc", flat: true }); $("#fQ").value = ""; linkNav = true; location.hash = "#/sets"; return }
 });
 { // el brillo de la carta del día sigue al dedo o al ratón, como en la vista grande
   const on = (e, live) => { const f = $("#dayFlip .lbimg"); if (!f || flipping) return; const r = $("#dayFlip").getBoundingClientRect(), x = live ? (e.clientX - r.left) / r.width : .5, y = live ? (e.clientY - r.top) / r.height : .5; f.classList.toggle("live", live); f.style.cssText = `--mx:${x * 100}%;--my:${y * 100}%;--rx:${(.5 - y) * 14}deg;--ry:${(x - .5) * 18}deg` };
@@ -1774,13 +1797,16 @@ const LANG_ORD = ["EN", "ES", "JP", "KR", "CN"], byLang = (a, b) => LANG_ORD.ind
 function paintSetLangs() {
   const s = cur?.kind === "set" && sets.find(x => x.code === cur.code), box = $("#setLangs");
   const fam = s ? sets.filter(x => !x.kind === !s.kind && langFam(x) === langFam(s)).sort(byLang) : [];
-  box.hidden = fam.length < 2; if (box.hidden) { box.innerHTML = ""; return }
+  // «Otro idioma»: si este set se publicó y falta en alguno de los que se pueden pedir. La lista de sets llega después de pintar
+  const h = s && history_ && histAll().find(x => inApp(x) === s), ask = h && ASK_LANGS[h.lang].some(l => !inApp(h, l)), mine = ask && wantsOf(h).find(w => w.who === myId());
+  if (s && !history_ && !histFail) Promise.all([loadHist(), loadWishes()]).then(() => { if (cur?.code === s.code) paintSetLangs() });
+  box.hidden = fam.length < 2 && !ask; if (box.hidden) { box.innerHTML = ""; return }
   const who = location.hash.split("@")[1];
-  box.innerHTML = fam.map(x => { const h = haveIn(x.code), n = LANGS[x.lang]?.[1] || x.lang;
-    return `<a href="#/s/${x.code}${who ? "@" + who : ""}"${x === s ? ' aria-current="page"' : ""} title="${esc(x.name)}" aria-label="${esc(`${n} · ${x.name} · ${abbr(x)} · ${h} / ${x.count}`)}"><i>${flag(x.lang)}</i><b>${esc(abbr(x))}</b><span>${h}<small>/${x.count}</small></span></a>` }).join("");
+  box.innerHTML = (fam.length < 2 ? [] : fam).map(x => { const h = haveIn(x.code), n = LANGS[x.lang]?.[1] || x.lang;
+    return `<a href="#/s/${x.code}${who ? "@" + who : ""}"${x === s ? ' aria-current="page"' : ""} title="${esc(x.name)}" aria-label="${esc(`${n} · ${x.name} · ${abbr(x)} · ${h} / ${x.count}`)}"><i>${flag(x.lang)}</i><b>${esc(abbr(x))}</b><span>${h}<small>/${x.count}</small></span></a>` }).join("") + (ask ? `<button type="button" class="hask${mine ? " on" : ""}" data-ask="${esc(h.id)}" data-al="${h.lang}">${mine ? `<span>★ Pedido</span> ${mine.langs.map(flag).join(" ")}` : "☆ Otro idioma"}</button>` : "");
 }
 // cambia de idioma sin sumar un paso atrás: «Volver» sigue llevando a donde estabas antes de abrir el set
-$("#setLangs").addEventListener("click", e => { const a = e.target.closest("a"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); if (a.hasAttribute("aria-current")) return; navDepth--; location.replace(a.getAttribute("href")) });
+$("#setLangs").addEventListener("click", e => { const k = e.target.closest("[data-ask]"); if (k) return askOpen(k.dataset.ask, k.dataset.al); const a = e.target.closest("a"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); if (a.hasAttribute("aria-current")) return; navDepth--; location.replace(a.getAttribute("href")) });
 async function openAlbum(id) {
   let a = myAlbums.find(x => x.id === id) || Object.values(albSeen).flat().find(x => x?.id === id);
   if (!a && sb && user) { const { data } = await sb.from("albums").select("*").eq("id", id).maybeSingle(); a = data }

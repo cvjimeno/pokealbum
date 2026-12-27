@@ -3,7 +3,7 @@ import { CW, CH, GW, guide } from "./core.js?v=5";
 import { comparePhoto, fillPhotos, photoBtn, putPhoto, sharePhoto, tidyPhotos } from "./fotos.js?v=1";
 import { fillPrices, price, priceNow, priceTag } from "./precio.js?v=14";
 import { area, cells, fits, parseGrid, predict, sheet, shift, toCell, toPage } from "./rejilla.js?v=1";
-import { startI18n } from "../i18n.js?v=112";
+import { startI18n } from "../i18n.js?v=114";
 startI18n();
 const $ = s => document.querySelector(s), LS = "pa-escaner", FLAG = { ES: "🇪🇸 ES", EN: "🇬🇧 EN", JP: "🇯🇵 JP", KR: "🇰🇷 KR", CN: "🇨🇳 CN" };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -76,7 +76,7 @@ function helper() {
   if (W2 || !grid || !ready || !((navigator.hardwareConcurrency || 2) >= 4)) return;
   W2 = new Worker("worker.js?v=9", { type: "module" }); W2.onmessage = ({ data }) => { if (data.ready) return team.push(W2); if (!data.error) { wait.get(data.id)?.(data); wait.delete(data.id) } }; W2.onerror = () => { };
 }
-const askCell = (w, d, prev) => new Promise(r => { wait.set(++seq, r); w.postMessage({ id: seq, prev, crops: [{ data: d.data, width: CW * 2, height: CH * 2 }], lang: $("#lang").value }, [d.data.buffer]) });
+const askCell = (w, d, prev) => new Promise(r => { wait.set(++seq, r); w.postMessage({ id: seq, prev, quick: base.length > 4, crops: [{ data: d.data, width: CW * 2, height: CH * 2 }], lang: $("#lang").value }, [d.data.buffer]) });
 const cv = document.createElement("canvas"); cv.width = CW * 2; cv.height = CH * 2; const cx2 = cv.getContext("2d", { willReadFrequently: true });
 function crop(src, x, y, w, h) { cx2.fillStyle = "#777"; cx2.fillRect(0, 0, cv.width, cv.height); cx2.imageSmoothingQuality = "high"; cx2.drawImage(src, x, y, w, h, 0, 0, cv.width, cv.height); return cx2.getImageData(0, 0, cv.width, cv.height) }
 const sure = r => r && (r.score >= .62 || r.score >= .48 && r.margin >= .15);
@@ -156,12 +156,12 @@ function addPage(cs) {
 const added = (n, left) => `${n} ${n === 1 ? "carta apuntada" : "cartas apuntadas"}.${left ? ` ${left} ${left === 1 ? "hueco" : "huecos"} sin reconocer.` : ""}`;
 async function gridLoop(me) {
   if (page.photo) page = sheet(base.length, settled, sum); // venía de una foto suelta
-  const S = page, N = base.length, busy = new Set(); let fresh = performance.now(), good = fresh, turned = 0, idle = false; found = {}; at = base; key = null;
+  const S = page, N = base.length, busy = new Set(); let fresh = performance.now(), good = fresh, turned = S.turned, idle = false, calm = null; found = {}; at = base; key = null;
   const lane = async k => {
     while (me === loopId) {
       const t = performance.now(), w = team[k]; if (!w || !V.videoWidth || !ready) { if (!k) { hint(ready ? "Esperando a la cámara…" : "Cargando las cartas (8 MB la primera vez)…"); fresh = good = t } await tick(200); continue }
       if (t - fresh > IDLE) return me === loopId && pause("Cámara apagada para no gastar batería. Pulsa «Seguir» para continuar.");
-      const i = S.pick(busy); if (i < 0 || idle && k) { await tick(200); continue } busy.add(i);
+      const i = S.pick(busy); if (i < 0 || idle && k && !moved(look(), calm)) { await tick(200); continue } busy.add(i);
       const cell = at[i], m = mot, f = found[i], { r } = await askCell(w, cellCrop(V, camView(), cell), f ? toCell(now4(f), cell) : null); busy.delete(i); if (me !== loopId) return;
       const now = performance.now(), q = r.q && toPage(r.q, cell), ok = sure(r) && fits(q, cell), c = S.cells[i], was = c.lock;
       if (ok) { found[i] = { q, c: r.q, m, t: now }; good = now } else if (f && now - f.t > 2500) delete found[i];
@@ -172,8 +172,8 @@ async function gridLoop(me) {
       const { add, again } = S.due(now), n = S.cells.filter(x => x.lock).length, done = S.cells.some(x => x.noted) && !S.cells.some(x => x.lock && !x.noted);
       if (add.length) { fresh = now; const undo = addPage(add); say(added(add.length, N - n), 6000, () => { undo(); S.last = [] }) }
       else if (again) say("Esta hoja ya está apuntada. Pasa a la siguiente.", 2500);
-      else hint(done ? "Hoja apuntada. Pasa a la siguiente." : n ? `${n} de ${N}. Mantén el móvil quieto…` : now - fresh < 5000 ? "Encaja la hoja en la cuadrícula…" : "No reconozco las cartas. Encaja cada una en su hueco, con luz y sin reflejos.");
-      idle = done; $("#stage").classList.toggle("hit", done); await tick(done ? 250 : 20);
+      else hint(done ? "Hoja apuntada. Pasa a la siguiente." : n ? `${n} de ${N}. Mantén el móvil quieto…` : Object.keys(found).length ? "Leyendo las cartas. Mantén el móvil quieto…" : now - fresh < 5000 ? "Encaja la hoja en la cuadrícula…" : "No reconozco las cartas. Encaja cada una en su hueco, con luz y sin reflejos.");
+      if (done !== idle) calm = done ? look() : null; idle = done; $("#stage").classList.toggle("hit", done); await tick(done && !moved(look(), calm) ? 250 : 20);
     }
   };
   await Promise.all([lane(0), lane(1)]);
@@ -184,8 +184,8 @@ async function gridPhoto(b) {
   const show = v => { cx.fillStyle = "#171214"; cx.fillRect(0, 0, CW * 2, CH * 2); cx.drawImage(b, v.x, v.y, CW * v.k, CH * v.k, 0, 0, CW * 2, CH * 2) };
   for (const z of [1, .86, .74]) { // la hoja llena la foto, o hay algo de mesa alrededor
     const k = Math.max(w / CW, h / CH) * z, v = { x: (w - CW * k) / 2, y: (h - CH * k) / 2, k }, got = {}; let cs = base; show(v); found = {}; at = base; drawCells();
-    for (let pass = 0; pass < 2 && Object.keys(got).length < N; pass++) {
-      const todo = base.map((_, i) => i).filter(i => !got[i]);
+    for (let pass = 0, had = -1; pass < 5 && Object.keys(got).length < N && Object.keys(got).length > had; pass++) { // cada carta encontrada ayuda a colocar las que faltan
+      had = Object.keys(got).length; const todo = base.map((_, i) => i).filter(i => !got[i]);
       await Promise.all(team.map(async wk => { while (todo.length) { const i = todo.shift(), cell = cs[i], { r } = await askCell(wk, cellCrop(b, v, cell), null); if (me !== loopId) return; const q = r.q && toPage(r.q, cell); if (sure(r) && fits(q, cell)) got[i] = { r, q }; say(`Mirando la hoja… ${Object.keys(got).length} de ${N}`) } })); if (me !== loopId) return;
       cs = predict(base, Object.fromEntries(Object.entries(got).map(([i, g]) => [i, g.q])));
     }

@@ -2,6 +2,17 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.63.0 · 27 dic 2026
+- **Escanea una hoja entera del binder.** En el escáner, debajo de la cámara, elige «2×2» o «4×4». Encaja la hoja en la cuadrícula y cada carta reconocida se marca con su recuadro verde.
+- Cuando están todas, se apuntan de golpe y pasas la hoja. Si alguna no se reconoce o el hueco está vacío, espera unos segundos y apunta las demás. Con «Deshacer» quitas la hoja entera. Si vuelves a una hoja anterior, sus cartas cuentan otra vez.
+- También vale con «Usar una foto». El modo de una carta sigue siendo el de siempre, y algo más rápido.
+
+## 1.62.0 · 27 dic 2026
+- **Todos los sets, por eras, en una sola página.** Sets e Histórico se han unido: están todos los publicados en inglés y japonés desde 1996, agrupados de Megaevolución a Base. Cada era se abre y se cierra, y la app recuerda cómo la dejaste.
+- Los que aún no están en la app salen al final de su era, en «Sin añadir todavía», con el botón «Pedir». Para pedir un set que ya está en otro idioma, entra en él y toca «Otro idioma».
+- **La tabla ya cabe en el móvil.** Cada set ocupa dos líneas: nombre y código arriba, cartas y progreso debajo.
+- Tus sets fijados con ☆ siguen arriba del todo. Si prefieres una lista seguida, quita «Por eras».
+
 ## 1.61.0 · 27 dic 2026
 - **McDonald's 30.º aniversario sale una sola vez.** En «Colecciones especiales» y en el menú ya no hay una entrada en inglés y otra en español. Dentro cambias de idioma con las banderas, como en los sets.
 - La tarjeta dice cuántas tienes en cada idioma y abre el idioma en el que tienes más. Tus cartas siguen donde estaban.
