@@ -2,6 +2,11 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.56.0 · 27 dic 2026
+- **Los logros tienen niveles.** Cada uno sube de bronce a plata, oro, platino y diamante, con una estrella por nivel: 100, 500, 1.000 cartas…; 1, 2, 5 sets completos; 1, 2, 5 doradas.
+- **Kanto, Johto, los iniciales y la familia Eevee** piden una carta de cada Pokémon, luego dos distintas de cada uno, luego tres… Las repetidas de la misma carta no cuentan.
+- Toca un logro para ver sus niveles y cuánto falta para el siguiente. Lo que ya tenías cae en el nivel que le toca.
+
 ## 1.55.0 · 27 dic 2026
 - **Más fácil de encontrar y de compartir.** Google ya puede leer qué es PokéAlbum y para qué sirve, y al pasar el enlace por WhatsApp o redes sale una imagen con el título.
 - **Quien entra por primera vez lo entiende antes.** Inicio explica qué es, que no hace falta cuenta y que conviene guardar una copia de seguridad.
