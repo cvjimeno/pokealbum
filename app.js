@@ -1,7 +1,7 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=105";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=106";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
-import { fillPrices, price, priceLoose, priceNow, priceTag } from "./escaner/precio.js?v=7";
+import { fillPrices, price, priceLoose, priceMark, priceNow, priceTag, priceVal, rank } from "./escaner/precio.js?v=8";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
@@ -174,7 +174,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.57.0", APP_BUILD = 105;
+const APP_VERSION = "1.58.0", APP_BUILD = 106;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -1485,6 +1485,7 @@ function mineRefs() {
   const ord = LS.get("pa-mineord", "set"), at = r => cardOf(r) ? setData[r.split(":")[0]].cards.indexOf(cardOf(r)) : 0;
   let l = mineK === "nuevas" ? (dashRows[owner] || []).filter(x => Date.now() - x.at < WEEK && rawCount(x.ref)).map(x => x.ref) : ownedRefs().filter(r => mineK === "cartas" || rawCount(r) > 1);
   l = l.filter(cardOf); const pos = new Map(l.map(r => [r, at(r)])), bySet = (a, b) => (setOf(b).released || "").localeCompare(setOf(a).released || "") || setOf(a).code.localeCompare(setOf(b).code) || pos.get(a) - pos.get(b);
+  if (ord === "eur") return byEur(l.sort(bySet));
   return l.sort(ord === "nm" ? (a, b) => cardOf(a).nm.localeCompare(cardOf(b).nm, "es") || bySet(a, b) : ord === "rar" ? (a, b) => rarVal(b) - rarVal(a) || bySet(a, b) : bySet);
 }
 function renderMine() {
@@ -1500,6 +1501,8 @@ function renderMine() {
   $("#mineNone").hidden = !!l.length; $("#mineNone").textContent = { cartas: "Todavía no hay cartas.", repetidas: "No hay repetidas.", nuevas: "Esta semana no ha entrado ninguna carta." }[mineK];
   $("#mineGrid").innerHTML = l.slice(0, mineShown).map(withFrom).join(""); $("#mineMore").hidden = l.length <= mineShown; $("#mineMore").textContent = `Ver más (${l.length - mineShown})`;
   $$("#mineGrid [data-ref]").forEach(el => paintEl(el)); lazyImgs($("#mineGrid"));
+  const eurOn = $("#mineOrd").value === "eur"; eurNote($("#mineEur"), eurOn && !!l.length);
+  if (eurOn) { const k = mineK, o = owner; eurTags($("#mineGrid")); eurAsk("@" + o + k, l, () => !$("#mine").hidden && mineK === k && owner === o && $("#mineOrd").value === "eur", renderMine) }
 }
 $("#mineTabs").addEventListener("click", e => { const b = e.target.closest("[data-mine]"); if (b) { navDepth--; location.replace(b.dataset.mine) } });
 $("#mineOrd").onchange = e => { LS.set("pa-mineord", e.target.value); renderMine() };
@@ -1826,12 +1829,12 @@ function renderAlbum() {
     if (!rars.includes(cf.rar)) cf.rar = ""; if (!ts.includes(cf.t)) cf.t = "";
     $("#fRar").innerHTML = `<option value="">Todas</option>` + rars.map(r => `<option value="${esc(r)}">${esc(rgName(r))} (${freq[r]})</option>`).join(""); $("#fRar").value = cf.rar; $("#fRar").parentElement.hidden = rars.length < 2;
     $("#fT").innerHTML = `<option value="">Todos</option>` + ts.map(t => `<option value="${t}">${TYPES[t]}</option>`).join(""); $("#fT").value = cf.t; $("#fT").parentElement.hidden = ts.length < 2;
-    $("#fOrd").value = cf.o;
+    const eur = cf.o === "eur" && eurOk(s), eurOpt = $('#fOrd [value="eur"]'); eurOpt.hidden = eurOpt.disabled = !eurOk(s); $("#fOrd").value = cf.o === "eur" && !eur ? "no" : cf.o;
     const ils = {}; for (const c of s.cards) for (const a of ilsOf(c)) { const k = ilKey(a); (ils[k] ??= { n: a, c: 0 }).c++ }
     const ilk = Object.keys(ils).sort((a, b) => ils[b].c - ils[a].c || a.localeCompare(b)); if (!ils[cf.il]) cf.il = "";
     $("#fIl").innerHTML = `<option value="">Todos</option>` + ilk.map(k => `<option value="${esc(k)}">${esc(ils[k].n)} (${ils[k].c})</option>`).join(""); $("#fIl").value = cf.il; $("#fIl").parentElement.hidden = ilk.length < 2;
     const ordFn = { nm: (a, b) => a.nm.localeCompare(b.nm, "es"), rar: (a, b) => freq[b.rg] - freq[a.rg], rard: (a, b) => freq[a.rg] - freq[b.rg] }[cf.o];
-    const run = isDex ? [{ k: "all", n: "", note: "", all: true }] : activeSecs(s);
+    const run = isDex || eur && view.sec === "all" ? [{ k: "all", n: "", note: "", all: true }] : activeSecs(s);
     for (const x of run) {
       const on = new Set(activeSecs(s).map(y => y.k)), xk = view.sec.startsWith("x:") ? view.sec.slice(2) : null;
       const xo = Object.fromEntries(opt.map((y, i) => [y.k, i + 1]));
@@ -1839,7 +1842,7 @@ function renderAlbum() {
       const th = isDex ? themeOf(view.th) : null; if (th) cs = cs.filter(c => th.has(c.dex?.[0]));
       if (isDex && view.sec === "all") cs = cs.map((c, i) => [c, i]).sort((a, b) => (xo[a[0].x] || 0) - (xo[b[0].x] || 0) || a[1] - b[1]).map(([c]) => c);
       if (ordFn) cs = cs.map((c, i) => [c, i]).sort((a, b) => ordFn(a[0], b[0]) || a[1] - b[1]).map(([c]) => c);
-      const refs = cs.map(c => slotRef(s.code + ":" + c.id));
+      let refs = cs.map(c => slotRef(s.code + ":" + c.id)); if (eur) refs = byEur(refs);
       let body;
       if (bs) { const r = sheetsHTML(refs, bs.cols, bs.rows, 0, false, page); body = r.html; page += r.pages }
       else body = `<div class="grid flow">${refs.map(r => pocketHTML(r, -1)).join("")}</div>`;
@@ -1856,6 +1859,8 @@ function renderAlbum() {
   $("#pages").innerHTML = html;
   $("#pages").style.setProperty("--ncols", bs ? bs.cols : "");
   if (isSet && cur.set.kind === "special") markLangs();
+  const eurOn = isSet && $("#fOrd").value === "eur"; eurNote($("#eurNote"), eurOn);
+  if (eurOn) { const c = cur; eurTags($("#pages")); eurAsk(c.code, [...new Set($$("#pages [data-ref]").map(el => el.dataset.ref))], () => cur === c && !$("#album").hidden && cf.o === "eur" && !editing, renderAlbum) }
   $$("#pages [data-ref]").forEach(el => paintEl(el));
   lazyImgs($("#pages"));
   stats(); filter();
@@ -1933,7 +1938,7 @@ function filter() {
   $$("[data-f]").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === view.f));
   $("#rep").setAttribute("aria-pressed", view.rep); $("#wrap").classList.toggle("repmode", view.rep && !editing);
   // número de filtros activos en el botón «Filtros»
-  const nf = cur.kind === "set" ? [cf.rar, cf.t, cf.il, view.sec !== "all", cf.o !== "no", view.rep, cur.set?.kind === "dex" && view.th].filter(Boolean).length : view.rep ? 1 : 0;
+  const nf = cur.kind === "set" ? [cf.rar, cf.t, cf.il, view.sec !== "all", $("#fOrd").value !== "no", view.rep, cur.set?.kind === "dex" && view.th].filter(Boolean).length : view.rep ? 1 : 0;
   $("#moreN").hidden = !nf; $("#moreN").textContent = nf;
 }
 let persisted = false;
@@ -2002,7 +2007,7 @@ for (const root of [$("#pages"), $("#dexCards"), $("#ilSets"), $("#rarBody"), $(
   for (const ev of ["pointerup", "pointercancel", "pointerleave"]) root.addEventListener(ev, () => { clearTimeout(lpT); lpT = null });
   root.addEventListener("contextmenu", e => { const el = e.target.closest(".pocket[data-ref]"); if (!el || editing) return; e.preventDefault(); if (!lpFired) { lpFired = true; lbOpen(el.dataset.ref) } });
 }
-$("#secs").addEventListener("change", async e => { if (e.target.id === "thSel") { view.th = e.target.value; saveView(); if (view.th) await loadDex(); renderAlbum(); return } if (e.target.id !== "secSel") return; view.sec = e.target.value; saveView(); cur?.set?.kind === "dex" ? renderAlbum() : filter(); $("#pages").scrollIntoView({ block: "start" }) });
+$("#secs").addEventListener("change", async e => { if (e.target.id === "thSel") { view.th = e.target.value; saveView(); if (view.th) await loadDex(); renderAlbum(); return } if (e.target.id !== "secSel") return; view.sec = e.target.value; saveView(); cur?.set?.kind === "dex" || $("#fOrd").value === "eur" ? renderAlbum() : filter(); $("#pages").scrollIntoView({ block: "start" }) });
 $$("[data-f]").forEach(b => b.onclick = () => { missFor = null; view.f = b.dataset.f; saveView(); filter() });
 // ojo y candado: valen para toda la app. Están dos veces, en la barra de arriba (móvil) y en el menú lateral (ordenador)
 function paintToggles() {
@@ -2287,6 +2292,20 @@ function lbMarket() {
 }
 // Precio orientativo dentro del propio enlace. Solo se pide el de la carta abierta, cuando se deja de pasar; sin precio, el enlace se queda como estaba
 const priceKey = ref => { const r = canon(ref), [code, id] = r.split(":"), i = id.indexOf("-"); return isSpecial(code) && i > 0 ? id.slice(0, i) + ":" + id.slice(i + 1) : r };
+// Ordenar por precio: se pide solo al elegirlo, por tramos (rank, en precio.js). Mientras llega, o si no llega, se queda el orden normal; las que no tienen precio van al final
+const eurOk = s => s.kind === "special" || !s.kind && ["EN", "ES", "JP"].includes(s.lang);
+const byEur = refs => refs.map((r, i) => [r, i, priceVal(priceKey(r))]).sort((a, b) => b[2] - a[2] || a[1] - b[1]).map(([r]) => r);
+const eurTags = root => root.querySelectorAll("[data-ref]").forEach(el => { const t = priceMark(priceKey(el.dataset.ref)); if (t) el.querySelector(".pk")?.insertAdjacentHTML("beforeend", `<b class="peur">${esc(t)}</b>`) });
+let eurJob = null; // { job, alive } mientras se piden
+const eurNote = (el, on) => { el.hidden = !on; el.textContent = tr(eurJob ? "Buscando precios…" : "Precios orientativos en Cardmarket. ↕ es muy variable.") };
+async function eurAsk(job, refs, alive, draw) {
+  if (eurJob?.job === job && eurJob.alive()) return; const me = eurJob = { job, alive }, mine = () => eurJob === me && alive();
+  const note = () => { for (const [el, root] of [[$("#eurNote"), $("#pages")], [$("#mineEur"), $("#mineGrid")]]) if (!el.hidden) eurNote(el, !!eurJob || !!root.querySelector(".peur")) }; note();
+  const show = async () => { while (!$("#lb").hidden && mine()) await new Promise(ok => setTimeout(ok, 400)); if (mine()) draw() }; // no se recoloca nada con una carta abierta
+  if (!cmIds) cmIds = await getData("cm").catch(() => null);
+  await rank(refs.map(r => ({ k: priceKey(r), prod: cmProduct(r) })), mine, show);
+  if (eurJob === me) { eurJob = null; note() }
+}
 let lbEurT; function lbPrice(ref, prod, a) {
   const k = priceKey(ref), put = () => {
     const t = priceNow(k), loose = priceLoose(k); if (!t) return;

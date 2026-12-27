@@ -25,7 +25,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=105">
+<link rel="stylesheet" href="style.css?v=106">
 <script>document.documentElement.classList.add("boot")</script>
 </head>
 <body>
@@ -203,8 +203,9 @@
       <!-- Mis cartas: todas, repetidas o las de esta semana -->
       <section id="mine" hidden>
         <div class="minebar"><nav class="seg" id="mineTabs" aria-label="Qué cartas"></nav>
-          <label class="binder">Orden <select id="mineOrd" aria-label="Orden"><option value="set">Por set</option><option value="rar">Más raras primero</option><option value="nm">Nombre</option></select></label></div>
+          <label class="binder">Orden <select id="mineOrd" aria-label="Orden"><option value="set">Por set</option><option value="rar">Más raras primero</option><option value="eur">Más caras primero</option><option value="nm">Nombre</option></select></label></div>
         <p class="empty" id="mineNone" hidden></p>
+        <p class="muted small" id="mineEur" hidden></p>
         <div class="grid flow" id="mineGrid"></div>
         <button class="btn more" id="mineMore" type="button" hidden></button>
       </section>
@@ -444,7 +445,7 @@
           <div class="tools" id="cardf">
             <label class="binder">Rareza <select id="fRar" aria-label="Rareza"></select></label>
             <label class="binder">Tipo <select id="fT" aria-label="Tipo"></select></label>
-            <label class="binder">Orden <select id="fOrd" aria-label="Orden"><option value="no">Número</option><option value="nm">Nombre</option><option value="rar">Rareza (comunes primero)</option><option value="rard">Rareza (raras primero)</option></select></label>
+            <label class="binder">Orden <select id="fOrd" aria-label="Orden"><option value="no">Número</option><option value="nm">Nombre</option><option value="rar">Rareza (comunes primero)</option><option value="rard">Rareza (raras primero)</option><option value="eur">Precio (caras primero)</option></select></label>
             <label class="binder">Ilustrador <select id="fIl" aria-label="Ilustrador"></select></label>
           </div>
           <div class="tools">
@@ -464,6 +465,7 @@
         </div>
         <div class="wrap" id="wrap">
           <textarea id="out" readonly aria-label="Lista de faltas"></textarea>
+          <p class="muted small" id="eurNote" hidden></p>
           <div id="pages"></div>
           <p class="empty" id="none" hidden>Ninguna carta coincide con este filtro.</p>
           <p class="src" id="src"></p>
@@ -588,6 +590,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=105"></script>
+<script type="module" src="app.js?v=106"></script>
 </body>
 </html>

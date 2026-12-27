@@ -2,6 +2,11 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.58.0 · 27 dic 2026
+- **Ordena las cartas por precio.** Dentro de un set, en Filtros › Orden › Precio, las más caras salen primero y cada carta enseña su precio en Cardmarket.
+- También en Mis cartas y Repetidas, con «Más caras primero».
+- Las más caras llevan el precio y las demás un tramo (1–2 €). ↕ avisa de que es muy variable. Las que no tienen precio, como las coreanas, van al final.
+
 ## 1.57.0 · 27 dic 2026
 - **El buscador entiende mucho más.** Años («pikachu 2000», «1999-2003», «desde 2020»), rarezas exactas con el código inglés o el japonés («charizard sar»), tipos («fuego», «fantasma»), regiones y generaciones, mecánicas («vmax», «mega»), idiomas y grupos como «legendarios» o «iniciales».
 - **Pokémon que salen juntos.** «pikachu zekrom» saca las cartas en las que están los dos. Si no hay ninguna, te enseña las de cada uno.
