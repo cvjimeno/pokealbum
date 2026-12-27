@@ -1,7 +1,7 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=121";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=122";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
-import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=19";
+import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=20";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
@@ -174,7 +174,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.68.1", APP_BUILD = 121;
+const APP_VERSION = "1.68.2", APP_BUILD = 122;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -1563,7 +1563,8 @@ function paintMineFil(all) {
   // las que se quedan a cero no desaparecen, solo se atenúan: así los botones no bailan al filtrar
   const chips = (k, of, keys, n, html, name) => { const v = vals(of); return v.size < 2 && !mf[k] ? "" : keys.filter(x => v.has(x) || mf[k] === x).map(x => chip(k, x, n[x] || 0, html(x), name(x))).join("") };
   $("#mineLangs").innerHTML = chips("l", lOf, Object.keys(LANGS), nl, x => `<i>${flag(x)}</i>`, x => LANGS[x][1]);
-  $("#mineTypes").innerHTML = chips("t", tOf, Object.keys(TYPES), nt, x => `<i class="tc-${x}"></i><em>${TYPES[x]}</em>`, x => TYPES[x]);
+  $("#mineTypes").innerHTML = chips("t", tOf, Object.keys(TYPES), nt, x => `<i class="tc-${x}"></i>`, x => TYPES[x]); $("#mineTypeBox").hidden = !$("#mineTypes").innerHTML;
+  $("#mineTypeNow").innerHTML = mf.t ? `<span>${TYPES[mf.t]}</span> · ${nt[mf.t]}` : ""; // los puntos van sin palabras: el nombre del elegido sale arriba
   sel("#mineSet", "set", r => [mineSetOf(r)], "Todos", c => { const s = setBy(c); return `${s.kind ? "" : flag(s.lang) + " "}${s.name}` }, () => (a, b) => (setBy(b).released || "").localeCompare(setBy(a).released || "") || a.localeCompare(b));
   sel("#mineRar", "rar", r => [cardOf(r).rg], "Todas", rgName, () => (a, b) => (RINFO[a]?.i ?? 99) - (RINFO[b]?.i ?? 99));
   const names = {}; if (all.length) for (const r of all) for (const a of ilsOf(cardOf(r))) names[ilKey(a)] ??= a;
