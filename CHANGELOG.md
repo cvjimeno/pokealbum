@@ -2,6 +2,10 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.61.0 · 27 dic 2026
+- **McDonald's 30.º aniversario sale una sola vez.** En «Colecciones especiales» y en el menú ya no hay una entrada en inglés y otra en español. Dentro cambias de idioma con las banderas, como en los sets.
+- La tarjeta dice cuántas tienes en cada idioma y abre el idioma en el que tienes más. Tus cartas siguen donde estaban.
+
 ## 1.60.0 · 27 dic 2026
 - **Colores nuevos: negro y mostaza.** El menú y la barra de arriba son negros, y el mostaza marca los botones, el progreso y la sección en la que estás.
 - El modo claro y el oscuro usan ya los mismos colores. Sale uno u otro según lo tengas en el móvil o en el ordenador.

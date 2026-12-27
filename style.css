@@ -118,6 +118,7 @@ input[type=email],input[type=url],input[type=password],input[type=text],input[ty
 .tinfo{flex:1;min-width:0}
 .tinfo b{display:block;font:700 18px/1.2 Rubik,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tinfo small{color:var(--mute);font-size:13.5px}
+.ted{white-space:nowrap}.ted+.ted{margin-left:8px}
 .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--red);text-transform:uppercase;margin-bottom:2px}
 .tile .cover{width:66px;aspect-ratio:63/88;object-fit:cover;border-radius:6px;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.25);transform:rotate(-3deg)}
 .tile.set:hover .cover{transform:rotate(0) scale(1.04);transition:transform .2s}

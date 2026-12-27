@@ -1,7 +1,7 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=111";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=112";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
-import { fillPrices, price, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=13";
+import { fillPrices, price, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=14";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
@@ -174,7 +174,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.60.0", APP_BUILD = 111;
+const APP_VERSION = "1.61.0", APP_BUILD = 112;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -235,7 +235,7 @@ async function start() {
   // el resto de sets, por detrás y cuando el móvil está libre: Sets, Buscar, Rarezas e Ilustradores abren al momento. No con «ahorro de datos»
   if (!navigator.connection?.saveData) setTimeout(() => (window.requestIdleCallback || setTimeout)(() => loadAllSets().then(loadDex).catch(() => { })), 1500);
   // las colecciones especiales que comparten cartas con sets de la app necesitan sus datos para contar bien su progreso
-  Promise.all(sets.filter(s => s.links).map(s => loadSet(s.code))).then(() => { renderNav(); if (!$("#home").hidden) $("#specialTiles").innerHTML = sets.filter(s => s.kind).map(s => setTile(s, `#/s/${s.code}${homeSfx}`)).join("") }).catch(() => { });
+  Promise.all(sets.filter(s => s.links).map(s => loadSet(s.code))).then(() => { renderNav(); if (!$("#home").hidden) $("#specialTiles").innerHTML = specialTiles(homeSfx) }).catch(() => { });
 }
 
 // menú lateral en móvil. Abierto, lo de detrás queda inerte (ni toques ni foco) y sin desplazamiento. Al cerrarse, el velo sigue
@@ -404,8 +404,8 @@ function renderNav() {
   const wlEd = wlCan(me);
   $("#navWl").innerHTML = wlOf(me).map(l => link(`#/w/${l.id}`, l.name, `<small>${l.items.length}</small>`, `<i class="dot wl">♥</i>`)).join("") || `<p class="navempty">Aún no hay wishlists</p>`;
   $("#newWlSide").hidden = !wlEd;
-  const navSet = s => { const h2 = haveIn(s.code, me); return link(`#/s/${s.code}`, s.name, `<small>${Math.round(h2 / s.count * 100)}%</small>`, `<img src="${esc(s.cover)}" alt="" loading="lazy">`) };
-  $("#navSpecial").innerHTML = sets.filter(s => s.kind === "special").map(navSet).join("");
+  const navSet = eds => { const s = mainEd(eds, me), h2 = haveIn(s.code, me); return link(`#/s/${s.code}`, eds[0].name, `<small>${Math.round(h2 / s.count * 100)}%</small>`, `<img src="${esc(s.cover)}" alt="" loading="lazy">`) };
+  $("#navSpecial").innerHTML = editions(s => s.kind === "special").map(navSet).join("");
   $("#viewingBox").hidden = !sharedOwners.length;
   const v = defOwner(); $("#viewing").innerHTML = `<option value="${esc(myId())}">Mía</option>` + sharedOwners.map(o => `<option value="${esc(o.id)}">${esc(o.name)}${o.canEdit ? "" : " · " + tr("solo ver")}</option>`).join(""); $("#viewing").value = v;
   $("#viewingAva").textContent = (sharedOwners.find(o => o.id === v)?.name || user?.email || "?")[0].toUpperCase();
@@ -1241,9 +1241,15 @@ document.addEventListener("error", e => {
   if (f) f.hidden = !l || l === "*";
   t.src = u; e.stopImmediatePropagation();
 }, true);
-function setTile(s, href) {
-  const h = haveIn(s.code);
-  return `<a class="tile set${s.logo ? " haslogo" : ""}" href="${href}">${coverImg(s)}<div class="tinfo"><span class="tag">${s.kind === "dex" ? "Pokédex" : s.kind === "special" ? "Especial" : flag(s.lang) + " " + esc(s.lang) + " · " + esc(s.year || "")}</span>${s.kind ? "" : `<span class="scode">${esc(abbr(s))}</span>`}<b>${esc(s.name)}</b><small>${h} de ${s.count} ${isMarks(s.code) ? "Pokémon marcados" : "cartas"}</small>${meter(h, s.count)}</div></a>`;
+// una colección especial que está en varios idiomas (McDonald's 30.º) sale una sola vez en las listas; dentro se cambia con las banderas.
+// Devuelve grupos de ediciones, con la inglesa delante
+const editions = f => { const g = new Map(); for (const s of sets.filter(f)) { const k = langFam(s); g.has(k) ? g.get(k).push(s) : g.set(k, [s]) } return [...g.values()].map(l => l.sort(byLang)) };
+// la edición que se abre: la que estás viendo o, si no, la que tiene más cartas (a igualdad, la inglesa)
+const mainEd = (eds, o = owner) => eds.find(s => location.hash.split("@")[0] === `#/s/${s.code}`) || eds.reduce((a, b) => haveIn(b.code, o) > haveIn(a.code, o) ? b : a);
+const specialTiles = sfx => editions(s => s.kind).map(eds => { const s = mainEd(eds); return setTile(s, `#/s/${s.code}${sfx}`, eds) }).join("");
+function setTile(s, href, eds = [s]) {
+  const h = haveIn(s.code), multi = eds.length > 1;
+  return `<a class="tile set${s.logo ? " haslogo" : ""}" href="${href}">${coverImg(s)}<div class="tinfo"><span class="tag">${s.kind === "dex" ? "Pokédex" : s.kind === "special" ? "Especial" : flag(s.lang) + " " + esc(s.lang) + " · " + esc(s.year || "")}</span>${s.kind ? "" : `<span class="scode">${esc(abbr(s))}</span>`}<b>${esc(eds[0].name)}</b><small>${multi ? eds.map(x => `<span class="ted">${flag(x.lang)} ${haveIn(x.code)}/${x.count}</span>`).join(" ") : `${h} de ${s.count} ${isMarks(s.code) ? "Pokémon marcados" : "cartas"}`}</small>${meter(h, s.count)}</div></a>`;
 }
 let homeSfx = "", homeAll = false;
 function renderSetTiles() {
@@ -1276,7 +1282,7 @@ async function showHome(o) {
   $("#newAlbum").hidden = !mine;
   wlTiles();
   homeSfx = sfx; $("#langSel").value = LS.get("pa-lang", ""); renderSetTiles();
-  $("#specialTiles").innerHTML = sets.filter(s => s.kind).map(s => setTile(s, `#/s/${s.code}${sfx}`)).join("");
+  $("#specialTiles").innerHTML = specialTiles(sfx);
   $("#sharedHome").hidden = !mine || !sharedOwners.length;
   { const q = scanRead().reduce((t, x) => t + x.n, 0), l = $("#scanLeft"); l.hidden = !q; l.textContent = `Tienes ${q} carta${q === 1 ? "" : "s"} escaneada${q === 1 ? "" : "s"} sin revisar ›` }
   $("#sharedTiles").innerHTML = sharedOwners.map(o => `<a class="tile person" href="#/u/${o.id}"><i class="dot ava big">${esc(o.name[0]?.toUpperCase() || "?")}</i><div class="tinfo"><b>${esc(o.name)}</b><small>${o.canEdit ? "Puedes ver y marcar" : "Solo ver"}</small></div></a>`).join("");
@@ -1764,10 +1770,10 @@ async function openSet(code, who) {
 // Un set inglés puede salir de dos japoneses (Escarlata ex y Púrpura ex): entonces salen los dos. Todos enseñan lo mismo: bandera, código y progreso
 const FAM_CN = { "151c": "sv3pt5" };
 const langFam = s => { const jp = s.lang === "KR" ? jpOfKr(s.code) : s.lang === "ES" ? s.code.replace(/es$/, "") : s.code; return FAMILY[jp] || FAM_CN[jp] || jp };
-const LANG_ORD = ["EN", "ES", "JP", "KR", "CN"];
+const LANG_ORD = ["EN", "ES", "JP", "KR", "CN"], byLang = (a, b) => LANG_ORD.indexOf(a.lang) - LANG_ORD.indexOf(b.lang) || a.code.localeCompare(b.code);
 function paintSetLangs() {
   const s = cur?.kind === "set" && sets.find(x => x.code === cur.code), box = $("#setLangs");
-  const fam = s ? sets.filter(x => !x.kind === !s.kind && langFam(x) === langFam(s)).sort((a, b) => LANG_ORD.indexOf(a.lang) - LANG_ORD.indexOf(b.lang) || a.code.localeCompare(b.code)) : [];
+  const fam = s ? sets.filter(x => !x.kind === !s.kind && langFam(x) === langFam(s)).sort(byLang) : [];
   box.hidden = fam.length < 2; if (box.hidden) { box.innerHTML = ""; return }
   const who = location.hash.split("@")[1];
   box.innerHTML = fam.map(x => { const h = haveIn(x.code), n = LANGS[x.lang]?.[1] || x.lang;
