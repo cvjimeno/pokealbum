@@ -1,5 +1,6 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=105";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=106";
+import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
 import { fillPrices, price, priceLoose, priceMark, priceNow, priceTag, priceVal, rank } from "./escaner/precio.js?v=8";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
@@ -173,7 +174,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.57.0", APP_BUILD = 105;
+const APP_VERSION = "1.58.0", APP_BUILD = 106;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -1606,18 +1607,8 @@ $("#bkFile").onchange = async e => {
 let sq = "", sShown = 60, sT = null, sIdx = null;
 async function searchIndex() {
   if (sIdx) return sIdx;
-  await Promise.all([loadAllSets(), loadDex()]); const out = [];
-  for (const st of sets) {
-    if (st.kind === "dex") continue;
-    for (const c of setData[st.code].cards) {
-      const ref = st.code + ":" + c.id; if (canon(ref) !== ref) continue; // la de la colección especial que ya sale en su set
-      const sp = (c.dex || []).map(n => dex.byN[n]).filter(Boolean), names = sp.flatMap(s => [s.es, s.en, s.ja]).map(x => norm(x || ""));
-      const no = String(c.no || ""), first = no.split("/")[0].replace(/^0+(?=\d)/, "");
-      out.push({ ref, names, st: norm(st.name), nums: [first, ...(c.dex || []).map(String)], rel: st.released || String(st.year || ""), lang: st.kind ? "SP" : st.lang,
-        hay: [norm(c.nm), ...names, norm(st.name), norm(abbr(st)), no.toLowerCase(), norm(c.sub || ""), norm(rgShort(c.rg) + " " + rgName(c.rg)), norm(c.il || "")].join(" | ") });
-    }
-  }
-  return sIdx = out;
+  await Promise.all([loadAllSets(), loadDex()]);
+  return sIdx = buildIndex(sets, setData, dex, { canon, abbr, rgShort, rgName, themeOf, themeName });
 }
 async function showSearch() {
   await useOwner(defOwner()); await fresh(owner); cur = null; show("search");
@@ -1681,22 +1672,49 @@ function undoScan() {
   for (const [r, n] of Object.entries(prev)) { const [code, id] = r.split(":"), m = setCounts(code); if (n) m[id] = n; else delete m[id]; paintRef(r); push(code, id) }
   scan = before; scanPut(); saveCounts(); stats(); if (!$("#scan").hidden) renderScan(); renderNav(); $("#toast").classList.remove("on");
 }
-const searchCount = () => { $("#sInfo").textContent = sHits.length ? `Tienes ${sHits.filter(r => countOf(r) > 0).length} de ${sHits.length} cartas` : "Ninguna carta coincide con esa búsqueda." };
+let sStatus = false, sWordSort = ""; // la búsqueda lleva «me faltan», «repetidas»… · orden pedido con palabras
+const searchCount = () => { $("#sInfo").textContent = sStatus ? nCartas(sHits.length) : `Tienes ${sHits.filter(r => countOf(r) > 0).length} de ${sHits.length} cartas` };
+// ejemplos de lo que entiende el buscador (buscador.js): salen con la caja vacía y se pueden tocar
+const S_TIPS = UI === "en" ? ["pikachu 2000", "charizard sir", "pikachu zekrom", "eevee family", "legendary gold", "hoenn fire ex", "gengar -vmax", "pikachu, raichu ar", "missing charizard", "arita oldest"]
+  : ["pikachu 2000", "charizard sar", "pikachu zekrom", "eevee evoluciones", "legendarios dorada", "hoenn fuego ex", "gengar -vmax", "pikachu, raichu ar", "me faltan charizard", "arita antiguas"];
+const S_WHY = ["Por año. También vale «1999-2003» o «desde 2020».", "Por rareza, con el código inglés o el japonés.", "Pokémon que salen juntos en la misma carta.", "Toda su línea evolutiva.", "Por grupo: iniciales, legendarios, fósiles…",
+  "Por región o generación, tipo y mecánica.", "Con un menos delante, lo que no quieres.", "Con una coma, uno u otro.", "Las que te faltan, tienes, repetidas o en wishlist.", "Por ilustrador. «Antiguas», «nuevas» o «raras» las ordena."];
+const setQuery = q => { sq = q; $("#sQ").value = q; sShown = 60; renderSearch() };
 function renderSearch() {
-  const q = norm(sq.trim()), toks = q.split(/\s+/).filter(Boolean), lang = $("#sLang").value, have = $("#sHave").value;
   if (!sIdx) return;
-  if (q.length < 2 && !/[^\x00-\x7f]/.test(q)) { $("#sInfo").textContent = "Escribe un Pokémon, un entrenador, un ilustrador, un set o un número. También puedes combinarlos: «gengar 151»."; $("#sGrid").innerHTML = ""; $("#sMore").hidden = true; return }
-  const okTok = (x, t) => /^#?\d+$/.test(t) ? x.nums.includes(t.replace(/^#?0*(?=\d)/, "")) || x.st.split(/[^\p{L}\p{N}]+/u).includes(t) : x.hay.includes(t);
-  let list = sIdx.filter(x => (!lang || x.lang === lang) && toks.every(t => okTok(x, t))); sHits = list.map(x => x.ref);
+  const q = sq.trim(), lang = $("#sLang").value, have = $("#sHave").value, empty = q.length < 2 && !/[^\x00-\x7f]/.test(q) || !parse(q, sIdx).terms.length;
+  $("#sTips").hidden = !empty; $("#sTerms").hidden = $("#sNote").hidden = true; $("#sInfo").hidden = empty;
+  if (empty) {
+    $("#sTips").innerHTML = `<p class="muted small">Escribe un Pokémon, un entrenador, un ilustrador, un set o un número, y combínalos como quieras. Por ejemplo:</p><ul>${S_TIPS.map((t, i) => `<li><button class="chip" type="button" data-q="${esc(t)}" data-notr>${esc(t)}</button><span class="small">${esc(S_WHY[i])}</span></li>`).join("")}</ul>`;
+    sHits = []; $("#sGrid").hidden = true; $("#sGrid").innerHTML = ""; $("#sMore").hidden = true; return;
+  }
+  const r = search(q, sIdx, { count: countOf, wish: ref => wlOf(owner).some(l => l.items.includes(ref)) }, lang); let list = r.list;
+  sStatus = r.status; sWordSort = r.sort; sHits = (r.status ? list : r.hits).map(x => x.ref);
   if (have) list = list.filter(x => (countOf(x.ref) > 0) === (have === "have"));
-  // primero el Pokémon que se llama justo así (Mew antes que Mewtwo), luego las que tienes y las más nuevas
-  const k = new Map(list.map(x => [x, (x.names.includes(q) ? 2 : 0) + (countOf(x.ref) > 0 ? 1 : 0)]));
-  list.sort((a, b) => k.get(b) - k.get(a) || b.rel.localeCompare(a.rel));
+  // qué ha entendido: solo si hay algo más que nombres y números; tocar una etiqueta la quita
+  if (r.terms.some(t => !["species", "text", "num"].includes(t.kind) || t.neg || t.or)) {
+    $("#sTerms").hidden = false;
+    $("#sTerms").innerHTML = r.terms.map((t, i) => `${t.or && i ? "<span>o</span>" : ""}<button class="chip" type="button" data-q="${esc(queryOf(r.terms.filter(x => x !== t)))}" aria-label="${esc(`Quitar «${t.raw}» de la búsqueda`)}">${t.neg ? "<i>sin</i> " : ""}<b>${esc(t.label)}</b><span aria-hidden="true">×</span></button>`).join("");
+  }
+  const say = [];
+  for (const [a, b] of r.note?.fix || []) say.push(`<p>${esc(`No encuentro «${a}». Te enseño «${b}».`)}</p>`);
+  if (r.note?.apart) say.push(`<p>${esc(`No hay cartas con ${r.note.apart.join(" y ")} a la vez. Estas son las de cada uno.`)}</p>`);
+  if (!r.list.length) say.push(`<p>Ninguna carta coincide con esa búsqueda.</p>` + (r.without.length ? `<p class="muted small">Quitando una palabra sí hay:</p><div class="terms">${r.without.map(w => `<button class="chip" type="button" data-q="${esc(w.q)}"><b>${esc(`Sin «${w.raw}»`)}</b> <span>${nCartas(w.n)}</span></button>`).join("")}</div>` : ""));
+  if (r.list.length && !list.length) say.push(`<p>${have === "have" ? "No tienes ninguna de estas cartas." : "Las tienes todas."}</p>`);
+  $("#sNote").hidden = !say.length; $("#sNote").innerHTML = say.join(""); $("#sInfo").hidden = !r.list.length;
+  // por defecto: el Pokémon escrito antes que quien solo lo menciona, luego las que tienes y las más nuevas. Las que no tienen fecha, siempre al final
+  const ord = $("#sOrd").value = sWordSort || LS.get("pa-searchord", ""), k = new Map(list.map(x => [x, ord === "rar" ? rarVal(x.ref) : ord ? 0 : nameRank(r.terms, x) * 2 + (countOf(x.ref) > 0 ? 1 : 0)]));
+  list = [...list].sort((a, b) => k.get(b) - k.get(a) || (!a.rel - !b.rel) || (ord === "old" ? a.rel.localeCompare(b.rel) : b.rel.localeCompare(a.rel)));
   searchCount();
-  $("#sGrid").innerHTML = list.slice(0, sShown).map(({ ref }) => withFrom(ref)).join("");
+  $("#sGrid").hidden = !list.length; $("#sGrid").innerHTML = list.slice(0, sShown).map(({ ref }) => withFrom(ref)).join("");
   $("#sMore").hidden = list.length <= sShown; $("#sMore").textContent = `Ver más (${list.length - sShown})`;
   $$("#sGrid [data-ref]").forEach(el => paintEl(el)); lazyImgs($("#sGrid"));
 }
+$("#search").addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (b) setQuery(b.dataset.q) });
+$("#sOrd").onchange = e => { // elegir un orden manda sobre el que se escribió con palabras
+  LS.set("pa-searchord", e.target.value); sShown = 60;
+  if (sWordSort) setQuery(queryOf(parse(sq, sIdx).terms.filter(t => t.kind !== "sort"))); else renderSearch();
+};
 $("#sQ").oninput = e => { sq = e.target.value; clearTimeout(sT); sT = setTimeout(() => { sShown = 60; renderSearch() }, 180) };
 $("#sLang").onchange = $("#sHave").onchange = () => { sShown = 60; renderSearch() };
 $("#sMore").onclick = () => { sShown += 120; renderSearch() };
