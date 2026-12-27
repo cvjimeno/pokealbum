@@ -2,6 +2,16 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.57.0 · 27 dic 2026
+- **El buscador entiende mucho más.** Años («pikachu 2000», «1999-2003», «desde 2020»), rarezas exactas con el código inglés o el japonés («charizard sar»), tipos («fuego», «fantasma»), regiones y generaciones, mecánicas («vmax», «mega»), idiomas y grupos como «legendarios» o «iniciales».
+- **Pokémon que salen juntos.** «pikachu zekrom» saca las cartas en las que están los dos. Si no hay ninguna, te enseña las de cada uno.
+- **Líneas evolutivas:** «eevee evoluciones».
+- **Con lo tuyo:** «me faltan charizard», «repetidas», «wishlist gengar».
+- **Quitar y elegir:** «gengar -vmax» quita las VMAX, y «pikachu, raichu» saca uno u otro.
+- **Perdona erratas.** «pikchu» o «charzard» encuentran lo que querías. Si no sale nada, te dice qué palabra quitar.
+- Encima de los resultados se ve qué ha entendido; toca una etiqueta para quitarla. Se puede ordenar por nuevas, antiguas o más raras, y con la caja vacía hay ejemplos para tocar.
+- Buscar «mew» ya no mezcla las de Mewtwo.
+
 ## 1.56.0 · 27 dic 2026
 - **Los logros tienen niveles.** Cada uno sube de bronce a plata, oro, platino y diamante, con una estrella por nivel: 100, 500, 1.000 cartas…; 1, 2, 5 sets completos; 1, 2, 5 doradas.
 - **Kanto, Johto, los iniciales y la familia Eevee** piden una carta de cada Pokémon, luego dos distintas de cada uno, luego tres… Las repetidas de la misma carta no cuentan.
