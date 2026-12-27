@@ -18,12 +18,12 @@ Capturas con una colección de ejemplo (no son datos de nadie real):
 
 | | |
 |---|---|
-| ![Inicio con el progreso de la colección](docs/img/inicio.webp) | ![Página Sets con pestañas de idioma](docs/img/sets.webp) |
-| Inicio: por dónde seguir, sets en marcha, carta del día, logros y lo nuevo de la semana | Sets: pestañas de idioma, buscador, código impreso y logo de cada set |
+| ![Inicio con el progreso de la colección](docs/img/inicio.webp) | ![Página Sets, por eras](docs/img/sets.webp) |
+| Inicio: por dónde seguir, sets en marcha, carta del día, logros y lo nuevo de la semana | Sets: todos por eras desde 1996, con pestañas de idioma, buscador, código impreso y logo |
 | ![151 en vista cuadrícula](docs/img/151-en-progreso.webp) | ![Una carta en grande](docs/img/carta-grande.webp) |
 | 151 en «Cuadrícula», con el mismo set en otros idiomas arriba | La carta en grande: en qué idiomas existe, su precio orientativo y más cartas de ese Pokémon |
-| ![Buscar Eevee en todos los sets](docs/img/buscar.webp) | ![Histórico de sets](docs/img/historico.webp) |
-| Buscar en todos los sets e idiomas, con «Ver en color» (borde verde: las que tienes) | Histórico: todos los sets en inglés y japonés desde 1996 |
+| ![Buscar Eevee en todos los sets](docs/img/buscar.webp) | ![Sets en tabla](docs/img/sets-tabla.webp) |
+| Buscar en todos los sets e idiomas, con «Ver en color» (borde verde: las que tienes) | Los sets en tabla. Los que aún no están en la app se pueden pedir |
 | ![Un álbum propio de Eevee y sus evoluciones](docs/img/album-propio.webp) | ![Álbum Pokédex](docs/img/album-pokedex.webp) |
 | Un álbum propio, con cartas de varios sets | Álbum Pokédex: qué Pokémon tienes y cuáles te faltan |
 | ![Inicio en modo oscuro](docs/img/inicio-oscuro.webp) | ![151 en modo oscuro](docs/img/151-oscuro.webp) |
@@ -38,7 +38,7 @@ Capturas con una colección de ejemplo (no son datos de nadie real):
 - **La carta en grande**: pasa cartas con el dedo, las flechas, la rueda o la barra, salta a la misma ilustración en otro idioma, mira su precio orientativo y ábrela en Cardmarket.
 - **Buscar** en todos los sets e idiomas a la vez, por nombre, set, número, ilustrador, rareza, año, tipo o región, y combinándolos («pikachu 2000», «eevee evoluciones», «me faltan charizard»). Perdona erratas.
 - **Ver en color** enseña a todo color también las que te faltan, y **Bloquear** evita marcar cartas sin querer.
-- **Histórico** de los sets publicados en inglés y japonés desde 1996, estén o no en la app. Desde ahí se piden los que faltan, en el idioma que quieras.
+- **Sets por eras**: todos los publicados en inglés y japonés desde 1996, estén o no en la app, en cuadrícula o en tabla. Desde ahí se piden los que faltan, en el idioma que quieras.
 - **Tus propios álbumes**: carpetas con las cartas que quieras, reordenables.
 - **Wishlists**: listas de cartas que quieres, aparte de las que tienes.
 - **Pokédex** con filtros por generación, tipo y **tema**: iniciales, legendarios, singulares (míticos), pseudolegendarios, ultraentes, paradoja, fósiles, bebés y Eevee con sus evoluciones. Tema y generación se combinan (p. ej. legendarios de la Gen 4).

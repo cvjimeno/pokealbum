@@ -24,8 +24,8 @@ Screenshots use a sample collection (not anyone's real data):
 | Home: where to pick up, sets in progress, card of the day, achievements and what's new this week | Sets: language tabs, search, printed code and logo of each set |
 | ![151 in grid view](docs/img/en/151-en-progreso.webp) | ![A card in large view](docs/img/en/carta-grande.webp) |
 | 151 in "Grid" view, with the same set in other languages at the top | A card in large view: the languages it exists in, its approximate price and more cards of that Pokémon |
-| ![Searching for Eevee across every set](docs/img/en/buscar.webp) | ![History of sets](docs/img/en/historico.webp) |
-| Search across every set and language, with "View in color" on (green border: the ones you have) | History: every English and Japanese set since 1996 |
+| ![Searching for Eevee across every set](docs/img/en/buscar.webp) | ![Sets as a table](docs/img/en/sets-tabla.webp) |
+| Search across every set and language, with "View in color" on (green border: the ones you have) | Sets as a table. The ones not in the app yet can be requested |
 | ![A custom album of Eevee and its evolutions](docs/img/en/album-propio.webp) | ![Pokédex Album](docs/img/en/album-pokedex.webp) |
 | Your own album, with cards from several sets | Pokédex Album: which Pokémon you have and which are missing |
 | ![Home in dark mode](docs/img/en/inicio-oscuro.webp) | ![151 in dark mode](docs/img/en/151-oscuro.webp) |
@@ -40,7 +40,7 @@ Screenshots use a sample collection (not anyone's real data):
 - **Large card view**: move through cards with a swipe, the arrow keys, the mouse wheel or the slider, jump to the same artwork in another language, check its approximate price and open it on Cardmarket.
 - **Search** every set and language at once by name, set, number, illustrator, rarity, year, type or region, and combine them ("pikachu 2000", "eevee evolutions", "missing charizard"). It forgives typos.
 - **View in color** displays the cards you're missing in full color too, and **Lock** stops you from marking cards by accident.
-- **History** of the sets released in English and Japanese since 1996, whether or not they are in the app. You can request missing ones from there, in the language you want.
+- **Sets by era**: every set released in English and Japanese since 1996, whether or not it is in the app, as a grid or a table. You can request missing ones from there, in the language you want.
 - **Your own albums**: binders with any cards you like, in any order.
 - **Wishlists**: lists of cards you want, separate from the ones you have.
 - **Pokédex** with filters by generation, type and **theme**: starters, legendary, mythical, pseudo-legendary, Ultra Beasts, Paradox, fossils, babies, and Eevee with its evolutions. Theme and generation can be combined (for example, Gen 4 legendaries).
