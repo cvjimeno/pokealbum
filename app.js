@@ -1,7 +1,7 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=114";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=115";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
-import { fillPrices, price, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=14";
+import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=15";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
@@ -174,7 +174,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.63.0", APP_BUILD = 114;
+const APP_VERSION = "1.64.0", APP_BUILD = 115;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -2305,7 +2305,8 @@ const MECHCOL = { BREAK: "break", Radiant: "radiant", "Prism Star": "prism", "Le
 const CM_LANGS = "1,4,7", CM_KR = "10"; // inglés, español y japonés; coreano
 let cmIds = null, cmLoad = null;
 const cmProduct = ref => {
-  const [code, id] = canon(ref).split(":"), en = setData[code]?.lang === "ES" ? code.replace(/es$/, "") : code, c = cardOf(en + ":" + id) || cardOf(ref);
+  let [code, id] = canon(ref).split(":"); if (setData[code]?.lang === "KR") [code, id] = [jpOfKr(code), jpIdOfKr(code, id)]; // Cardmarket no tiene fichas coreanas: van en la de su gemela japonesa
+  const en = setData[code]?.lang === "ES" ? code.replace(/es$/, "") : code, c = cardOf(en + ":" + id) || cardOf(ref);
   const m = /images\.pokemontcg\.io\/([^/]+)\/([^/.]+?)(?:_hires)?\./.exec(c?.big || c?.img || "") || /^(.+)-([^-]+)$/.exec(id); // en cel25c el número lleva letra: 97_A
   return cmIds?.[m ? m[1] : en]?.[(m ? m[2] : id).replace(/^([A-Za-z]*)0+(?=\d)/, "$1")];
 };
@@ -2314,9 +2315,9 @@ function lbMarket() {
   const ref = lbRef, [code, id] = ref.split(":"), lang = setData[code]?.lang, a = $("#lbcm");
   a.hidden = !["EN", "ES", "JP", "KR"].includes(lang); if (a.hidden) return;
   if (!cmIds) cmLoad ??= getData("cm").then(d => { cmIds = d; if (lbRef) lbMarket() }).catch(() => { cmLoad = null });
-  if (lang === "KR") { // Cardmarket no tiene fichas coreanas: las ofertas están en la de su gemela japonesa. Sin precio, que sería el de la japonesa
-    const [kc, kid] = canon(ref).split(":"), p = cmProduct(jpOfKr(kc) + ":" + jpIdOfKr(kc, kid)); if (!p) return void (a.hidden = true);
-    a.href = `https://www.cardmarket.com/es/Pokemon/Products?idProduct=${p}&language=${CM_KR}`; a.textContent = tr("Ver en Cardmarket"); a.title = tr("Ofertas en coreano, en la ficha de la japonesa"); return;
+  if (lang === "KR") { // con el precio de la ficha, que es el de la japonesa
+    const p = cmProduct(ref); if (!p) return void (a.hidden = true);
+    a.href = `https://www.cardmarket.com/es/Pokemon/Products?idProduct=${p}&language=${CM_KR}`; a.textContent = tr("Ver en Cardmarket"); a.title = tr("Ofertas en coreano, en la ficha de la japonesa"); return lbPrice(ref, p, a);
   }
   const prod = cmProduct(ref); if (lang === "JP" && !prod) return void (a.hidden = true); // con el nombre en japonés no se encuentra nada
   const nm = (lang === "ES" && cardOf(code.replace(/es$/, "") + ":" + id) || cardOf(ref)).nm;
@@ -2327,11 +2328,11 @@ function lbMarket() {
 // Precio orientativo dentro del propio enlace. Solo se pide el de la carta abierta, cuando se deja de pasar; sin precio, el enlace se queda como estaba
 const priceKey = ref => { const r = canon(ref), [code, id] = r.split(":"), i = id.indexOf("-"); return isSpecial(code) && i > 0 ? id.slice(0, i) + ":" + id.slice(i + 1) : r };
 // Ordenar por precio: se pide solo al elegirlo, por tramos (rank, en precio.js). Mientras llega, o si no llega, se queda el orden normal; las que no tienen precio van al final
-const eurOk = s => s.kind === "special" || !s.kind && ["EN", "ES", "JP"].includes(s.lang);
+const eurOk = s => s.kind === "special" || !s.kind && ["EN", "ES", "JP", "KR"].includes(s.lang);
 const byEur = refs => refs.map((r, i) => [r, i, priceVal(priceKey(r))]).sort((a, b) => b[2] - a[2] || a[1] - b[1]).map(([r]) => r);
 const eurTags = root => root.querySelectorAll("[data-ref]").forEach(el => { const t = priceMark(priceKey(el.dataset.ref)); if (t) el.querySelector(".pk")?.insertAdjacentHTML("beforeend", `<b class="peur">${esc(t)}</b>`) });
 let eurJob = null; // { job, alive } mientras se piden
-const eurNote = (el, on) => { el.hidden = !on; el.textContent = tr(eurJob ? "Buscando precios…" : "Precios orientativos en Cardmarket. ↕ es muy variable; en $, precio de EE. UU.") };
+const eurNote = (el, on) => { el.hidden = !on; el.textContent = tr(eurJob ? "Buscando precios…" : "Precios orientativos en Cardmarket. ↕ es muy variable; en $, precio de EE. UU. En las coreanas, el de la japonesa.") };
 async function eurAsk(job, refs, alive, draw) {
   if (eurJob?.job === job && eurJob.alive()) return; const me = eurJob = { job, alive }, mine = () => eurJob === me && alive();
   const note = () => { for (const [el, root] of [[$("#eurNote"), $("#pages")], [$("#mineEur"), $("#mineGrid")]]) if (!el.hidden) eurNote(el, !!eurJob || !!root.querySelector(".peur")) }; note();
@@ -2342,7 +2343,8 @@ async function eurAsk(job, refs, alive, draw) {
 }
 let lbEurT; function lbPrice(ref, prod, a) {
   const k = priceKey(ref), put = () => {
-    const t = priceNow(k), loose = priceLoose(k); if (!t) return;
+    const t = priceNow(k, true), loose = priceLoose(k); if (!t) return;
+    if (priceKR(k)) { a.innerHTML = `<b>${esc(t)}</b> <span>la japonesa${loose ? ", muy variable" : ""}</span> · Cardmarket`; a.title = tr("Precio orientativo de la japonesa: Cardmarket no lo da aparte para la coreana. El enlace abre las ofertas en coreano"); return }
     if (priceUS(k)) { a.innerHTML = `<b>${esc(t)}</b> <span>en EE. UU.</span> · Cardmarket`; a.title = tr("Precio en TCGplayer, de Estados Unidos: suele ser más alto que en Cardmarket"); return }
     a.innerHTML = `<b>${esc(t)}</b>${loose ? " <span>muy variable</span> · Cardmarket" : " <span>en Cardmarket</span>"}`; a.title = loose ? "Precio muy variable: pocas ventas o muy distintas entre sí" : "Precio orientativo: media de 30 días en Cardmarket";
   };
