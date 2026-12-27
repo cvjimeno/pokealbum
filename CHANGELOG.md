@@ -2,6 +2,12 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.58.1 · 27 dic 2026
+- **Arreglados los enlaces a Cardmarket que fallaban.** Pasaba en Celebrations Classic Collection y podía pasar en muchas cartas antiguas: 1.148 cartas más abren ya su ficha.
+- Las cartas de Team Magma vs Team Aqua, y otras 36, llevaban a una carta equivocada y enseñaban su precio. Corregido.
+- Si no se sabe con seguridad cuál es la ficha, el botón busca la carta por su nombre.
+- Legendary Collection ya tiene precio.
+
 ## 1.58.0 · 27 dic 2026
 - **Ordena las cartas por precio.** Dentro de un set, en Filtros › Orden › Precio, las más caras salen primero y cada carta enseña su precio en Cardmarket.
 - También en Mis cartas y Repetidas, con «Más caras primero».
