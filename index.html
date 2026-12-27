@@ -22,10 +22,10 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=124">
+<link rel="stylesheet" href="style.css?v=125">
 <script>document.documentElement.classList.add("boot")</script>
 </head>
 <body>
@@ -96,7 +96,7 @@
         <p class="kicker" id="kicker"></p>
         <h1 id="title">Tu álbum de cartas Pokémon</h1>
         <p id="subtitle"></p>
-        <nav class="setlangs" id="setLangs" aria-label="Este set en otros idiomas" hidden></nav>
+        <div class="langwrap" id="langWrap" hidden><button class="langbtn" id="langBtn" type="button" aria-expanded="false" aria-controls="setLangs"></button><nav class="setlangs" id="setLangs" aria-label="Este set en otros idiomas"></nav><span class="ofwho" id="ofWho" data-notr></span></div>
       </div>
       <div class="headside">
         <div class="ring" id="ring" hidden aria-label="Progreso"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="12"/><circle id="arc" cx="60" cy="60" r="50" fill="none" stroke="var(--gold)" stroke-width="12" stroke-linecap="round" stroke-dasharray="314.2" stroke-dashoffset="314.2"/></svg><b><span id="pct">0</span><small id="frac"></small></b></div>
@@ -292,7 +292,7 @@
           <select id="fView" hidden aria-hidden="true"><option value="grid"></option><option value="table"></option></select>
           <label class="check pillchk"><input type="checkbox" id="fHidden"> Ver ocultos</label>
         </div>
-        <div class="setsline"><button type="button" class="chip" id="fEras" aria-pressed="true">Por eras</button><div class="seg" id="fViewSeg" role="group" aria-label="Vista"><button type="button" data-v="grid" aria-pressed="true">▦ Cuadrícula</button><button type="button" data-v="table" aria-pressed="false">☰ Tabla</button></div><button type="button" class="chip" id="hWant" aria-pressed="false" hidden>★ Pedidos</button><label class="check fx"><input type="checkbox" id="fApp"> Solo los de la app</label></div>
+        <div class="setsline fx"><button type="button" class="chip" id="fEras" aria-pressed="true">Por eras</button><div class="seg" id="fViewSeg" role="group" aria-label="Vista"><button type="button" data-v="grid" aria-pressed="true">▦ Cuadrícula</button><button type="button" data-v="table" aria-pressed="false">☰ Tabla</button></div><button type="button" class="chip" id="hWant" aria-pressed="false" hidden>★ Pedidos</button><label class="check fx"><input type="checkbox" id="fApp"> Solo los de la app</label></div>
         <div class="setsline"><p class="muted" id="setsInfo"></p><button type="button" class="linkbtn" id="hAll" hidden>Abrir todo</button></div>
         <p class="muted small fx" id="setsTip">Toca ☆ para fijar un set arriba y ⊘ para ocultarlo.</p>
         <div id="setsList"></div>
@@ -315,7 +315,7 @@
 
       <!-- Un ilustrador -->
       <section id="artist" hidden>
-        <div class="bar setsbar">
+        <div class="bar setsbar selrow">
           <label>Idioma <select id="aLang"><option value="">🌐 Todos (inglés primero)</option><option value="EN">🇬🇧 Inglés</option><option value="ES">🇪🇸 Español</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option></select></label>
           <label>Vista <select id="aGroup"><option value="art">Por ilustración</option><option value="set">Por set</option></select></label>
           <label>Mostrar <select id="aShow"><option value="all">Todas</option><option value="have">Las que tengo</option><option value="miss">Las que me faltan</option></select></label>
@@ -325,7 +325,7 @@
 
       <!-- Rarezas -->
       <section id="rarity" hidden>
-        <div class="bar setsbar">
+        <div class="bar setsbar selrow">
           <label>Rareza <select id="rSel"></select></label>
           <label>Idioma <select id="rLang"><option value="">🌐 Todos</option><option value="EN">🇬🇧 Inglés</option><option value="ES">🇪🇸 Español</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option><option value="CN">🇨🇳 Chino</option></select></label>
           <label>Mostrar <select id="rShow"><option value="all">Todas</option><option value="have">Las que tengo</option><option value="miss">Las que me faltan</option></select></label>
@@ -419,14 +419,17 @@
         <div class="bar" id="bar">
           <div class="tools">
             <input id="q" type="search" enterkeyhint="search" placeholder="Buscar por nombre o número…" aria-label="Buscar">
-            <div class="seg" role="group" aria-label="Filtro">
+            <div class="seg" id="fSeg" role="group" aria-label="Filtro">
               <button data-f="all" aria-pressed="true">Todas</button>
               <button data-f="have" aria-pressed="false">Tengo</button>
               <button data-f="miss" aria-pressed="false">Me faltan</button>
             </div>
+            <button class="icobtn" id="qBtn" type="button" aria-expanded="false" aria-controls="q" aria-label="Buscar" title="Buscar"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
+            <div class="viewwrap" id="viewWrap"><button class="icobtn" id="viewBtn" type="button" aria-expanded="false" aria-controls="viewPop" aria-label="Vista de las cartas" title="Vista de las cartas"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><g class="vgrid"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></g><g class="vbinder"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8.5 3.5v17M12.5 9h4M12.5 15h4"/></g></svg></button><div class="viewpop" id="viewPop">
             <div class="seg" id="cvSeg" role="group" aria-label="Vista de las cartas"><button type="button" data-cv="binder" aria-pressed="true" title="Hojas de carpeta con bolsillos">Carpeta</button><button type="button" data-cv="grid" aria-pressed="false" title="Cartas grandes con nombre y número">Cuadrícula</button></div>
             <div class="seg" id="szSeg" role="group" aria-label="Tamaño de las cartas" hidden><button type="button" data-sz="s" aria-pressed="false" title="Pequeñas">S</button><button type="button" data-sz="m" aria-pressed="true" title="Medianas">M</button><button type="button" data-sz="l" aria-pressed="false" title="Grandes">L</button></div>
-            <span class="filwrap"><button class="chip" id="moreBtn" type="button" aria-expanded="false" aria-controls="morePanel">Filtros<b id="moreN" hidden></b></button><button class="filx" type="button" data-filx="set" title="Quitar filtros" aria-label="Quitar filtros" hidden><i></i></button></span>
+            </div></div>
+            <span class="filwrap"><button class="chip" id="moreBtn" type="button" aria-expanded="false" aria-controls="morePanel" title="Filtros"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span>Filtros</span><b id="moreN" hidden></b></button><button class="filx" type="button" data-filx="set" title="Quitar filtros" aria-label="Quitar filtros" hidden><i></i></button></span>
           </div>
           <div class="editbar" id="editbar" hidden>
             <span id="edithint">Toca un hueco vacío para añadir una carta. Toca dos cartas para cambiarlas de sitio.</span>
@@ -586,6 +589,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=124"></script>
+<script type="module" src="app.js?v=125"></script>
 </body>
 </html>
