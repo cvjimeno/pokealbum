@@ -24,7 +24,7 @@ Cada set lleva `lang` ("EN"/"JP") en `sets/index.json`; la web muestra la bander
 ## Sets antiguos en inglés (1.49.0)
 `mkold.py` (scripts del proyecto) añade las 103 expansiones inglesas anteriores a 2023 y sus 6 apartados (`sma`, `swsh45sv`, `cel25c`, `swsh9tg`–`swsh11tg`). Después, `mkenjp.py` y `mkcm.py`. Sin gemelo ES ni huellas de escáner.
 - **`old: true`** en `sets/index.json` (también `base1`). `inPlay(s)`: no es antiguo o está fijado con ★. Solo esos cuentan en porcentajes. No uses «tiene cartas» para decidirlo: lo marcado en una colección especial (V, GX, EX…) se guarda en su set antiguo.
-- **Sets**: van en `#setsOld`, que se pinta al abrirlo; con búsqueda, año o serie salen mezclados. **Rarezas e Ilustradores**: interruptor común `pa-old`.
+- **Sets**: van en `#setsOld`, que se pinta al abrirlo; con búsqueda, año o serie salen mezclados. **Rarezas e Ilustradores**: interruptor común `pa-old`. La ficha de un ilustrador (1.59.1) no lo usa: enseña siempre todas, con las antiguas al final; la lista avisa de cuántas hay (`a.old`) y al buscar incluye a los que solo tienen antiguas.
 - **Rarezas**: `Rainbow` (EN) = `HR` (JP/KR), grupo `HR`; `HR` en inglés sigue siendo la dorada (`UR`). `Secret` son las secretas anteriores a Sol y Luna.
 - **Ids**: los Unown «!» y «?» de `ex10` son `EXC` y `QUE`, para que valgan en enlaces y copias. `cel25c` usa `15_A1`…: hay cuatro cartas con el número 15.
 - **Wishlists**: `nowRefs()` pasa los ids de colección especial al set al leer (servidor, navegador, copias y enlaces compartidos).
