@@ -2,6 +2,10 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.68.1 · 28 dic 2026
+- **Las repetidas se cuentan por copias.** En «Repetidas», las banderas y los filtros suman todas las copias de sobra: si tienes una carta 10 veces, son 9 repetidas. Antes contaban 1 por carta.
+- Arriba lo dice más claro, por ejemplo «54 repetidas, de 13 cartas distintas».
+
 ## 1.68.0 · 28 dic 2026
 - **Filtra tus cartas y tus repetidas por idioma.** En «Mis cartas», «Repetidas» y «Esta semana», toca una bandera para ver solo las de ese idioma. Al lado pone cuántas hay.
 - En «Filtros» puedes elegir también por tipo, con su color, por set, rareza, ilustrador o nombre. Se pueden combinar, y cada opción dice cuántas cartas tiene.
