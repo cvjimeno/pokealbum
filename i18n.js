@@ -242,7 +242,7 @@ const RULES = [
   [/^Añadida · (.+)\. Pasa a la siguiente\.$/, "Added · $1. Next one."],
   [/^Ver las (\d+) que faltan$/, "See the $1 missing"], [/^Faltan (\d+)$/, "$1 missing"], [/^Ver las (\d+)$/, "See all $1"], [/^Tienes cartas sueltas de otros (\d+) sets\.$/, "You have a few cards from $1 other sets."],
   [/^cartas? en (\d+) sets?$/, (m, s) => `card${m.startsWith("cartas") ? "s" : ""} in ${s} set${s === "1" ? "" : "s"}`], [/^(\d+) de (\d+)$/, "$1 of $2"],
-  [/^(\d+) copias? para cambiar, de (\d+) cartas?$/, (m, a, b) => `${a} cop${a === "1" ? "y" : "ies"} to trade, from ${b} card${b === "1" ? "" : "s"}`],
+  [/^(\d+) repetidas?, de (\d+) cartas? distintas?$/, (m, a, b) => `${a} duplicate${a === "1" ? "" : "s"}, of ${b} different card${b === "1" ? "" : "s"}`],
   [/^Wishlist de (.+)$/, "$1's wishlist"], [/^♥ (.+) en «(.+)»$/, "♥ $1 on «$2»"], [/^(.+) fuera de «(.+)»$/, "$1 removed from «$2»"], [/^Se creará en la colección de (.+)$/, "It will be created in $1's collection"],
   [/^¿Borrar la wishlist «(.+)»\? Tus cartas y álbumes no cambian\.$/, "Delete the wishlist «$1»? Your cards and albums don't change."],
   [/^Se guardarán en la colección de (.+)$/, "They will be saved to $1's collection"], [/^Añadir (\d+) cartas? a tu colección$/, (m, n) => `Add ${n} card${n === "1" ? "" : "s"} to your collection`], [/^Añadir (\d+) cartas? a la colección de (.+)$/, (m, n, x) => `Add ${n} card${n === "1" ? "" : "s"} to ${x}'s collection`],

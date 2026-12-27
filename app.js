@@ -1,7 +1,7 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=120";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=121";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
-import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=18";
+import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=19";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
@@ -174,7 +174,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.68.0", APP_BUILD = 120;
+const APP_VERSION = "1.68.1", APP_BUILD = 121;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -1538,7 +1538,7 @@ function renderMine() {
   const all = mineRefs(), l = mineFilter(all), who = location.hash.split("@")[1], extra = l.reduce((t, r) => t + rawCount(r) - 1, 0);
   $("#mineTabs").innerHTML = Object.entries(MINE).map(([k, v]) => `<button type="button" data-mine="#/${k}${who ? "@" + who : ""}" aria-pressed="${k === mineK}">${v[1]}</button>`).join("");
   $("#mineOrd").value = LS.get("pa-mineord", "set"); paintMineFil(all);
-  $("#subtitle").textContent = mineK === "repetidas" ? `${extra} ${extra === 1 ? "copia" : "copias"} para cambiar, de ${nCartas(l.length)}` : nCartas(l.length);
+  $("#subtitle").textContent = mineK === "repetidas" ? `${extra} ${extra === 1 ? "repetida" : "repetidas"}, de ${l.length} ${l.length === 1 ? "carta distinta" : "cartas distintas"}` : nCartas(l.length);
   $("#headact").innerHTML = mineK === "repetidas" && l.length ? `<button class="btn" id="mineCopy">Copiar lista</button>` : "";
   $("#mineCopy")?.addEventListener("click", async () => {
     const txt = `${tr("Repetidas")} (${extra}):\n` + l.map(r => { const c = cardOf(r), s = setOf(r), n = rawCount(r) - 1; return `${c.nm} ${c.no} · ${s.name}${s.kind ? "" : ` (${s.lang})`}${n > 1 ? " ×" + n : ""}` }).join("\n");
@@ -1551,7 +1551,8 @@ function renderMine() {
   if (eurOn) { const k = mineK, o = owner; eurTags($("#mineGrid")); eurAsk("@" + o + k + JSON.stringify(mf), l, () => !$("#mine").hidden && mineK === k && owner === o && $("#mineOrd").value === "eur", renderMine) }
 }
 function paintMineFil(all) {
-  const count = (k, of) => { const n = {}; for (const r of mineFilter(all, k)) for (const x of new Set(of(r))) n[x] = (n[x] || 0) + 1; if (mf[k]) n[mf[k]] ??= 0; return n };
+  const units = r => mineK === "repetidas" ? rawCount(r) - 1 : 1; // en Repetidas se cuentan las copias de sobra, como en el subtítulo; en lo demás, cartas distintas
+  const count = (k, of) => { const n = {}; for (const r of mineFilter(all, k)) for (const x of new Set(of(r))) n[x] = (n[x] || 0) + units(r); if (mf[k]) n[mf[k]] ??= 0; return n };
   const vals = of => new Set(all.flatMap(of)), has = of => vals(of).size; // opciones que hay sin filtrar: con una sola no hay nada que elegir
   const chip = (k, v, n, html, name) => `<button type="button" data-mf="${k}" data-v="${v}" aria-pressed="${mf[k] === v}" title="${esc(name)}" aria-label="${esc(name)}: ${n}"${n ? "" : ' class="zero"'}>${html}<span>${n}</span></button>`;
   const sel = (id, k, of, any, label, sort) => {
