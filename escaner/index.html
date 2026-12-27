@@ -24,8 +24,8 @@
 <link rel="apple-touch-icon" href="../icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../style.css?v=116">
-<link rel="stylesheet" href="escaner.css?v=8">
+<link rel="stylesheet" href="../style.css?v=117">
+<link rel="stylesheet" href="escaner.css?v=9">
 </head>
 <body data-s="home">
 <!-- La barra de arriba, la de abajo, los botones y las filas usan el estilo de la app (../style.css); escaner.css solo añade lo propio -->
@@ -59,8 +59,9 @@
       <button id="close" class="round" type="button" aria-label="Cerrar la cámara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
       <button id="zoom" class="round" type="button" aria-label="Acercar la cámara" hidden>1×</button>
       <p id="msg" role="status" hidden></p>
+      <div id="pick" role="dialog" aria-label="Tamaño de la hoja" hidden><b id="pickN" aria-live="polite"></b><div id="pickG"></div><p>Arrastra el dedo hasta tener las columnas y filas de tu hoja</p></div>
     </div>
-    <div id="mode" role="group" aria-label="Cuántas cartas a la vez"><button type="button" data-g="">1 carta</button><span>Binder</span><button type="button" data-g="2x2">2×2</button><button type="button" data-g="4x4">4×4</button></div>
+    <div id="mode" role="group" aria-label="Cuántas cartas a la vez"><button type="button" data-g="">1 carta</button><button type="button" data-g="binder">Binder</button><button type="button" id="size" aria-haspopup="dialog" aria-expanded="false" hidden><svg viewBox="0 0 24 28" aria-hidden="true"><path/></svg><b></b></button></div>
     <div id="bar"><label class="btn">Usar una foto<input id="file2" type="file" accept="image/*"></label><button id="pause" class="btn" type="button">Pausar</button><button id="shot" class="btn" type="button">Guardar foto</button></div>
   </section>
   <section id="res">
@@ -83,6 +84,6 @@
   <a href="../#/buscar" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span>Buscar</span></a>
   <a href="../#/dex" data-tab="dex"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm7 5a4 4 0 0 0-3.9 3H5v2h3.1a4 4 0 0 0 7.8 0H19v-2h-3.1A4 4 0 0 0 12 8zm0 2.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z"/></svg><span>Pokédex</span></a>
 </nav>
-<script type="module" src="escaner.js?v=29"></script>
+<script type="module" src="escaner.js?v=30"></script>
 </body>
 </html>

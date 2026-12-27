@@ -2,6 +2,10 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.66.0 · 27 dic 2026
+- **Binder de cualquier tamaño, de 2×2 a 4×4.** Pulsa «Binder» en el escáner y arrastra el dedo sobre la plantilla: se iluminan las columnas y filas, y al soltar la cuadrícula llena la cámara. También vale tocar una casilla.
+- El tamaño elegido queda al lado, por ejemplo «3×4»; tócalo para cambiarlo. La próxima vez sale el último que usaste.
+
 ## 1.65.0 · 27 dic 2026
 - **El set del 30 aniversario, también en chino.** Es la edición en chino simplificado (30thC), con sus 176 cartas: las 165 numeradas, las 8 energías y los 3 Mew de colores.
 - Dentro del set, la bandera 🇨🇳 está junto a las de inglés, español, japonés y coreano. También sale en la carta en grande, para ver la misma carta en cada idioma.

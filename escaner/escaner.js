@@ -3,7 +3,7 @@ import { CW, CH, GW, guide } from "./core.js?v=5";
 import { comparePhoto, fillPhotos, photoBtn, putPhoto, sharePhoto, tidyPhotos } from "./fotos.js?v=1";
 import { fillPrices, price, priceNow, priceTag } from "./precio.js?v=16";
 import { area, cells, fits, parseGrid, predict, sheet, shift, toCell, toPage } from "./rejilla.js?v=1";
-import { startI18n } from "../i18n.js?v=116";
+import { startI18n } from "../i18n.js?v=117";
 startI18n();
 const $ = s => document.querySelector(s), LS = "pa-escaner", FLAG = { ES: "🇪🇸 ES", EN: "🇬🇧 EN", JP: "🇯🇵 JP", KR: "🇰🇷 KR", CN: "🇨🇳 CN" };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -115,16 +115,43 @@ const size = () => grid ? { width: { ideal: 1920 }, height: { ideal: 1080 } } : 
 function setGrid(g) {
   grid = parseGrid(g); base = grid ? cells(grid) : []; page = grid && sheet(base.length, settled, sum); found = {}; at = base; helper();
   try { sessionStorage.setItem(LS + "-grid", grid ? g : "") } catch { }
-  for (const b of $("#mode").querySelectorAll("button")) b.setAttribute("aria-pressed", b.dataset.g === (grid ? g : ""));
+  if (grid) try { localStorage.setItem(LS + "-size", g) } catch { }
+  for (const b of $("#mode").querySelectorAll("[data-g]")) b.setAttribute("aria-pressed", (b.dataset.g === "binder") === !!grid);
+  $("#size").hidden = !grid; if (grid) { const { cols: c, rows: r } = grid; $("#size b").textContent = `${c}×${r}`; $("#size").setAttribute("aria-label", `Cambiar tamaño: ${c} columnas por ${r} filas`); $("#size path").setAttribute("d", base.map(h => `M${12.5 - c * 2.5 + h.c * 5} ${14.5 - r * 3.5 + h.r * 7}h4v6h-4z`).join("")) }
   const f = n => n.toFixed(1), box = ({ x, y, w }) => { const h = w * 335 / GW, r = w * .055, X = x - w / 2, Y = y - h / 2; return `M${f(X + r)} ${f(Y)}h${f(w - 2 * r)}a${f(r)} ${f(r)} 0 0 1 ${f(r)} ${f(r)}v${f(h - 2 * r)}a${f(r)} ${f(r)} 0 0 1 ${f(-r)} ${f(r)}h${f(2 * r - w)}a${f(r)} ${f(r)} 0 0 1 ${f(-r)} ${f(-r)}v${f(2 * r - h)}a${f(r)} ${f(r)} 0 0 1 ${f(r)} ${f(-r)}Z` };
   $("#gd").setAttribute("d", grid ? base.map(box).join("") : GD); $("#mask").setAttribute("d", grid ? `M0 0H${CW}V${CH}H0Z` + base.map(box).join("") : MASK);
   $("#cells").innerHTML = base.map(() => "<polygon/>").join(""); $("#stage").classList.toggle("grid", !!grid); $("#stage").classList.remove("hit"); showQuad();
 }
-$("#mode").onclick = async e => {
-  const b = e.target.closest("button"); if (!b || b.getAttribute("aria-pressed") === "true") return;
-  loopId++; setGrid(b.dataset.g); held = 0; say(""); const t = stream?.getVideoTracks()[0]; if (!run || !t) return;
-  await t.applyConstraints({ ...size(), frameRate: { ideal: 24, max: 30 } }).catch(() => { }); if (stream?.getVideoTracks()[0] !== t || !run) return; setZoom(zoom); loop(++loopId);
+async function useGrid(g) {
+  loopId++; setGrid(g); held = 0; say(""); const t = stream?.getVideoTracks()[0]; if (!run || !t) return;
+  await t.applyConstraints({ ...size(), frameRate: { ideal: 24, max: 30 } }).catch(() => { }); if (stream?.getVideoTracks()[0] !== t || !run || picking) return; setZoom(zoom); loop(++loopId);
+}
+const lastSize = () => { let g; try { g = localStorage.getItem(LS + "-size") } catch { } return parseGrid(g) ? g : "" };
+$("#mode").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return; if (b.id === "size") return picking ? closePick() : openPick();
+  if (b.getAttribute("aria-pressed") === "true") return b.dataset.g && !picking ? openPick() : undefined;
+  const last = lastSize(); closePick(false); useGrid(b.dataset.g && (last || "3x3")); if (b.dataset.g && !last) openPick(); // la primera vez se pregunta el tamaño
 };
+// Tamaño de la hoja: se arrastra el dedo (o se toca) sobre una plantilla de 4 × 4, como al insertar una tabla. Mientras se elige no se escanea
+let picking = null; const P = $("#pick"), PG = $("#pickG"); // picking: {cols, rows, id: puntero que arrastra}
+PG.innerHTML = Array.from({ length: 16 }, (_, i) => { const c = i % 4 + 1, r = (i >> 2) + 1, no = c < 2 || r < 2; return `<button type="button" data-g="${c}x${r}" ${no ? 'tabindex="-1" aria-hidden="true"' : `aria-label="${c} columnas por ${r} filas"`}><i></i></button>` }).join("");
+function paintPick() { const { cols, rows } = picking; $("#pickN").textContent = `${cols}×${rows}`; [...PG.children].forEach((b, i) => b.classList.toggle("on", i % 4 < cols && (i >> 2) < rows)) }
+function openPick() { loopId++; picking = { ...grid }; P.hidden = false; $("#size").setAttribute("aria-expanded", true); paintPick(); PG.querySelector(`[data-g="${grid.cols}x${grid.rows}"]`).focus({ preventScroll: true }) }
+function closePick(go = true) { if (!picking) return; picking = null; P.hidden = true; $("#size").setAttribute("aria-expanded", false); if (go && run) loop(++loopId) } // sin elegir: sigue como estaba
+function choose() {
+  const { cols, rows } = picking, a = PG.getBoundingClientRect(), s = $("#stage").getBoundingClientRect(), k = CW / s.width, same = cols === grid.cols && rows === grid.rows; closePick(same); if (same) return; useGrid(`${cols}x${rows}`);
+  // la parte elegida de la plantilla crece hasta llenar el recuadro
+  const f = base[0], l = base.at(-1), x = f.x - f.w / 2, y = f.y - f.w * .7, W = l.x + l.w / 2 - x, H = l.y + l.w * .7 - y;
+  if (!matchMedia("(prefers-reduced-motion:reduce)").matches) $("#gd").animate?.([{ transformOrigin: "0 0", transform: `translate(${(a.left - s.left) * k}px,${(a.top - s.top) * k}px) scale(${a.width * k * cols / 4 / W},${a.height * k * rows / 4 / H}) translate(${-x}px,${-y}px)` }, { transformOrigin: "0 0", transform: "none" }], { duration: 280, easing: "cubic-bezier(.2,.8,.2,1)" });
+}
+const pickAt = e => { const b = PG.getBoundingClientRect(), n = (v, size) => Math.max(2, Math.min(4, Math.ceil(v / size * 4))), cols = n(e.clientX - b.left, b.width), rows = n(e.clientY - b.top, b.height); if (cols !== picking.cols || rows !== picking.rows) { Object.assign(picking, { cols, rows }); paintPick(); navigator.vibrate?.(8) } };
+P.addEventListener("pointerdown", e => { if (!picking || picking.id !== undefined || e.button) return; if (!PG.contains(e.target)) return void (picking.out = true); e.preventDefault(); picking.id = e.pointerId; P.setPointerCapture(e.pointerId); pickAt(e) });
+P.addEventListener("pointermove", e => { if (picking?.id === e.pointerId) pickAt(e) });
+P.addEventListener("pointerup", e => { if (picking?.id === e.pointerId) { pickAt(e); choose() } });
+P.addEventListener("pointercancel", e => { if (picking?.id === e.pointerId) { picking = { ...grid }; paintPick() } });
+P.addEventListener("click", e => { if (picking?.out) return closePick(); const g = !e.detail && picking && parseGrid(e.target.closest("[data-g]")?.dataset.g); if (g) { Object.assign(picking, g); choose() } }); // sin puntero: teclado o lector de pantalla
+P.addEventListener("keydown", e => { if (e.key === "Escape") { closePick(); $("#size").focus() } });
+PG.addEventListener("focusin", e => { const g = parseGrid(e.target.dataset.g); if (g && picking && picking.id === undefined) { Object.assign(picking, g); paintPick() } });
 // Dónde está ahora cada hueco: la guía corregida con las cartas encontradas hace poco y con lo que se ha movido la mano desde entonces
 let found = {}, at = [], mot = { x: 0, y: 0 }, key = null; // found[i]: {q: recuadro en la imagen, m: movimiento acumulado al verlo, t}
 const TW = CW >> 2, TH = CH >> 2, mini = document.createElement("canvas"); mini.width = TW; mini.height = TH; const mx = mini.getContext("2d", { willReadFrequently: true });
@@ -223,14 +250,14 @@ async function applyZoom() { // de una en una: al pellizcar llegan muchas seguid
 }
 $("#zoom").onclick = () => setZoom(zoom < 1.45 ? 1.5 : zoom < 1.95 ? 2 : zoom < 2.95 ? 3 : 1);
 { const st = $("#stage"), gap = e => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); let from = 0, at = 1;
-  const on = () => stream && run;
+  const on = () => stream && run && !picking;
   st.addEventListener("touchstart", e => { if (e.touches.length === 2 && on()) { from = gap(e); at = zoom; e.preventDefault() } }, { passive: false });
   st.addEventListener("touchmove", e => { if (e.touches.length === 2 && on()) { e.preventDefault(); if (from) setZoom(at * gap(e) / from) } }, { passive: false });
   st.addEventListener("touchend", e => { if (e.touches.length < 2) from = 0 });
   for (const g of ["gesturestart", "gesturechange"]) st.addEventListener(g, e => { if (on()) e.preventDefault() }); // Safari: que no amplíe la página
   st.addEventListener("wheel", e => { if (e.ctrlKey && on()) { e.preventDefault(); setZoom(zoom * Math.exp(-e.deltaY / 200)) } }, { passive: false }); }
 const beepUnlock = () => { try { ac ||= new AudioContext(); ac.resume() } catch { } };
-function resume() { run = true; $("#stage").classList.add("live"); $("#pause").textContent = "Pausar"; $("#zoom").hidden = false; paintLive(); loop(++loopId) }
+function resume() { closePick(false); run = true; $("#stage").classList.add("live"); $("#pause").textContent = "Pausar"; $("#zoom").hidden = false; paintLive(); loop(++loopId) }
 // Pausar apaga la cámara de verdad (el punto verde del móvil desaparece); se queda la última imagen
 const OFF = "Cámara apagada. Pulsa «Seguir» para continuar.";
 function pause(why = "En pausa, con la cámara apagada") {
@@ -293,8 +320,8 @@ function why(r, ms) {
 }
 const tick = ms => new Promise(r => setTimeout(r, ms));
 $("#start").onclick = start;
-$("#pause").onclick = () => run ? pause() : start();
-$("#close").onclick = () => { pause(); view("home") };
+$("#pause").onclick = () => { closePick(false); run ? pause() : start() };
+$("#close").onclick = () => { closePick(false); pause(); view("home") };
 addEventListener("pointerdown", () => beepUnlock(), { once: true }); // si la cámara se abrió sola, el pitido necesita un primer toque
 // Al salir (otra app, otra pestaña, bloquear el móvil, volver a PokéAlbum) la cámara se apaga y no se vuelve a encender sola
 document.addEventListener("visibilitychange", () => { if (document.hidden && stream) pause(OFF) });
@@ -303,7 +330,7 @@ addEventListener("pagehide", () => { if (stream) pause(OFF) });
 /* ---------- foto suelta: prueba varios tamaños de carta ---------- */
 async function photo(e) {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-  if (run) pause(); let b; try { b = await createImageBitmap(f, { imageOrientation: "from-image" }) } catch { return say("No se ha podido leer la foto.", 5000) }
+  closePick(false); if (run) pause(); let b; try { b = await createImageBitmap(f, { imageOrientation: "from-image" }) } catch { return say("No se ha podido leer la foto.", 5000) }
   if (grid) return gridPhoto(b);
   const w = b.width, h = b.height, fit = Math.min(w / GW, h / 335), crops = [], geo = [];
   for (const z of [1, .84, .7, .58, .48, .4, .33]) { const k = fit * z, x = (w - CW * k) / 2, y = (h - CH * k) / 2; geo.push([x, y, CW * k, CH * k]); crops.push(crop(b, x, y, CW * k, CH * k)) }
