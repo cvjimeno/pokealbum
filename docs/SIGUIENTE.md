@@ -175,9 +175,12 @@ Barra lateral clara (el rojo solo en lo activo). Sets: pestañas `#fLangTabs` y 
 
 ## Mejoras inspiradas en TCG Collector (1.10.0)
 - **Inicio**: ver «Inicio (1.48.0)».
-- **Dentro de un set**: desplegables Rareza, Tipo y Orden (número, nombre, rareza por frecuencia en el set). Rareza y tipo se reinician al cambiar de set; el orden se guarda en `pa-cardord`. «Copiar faltas» y «⬇ CSV» respetan esos filtros.
+- **Dentro de un set**: desplegables Rareza, Tipo y Orden (número, nombre, rareza por frecuencia en el set). Rareza y tipo se reinician al cambiar de set; el orden se guarda en `pa-cardord`. «Copiar faltas» y el CSV (menú ⋮) respetan esos filtros.
 - **Visor**: «Buscar en Cardmarket» (solo sets EN) y «Copiar nombre».
-- **Sets**: ☆ fija un set arriba (`pa-setfav`) y ⊘ lo oculta (`pa-sethide`); «Ver ocultos» los enseña atenuados. Se guarda en el navegador, no en Supabase.
+- **Menú ⋮** (1.82.0, `kebOpen`, `#kebab`): un botón `[data-menu=<código>]` vale en cualquier sitio; dentro de un set o álbum va en `#headact`. Ahí van las acciones; en «Filtros», solo filtros. Modo repes activo = aviso `#repTip`. Ordenar Sets por algo que no sea la fecha quita las eras.
+- **Ficha de un Pokémon** (1.82.0): agrupa con `loadTwins()`, así que una carta en varios idiomas cuenta una vez.
+- **Fuentes**: en Ajustes (`#srcCard`), no al pie de cada set; al añadir una fuente nueva, ponla ahí.
+- **Sets**: desde ⋮ se fija un set arriba (`pa-setfav`) o se oculta (`pa-sethide`); «Ver ocultos» los enseña atenuados. Se guarda en el navegador, no en Supabase.
 - Siguientes ideas pendientes: variantes (normal/reverse/holo, cambia la tabla `collection`) y precios para sets EN (pokemontcg.io trae Cardmarket).
 
 ## Regla: nada personal en el repo

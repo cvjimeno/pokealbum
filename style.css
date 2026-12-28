@@ -415,12 +415,7 @@ a.btn{text-decoration:none;color:var(--ink)}
 /* 1.10: panel de Inicio */
 /* 1.10: fijar y ocultar sets */
 .tile.set{position:relative}
-.pins{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}
-.tile .pins{position:absolute;top:8px;right:8px;margin:0}
-.pin{min-width:30px;height:30px;border:0;background:none;color:var(--mute);font-size:15px;line-height:1;padding:0}
-.pin.on{color:light-dark(#a87400,var(--gold))}
 .tile.hidd,tr.hidd{opacity:.5}
-#setsTip{margin-top:-4px}
 /* 1.10: filtros de cartas y visor */
 .lblinks{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;align-items:center}
 #lbcm b{font-size:15px}#lbcm:has(b){opacity:1}
@@ -503,15 +498,17 @@ a.btn{text-decoration:none;color:var(--ink)}
 .tile.set .tinfo .scode{display:inline-block;margin:0 0 2px 7px;vertical-align:baseline}
 .tiles .tile.haslogo .logobox .cover{height:auto;max-height:100%}.tiles .tile.haslogo .logobox.card .cover{height:100%}.tiles .tile.haslogo .tinfo{padding:0 2px}.tiles .tile.haslogo .tinfo b{font-size:16px}
 #sets .setgrid .meter{margin-top:6px}
-.tile .pins{top:4px;right:6px}
+/* menú ⋮ */
+.kbtn{flex:none;width:40px;height:40px;padding:0;border:0;border-radius:10px;background:none;color:var(--mute);display:inline-grid;place-items:center;position:relative}.kbtn svg{width:20px;height:20px;fill:currentColor}.kbtn[aria-expanded=true]{color:var(--ink);background:var(--pocket)}
+.headact .kbtn{width:42px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.tile .kbtn{position:absolute;top:0;right:0;z-index:2;width:36px;height:34px}.favm{color:light-dark(#a87400,var(--gold));font-size:13px;line-height:1.3;margin-left:3px}.shead .favm{margin:0}
+.kebab{position:fixed;z-index:60;min-width:220px;max-width:calc(100vw - 16px);padding:6px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);box-shadow:0 12px 34px rgba(0,0,0,.28)}.kebab[hidden]{display:none}
+.kebab button{display:block;width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:8px;background:none;color:var(--ink);text-align:left;font:500 15px/1.3 Inter,sans-serif}.kebab small{display:block;font-size:12.5px;color:var(--mute);font-weight:400}.kebab hr{margin:6px 0;border:0;border-top:1px solid var(--line)}
+.kebab button:focus-visible{outline-offset:-2px}@media (hover:hover){.kebab button:hover,.kbtn:hover{background:var(--pocket)}}
+.reptip{display:flex;align-items:center;gap:4px 10px;margin:12px 0 0;padding:8px 8px 8px 14px;border:1px solid var(--gold);border-radius:var(--r);background:var(--card);font-size:14px}.reptip[hidden]{display:none}.reptip span{color:var(--mute)}.reptip .btn{margin-left:auto}
 .tile .cover:not(.logo){transform:none;box-shadow:none}.tile.set:hover .cover{transform:none}
 .tile .minisheet{background:none;padding:0;border-radius:0}
 .tiles.sets{gap:22px 16px}
-@media (hover:hover) and (pointer:fine){
-  #sets .setgrid .tile .pins{opacity:0;transition:opacity .15s}
-  #sets .setgrid .tile:hover .pins,#sets .setgrid .tile .pins:focus-within,#sets .setgrid .tile .pin.on{opacity:1}
-  #sets .setgrid .tile .pins:has(.pin.on){opacity:1}
-}
 
 /* set por dentro: una fila de controles y el resto tras «Filtros» */
 .morepanel{display:grid;gap:8px;padding:10px 12px;margin-top:10px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
@@ -557,7 +554,6 @@ body.peek #wrap.gridv:not(.editing) .pocket:not(.own) .cap{opacity:1}
   .tiles .tile.haslogo .logobox{height:100px;padding:27px 12px 10px}#home .tiles .tile.haslogo .logobox{height:80px;padding:10px}
   .tiles .tile.haslogo .tinfo b{font-size:14.5px}.tiles.sets .tinfo small{font-size:12px}
   .tile.set .shead{top:6px;left:8px;gap:5px}.tile.set :is(.scode,.sdate){font-size:11px}
-  .tile .pins{top:1px;right:2px;gap:0}.tiles.sets .pin{min-width:26px;height:26px;font-size:14px}
 }
 .ilvers{gap:3px;flex-wrap:nowrap}.ilvers button{flex:0 1 32px;min-width:0;padding:0 2px;font-size:13px}
 
@@ -709,7 +705,7 @@ body:has(#lb:not([hidden])) .toast.on{transform:translate(-50%,-100%);opacity:1;
 .setrows td{height:48px}.setrows .im{width:72px}.setrows .logobox{width:60px;height:36px;margin:0}
 .setrows .cover,.setrows .cover.logo{width:auto;height:auto;max-width:60px;max-height:36px;object-fit:contain;border-radius:2px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
 .setrows .lflag{display:none}.setrows .sn{white-space:normal}.setrows .sn .scode{display:none}.setrows .sn small{display:block}
-.setrows .ac{text-align:right}.setrows .ac .hask{min-height:34px}.setrows .pins{margin:0}.setrows .out{cursor:default}
+.setrows .ac{text-align:right}.setrows .ac .hask{min-height:34px}.setrows .out{cursor:default}
 .setrows .sub td{height:auto;padding:16px 10px 8px;cursor:default}
 .setrows .sum{display:none}
 @media (max-width:1200px){.setrows .se{display:none}}
@@ -723,7 +719,7 @@ body:has(#lb:not([hidden])) .toast.on{transform:translate(-50%,-100%);opacity:1;
   .setrows .sn .scode{display:inline-block;margin-left:6px;font-size:10.5px;font-weight:700;color:var(--page);background:var(--ink);border-radius:99px;padding:1px 6px;line-height:1.4;white-space:nowrap}
   .setrows .pg{grid-column:2;grid-row:2;min-width:0;align-self:start;display:flex;align-items:center;gap:8px;color:var(--mute)}
   .setrows .pg span{white-space:nowrap}.setrows .pg .meter{flex:1;margin:0;min-width:24px}.setrows .sum{display:inline}
-  .setrows .ac{grid-column:3;grid-row:1/3}.setrows .ac:has(.hask+.pins){display:grid;gap:4px}
+  .setrows .ac{grid-column:3;grid-row:1/3}.setrows .ac:has(.hask+.kbtn){display:grid;gap:4px}
   .setrows .sub{display:block;padding:16px 10px 8px}.setrows .sub td{padding:0}
 }
 .askrow{padding:12px 0;border-top:1px solid var(--line)}.askrow>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
@@ -996,7 +992,7 @@ html[lang=es] #newsLang{display:none}
 .ctl>input[type=search]{flex:1 1 200px;min-width:0;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px}
 .ctl>select{flex:0 1 320px;min-width:0;min-height:40px;font-size:15px}.ctl>.seg:first-child{margin-right:auto}
 .rowseg button{min-width:34px;padding:0 8px}.morepanel{gap:12px}.morepanel .chip[aria-pressed=true]{background:var(--gold);color:#1d1a1a;border-color:var(--gold)}
-.morepanel+*{margin-top:12px}#setsTip{margin:0}
+.morepanel+*{margin-top:12px}
 @media (max-width:599px){
   .head.slim{align-items:center;padding-bottom:4px}.head.slim :is(.kicker,#subtitle){display:none}
   .headtxt{flex:1;min-width:0}
@@ -1039,7 +1035,7 @@ html[lang=es] #newsLang{display:none}
   :is(#rarBody,#ilSets){margin-top:10px}.settable.rartable .pg{min-width:64px}.rartable td:first-child{white-space:normal}
   .mon:where(:not(.pocket)){padding:16px;gap:14px}.monart{aspect-ratio:auto;height:200px}.monart img{width:auto;height:180px}.moninfo dl{margin:12px 0}
 }
-@media (max-width:379px){.tile.set .shead{gap:4px}.tile.set :is(.sdate,.scode){font-size:10px}.tiles.sets .pin{min-width:22px;width:22px;font-size:12px}}
+@media (max-width:379px){.tile.set .shead{gap:4px}.tile.set :is(.sdate,.scode){font-size:10px}}
 /* cuántas por fila en el móvil (--nset, --nflow y --ndex las pone app.js) */
 :lang(en){--lblrow:"Per row"}
 @media (max-width:599px){
@@ -1091,3 +1087,7 @@ button.setrow{border:0;background:none}#logout{color:light-dark(#b3261e,#ff8a80)
 /* Novedades: las versiones, como filas de un solo recuadro */
 #newsBody:has(.nv){background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:0 16px;margin-top:10px}#newsBody .nv>summary{background:var(--card)}#newsBody .nv:first-child{border-top:0}#newsBody .nv:last-child{border-bottom:0}#newsBody .more{margin:14px 0}
 @media (max-width:599px){.stips li{grid-template-columns:minmax(0,130px) minmax(0,1fr);padding:7px 0}.stips .chip{font-size:13.5px}}
+.srcs{margin:0 0 12px;font-size:14px;line-height:1.4}.srcs dt{font-weight:600}.srcs dd{margin:0 0 8px;color:var(--mute)}
+.viewpop .binder{margin:0}@media (max-width:599px){.viewpop .binder{display:flex;align-items:center;gap:8px;padding:0 0 0 8px}.viewpop .binder select{flex:1;min-height:40px}}
+@media (min-width:600px){#binderLbl span{display:none}}.reptip b{white-space:nowrap}
+@media (max-width:599px){.head.slim .headside{flex-direction:row;align-items:center;gap:2px}.head.slim .headact .kbtn{width:34px;margin-right:-8px;border:0;background:none}}
