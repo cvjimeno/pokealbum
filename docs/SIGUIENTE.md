@@ -162,6 +162,8 @@ Las colecciones especiales van por la edición inglesa. `sets/links.json` (lo ge
 `m7` y `m7kr` salen de `mkm7.py` (scripts del proyecto), a mano porque TCGdex y ce-dric aún no lo tenían. Los entrenadores coreanos van en otro orden (`KR_ID`). Cuando salga Flowing Fists (`me7`, 5-6 feb 2027): añade el set EN y ES, `m7: "me7"` a `FAMILY` (antes no: Rarezas necesita que el set exista) y vuelve a pasar `mklinks.py`.
 
 ## Logos de los sets (1.16.0)
+**Japoneses (1.84.1): siempre de Scrydex**, `<set>_ja-logo/logo` (serie S: `swsh<set>_ja-logo`). TCGdex no tiene logos japoneses (404). `mklogo.py` comprueba cada uno y avisa si sale el «?»; entonces queda el inglés con su bandera. Los pares que comparten un logo doble (`bw1a`/`bw1b`, `l1a`/`l1b`…) se separan con `mklogopar.py` en `cards/logos/<id>.webp`, y `mkhist.py` los usa. Ojo: en Scrydex `xy8b` es el logo de Blue Shock (`xy8a`). Los españoles salen primero de TCGdex y luego de WikiDex. Siguen en inglés 44 japoneses antiguos del Histórico, sin fuente fiable.
+
 `sets/index.json` lleva `logo`: lista que la app prueba en orden; cada entrada es `"url"` o `["url", "EN"]` (logo de otro idioma, se marca con la bandera `.lflag`). ES salen de WikiDex (tabla `WIKIDEX` en `mklogo.py`, con el sello de subida de cada archivo); KR usan `cards/logos/<código>.webp`, recortado del sobre oficial con `mklogokr.py` (scripts del proyecto; mira siempre el resultado), y si falla, el sobre. El listener de `error` de los logos va antes del que oculta imágenes rotas y corta la propagación. Antes: (`coverImg` y el listener de `error` con `data-fb`); si ninguna carga, usa `cover`. Lo genera `mklogo.py` (carpeta de scripts del proyecto) con `sets/en.json` de pokemon-tcg-data. Al añadir sets, vuelve a pasarlo.
 
 ## Rarezas (1.17.0)

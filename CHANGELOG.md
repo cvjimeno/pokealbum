@@ -2,6 +2,10 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.84.1 · 28 dic 2026
+- **Los sets japoneses llevan su logo japonés.** Diez salían con el logo inglés o con una carta: White Flare, Black Bolt, Glory of Team Rocket, Heat Wave Arena, Battle Partners, Terastal Fest ex, VSTAR Universe, Space Juggler, Star Birth y Blue Sky Stream.
+- En los sets sin añadir, Red Flash ya no lleva el logo de Blue Shock, y los sets japoneses que salieron por parejas enseñan cada uno el suyo.
+
 ## 1.84.0 · 28 dic 2026
 - **La página Sets es ahora un solo recuadro.** Al abrir una era, sus sets salen dentro, separados por líneas finas y sin una caja por cada logo, en cuadrícula y en tabla.
 - Arreglado: al bajar, el nombre de la era se montaba sobre la primera fila.
