@@ -25,7 +25,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=139">
+<link rel="stylesheet" href="style.css?v=140">
 <script>document.documentElement.classList.add("boot")</script>
 </head>
 <body>
@@ -52,7 +52,7 @@
       <a href="#/dex" data-nav="dex"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm7 5a4 4 0 0 0-3.9 3H5v2h3.1a4 4 0 0 0 7.8 0H19v-2h-3.1A4 4 0 0 0 12 8zm0 2.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z"/></svg>Pokédex</a>
 
       <details class="navg" data-g="albums" open>
-        <summary class="navh"><span>Mis álbumes</span><button class="navadd" id="newAlbumSide" aria-label="Nuevo álbum" title="Nuevo álbum">+</button></summary>
+        <summary class="navh"><span id="navAlbH">Mis álbumes</span><button class="navadd" id="newAlbumSide" aria-label="Nuevo álbum" title="Nuevo álbum">+</button></summary>
         <a href="#/s/dexalbum" data-nav="dexalbum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h7v8H4zM13 3h7v8h-7zM4 13h7v8H4zM13 13h7v8h-7z" opacity=".9"/><path d="M15 17.2l-1.6-1.6-1 1 2.6 2.6 4.6-4.6-1-1z" fill="#fff"/></svg>Álbum Pokédex</a>
         <div id="navAlbums" class="navlist"></div>
       </details>
@@ -147,16 +147,8 @@
         <div class="tiles" id="albumTiles"></div>
         <div class="blockh h-alb" id="hWl"><h2>Wishlists</h2><button class="dmore" type="button" id="newWl">+ Nueva wishlist</button></div>
         <div class="tiles" id="wlTiles"></div>
-        <div class="blockh hsets"><h2>Sets</h2><div class="seg hview" id="homeView" role="group" aria-label="Vista"><button type="button" data-v="grid" aria-pressed="true" title="Cuadrícula" aria-label="Cuadrícula"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></button><button type="button" data-v="table" aria-pressed="false" title="Tabla" aria-label="Tabla"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></div>
-        <div class="mflags" id="homeLangs" role="group" aria-label="Idioma de los sets"><button type="button" data-lang="" aria-pressed="true">Todos</button><button type="button" data-lang="EN" aria-pressed="false" title="Inglés" aria-label="Inglés"><i>🇬🇧</i><span>Inglés</span></button><button type="button" data-lang="ES" aria-pressed="false" title="Español" aria-label="Español"><i>🇪🇸</i><span>Español</span></button><button type="button" data-lang="JP" aria-pressed="false" title="Japonés" aria-label="Japonés"><i>🇯🇵</i><span>Japonés</span></button><button type="button" data-lang="KR" aria-pressed="false" title="Coreano" aria-label="Coreano"><i>🇰🇷</i><span>Coreano</span></button><button type="button" data-lang="CN" aria-pressed="false" title="Chino" aria-label="Chino"><i>🇨🇳</i><span>Chino</span></button></div>
-        <div class="tiles sets" id="setTiles"></div>
-        <button class="btn more" id="setsMore" type="button" hidden></button>
-        <div class="blockh"><h2>Colecciones especiales</h2></div>
-        <div class="tiles sets" id="specialTiles"></div>
-        <div id="sharedHome" hidden>
-          <div class="blockh"><h2>Compartidos conmigo</h2></div>
-          <div class="tiles" id="sharedTiles"></div>
-        </div>
+        <!-- solo en la primera visita: con cartas, los sets están en su página -->
+        <div id="homeNew" hidden><div class="blockh"><h2>Los sets más nuevos</h2><a class="dmore" href="#/sets">Ver todos ›</a></div><div class="tiles sets" id="setTiles"></div></div>
       </section>
 
       <!-- Qué es: lo leen los buscadores y quien entra por primera vez. Va sin «hidden» para que se lea sin ejecutar la app; la clase boot lo tapa mientras arranca -->
@@ -612,6 +604,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=139"></script>
+<script type="module" src="app.js?v=140"></script>
 </body>
 </html>

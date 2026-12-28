@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=139";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=140";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
 import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=31";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
@@ -197,7 +197,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.80.0", APP_BUILD = 139;
+const APP_VERSION = "1.81.0", APP_BUILD = 140;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -258,7 +258,7 @@ async function start() {
   // el resto de sets, por detrás y cuando el móvil está libre: Sets, Buscar, Rarezas e Ilustradores abren al momento. No con «ahorro de datos»
   if (!navigator.connection?.saveData) setTimeout(() => (window.requestIdleCallback || setTimeout)(() => loadAllSets().then(loadDex).catch(() => { })), 1500);
   // las colecciones especiales que comparten cartas con sets de la app necesitan sus datos para contar bien su progreso
-  Promise.all(sets.filter(s => s.links).map(s => loadSet(s.code))).then(() => { renderNav(); if (!$("#home").hidden) $("#specialTiles").innerHTML = specialTiles(homeSfx) }).catch(() => { });
+  Promise.all(sets.filter(s => s.links).map(s => loadSet(s.code))).then(renderNav).catch(() => { });
 }
 
 // menú lateral en móvil. Abierto, lo de detrás queda inerte (ni toques ni foco) y sin desplazamiento. Al cerrarse, el velo sigue
@@ -497,10 +497,15 @@ $("#side").addEventListener("click", e => { const a = e.target.closest("a"); if 
     if (!manual && Math.abs(d) > 40 && box.scrollTop === top) manual = true; // red de seguridad para iPhone: si no se desplaza sola, se desplaza a mano
     if (manual) box.scrollTop = top + d }, { passive: false });
   side.addEventListener("touchend", e => { if (menuOpen && dir === "x" && e.changedTouches[0].clientX - x < -60) closeMenu() }) }
+const navAsked = new Set(); // álbumes ajenos ya pedidos para el menú
 function renderNav() {
   const h = location.hash || "#/", me = defOwner();
   const link = (href, label, extra = "", icon = "") => `<a href="${href}"${h === href || h.startsWith(href + "@") ? ' aria-current="page"' : ""}>${icon}<span class="lbl">${esc(label)}</span>${extra}</a>`;
-  $("#navAlbums").innerHTML = myAlbums.map(a => link(`#/a/${a.id}`, a.name, `<small>${a.slots.filter(Boolean).length}</small>`, `<i class="dot alb"></i>`)).join("") ;
+  // los álbumes, como todo lo demás del menú, son de la colección que estás viendo
+  const own = me === myId(), albs = own ? myAlbums : albSeen[me] || [];
+  if (!own && !albSeen[me] && !navAsked.has(me)) { navAsked.add(me); albumsOf(me).then(renderNav).catch(() => navAsked.delete(me)) }
+  $("#navAlbH").textContent = own ? "Mis álbumes" : "Álbumes"; $("#newAlbumSide").hidden = !own;
+  $("#navAlbums").innerHTML = albs.map(a => link(`#/a/${a.id}`, a.name, `<small>${a.slots.filter(Boolean).length}</small>`, `<i class="dot alb"></i>`)).join("") ;
   const wlEd = wlCan(me);
   $("#navWl").innerHTML = wlOf(me).map(l => link(`#/w/${l.id}`, l.name, `<small>${l.items.length}</small>`, `<i class="dot wl">♥</i>`)).join("") || `<p class="navempty">Aún no hay wishlists</p>`;
   $("#newWlSide").hidden = !wlEd;
@@ -640,7 +645,7 @@ async function loadMyAlbums() { const r = await fetchAlbums(myId()); if (r.local
 const sharedAlb = {}; let albSeen = {};
 async function albumsOf(o) {
   const get = async () => { const l = (await fetchAlbums(o)).list; sharedAlb[o] = Date.now(); const ch = JSON.stringify(l) !== JSON.stringify(albSeen[o]); albSeen[o] = l; if (ch) saveCache(); return ch };
-  if (!albSeen[o]) await get(); else if (Date.now() - (sharedAlb[o] || 0) > 60e3) { sharedAlb[o] = Date.now(); get().then(ch => { if (ch && owner === o && !$("#home").hidden) showHome(o) }).catch(() => { }) }
+  if (!albSeen[o]) await get(); else if (Date.now() - (sharedAlb[o] || 0) > 60e3) { sharedAlb[o] = Date.now(); get().then(ch => { if (ch) renderNav(); if (ch && owner === o && !$("#home").hidden) showHome(o) }).catch(() => { }) }
   return albSeen[o];
 }
 // con cuenta, lo necesario para pintar al abrir sin esperar al servidor
@@ -1372,29 +1377,9 @@ document.addEventListener("error", e => {
 const editions = f => { const g = new Map(); for (const s of sets.filter(f)) { const k = langFam(s); g.has(k) ? g.get(k).push(s) : g.set(k, [s]) } return [...g.values()].map(l => l.sort(byLang)) };
 // la edición que se abre: la que estás viendo o, si no, la que tiene más cartas (a igualdad, la inglesa)
 const mainEd = (eds, o = owner) => eds.find(s => location.hash.split("@")[0] === `#/s/${s.code}`) || eds.reduce((a, b) => haveIn(b.code, o) > haveIn(a.code, o) ? b : a);
-const specialTiles = sfx => editions(s => s.kind).map(eds => { const s = mainEd(eds); return setTile(s, `#/s/${s.code}${sfx}`, eds) }).join("");
 function setTile(s, href, eds = [s]) {
   const h = haveIn(s.code), multi = eds.length > 1;
   return `<a class="tile set${s.logo ? " haslogo" : ""}" href="${href}">${coverImg(s)}<div class="tinfo"><span class="tag">${s.kind === "dex" ? "Pokédex" : s.kind === "special" ? "Especial" : flag(s.lang) + " " + esc(s.lang) + " · " + esc(s.year || "")}</span>${s.kind ? "" : `<span class="scode">${esc(abbr(s))}</span>`}<b>${esc(eds[0].name)}</b><small>${multi ? eds.map(x => `<span class="ted">${flag(x.lang)} ${haveIn(x.code)}/${x.count}</span>`).join(" ") : `${h} de ${s.count} ${isMarks(s.code) ? "Pokémon marcados" : "cartas"}`}</small>${meter(h, s.count)}</div></a>`;
-}
-// la misma información que setTile, en una fila
-function setLine(s, href) {
-  const h = haveIn(s.code);
-  return `<a class="hrow" href="${href}">${coverImg(s)}<span class="hn"><b>${flag(s.lang)} ${esc(s.name)}</b><small>${esc(abbr(s))} · ${esc(s.year || "")}</small></span><span class="hp"><b>${Math.floor(h / s.count * 100)}%</b><small>${h} de ${s.count}</small></span>${meter(h, s.count)}</a>`;
-}
-let homeSfx = "", homeAll = false;
-function renderSetTiles() {
-  const lg = LS.get("pa-lang", "");
-  const fav = favSets(), hid = hiddenSets();
-  const all = sets.filter(s => !s.kind && (!lg || s.lang === lg) && !hid.includes(s.code)).sort((a, b) => fav.includes(b.code) - fav.includes(a.code));
-  // de entrada, los fijados, los que están en marcha y los más nuevos hasta llegar a 12; el resto, con el botón
-  const must = s => fav.includes(s.code) || underWay(s); let room = Math.max(0, 12 - all.filter(must).length);
-  const list = homeAll ? all : all.filter(s => must(s) || room-- > 0);
-  $("#setsMore").hidden = list.length === all.length; $("#setsMore").textContent = `Ver los ${all.length} sets`;
-  const tb = LS.get("pa-homeview", "grid") === "table", href = s => `#/s/${s.code}${homeSfx}`, box = $("#setTiles");
-  $$("#homeLangs [data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lg)); $$("#homeView [data-v]").forEach(b => b.setAttribute("aria-pressed", (b.dataset.v === "table") === tb));
-  box.className = tb ? "hrows" : "tiles sets";
-  box.innerHTML = list.map(s => tb ? setLine(s, href(s)) : setTile(s, href(s))).join("") || `<p class="muted">No hay sets en ese idioma.</p>`;
 }
 async function showHome(o) {
   await useOwner(o); cur = null; show("home");
@@ -1413,13 +1398,11 @@ async function showHome(o) {
   const bk = LS.get("pa-backup", null); $("#bkNote").hidden = !!user || !mine || marks < 20 || (bk && marks - bk.n < 30);
   renderDash(sfx); newsNote(first);
   $("#albumTiles").innerHTML = albums.map(a => albumTile(a, `#/a/${a.id}`)).join("") || `<p class="muted">${mine ? "Todavía no tienes álbumes." : "Todavía no tiene álbumes."}</p>`;
-  $("#newAlbum").hidden = !mine; $("#hAlb").textContent = mine ? "Mis álbumes" : "Álbumes";
+  $("#newAlbum").hidden = !mine; $("#hAlb").parentElement.hidden = $("#albumTiles").hidden = !mine && !albums.length; $("#hAlb").textContent = mine ? "Mis álbumes" : "Álbumes";
   wlTiles();
-  homeSfx = sfx; renderSetTiles();
-  $("#specialTiles").innerHTML = specialTiles(sfx);
-  $("#sharedHome").hidden = !mine || !sharedOwners.length;
+  $("#homeNew").hidden = !first;
+  $("#setTiles").innerHTML = first ? sets.filter(s => !s.kind && s.lang === (UI === "es" ? "ES" : "EN")).sort((a, b) => (b.released || "").localeCompare(a.released || "")).slice(0, 6).map(s => setTile(s, `#/s/${s.code}`)).join("") : "";
   { const q = scanRead().reduce((t, x) => t + x.n, 0), l = $("#scanLeft"); l.hidden = !q; l.textContent = `Tienes ${q} carta${q === 1 ? "" : "s"} escaneada${q === 1 ? "" : "s"} sin revisar ›` }
-  $("#sharedTiles").innerHTML = sharedOwners.map(o => `<a class="tile person" href="#/u/${o.id}"><i class="dot ava big">${esc(o.name[0]?.toUpperCase() || "?")}</i><div class="tinfo"><b>${esc(o.name)}</b><small>${o.canEdit ? "Puedes ver y marcar" : "Solo ver"}</small></div></a>`).join("");
 }
 /* Novedades: salen de CHANGELOG.md, el mismo archivo que se rellena en cada publicación.
    pa-ver = última versión cuyas novedades se han visto en este navegador. Sin ella (o en la primera visita) no se sabe desde cuál venías. */
@@ -1730,9 +1713,6 @@ $("#mineTabs").addEventListener("click", e => { const b = e.target.closest("[dat
 $("#mineOrd").onchange = e => { LS.set("pa-mineord", e.target.value); renderMine() };
 $("#mineMore").onclick = () => { mineShown += 480; renderMine() };
 $("#newAlbum").onclick = () => openAlbumDlg();
-$("#setsMore").onclick = () => { homeAll = true; renderSetTiles() };
-$("#homeLangs").onclick = e => { const b = e.target.closest("[data-lang]"); if (b) { LS.set("pa-lang", b.dataset.lang); renderSetTiles(); renderNav() } };
-$("#homeView").onclick = e => { const b = e.target.closest("[data-v]"); if (b) { LS.set("pa-homeview", b.dataset.v); renderSetTiles() } };
 $("#newAlbumSide").onclick = () => openAlbumDlg();
 
 /* ---------- ajustes ---------- */
@@ -1982,7 +1962,7 @@ async function openSet(code, who) {
   await fresh(owner);
   if (s.kind === "special") await Promise.all([...new Set([...s.cards.map(c => slotRef(code + ":" + c.id)), ...looseOf(code)].map(r => r.split(":")[0]))].map(loadSet)); // datos de tus cartas en otros idiomas
   const plain = s.note && s.kind !== "dex"; // lo que explica el set va al pie: arriba ya están el nombre, el idioma y el total
-  setHead(ownerName ? `Set · de ${ownerName}` : s.kind === "dex" ? "Tu lista de Pokémon" : s.kind === "special" ? "Colección especial" : `Set · ${flag(s.lang)} ${s.lang} · ${abbr(sets.find(x => x.code === s.code) || s)}${s.released ? " · " + s.released.slice(0, 4) : ""}`, s.name, plain ? "" : s.note || "");
+  setHead(ownerName ? (s.kind ? `Colección de ${ownerName}` : `Set · de ${ownerName}`) : s.kind === "dex" ? "Tu lista de Pokémon" : s.kind === "special" ? "Colección especial" : `Set · ${flag(s.lang)} ${s.lang} · ${abbr(sets.find(x => x.code === s.code) || s)}${s.released ? " · " + s.released.slice(0, 4) : ""}`, s.name, plain ? "" : s.note || "");
   if (!s.kind) { $("#head").classList.add("slim"); $("#ofWho").textContent = !ownerName ? "" : UI === "es" ? `de ${ownerName}` : `${ownerName}'s` }
   if (!view.q) setFind(false);
   $("#src").innerHTML = (plain ? esc(s.note) + "<br>" : "") + esc(s.src || "Ilustraciones de la base de datos oficial japonesa (pokemon-card.com) y de la web oficial del 30 aniversario.") + " Lo que no tenga ilustración se ve con el color de su tipo.";
@@ -2018,7 +1998,7 @@ $("#setLangs").addEventListener("click", e => { if (e.target.closest("a,button")
 async function openAlbum(id) {
   let a = myAlbums.find(x => x.id === id) || Object.values(albSeen).flat().find(x => x?.id === id);
   if (!a && sb && user) { const { data } = await sb.from("albums").select("*").eq("id", id).maybeSingle(); a = data }
-  if (!a) { toast("Ese álbum no existe o no tienes acceso", false); return showHome(myId()) }
+  if (!a) { toast("Ese álbum no existe o no tienes acceso", false); return showHome(defOwner()) }
   await useOwner(a.user_id || myId());
   await Promise.all([...new Set(a.slots.filter(Boolean).map(r => r.split(":")[0]))].filter(c => sets.some(s => s.code === c)).map(loadSet));
   await fixSlots(a);
