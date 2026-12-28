@@ -801,7 +801,7 @@ body.wanting:not(:has(.lb:not([hidden]))) .toast{bottom:calc(92px + env(safe-are
 .dpick button{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:transparent;font-size:13px;font-weight:600;color:var(--mute)}
 .dpick button[aria-pressed=true]{border-color:var(--ink);color:var(--ink)}
 .dgoset{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:16px;align-items:center;margin:0 0 12px;color:inherit;text-decoration:none}
-.dgoset .logobox{margin:0;height:56px;min-height:0}.dgoset em{font-style:normal;font-weight:600;color:var(--red)}.dgoset em::after{content:" ›"}
+.dgoset .logobox{margin:0;height:56px;min-height:0}
 .dgoset .cover{height:56px;border-radius:5px;justify-self:center}.dgoset .cover.logo{height:auto;max-height:56px;max-width:100%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
 .dgoset b{display:block;font:700 18px/1.25 Rubik,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dgoset small{color:var(--mute);font-size:14px}

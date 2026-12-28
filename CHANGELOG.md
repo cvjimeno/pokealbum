@@ -2,6 +2,9 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.88.1 · 29 dic 2026
+- **Inicio, más limpio:** cada set dice cuántas cartas llevas («81/132») en vez de repetir «Faltan».
+
 ## 1.88.0 · 28 dic 2026
 - **Logros con más recorrido.** Los objetivos eran fáciles de cumplir para quien colecciona durante años: ahora el primer nivel sale pronto, los del medio cuestan meses y el último, años. Algunos logros pueden bajarte de nivel.
 - Las regiones, la familia Eevee y los iniciales estrenan un primer nivel más cercano: tener la mitad de los Pokémon.
