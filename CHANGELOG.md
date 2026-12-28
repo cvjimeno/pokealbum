@@ -2,6 +2,11 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.76.0 · 28 dic 2026
+- **Inicio está ahora en la barra de abajo.** En el móvil la barra queda así: Menú, Inicio, Sets, Buscar y Escanear. La Pokédex pasa al menú, la primera.
+- Arreglado Inicio: en la versión anterior podía quedarse con los recuadros vacíos.
+- iPhone: al tirar de la página hacia abajo ya no asoma una franja blanca sobre la cabecera.
+
 ## 1.75.0 · 28 dic 2026
 - **Las formas regionales tienen su propia ficha.** Toca el Rattata de Alola, por ejemplo, y verás sus tipos, sus evoluciones y solo sus cartas, con las que tienes. También las megaevoluciones y las Gigamax.
 - En la ficha de cada Pokémon, sus formas ya se pueden tocar.
