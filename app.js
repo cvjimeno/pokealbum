@@ -1987,7 +1987,7 @@ function renderAlbum() {
   $("#binder").disabled = !isSet && (!canEdit || lock);
   const grid = isSet && cv.v === "grid"; // la cuadrícula solo en sets; los álbumes propios siempre son carpeta
   $("#wrap").classList.toggle("paged", !!bs && !grid); $("#wrap").classList.toggle("editing", editing);
-  $("#wrap").classList.toggle("gridv", grid); 
+  $("#wrap").classList.toggle("gridv", grid);
   $('[data-view="set"]').hidden = $("#cvSeg").hidden = !isSet; viewBtn("set", cv.v); $('[data-size="set"]').hidden = !grid; $("#binderLbl").hidden = grid;
   $$("#cvSeg [data-cv]").forEach(b => b.setAttribute("aria-pressed", b.dataset.cv === cv.v));
   $("#editbar").hidden = !editing;
