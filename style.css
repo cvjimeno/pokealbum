@@ -1075,5 +1075,10 @@ button.setrow{border:0;background:none}#logout{color:light-dark(#b3261e,#ff8a80)
 .switch{appearance:none;-webkit-appearance:none;flex:none;width:48px;height:28px;margin:0;border-radius:99px;background:var(--mute);position:relative;cursor:pointer;transition:background .15s}.switch::before{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}.switch:checked{background:light-dark(#2e7d4f,#3f9d68)}.switch:checked::before{transform:translateX(20px)}
 .setlist :is(summary,button.setrow,a.setrow):focus-visible{outline-offset:-3px;border-radius:15px}
 @media (hover:hover){.setlist :is(summary,button.setrow,a.setrow):hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}}
-/* lo que asoma al tirar de la página hacia abajo en iOS: oscuro, como la cabecera; la sombra alarga por abajo el fondo de las páginas cortas */
-@media (max-width:899px){html:not(.low){background:var(--dark)}body{min-height:100vh;min-height:100dvh;box-shadow:0 50vh 0 var(--bg)}}
+/* lo que asoma al tirar de la página hacia abajo en iOS: oscuro, como la cabecera. WebKit mezcla el background-color de <html> con el de <body> encima (documentBackgroundColor)
+   y no mira las imágenes: por eso aquí el fondo de la página es un degradado liso y <body> no tiene color. La cabecera, además, se alarga hacia arriba; la sombra alarga por abajo las páginas cortas */
+@media (max-width:899px){
+  html{background:var(--dark)}html.low{background:var(--bg)}
+  body{min-height:100vh;min-height:100dvh;background:linear-gradient(var(--bg),var(--bg));box-shadow:0 50vh 0 var(--bg)}
+  .mbar::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:60vh;background:var(--dark);pointer-events:none}
+}
