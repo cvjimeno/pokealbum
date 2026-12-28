@@ -1,7 +1,7 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=126";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=127";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
-import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=24";
+import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=25";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
@@ -174,7 +174,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.71.0", APP_BUILD = 126;
+const APP_VERSION = "1.72.0", APP_BUILD = 127;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -306,21 +306,65 @@ document.addEventListener("keydown", e => {
   if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || typing() || document.activeElement?.matches("select") || !$("#lb").hidden || !$("#cv").hidden || document.querySelector("dialog[open]") || (sb && !user)) return;
   e.preventDefault(); if (location.hash === "#/buscar") { window.scrollTo(0, 0); $("#sQ").focus({ preventScroll: true }); $("#sQ").select() } else { linkNav = true; location.hash = "#/buscar" }
 });
-/* ---------- filtros plegados en móvil (Sets, Pokédex, Ilustradores) ---------- */
-const filOpen = LS.get("pa-fil", {});
-function paintFil() { $$("[data-fcol]").forEach(s => { const on = !!filOpen[s.dataset.fcol]; s.classList.toggle("fopen", on); s.querySelector(".filbtn").setAttribute("aria-expanded", on) }) }
+/* ---------- barra de controles: una sola pieza para todas las páginas ---------- */
+// Cada página pone en [data-ctl] lo suyo (buscador, pestañas…) y, en .viewpop, sus vistas. De aquí salen los mismos botones de vista y de filtros;
+// los filtros van en el [data-panel] del mismo nombre. En el móvil la vista es un desplegable y «Filtros», un icono; en el ordenador, todo a la vista
+const ICO = d => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const sq4 = [[4, 4], [13.5, 4], [4, 13.5], [13.5, 13.5]].map(([x, y]) => `<rect x="${x}" y="${y}" width="6.5" height="6.5" rx="1.5"/>`).join("");
+$$("[data-ctl]").forEach(row => {
+  const k = row.dataset.ctl, pop = row.querySelector(".viewpop"), w = document.createElement("div");
+  w.className = "viewwrap"; w.dataset.view = k; pop.before(w);
+  w.innerHTML = `<button class="icobtn" type="button" data-v="grid" aria-expanded="false" aria-label="Vista" title="Vista">${ICO(`<g class="vgrid">${sq4}</g><g class="vtable"><path d="M4 6h16M4 12h16M4 18h16"/></g><g class="vbinder"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8.5 3.5v17M12.5 9h4M12.5 15h4"/></g>`)}</button>`; w.append(pop);
+  row.insertAdjacentHTML("beforeend", `<span class="filwrap"><button class="chip fbtn" type="button" data-fil="${k}" aria-expanded="false" title="Filtros">${ICO('<path d="M4 7h16M7 12h10M10 17h4"/>')}<span>Filtros</span><b hidden></b></button><button class="filx" type="button" data-filx="${k}" title="Quitar filtros" aria-label="Quitar filtros" hidden><i></i></button></span>`);
+});
+const viewBtn = (k, v) => { $(`[data-view="${k}"]>button`).dataset.v = v };
 function filCount(k, vals) { const n = vals.filter(Boolean).length, b = $(`[data-fil="${k}"] b`); b.hidden = !n; b.textContent = n; $(`[data-filx="${k}"]`).hidden = !n }
+// en el ordenador se recuerda qué paneles estaban abiertos; en el móvil empiezan siempre cerrados: el número del botón avisa
+const filOpen = slim.matches ? {} : { set: LS.get("pa-more", false), mine: LS.get("pa-minefil", false), ...LS.get("pa-fil", {}) };
+function paintFil(k) { const b = $(`[data-fil="${k}"]`); $(`[data-panel="${k}"]`).hidden = !filOpen[k] || b.parentElement.hidden; b.setAttribute("aria-expanded", !!filOpen[k]) }
+// el panel va debajo de la barra y se queda arriba al bajar, para no tapar las cartas; si se abre a media página, se asoma bajo la barra (clase peek) hasta que se sigue bajando
+let peekY = null;
+function setPeek(p, bar) {
+  $$(".morepanel.peek").forEach(x => x.classList.remove("peek")); peekY = null; if (!p) return;
+  p.classList.add("peek"); p.style.setProperty("--peek", (parseFloat(getComputedStyle(bar).top) || 0) + bar.offsetHeight + "px");
+  setTimeout(() => { if (p.classList.contains("peek")) peekY = scrollY }, 150); // al abrirse, el navegador puede recolocar la página
+}
+$$("[data-fil]").forEach(b => { const k = b.dataset.fil; paintFil(k); b.onclick = () => {
+  const p = $(`[data-panel="${k}"]`), bar = b.closest(".bar"), away = () => p.getBoundingClientRect().top < bar.getBoundingClientRect().bottom - 8;
+  const close = !p.hidden && (p.classList.contains("peek") || !away());
+  filOpen[k] = !close; if (!slim.matches) LS.set("pa-fil", filOpen); paintFil(k); setPeek(!close && away() ? p : null, bar);
+} });
+addEventListener("scroll", () => { if (peekY !== null && Math.abs(scrollY - peekY) > 120) setPeek() }, { passive: true });
+// pestañas que mueven un <select> oculto
+const paintSel = id => $$(`[data-sel="${id}"] [data-v]`).forEach(b => b.setAttribute("aria-pressed", b.dataset.v === $("#" + id).value));
+$$("[data-sel]").forEach(g => g.addEventListener("click", e => { const b = e.target.closest("[data-v]"), s = $("#" + g.dataset.sel); if (b && s.value !== b.dataset.v) { s.value = b.dataset.v; s.dispatchEvent(new Event("change", { bubbles: true })) } }));
+// tamaño: en el móvil, cuántas por fila; en el ordenador, S, M o L. Se recuerda aparte para los sets, las demás cartas y la Pokédex
+const FILA = { set: { s: 3, m: 2, l: 1 }[cv.sz] || 3, flow: 3, dex: [3, 4, 5].includes(+LS.get("pa-dexcols", 0)) ? +LS.get("pa-dexcols", 0) : 3, ...LS.get("pa-fila", {}) };
+const TAM = { set: cv.sz || "m", flow: "s", dex: "m", ...LS.get("pa-tam", {}) };
+function paintSizes() {
+  const mob = slim.matches, now = mob ? FILA : TAM, name = { s: "Pequeñas", m: "Medianas", l: "Grandes" };
+  $$("[data-size]").forEach(g => { const k = g.dataset.size;
+    g.innerHTML = (mob ? k === "dex" ? [2, 3, 4, 5] : [1, 2, 3, 4, 5] : ["s", "m", "l"]).map(v => `<button type="button" data-v="${v}" aria-pressed="${now[k] === v}"${mob ? "" : ` title="${name[v]}"`}>${mob ? v : v.toUpperCase()}</button>`).join("") });
+  for (const k in FILA) { document.body.style.setProperty("--n" + k, FILA[k]); document.body.dataset["n" + k] = mob ? FILA[k] : TAM[k] }
+}
+paintSizes(); slim.addEventListener("change", paintSizes);
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-size] [data-v]"); if (!b) return; const g = b.parentElement, k = g.dataset.size, v = b.dataset.v;
+  if (slim.matches) { FILA[k] = +v; LS.set("pa-fila", FILA) } else { TAM[k] = v; LS.set("pa-tam", TAM) }
+  paintSizes(); g.querySelector("[aria-pressed=true]").focus({ preventScroll: true }); if (k === "set") fitNames();
+});
 // el globito con la X de «Filtros» deja a cero todo lo que cuenta su número
 const FILX = {
   sets: () => { for (const id of ["#fYear", "#fSerie"]) $(id).value = ""; $("#fSort").value = "date:desc"; $("#fHidden").checked = $("#fApp").checked = histWant = false; renderSets() },
-  dex: () => { $("#dexType").value = dexTheme = ""; dexCat = "all"; $("#dexMine").checked = false; dexShown = 200; renderDex() },
+  dex: () => { $("#dexCatSel").value = dexCat = "all"; $("#dexThemeSel").value = dexType = dexTheme = ""; $("#dexMine").checked = false; dexShown = 200; renderDex() },
   il: () => { $("#ilLang").value = ""; $("#ilSort").value = "n"; LS.set("pa-old", false); oldBoxes(); renderArtists() },
+  art: () => { $("#aLang").value = ""; renderArtist() },
+  rar: () => { $("#rLang").value = ""; $("#rShow").value = "all"; LS.set("pa-old", false); oldBoxes(); renderRarity() },
+  find: () => { $("#sLang").value = $("#sHave").value = $("#sOrd").value = ""; $("#sOrd").onchange({ target: $("#sOrd") }) },
   set: () => { Object.assign(cf, { rar: "", t: "", il: "" }); if (cur.kind === "set") { cf.o = "no"; LS.set("pa-cardord", "no"); view.sec = "all"; view.th = "" } view.rep = false; saveView(); renderAlbum() },
-  mine: () => { mf = { ...MF0 }; $("#mineQ").value = ""; mineShown = 240; renderMine() },
+  mine: () => { mf = { ...MF0 }; $("#mineQ").value = ""; LS.set("pa-mineord", "set"); mineShown = 240; renderMine() },
 };
 $$("[data-filx]").forEach(b => b.onclick = () => { FILX[b.dataset.filx](); b.previousElementSibling.focus({ preventScroll: true }) });
-$$("[data-fil]").forEach(b => b.onclick = () => { filOpen[b.dataset.fil] = !filOpen[b.dataset.fil]; LS.set("pa-fil", filOpen); paintFil() });
-paintFil();
 
 let navDepth = -1;
 function backTarget() { const h = location.hash; return h.startsWith("#/dex/") ? "#/dex" : h.startsWith("#/il/") ? "#/ilustradores" : h.startsWith("#/logros/") ? "#/logros" : "#/" }
@@ -388,8 +432,6 @@ for (const b of ["#newAlbumSide", "#newWlSide"]) $(b).addEventListener("click", 
 $("#viewing").onchange = e => { LS.set("pa-viewing", e.target.value === myId() ? "me" : e.target.value);
   // si la dirección fija de quién es (…@id o #/u/id), se quita para que mande lo elegido
   const h = location.hash, h2 = h.startsWith("#/u/") ? "#/" : h.split("@")[0]; if (h2 !== h) location.hash = h2; else route() };
-{ const apply = () => { const c = String(LS.get("pa-dexcols", 0)); if (c === "0") delete document.body.dataset.cols; else document.body.dataset.cols = c; $("#dexCols").value = c }; apply();
-  $("#dexCols").onchange = e => { LS.set("pa-dexcols", +e.target.value); apply() } }
 $("#menu").onclick = () => menuOpen ? closeMenu() : openMenu();
 const menuAsked = () => { try { const x = sessionStorage.getItem("pa-menu"); sessionStorage.removeItem("pa-menu"); return x } catch { } }; // «Menú» pulsado desde el escáner
 $("#scrim").onclick = () => { if (menuOpen && performance.now() - menuAt > 350) closeMenu() };
@@ -861,7 +903,7 @@ let eraBody = {}, eraForced = false; // cuerpo de cada era: se pinta al abrirla
 function renderSets() {
   const v = { lang: $("#fLang").value, year: $("#fYear").value, serie: $("#fSerie").value, sort: $("#fSort").value, view: $("#fView").value, hid: $("#fHidden").checked, app: $("#fApp").checked, flat: $("#fEras").getAttribute("aria-pressed") !== "true" };
   LS.set("pa-setsview", v); filCount("sets", [v.year, v.serie, v.hid, v.app, histWant, normSort(v.sort) !== "date:desc"]);
-  $$("#fLangTabs [data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === v.lang)); $$("#fViewSeg [data-v]").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v.view));
+  $$("#fLangTabs [data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === v.lang)); $$("#fViewSeg [data-v]").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v.view)); viewBtn("sets", v.view);
   const q = norm($("#fQ").value.trim()), en = history_ ? enNames() : {}, hist = {}, tb = v.view === "table";
   if (history_) { for (const h of histAll()) { const app = inApp(h); if (app) hist[app.code] = h } paintWant() }
   const histOf = s => s.out || hist[s.code];
@@ -1066,7 +1108,7 @@ async function showArtists() {
   oldBoxes(); await loadArtists(); renderArtists();
 }
 function renderArtists() {
-  const v = { ...LS.get("pa-ilview", {}), lang: $("#ilLang").value, sort: $("#ilSort").value || "n", q: $("#ilQ").value, view: $("#ilView").value }; LS.set("pa-ilview", v); filCount("il", [v.lang, v.sort !== "n", withOld()]);
+  const v = { ...LS.get("pa-ilview", {}), lang: $("#ilLang").value, sort: $("#ilSort").value || "n", q: $("#ilQ").value, view: $("#ilView").value }; LS.set("pa-ilview", v); filCount("il", [v.lang, v.sort !== "n", withOld()]); paintSel("ilView"); viewBtn("il", v.view);
   const q = norm(v.q.trim());
   // sin «Con sets antiguos», las antiguas no suman en el progreso pero se avisa de cuántas hay; y al buscar salen también los autores que solo tienen antiguas
   const inP = inPlaySet(playSets()), wo = withOld();
@@ -1150,7 +1192,7 @@ $("#ilSets").addEventListener("click", e => {
 }, true);
 function renderArtist() {
   const a = artists[curArtist]; if (!a) return;
-  const v = { ...LS.get("pa-ilview", {}), alang: $("#aLang").value, show: $("#aShow").value, group: $("#aGroup").value }; LS.set("pa-ilview", v);
+  const v = { ...LS.get("pa-ilview", {}), alang: $("#aLang").value, show: $("#aShow").value, group: $("#aGroup").value }; LS.set("pa-ilview", v); paintSel("aShow"); paintSel("aGroup"); filCount("art", [v.alang]);
   const L = v.alang, okShow = g => (!L || g.some(r => langOf(r) === L)) && (v.show === "all" || (v.show === "have" ? gHave(g) : !gHave(g)));
   // aquí salen siempre todas: primero las de tus sets y, en su apartado, las de los sets antiguos
   const p = playSets(), inP = inPlaySet(p), groups = a.groups, refsOf = groups.flat();
@@ -1197,7 +1239,7 @@ async function loadTwins() {
 async function showRarity(k) {
   await useOwner(defOwner()); await fresh(owner); cur = null; show("rarity"); renderNav();
   const v = LS.get("pa-rarview", {}); $("#rLang").value = ["", "EN", "ES", "JP", "KR"].includes(v.lang) ? v.lang : ""; $("#rShow").value = v.show || "all";
-  setHead("", k ? rgName(k) : "Rarezas", "Cargando cartas…"); $("#rarBody").innerHTML = ""; oldBoxes();
+  setHead("", k ? rgShort(k) : "Rarezas", "Cargando cartas…"); $("#rarBody").innerHTML = ""; oldBoxes();
   await loadAllSets(); await loadTwins(); renderRarity();
 }
 function renderRarity() {
@@ -1219,7 +1261,7 @@ function renderRarity() {
   const keys = Object.keys(by).sort((a, b) => (RINFO[a]?.i ?? 99) - (RINFO[b]?.i ?? 99));
   const opts = k && !keys.includes(k) ? [...keys, k] : keys; // una rareza que no existe en el idioma elegido se queda elegida (sin volver al resumen)
   $("#rSel").innerHTML = `<option value="">Resumen de todas</option>` + opts.map(x => `<option value="${esc(x)}">${esc(rgName(x))}</option>`).join(""); $("#rSel").value = k;
-  $("#rShow").parentElement.hidden = !k;
+  $("#rShow").parentElement.hidden = $('[data-view="rar"]').hidden = !k; filCount("rar", [k ? show !== "all" : L, withOld()]);
   if (!k) {
     const tot = keys.reduce((n, x) => n + by[x].length, 0);
     setHead("", "Rarezas", `${tot} cartas de ${base.length} sets${one ? " (cada carta una vez, en cualquier idioma)" : ""}. Toca una rareza para ver sus cartas. Cada idioma la llama a su manera: se juntan (AR = IR, SAR = SIR…).`, "Rarezas", true);
@@ -1231,7 +1273,7 @@ function renderRarity() {
   }
   // cada carta (todas sus versiones) va en la sección de su set; los sets gemelos de varios idiomas van juntos
   const items = gv[k] || [], has = v => v.some(own), h = items.filter(has).length;
-  setHead("", rgName(k), items.length ? `Tienes ${h} de ${items.length} cartas${L ? " en " + LANGS[L][1].toLowerCase() : ""}.` : "");
+  setHead("", rgShort(k), items.length ? `Tienes ${h} de ${items.length} cartas${L ? " en " + LANGS[L][1].toLowerCase() : ""}.` : "");
   if (!items.length) { $("#rarBody").innerHTML = `<p class="muted">No hay cartas de esta rareza${L ? " en " + LANGS[L][1].toLowerCase() : ""}.</p>`; return }
   const sec = {}; for (const v of items) (sec[famOf(v[0])] ??= []).push(v);
   const order = Object.keys(sec).sort((x, y) => (setOf(y + ":")?.released || "").localeCompare(setOf(x + ":")?.released || ""));
@@ -1555,7 +1597,7 @@ $("#dash").addEventListener("click", e => {
   if (d.go) { goSet = d.go; return paintDash(sfx) }
   if (b.id === "dayFlip") return flipDay(dashGo.find(s => s.code === goSet) || dashGo[0]);
   if (d.missall) { missFor = { h: d.missall, f: view.f }; view.f = "miss" } // solo para esta visita: al salir vuelve el filtro que tenías
-  if (d.dexgo) { dexCat = d.dexgo; dexTheme = ""; $("#dexQ").value = $("#dexType").value = ""; $("#dexMine").checked = d.dexgo === "all" && b.classList.contains("stat") }
+  if (d.dexgo) { dexCat = d.dexgo; dexTheme = ""; $("#dexQ").value = dexType = ""; $("#dexMine").checked = d.dexgo === "all" && b.classList.contains("stat") }
   if ("towl" in d) { e.preventDefault(); $("#hWl").scrollIntoView({ behavior: "smooth", block: "start" }); return }
   if ("byprog" in d) { LS.set("pa-setsview", { ...LS.get("pa-setsview", {}), lang: "", year: "", serie: "", sort: "prog:desc", flat: true }); $("#fQ").value = ""; linkNav = true; location.hash = "#/sets"; return }
 });
@@ -1627,9 +1669,9 @@ function paintMineFil(all) {
   sel("#mineRar", "rar", r => [cardOf(r).rg], "Todas", rgName, () => (a, b) => (RINFO[a]?.i ?? 99) - (RINFO[b]?.i ?? 99));
   const names = {}; if (all.length) for (const r of all) for (const a of ilsOf(cardOf(r))) names[ilKey(a)] ??= a;
   sel("#mineIl", "il", r => ilsOf(cardOf(r)).map(ilKey), "Todos", k => names[k] || k, n => (a, b) => n[b] - n[a] || a.localeCompare(b));
-  const n = mfActive().length, open = LS.get("pa-minefil", false), none = !all.length && !n, b = $("#mineFil");
-  b.parentElement.hidden = none; $("#minePanel").hidden = !open || none; b.setAttribute("aria-expanded", open);
-  b.firstElementChild.hidden = $('[data-filx="mine"]').hidden = !n; b.firstElementChild.textContent = n;
+  const act = mfActive().length, ord = $("#mineOrd").value !== "set";
+  $('[data-fil="mine"]').parentElement.hidden = !all.length && !act; paintFil("mine");
+  filCount("mine", [...Array(act).fill(1), ord]);
 }
 const setMf = (k, v) => { mf[k] = v; mineShown = 240; renderMine() };
 $("#mine").addEventListener("click", e => {
@@ -1638,7 +1680,6 @@ $("#mine").addEventListener("click", e => {
 });
 for (const [id, k] of [["#mineSet", "set"], ["#mineRar", "rar"], ["#mineIl", "il"]]) $(id).onchange = e => setMf(k, e.target.value);
 $("#mineQ").oninput = e => setMf("q", e.target.value);
-$("#mineFil").onclick = () => { LS.set("pa-minefil", !LS.get("pa-minefil", false)); renderMine() };
 $("#mineTabs").addEventListener("click", e => { const b = e.target.closest("[data-mine]"); if (b) { navDepth--; location.replace(b.dataset.mine) } });
 $("#mineOrd").onchange = e => { LS.set("pa-mineord", e.target.value); renderMine() };
 $("#mineMore").onclick = () => { mineShown += 480; renderMine() };
@@ -1817,6 +1858,7 @@ const S_WHY = ["Por año. También vale «1999-2003» o «desde 2020».", "Por r
 const setQuery = q => { sq = q; $("#sQ").value = q; sShown = 60; renderSearch() };
 function renderSearch() {
   if (!sIdx) return;
+  $("#sOrd").value = sWordSort || LS.get("pa-searchord", ""); filCount("find", [$("#sLang").value, $("#sHave").value, $("#sOrd").value]);
   const q = sq.trim(), lang = $("#sLang").value, have = $("#sHave").value, empty = q.length < 2 && !/[^\x00-\x7f]/.test(q) || !parse(q, sIdx).terms.length;
   $("#sTips").hidden = !empty; $("#sTerms").hidden = $("#sNote").hidden = true; $("#sInfo").hidden = empty;
   if (empty) {
@@ -1945,9 +1987,9 @@ function renderAlbum() {
   $("#binder").disabled = !isSet && (!canEdit || lock);
   const grid = isSet && cv.v === "grid"; // la cuadrícula solo en sets; los álbumes propios siempre son carpeta
   $("#wrap").classList.toggle("paged", !!bs && !grid); $("#wrap").classList.toggle("editing", editing);
-  $("#wrap").classList.toggle("gridv", grid); $("#wrap").dataset.sz = cv.sz;
-  $("#viewWrap").hidden = $("#cvSeg").hidden = !isSet; $("#viewBtn").dataset.v = cv.v; $("#szSeg").hidden = !grid; $("#binderLbl").hidden = grid;
-  $$("#cvSeg [data-cv]").forEach(b => b.setAttribute("aria-pressed", b.dataset.cv === cv.v)); $$("#szSeg [data-sz]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sz === cv.sz));
+  $("#wrap").classList.toggle("gridv", grid); 
+  $('[data-view="set"]').hidden = $("#cvSeg").hidden = !isSet; viewBtn("set", cv.v); $('[data-size="set"]').hidden = !grid; $("#binderLbl").hidden = grid;
+  $$("#cvSeg [data-cv]").forEach(b => b.setAttribute("aria-pressed", b.dataset.cv === cv.v));
   $("#editbar").hidden = !editing;
   // acciones de cabecera
   const act = [];
@@ -2087,7 +2129,7 @@ function filter() {
   $("#rep").setAttribute("aria-pressed", view.rep); $("#wrap").classList.toggle("repmode", view.rep && !editing);
   // número de filtros activos en el botón «Filtros»
   const nf = cur.kind === "set" ? [cf.rar, cf.t, cf.il, view.sec !== "all", $("#fOrd").value !== "no", view.rep, cur.set?.kind === "dex" && view.th].filter(Boolean).length : view.rep ? 1 : 0;
-  $("#moreN").hidden = $('[data-filx="set"]').hidden = !nf; $("#moreN").textContent = nf;
+  filCount("set", Array(nf).fill(1));
 }
 let persisted = false;
 const LOCKMSG = "🔒 Está bloqueado: quita el candado, junto al ojo, para hacer cambios";
@@ -2176,33 +2218,16 @@ $$(".lockbtn").forEach(b => b.onclick = () => {
   toast(locked ? "Todo bloqueado en este dispositivo: tocar una carta la abre en grande, sin marcarla" : "Desbloqueado: ya puedes marcar cartas", false);
 });
 $("#rep").onclick = () => { view.rep = !view.rep; saveView(); filter() };
-// panel de filtros: se recuerda abierto o cerrado (pa-more). Va debajo de la barra fija y se queda arriba al bajar, para no tapar las cartas;
-// si se pulsa «Filtros» a media página, se asoma bajo la barra (clase peek) hasta que se sigue bajando
-let peekY = null;
-const setMore = on => { $("#morePanel").hidden = !on; $("#moreBtn").setAttribute("aria-expanded", on); LS.set("pa-more", on) };
-const setPeek = on => {
-  const p = $("#morePanel"); p.classList.toggle("peek", on); peekY = null; if (!on) return;
-  p.style.setProperty("--peek", (parseFloat(getComputedStyle($("#bar")).top) || 0) + $("#bar").offsetHeight + "px");
-  setTimeout(() => { if (p.classList.contains("peek")) peekY = scrollY }, 150); // al abrirse, el navegador puede recolocar la página
-};
-setMore(LS.get("pa-more", false) && !slim.matches); // en el móvil empieza siempre cerrado
-$("#moreBtn").onclick = () => {
-  const p = $("#morePanel"), edge = $("#bar").getBoundingClientRect().bottom, away = () => p.getBoundingClientRect().top < edge - 8;
-  if (!p.hidden && (p.classList.contains("peek") || !away())) { setPeek(false); return setMore(false) }
-  setMore(true); setPeek(away());
-};
-addEventListener("scroll", () => { if (peekY !== null && Math.abs(scrollY - peekY) > 120) setPeek(false) }, { passive: true });
 $("#cvSeg").addEventListener("click", e => { const b = e.target.closest("[data-cv]"); if (!b || cv.v === b.dataset.cv) return; cv.v = b.dataset.cv; LS.set("pa-cardview", cv); renderAlbum() });
-$("#szSeg").addEventListener("click", e => { const b = e.target.closest("[data-sz]"); if (!b) return; cv.sz = b.dataset.sz; LS.set("pa-cardview", cv); $("#wrap").dataset.sz = cv.sz; $$("#szSeg [data-sz]").forEach(x => x.setAttribute("aria-pressed", x === b)) });
 $("#qBtn").onclick = () => {
   const on = !$("#bar").classList.contains("finding"); setFind(on);
   if (on) $("#q").focus({ preventScroll: true }); else if (view.q) { $("#q").value = view.q = ""; saveView(); filter() } // nunca queda una búsqueda puesta sin verse
 };
-for (const [b, w] of [["#langBtn", "#langWrap"], ["#viewBtn", "#viewWrap"]]) $(b).onclick = () => { const on = !$(w).classList.contains("open"); popClose(); $(w).classList.toggle("open", on); $(b).setAttribute("aria-expanded", on) };
+for (const b of $$("#langBtn,.viewwrap>button")) b.onclick = () => { const w = b.parentElement, on = !w.classList.contains("open"); popClose(); w.classList.toggle("open", on); b.setAttribute("aria-expanded", on) };
 // tocar fuera cierra el desplegable; si se toca una carta, ese toque no la marca
 document.addEventListener("click", e => {
   const w = $(".langwrap.open,.viewwrap.open"); if (!w || w.contains(e.target)) return;
-  popClose(); if (e.target.closest("#pages")) { e.preventDefault(); e.stopPropagation() }
+  popClose(); if (e.target.closest("main :is(.pocket,.tile,.mon-tile,.ilc)")) { e.preventDefault(); e.stopPropagation() }
 }, true);
 document.addEventListener("keydown", e => { const w = e.key === "Escape" && $(".langwrap.open,.viewwrap.open"); if (w) { popClose(); w.querySelector("button").focus({ preventScroll: true }) } });
 $("#q").oninput = e => { view.q = e.target.value; saveView(); filter() };
@@ -2308,7 +2333,7 @@ $("#pickGrid").addEventListener("click", e => {
 
 
 /* ---------- Pokédex ---------- */
-let dex = null, dexCat = "all", dexShown = 200, dexTheme = "";
+let dex = null, dexType = "", dexCat = "all", dexShown = 200, dexTheme = "";
 /* temas: grupos de Pokémon que se pueden combinar con la generación (las líneas evolutivas enteras en iniciales y pseudolegendarios) */
 const RG = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const THEMES = [
@@ -2349,17 +2374,16 @@ async function showDex() {
   await useOwner(defOwner()); await fresh(owner); cur = null; show("dex");
   setHead("", "Pokédex", "Los 1025 Pokémon y sus formas regionales, megaevoluciones y Gigamax. Toca uno para ver sus evoluciones y tus cartas.", "Pokédex", true);
   await loadDex();
-  if (!$("#dexType").options[1]) $("#dexType").innerHTML += Object.entries(dex.types).filter(([k]) => k !== "stellar").map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("");
   const gens = [...new Set(dex.species.map(s => s.g))];
   const o = ([k, l]) => `<option value="${esc(k)}">${esc(l)}</option>`;
-  $("#dexCats").innerHTML = `<select id="dexCatSel" aria-label="Generación o forma">${[["all", "Todas las generaciones"], ...gens.map(g => ["g" + g, "Gen " + g + " · " + (REGION[g] || "")])].map(o).join("")}<optgroup label="Formas">${dex.cats.map(c => [c.k, c.n]).map(o).join("")}</optgroup></select><select id="dexThemeSel" aria-label="Tema">${themeOpts("Todos los temas")}</select>`;
+  $("#dexCatSel").innerHTML = [["all", "Todas las generaciones"], ...gens.map(g => ["g" + g, "Gen " + g + " · " + (REGION[g] || "")])].map(o).join("") + `<optgroup label="Formas">${dex.cats.map(c => [c.k, c.n]).map(o).join("")}</optgroup>`; $("#dexThemeSel").innerHTML = themeOpts("Todos los temas");
   $("#dexCatSel").value = dexCat; $("#dexThemeSel").value = dexTheme;
   if (dexCat.startsWith("m:")) dexCat = "all";
   dexShown = 200; renderDex();
   if ($("#dexMine").checked) { await loadAllSets(); renderDex() }
 }
 function dexList() {
-  const q = $("#dexQ").value.trim().toLowerCase().replace(/^#0*/, ""), ty = $("#dexType").value, mine = $("#dexMine").checked ? ownedDex() : null;
+  const q = $("#dexQ").value.trim().toLowerCase().replace(/^#0*/, ""), ty = dexType, mine = $("#dexMine").checked ? ownedDex() : null;
   const isForm = dex.cats.some(c => c.k === dexCat);
   const mech = dexCat.startsWith("m:") ? dex.mech[dexCat.slice(2)] : null;
   let list = mech ? Object.entries(mech).map(([n, e]) => ({ ...dex.byN[n], img: dex.byN[n]?.n, sp: dex.byN[n], card: e })).filter(x => x.sp)
@@ -2375,7 +2399,7 @@ function dexList() {
 }
 function renderDex() {
   $$("[data-dc]").forEach(b => b.setAttribute("aria-pressed", b.dataset.dc === dexCat));
-  const list = dexList(); filCount("dex", [$("#dexType").value, dexCat !== "all", dexTheme, $("#dexMine").checked]);
+  const list = dexList(); paintDexTypes(); filCount("dex", [dexType, dexCat !== "all", dexTheme, $("#dexMine").checked]);
   $("#dexInfo").textContent = list.length === 1 ? "1 Pokémon" : `${list.length} Pokémon`;
   $("#dexGrid").classList.toggle("cards", dexCat.startsWith("m:"));
   $("#dexGrid").innerHTML = list.slice(0, dexShown).map(x => x.card
@@ -2391,12 +2415,17 @@ $("#dexGrid").addEventListener("click", e => {
   cvOpen(c[1], c[2], `${esc(c[3])}<span>${esc(c[4])} · ${c[0]} ${c[0] === 1 ? "carta" : "cartas"} ${esc(dex.mechs.find(x => x.k === m)?.n || m)} de ${esc(sp.es)}</span>`, `#/dex/${n}`, `Ver ficha de ${sp.es} ›`);
 });
 const REGION = { 1: "Kanto", 2: "Johto", 3: "Hoenn", 4: "Sinnoh", 5: "Teselia", 6: "Kalos", 7: "Alola", 8: "Galar", 9: "Paldea" };
-$("#dexCats").addEventListener("change", e => {
+$("#dex .minesel").addEventListener("change", e => {
   if (e.target.id === "dexThemeSel") dexTheme = e.target.value; else if (e.target.id === "dexCatSel") dexCat = e.target.value; else return;
   dexShown = 200; renderDex();
 });
 let dexT; $("#dexQ").oninput = () => { clearTimeout(dexT); dexT = setTimeout(() => { dexShown = 200; renderDex() }, 120) };
-$("#dexType").onchange = () => { dexShown = 200; renderDex() };
+// los 18 tipos, con los mismos puntos de color que en las cartas
+function paintDexTypes() {
+  $("#dexTypes").innerHTML = Object.entries(dex.types).filter(([k]) => k !== "stellar").map(([k, v]) => `<button type="button" data-dt="${k}" aria-pressed="${dexType === k}" title="${esc(v)}" aria-label="${esc(v)}"><i style="background:var(--type-${k})"></i></button>`).join("");
+  $("#dexTypeNow").textContent = dexType ? dex.types[dexType] : "";
+}
+$("#dexTypes").addEventListener("click", e => { const b = e.target.closest("[data-dt]"); if (!b) return; const t = b.dataset.dt; dexType = dexType === t ? "" : t; dexShown = 200; renderDex(); $(`[data-dt="${t}"]`).focus({ preventScroll: true }) });
 $("#dexMine").onchange = async () => { if ($("#dexMine").checked) await loadAllSets(); dexShown = 200; renderDex() };
 
 async function showMon(n) {
