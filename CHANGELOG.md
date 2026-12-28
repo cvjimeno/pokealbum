@@ -2,6 +2,10 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.71.0 · 28 dic 2026
+- **Los logros tienen su propia página.** Salen de Inicio y están en el menú lateral, en «Explorar», con un trofeo. En Inicio solo verás un aviso cuando subas de nivel.
+- **Cada logro enseña qué te falta y qué ya cuenta.** En Kanto, por ejemplo, salen los Pokémon que te faltan; en Galería de arte, las cartas que te sirven de tus sets; en Sets, los que tienes más cerca de completar.
+
 ## 1.70.0 · 28 dic 2026
 - **Las cartas empiezan mucho antes en el móvil.** Dentro de un set quedan el título, un botón con el idioma y una sola fila: Todas, Tengo y Me faltan, y tres iconos para buscar, cambiar la vista y filtrar.
 - El botón del idioma enseña también las otras ediciones en las que hay cartas. Tócalo para verlas todas y cambiar.
