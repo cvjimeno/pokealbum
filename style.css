@@ -855,7 +855,7 @@ body.wanting:not(:has(.lb:not([hidden]))) .toast{bottom:calc(92px + env(safe-are
 .dfront,.dback{display:block;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .dayc .lbimg{display:block;width:100%;max-width:none;border-radius:12px;box-shadow:0 8px 24px rgba(29,28,26,.28)}
 .dback{position:absolute;inset:0;transform:rotateY(180deg);border-radius:12px;overflow:hidden;background:#1b2a5c;box-shadow:0 8px 24px rgba(29,28,26,.28)}
-.dback img{display:block;width:100%;height:100%;object-fit:cover}
+.dayin:not(.turn) .dback{visibility:hidden}.dback img{display:block;width:100%;height:100%;object-fit:cover}
 .daycap{border:0;background:none;padding:4px 8px;color:inherit;max-width:100%}
 .daycap b{display:block;font:700 17px/1.25 Rubik,sans-serif;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}.daycap small{color:var(--mute);font-size:13.5px}
 /* mis cartas */
