@@ -1,7 +1,7 @@
 import * as CFG from "./config.js";
 import { UI, setUI, tr, startI18n } from "./i18n.js?v=132";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
-import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=28";
+import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=29";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
@@ -178,7 +178,7 @@ async function disconnect() { try { await sb?.auth.signOut({ scope: "local" }) }
 
 /* ---------- estadísticas anónimas (GoatCounter, sin cookies ni datos personales; no cuenta en localhost) ---------- */
 // «pa-nocount»: este navegador no cuenta. Se pone solo al conectar un servidor propio (los de casa) y sigue puesto
-// aunque se desconecte; se cambia a mano en Ajustes → Estadísticas. Los navegadores automáticos tampoco cuentan.
+// aunque se desconecte; se cambia a mano en Ajustes → «No contar mis visitas». Los navegadores automáticos tampoco cuentan.
 if (SERVER && !SERVER.fixed && LS.get("pa-nocount", null) === null) LS.set("pa-nocount", true);
 const noCount = () => LS.get("pa-nocount", false) === true || navigator.webdriver === true;
 if (/^[a-z0-9-]+$/.test(GOATCOUNTER) && !noCount()) {
@@ -238,7 +238,7 @@ async function boot() {
   start();
 }
 async function start() {
-  $("#who").textContent = user?.email || ""; $("#accCard").hidden = !user;
+  $("#who").textContent = user?.email || "";
   if (sb && !user) return onShared() ? showShared() : showLogin();
   owner = myId();
   // si ya has entrado antes en este dispositivo, se pinta con lo guardado y se pone al día por detrás
@@ -418,7 +418,7 @@ async function route() {
   if (kind === "ilustradores") return showArtists();
   if (kind === "il" && arg) return showArtist(decodeURIComponent(arg));
   if (kind === "rarezas") return showRarity(decodeURIComponent(arg));
-  if (kind === "compartir") return showShare();
+  if (kind === "compartir") return showShare(arg);
   if (kind === "novedades") return showNews();
   if (kind === "logros") return showAwards(arg);
   if (kind === "historico" || kind === "pedir") { navDepth--; return location.replace("#/sets") } // desde la 1.62 todo está en Sets
@@ -506,7 +506,7 @@ function renderNav() {
   $("#viewingBox").hidden = !sharedOwners.length;
   const v = defOwner(); $("#viewing").innerHTML = `<option value="${esc(myId())}">Mía</option>` + sharedOwners.map(o => `<option value="${esc(o.id)}">${esc(o.name)}${o.canEdit ? "" : " · " + tr("solo ver")}</option>`).join(""); $("#viewing").value = v;
   $("#viewingAva").textContent = (sharedOwners.find(o => o.id === v)?.name || user?.email || "?")[0].toUpperCase();
-  $$("[data-nav]").forEach(a => a.toggleAttribute("aria-current", (a.dataset.nav === "home" && (h === "#/" || h === "#" || h === "")) || (a.dataset.nav === "sets" && h === "#/sets") || (a.dataset.nav === "search" && h === "#/buscar") || (a.dataset.nav === "scan" && h === "#/escaneadas") || (a.dataset.nav === "artists" && /^#\/il/.test(h)) || (a.dataset.nav === "rarity" && h.startsWith("#/rarezas")) || (a.dataset.nav === "awards" && h.startsWith("#/logros")) || (a.dataset.nav === "share" && h === "#/compartir") || (a.dataset.nav === "dex" && h.startsWith("#/dex")) || (a.dataset.nav === "dexalbum" && h.startsWith("#/s/dexalbum"))));
+  $$("[data-nav]").forEach(a => a.toggleAttribute("aria-current", (a.dataset.nav === "home" && (h === "#/" || h === "#" || h === "")) || (a.dataset.nav === "sets" && h === "#/sets") || (a.dataset.nav === "search" && h === "#/buscar") || (a.dataset.nav === "scan" && h === "#/escaneadas") || (a.dataset.nav === "artists" && /^#\/il/.test(h)) || (a.dataset.nav === "rarity" && h.startsWith("#/rarezas")) || (a.dataset.nav === "awards" && h.startsWith("#/logros")) || (a.dataset.nav === "share" && h.startsWith("#/compartir")) || (a.dataset.nav === "dex" && h.startsWith("#/dex")) || (a.dataset.nav === "dexalbum" && h.startsWith("#/s/dexalbum"))));
   $$(".navg").forEach(d => d.classList.toggle("here", !!d.querySelector("[aria-current]"))); // plegado, el título marca que estás dentro
   const code = h.startsWith("#/s/") ? h.slice(4).split("@")[0] : "";
   const tab = /^#?\/?$/.test(h) || h.startsWith("#/u/") ? "" : h === "#/escaneadas" ? "scan" : h === "#/sets" || (code && isRegular(code)) ? "sets" : h === "#/buscar" ? "search" : h.startsWith("#/dex") ? "dex" : "menu";
@@ -1727,34 +1727,37 @@ $("#setsMore").onclick = () => { homeAll = true; renderSetTiles() };
 $("#langSel").onchange = e => { LS.set("pa-lang", e.target.value); renderSetTiles(); renderNav() };
 $("#newAlbumSide").onclick = () => openAlbumDlg();
 
-/* ---------- compartir ---------- */
-async function showShare() {
+/* ---------- ajustes ---------- */
+// una fila por cosa, con lo que hay puesto a la derecha; lo que pide escribir o elegir se abre debajo. #/compartir/copia llega con la copia ya abierta
+async function showShare(open) {
+  if ($("#share").hidden || open) $$("#share details").forEach(d => d.open = open === "copia" && d.id === "bkCard");
   await useOwner(myId()); cur = null; show("share");
-  setHead("", "Ajustes", sb ? "Decide quién puede ver o marcar tu colección." : "Modo local: tus cartas se guardan solo en este navegador.");
+  setHead("", "Ajustes", sb ? "" : "Modo local: tus cartas se guardan solo en este navegador.");
   const on = !!(sb && user);
-  renderServer();
+  renderServer(); renderBackup();
   if (newVer) $("#verCheck").textContent = `Actualizar a la versión ${newVer}`;
   $("#bkImport").hidden = !!sb; $("#bkMsg").textContent = "";
   $("#statCard").hidden = !GOATCOUNTER; $("#noCount").checked = LS.get("pa-nocount", false) === true;
-  $("#shareForm").closest(".card").hidden = !on; $("#nameForm").closest(".card").hidden = !on; $("#passCard").hidden = !on; if (on) $("#passUser").value = user.email;
+  $("#accCard").hidden = $("#outCard").hidden = !on; if (on) $("#passUser").value = user.email;
   if (!on) return;
   renderShares();
   const { data: me } = await sb.from("profiles").select("name").eq("id", user.id).maybeSingle();
-  $("#myName").value = me?.name || "";
+  $("#myName").value = $("#nameVal").textContent = me?.name || "";
 }
 function renderServer() {
   const on = !!sb, host = on ? new URL(SERVER.url).host : "";
-  $("#srvLocal").hidden = on; $("#srvOn").hidden = !on;
+  $("#srvLocal").hidden = on; $("#srvOn").hidden = !on; $("#srvVal").textContent = on ? "Conectado" : "Sin conectar";
   if (on) $("#srvHost").textContent = host;
   $("#srvOff").hidden = !on || !!SERVER.fixed;
 }
 // también vale pegar el enlace de «Copiar enlace para otro dispositivo»: una app recién instalada no tiene barra de direcciones donde abrirlo
 $("#srvUrl").addEventListener("input", e => { const m = e.target.value.trim().match(/#\/?conectar\?(.*)$/), p = m && new URLSearchParams(m[1]); if (p && validServer(p.get("u"), p.get("k"))) { e.target.value = p.get("u"); $("#srvKey").value = p.get("k") } });
+$("#srvUrl").addEventListener("change", () => { if ($("#srvUrl").value && !$("#srvKey").value) $("#srvKey").hidden = false }); // la clave solo se pide si no venía en un enlace
 $("#srvForm").addEventListener("submit", e => {
   e.preventDefault();
   const url = $("#srvUrl").value.trim().replace(/\/$/, ""), key = $("#srvKey").value.trim();
   if (/^sb_secret_|service_role/.test(key)) return toast("Esa es la clave secreta: no la pongas nunca en la app. Usa la publicable (sb_publishable_…).", false);
-  if (!validServer(url, key)) return toast("Revisa la URL (https://…supabase.co) y la clave publicable (sb_publishable_…)", false);
+  if (!validServer(url, key)) return $("#srvKey").hidden = false, toast("Revisa la URL (https://…supabase.co) y la clave publicable (sb_publishable_…)", false);
   LS.set("pa-server", { url, key }); location.hash = "#/"; location.reload();
 });
 $("#srvCopy").onclick = async () => { try { await navigator.clipboard.writeText(connectLink()); toast("Enlace copiado. Ábrelo en el otro móvil o navegador y entra con tu cuenta.", false) } catch { prompt(tr("Copia este enlace:"), connectLink()) } };
@@ -1762,6 +1765,7 @@ $("#srvOff").onclick = () => disconnect();
 $("#noCount").onchange = e => { LS.set("pa-nocount", e.target.checked); toast(e.target.checked ? "Este navegador ya no cuenta en las estadísticas" : "Este navegador vuelve a contar desde la próxima vez que abras la app", false) };
 async function renderShares() {
   const { data } = await selectAll(() => sb.from("shares").select("viewer_email,can_edit").eq("owner_id", user.id).order("created_at").order("viewer_email"));
+  $("#shareVal").textContent = data?.length ? data.length + (data.length === 1 ? " persona" : " personas") : "";
   $("#myShares").innerHTML = (data || []).map(r => `<li><span>${esc(r.viewer_email)} · ${r.can_edit ? "puede marcar" : "solo ver"}</span><button class="btn" data-unshare="${esc(r.viewer_email)}">Quitar</button></li>`).join("");
 }
 $("#shareForm").addEventListener("submit", async e => {
@@ -1784,17 +1788,18 @@ $("#passForm").addEventListener("submit", async e => {
 $("#nameForm").addEventListener("submit", async e => {
   e.preventDefault();
   const { error } = await sb.from("profiles").update({ name: $("#myName").value.trim() || null }).eq("id", user.id);
-  toast(error ? "No se pudo guardar" : "Nombre guardado", false);
+  toast(error ? "No se pudo guardar" : "Nombre guardado", false); if (!error) $("#nameVal").textContent = $("#myName").value.trim();
 });
 
 /* ---------- copia de seguridad ---------- */
 const nMarks = m => Object.values(m || {}).reduce((n, x) => n + Object.keys(x).length, 0); // todo lo marcado, para saber si hay algo que guardar
 const nCards = m => nMarks(Object.fromEntries(Object.entries(m || {}).filter(([k]) => !isMarks(k)))); // solo cartas
+const renderBackup = () => { const d = LS.get("pa-backup", null)?.d; $("#bkVal").textContent = d ? new Date(d + "T12:00").toLocaleDateString(UI, { day: "numeric", month: "short", year: "numeric" }) : sb ? "" : "Sin guardar" };
 $("#bkSave").onclick = async () => {
   const c = counts[myId()] || {}, d = new Date().toISOString().slice(0, 10);
   const body = JSON.stringify({ app: "pokealbum", v: 1, date: d, counts: c, albums: myAlbums.map(({ id, name, cols, rows, slots }) => ({ id, name, cols, rows, slots })), wishlists: wlOf(myId()).map(({ id, name, items }) => ({ id, name, items })) });
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([body], { type: "application/json" })); a.download = `pokealbum-copia-${d}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  LS.set("pa-backup", { d, n: nMarks(c) }); toast(`Copia guardada: ${nCards(c)} cartas`, false);
+  LS.set("pa-backup", { d, n: nMarks(c) }); renderBackup(); toast(`Copia guardada: ${nCards(c)} cartas`, false);
 };
 // recuperar: suma lo del archivo a lo que ya hay (se queda la cantidad mayor) y no borra nada. El archivo puede venir de cualquiera: solo entra lo que tiene la forma esperada
 function readBackup(txt) {

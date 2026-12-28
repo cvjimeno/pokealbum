@@ -137,10 +137,10 @@
           <h2>Empieza tu álbum</h2>
           <p class="muted">Abre un set y toca las cartas que tienes. No hace falta cuenta: se guardan solo en este navegador.</p>
           <form id="homeQ" class="form"><input id="homeQi" type="search" enterkeyhint="search" placeholder="Busca una carta: Gengar, Pikachu 151…" aria-label="Buscar cartas"><button class="btn main" type="submit">Buscar</button><a class="btn scanbtn" href="escaner/" aria-label="Escanear cartas con la cámara" title="Escanear cartas con la cámara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5V5a2 2 0 0 1 2-2h2.5M16.5 3H19a2 2 0 0 1 2 2v2.5M21 16.5V19a2 2 0 0 1-2 2h-2.5M7.5 21H5a2 2 0 0 1-2-2v-2.5M7 12h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></form>
-          <div class="formrow"><a class="btn" href="#/sets">Ver todos los sets</a><a class="btn" href="#/dex">Explorar la Pokédex</a><a class="btn" href="#/compartir">Recuperar una copia</a></div>
-          <p class="muted small">Cuando lleves unas cuantas, guarda una copia en <a href="#/compartir">Ajustes</a>. Si borras los datos del navegador, se pierden.</p>
+          <div class="formrow"><a class="btn" href="#/sets">Ver todos los sets</a><a class="btn" href="#/dex">Explorar la Pokédex</a><a class="btn" href="#/compartir/copia">Recuperar una copia</a></div>
+          <p class="muted small">Cuando lleves unas cuantas, guarda una copia en <a href="#/compartir/copia">Ajustes</a>. Si borras los datos del navegador, se pierden.</p>
         </div>
-        <p class="note bknote" id="bkNote" hidden>Tu colección vive solo en este navegador: si borras sus datos, se pierde. <a href="#/compartir">Guarda una copia de seguridad</a></p>
+        <p class="note bknote" id="bkNote" hidden>Tu colección vive solo en este navegador: si borras sus datos, se pierde. <a href="#/compartir/copia">Guarda una copia de seguridad</a></p>
         <div class="card newsnote" id="newsNote" hidden></div>
         <div class="dash" id="dash"></div>
         <div class="blockh h-alb"><h2>Mis álbumes</h2><button class="btn" id="newAlbum">+ Nuevo álbum</button></div>
@@ -372,76 +372,71 @@
 
       <!-- Ajustes -->
       <section id="share" class="panel" hidden>
-        <div class="card">
-          <h2>Compartir mi colección</h2>
-          <p class="muted small">La otra persona entra en esta misma web con su email y podrá elegir tu colección arriba en el menú.</p>
-          <form id="shareForm" class="form">
-            <input id="shareEmail" type="email" required placeholder="email@ejemplo.com" aria-label="Email con quien compartir">
-            <label class="check"><input type="checkbox" id="shareEdit"> Puede marcar cartas</label>
-            <button class="btn main" type="submit">Compartir</button>
-          </form>
-          <ul id="myShares" class="sharelist"></ul>
-        </div>
-        <div class="card" id="passCard">
-          <h2>Contraseña</h2>
-          <p class="muted small">Con contraseña puedes entrar desde cualquier navegador o desde la app del móvil sin esperar al email.</p>
-          <form id="passForm" class="form">
-            <input type="email" autocomplete="username" id="passUser" hidden>
-            <input id="newPass" type="password" required minlength="6" autocomplete="new-password" placeholder="Nueva contraseña (mín. 6)" aria-label="Nueva contraseña">
-            <button class="btn" type="submit">Guardar contraseña</button>
-          </form>
-        </div>
-        <div class="card">
-          <h2>Mi nombre</h2>
-          <form id="nameForm" class="form"><input id="myName" type="text" maxlength="40" placeholder="Cómo te verán los demás" aria-label="Tu nombre"><button class="btn" type="submit">Guardar</button></form>
-        </div>
-        <div class="card">
-          <h2>Idioma de la app</h2>
-          <p class="muted small">La app se recarga al cambiarlo. Los nombres de las cartas siguen en el idioma de cada set.</p>
-          <select id="uiLang" aria-label="Idioma de la app"><option value="es">🇪🇸 Español</option><option value="en">🇬🇧 English</option></select>
-        </div>
-        <div class="card" id="bkCard">
-          <h2>Copia de seguridad</h2>
-          <p class="muted small">Guarda tus cartas, tus álbumes y tus wishlists en un archivo. Sirve para no perderlos si borras los datos del navegador y para llevarlos a otro móvil u ordenador.</p>
-          <div class="formrow">
-            <button class="btn" id="bkSave" type="button">Guardar copia</button>
-            <label class="btn" id="bkImport">Recuperar copia<input id="bkFile" type="file" accept=".json,application/json"></label>
-          </div>
-          <p class="muted small" id="bkMsg" role="status"></p>
-        </div>
-        <div class="card" id="statCard" hidden>
-          <h2>Estadísticas</h2>
-          <p class="muted small">La web cuenta visitas de forma anónima, sin cookies ni datos personales. Al conectar un servidor propio, ese navegador deja de contar.</p>
-          <label class="check"><input type="checkbox" id="noCount"> No contar mis visitas</label>
-        </div>
-        <div class="card" id="srvCard">
-          <h2>Servidor</h2>
-          <div id="srvLocal">
-            <p class="muted small">Sin servidor, todo se guarda en este navegador y nadie más lo ve. Si tienes tu propio Supabase (mira «Móntalo tú» en el README), conéctalo para sincronizar entre dispositivos y compartir con quien tú invites.</p>
-            <form id="srvForm" class="form stack">
-              <input id="srvUrl" type="url" required placeholder="Enlace copiado o URL de Supabase" aria-label="Enlace copiado o URL de Supabase" autocomplete="off">
-              <input id="srvKey" type="text" required placeholder="Clave publicable (sb_publishable_…)" aria-label="Clave publicable" autocomplete="off" spellcheck="false">
-              <button class="btn" type="submit">Conectar</button>
-            </form>
-          </div>
-          <div id="srvOn" hidden>
-            <p class="muted small">Conectado a <b id="srvHost"></b>. La conexión se guarda solo en este navegador.</p>
-            <div class="formrow">
-              <button class="btn" id="srvCopy" type="button">Copiar enlace para otro dispositivo</button>
-              <button class="btn" id="srvOff" type="button">Desconectar (modo local)</button>
-            </div>
+        <div class="setgrp" id="accCard" role="group" aria-labelledby="accT">
+          <p class="setgrph"><span id="accT">Cuenta</span><small id="who" data-notr></small></p>
+          <div class="setlist">
+            <details id="nameCard"><summary>Mi nombre<small id="nameVal" data-notr></small></summary>
+              <form id="nameForm" class="form"><input id="myName" type="text" maxlength="40" placeholder="Cómo te verán los demás" aria-label="Tu nombre"><button class="btn" type="submit">Guardar</button></form>
+            </details>
+            <details id="passCard"><summary>Contraseña</summary>
+              <p class="muted small">Para entrar desde otro navegador o desde la app del móvil sin esperar al email.</p>
+              <form id="passForm" class="form">
+                <input type="email" autocomplete="username" id="passUser" hidden>
+                <input id="newPass" type="password" required minlength="6" autocomplete="new-password" placeholder="Nueva contraseña (mín. 6)" aria-label="Nueva contraseña">
+                <button class="btn" type="submit">Guardar contraseña</button>
+              </form>
+            </details>
+            <details id="shareCard"><summary>Compartir mi colección<small id="shareVal"></small></summary>
+              <p class="muted small">La otra persona entra con su email y elige tu colección arriba en el menú.</p>
+              <form id="shareForm" class="form">
+                <input id="shareEmail" type="email" required placeholder="email@ejemplo.com" aria-label="Email con quien compartir">
+                <label class="check"><input type="checkbox" id="shareEdit"> Puede marcar cartas</label>
+                <button class="btn main" type="submit">Compartir</button>
+              </form>
+              <ul id="myShares" class="sharelist"></ul>
+            </details>
           </div>
         </div>
-        <div class="card" id="accCard">
-          <h2>Cuenta</h2>
-          <p class="muted small">Has entrado como <b id="who"></b>.</p>
-          <button class="btn" id="logout" type="button">Cerrar sesión</button>
+        <div class="setgrp" role="group" aria-labelledby="datT">
+          <p class="setgrph"><span id="datT">Tus datos</span></p>
+          <div class="setlist">
+            <details id="srvCard"><summary>Servidor<small id="srvVal"></small></summary>
+              <div id="srvLocal">
+                <p class="muted small">Sirve para ver tus cartas en varios dispositivos y compartirlas. Pega el enlace que copiaste en el otro, o la URL de tu propio Supabase (mira «Móntalo tú» en el README).</p>
+                <form id="srvForm" class="form stack">
+                  <input id="srvUrl" type="url" required placeholder="Enlace copiado o URL de Supabase" aria-label="Enlace copiado o URL de Supabase" autocomplete="off">
+                  <input id="srvKey" type="text" placeholder="Clave publicable (sb_publishable_…)" aria-label="Clave publicable" autocomplete="off" spellcheck="false" hidden>
+                  <button class="btn main" type="submit">Conectar</button>
+                </form>
+              </div>
+              <div id="srvOn" hidden>
+                <p class="muted small">Conectado a <b id="srvHost"></b>, solo en este navegador.</p>
+                <div class="formrow">
+                  <button class="btn" id="srvCopy" type="button">Copiar enlace para otro dispositivo</button>
+                  <button class="btn" id="srvOff" type="button">Desconectar (modo local)</button>
+                </div>
+              </div>
+            </details>
+            <details id="bkCard"><summary>Copia de seguridad<small id="bkVal"></small></summary>
+              <p class="muted small">Un archivo con tus cartas, álbumes y wishlists, por si borras los datos del navegador o cambias de móvil.</p>
+              <div class="formrow">
+                <button class="btn" id="bkSave" type="button">Guardar copia</button>
+                <label class="btn" id="bkImport">Recuperar copia<input id="bkFile" type="file" accept=".json,application/json"></label>
+              </div>
+              <p class="muted small" id="bkMsg" role="status"></p>
+            </details>
+          </div>
         </div>
-        <div class="card">
-          <h2>Versión</h2>
-          <p class="muted small" id="verNow" role="status"></p>
-          <div class="formrow"><button class="btn" id="verCheck" type="button">Buscar actualización</button><a class="btn" href="#/novedades">Ver novedades</a></div>
+        <div class="setgrp" role="group" aria-labelledby="appT">
+          <p class="setgrph"><span id="appT">App</span></p>
+          <div class="setlist">
+            <label class="setrow">Idioma de la app<select id="uiLang"><option value="es">🇪🇸 Español</option><option value="en">🇬🇧 English</option></select></label>
+            <label class="setrow" id="statCard" hidden><span>No contar mis visitas<small>Estadísticas anónimas, sin cookies</small></span><input type="checkbox" role="switch" class="switch" id="noCount"></label>
+            <a class="setrow go" href="#/novedades">Ver novedades</a>
+            <div class="setrow"><span id="verNow" role="status"></span><button class="linkbtn" id="verCheck" type="button">Buscar actualización</button></div>
+          </div>
         </div>
+        <div class="setlist" id="outCard"><button class="setrow" id="logout" type="button">Cerrar sesión</button></div>
       </section>
 
       <!-- Álbum (set o personalizado) -->

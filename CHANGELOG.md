@@ -7,6 +7,10 @@ Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.
 - En la ficha de cada Pokémon, sus formas ya se pueden tocar.
 - Pokédex: en las formas, «Solo los que tengo» enseña las formas de las que tienes carta, no todas las de ese Pokémon.
 
+## 1.74.0 · 28 dic 2026
+- **Ajustes, mucho más corto.** Ahora es una lista: cada cosa ocupa una fila, enseña lo que tienes puesto y se abre al tocarla.
+- Al pegar el enlace para conectar otro dispositivo ya no se pide la clave aparte.
+
 ## 1.73.2 · 28 dic 2026
 - **Entrar en la app instalada con el enlace del correo.** En el iPhone ese enlace se abre en Safari, no en la app. Ahora la página que se abre te deja copiarlo, y en la app lo pegas para entrar.
 

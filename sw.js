@@ -34,7 +34,7 @@ async function scanData(e) {
   return res;
 }
 const V = "pa-v132";
-const SHELL = ["./", "index.html", "style.css?v=132", "app.js?v=132", "i18n.js?v=132", "buscador.js?v=1", "escaner/fotos.js?v=1", "escaner/precio.js?v=28", "config.js", "manifest.webmanifest", "sets/index.json?v=132", "sets/links.json?v=132", "icons/icon-192.png"];
+const SHELL = ["./", "index.html", "style.css?v=132", "app.js?v=132", "i18n.js?v=132", "buscador.js?v=1", "escaner/fotos.js?v=1", "escaner/precio.js?v=29", "config.js", "manifest.webmanifest", "sets/index.json?v=132", "sets/links.json?v=132", "icons/icon-192.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "no-cache" }))))); self.skipWaiting() });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== IMG && k !== SCAN).map(k => caches.delete(k))))); self.clients.claim() });
 self.addEventListener("fetch", e => {
