@@ -2,6 +2,13 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.82.0 · 28 dic 2026
+- **Un menú ⋮ en cada set: fijar, ocultar, ver o copiar lo que te falta y descargarlo.** Está en la página Sets y dentro de cada set, y sustituye a los iconos ☆ y ⊘.
+- En la ficha de un Pokémon, la misma carta en varios idiomas sale y cuenta una sola vez, con sus banderas.
+- «Filtros» ya solo filtra: el modo repes está en ⋮ y el tamaño de la carpeta, en el botón de vista.
+- La página Sets va por eras; si la ordenas por nombre, cartas o progreso, sale en una sola lista. Para buscar un año, escríbelo en el buscador.
+- Las fuentes de los datos y las imágenes están en Ajustes.
+
 ## 1.81.0 · 28 dic 2026
 - **Inicio se queda en lo tuyo: tus números, por dónde seguir, lo último, tus álbumes y tus wishlists.** Los sets y las colecciones especiales ya no se repiten ahí: están en Sets y en el menú.
 - El menú enseña los álbumes de la colección que estás viendo, como ya hacía con las wishlists.
