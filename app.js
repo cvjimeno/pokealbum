@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=135";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=136";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
 import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=31";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
@@ -197,7 +197,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.77.0", APP_BUILD = 135;
+const APP_VERSION = "1.78.0", APP_BUILD = 136;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -1454,8 +1454,8 @@ async function showNews() {
   box.querySelector(".more")?.addEventListener("click", e => { e.target.insertAdjacentHTML("beforebegin", rest.map(x => row(x, 1)).join("")); e.target.remove() });
 }
 
-/* Inicio: «Sigue por aquí», cuadros, sets en marcha, carta del día y esta semana */
-const WEEK = 7 * 864e5;
+/* Inicio: «Sigue por aquí», cuadros, sets en marcha, carta del día y últimas añadidas */
+const LAST = 100; // cuántas cartas salen en «Últimas»
 let homeOld = false, missFor = null, dashRun = 0, goSet = "", dayRef = "", dayKey = "", flipping = false;
 const dashRows = {}; // dueño → [{ ref, at }], lo último marcado, por si no hay conexión
 const haveOf = (s, o = owner) => Object.keys(counts[o]?.[s.code] || {}).length;
@@ -1467,18 +1467,17 @@ const rarVal = r => RVAL[cardOf(r)?.rg] ?? 3;
 const cardTitle = r => { const c = cardOf(r); return `${c.nm} · ${c.no} · ${setOf(r)?.name || ""}` };
 // sin servidor, cuándo se marcó cada carta se apunta en este navegador
 function logMarks(refs) { if (sb && user) return; const t = Date.now(), old = LS.get("pa-log", null) || LS.get("pa-recent", []).map(r => [r, 0]); LS.set("pa-log", [...refs.map(r => [r, t]), ...old.filter(([r]) => !refs.includes(r))].slice(0, 1500)) }
-// lo marcado en los últimos siete días; si no hay nada, lo último que haya
+// las últimas cartas marcadas, de más nueva a más antigua, sea cuando sea
 async function recentMarks(o) {
   let rows;
   if (sb && user) {
     const q = () => sb.from("collection").select("set_code,card_id,updated_at").eq("user_id", o).neq("set_code", "dexalbum").order("updated_at", { ascending: false }).order("set_code").order("card_id");
-    let { data, error } = await selectAll(() => q().gte("updated_at", new Date(Date.now() - WEEK).toISOString()));
-    if (!error && !data.length) ({ data, error } = await q().limit(24));
+    const { data, error } = await q().limit(LAST);
     rows = error || !data ? dashRows[o] || [] : data.map(r => ({ ref: r.set_code + ":" + r.card_id, at: Date.parse(r.updated_at) }));
     // lo que se acaba de marcar aquí puede no estar aún en el servidor
     const seen = new Set(rows.map(x => x.ref)); for (const k in touched) if (k.startsWith(o + ":")) { const ref = k.slice(o.length + 1); if (!seen.has(ref)) rows.push({ ref, at: touched[k] }) }
   } else rows = (LS.get("pa-log", null) || LS.get("pa-recent", []).map(r => [r, 0])).map(([ref, at]) => ({ ref, at }));
-  return dashRows[o] = rows.filter(x => { const c = x.ref.split(":")[0]; return setBy(c) && !isMarks(c) && rawCount(x.ref, o) > 0 }).sort((a, b) => b.at - a.at);
+  return dashRows[o] = rows.filter(x => { const c = x.ref.split(":")[0]; return setBy(c) && !isMarks(c) && rawCount(x.ref, o) > 0 }).sort((a, b) => b.at - a.at).slice(0, LAST);
 }
 // sets para «Sigue por aquí»: los últimos en los que se han metido cartas, luego los más avanzados y, si no hay ninguno, los más nuevos
 function goSets(rows) {
@@ -1608,21 +1607,20 @@ async function flipDay(go) {
   dayRef = next; if (inn.isConnected) { inn.querySelector(".dfront").innerHTML = dayFace(next); $("#dayCap").innerHTML = dayCap(next); inn.classList.add("t2"); await wait(380); inn.classList.remove("t1", "t2") }
   flipping = false;
 }
-function weekHTML(rows, sfx) {
-  const w = rows.filter(x => Date.now() - x.at < WEEK), n = w.length, ns = new Set(w.map(x => x.ref.split(":")[0])).size, refs = (n ? w : rows).map(x => x.ref).filter(cardOf);
-  if (n) refs.sort((a, b) => rarVal(b) - rarVal(a)); // las más raras delante; a igualdad, las últimas
-  return `<section class="dcard dweek"><div class="dhead"><h2>${n || !refs.length ? "Esta semana" : "Últimas cartas"}</h2>${n ? `<p class="dsum"><b>+${miles(n)}</b> <span>${n === 1 ? "carta" : "cartas"} en ${ns} ${ns === 1 ? "set" : "sets"}</span></p><a class="dmore" href="#/nuevas${sfx}">Ver todas ›</a>` : ""}</div>
+function lastHTML(rows, sfx) {
+  const refs = rows.map(x => x.ref).filter(cardOf);
+  return `<section class="dcard dlast"><div class="dhead"><h2>Últimas añadidas</h2>${refs.length ? `<a class="dmore" href="#/nuevas${sfx}">Ver más ›</a>` : ""}</div>
     ${refs.length ? `<div class="dthumbs">${refs.slice(0, 12).map(r => thumbBtn(r, "recent")).join("")}</div>` : `<p class="muted small">Todavía no has marcado ninguna carta.</p>`}</section>`;
 }
 let dashGo = [];
 function paintDash(sfx) {
   const rows = dashRows[owner] || [], go = dashGo.find(s => s.code === goSet) || dashGo[0], b = $("#dash");
-  b.innerHTML = `<div class="dcol">${tilesHTML(sfx)}${goHTML(dashGo, sfx)}${setsHTML(sfx)}</div><div class="dcol dside">${dayHTML(go)}${weekHTML(rows, sfx)}</div>`;
+  b.innerHTML = `<div class="dcol">${tilesHTML(sfx)}${goHTML(dashGo, sfx)}${setsHTML(sfx)}</div><div class="dcol dside">${dayHTML(go)}${lastHTML(rows, sfx)}</div>`;
   awardsUp(awards()); // los logros viven en su página: aquí solo se avisa al subir de nivel
 }
 async function renderDash(sfx) {
   const o = owner, run = ++dashRun, b = $("#dash"); homeOld = false;
-  if (b.dataset.o !== o) { b.dataset.o = o; goSet = ""; b.innerHTML = `<div class="dcol"><div class="dcard dwait" style="height:58px"></div><div class="dcard dwait dgo" style="height:120px"></div><div class="dcard dwait" style="height:240px"></div></div><div class="dcol dside"><div class="dcard dwait dweek" style="height:130px"></div></div>` }
+  if (b.dataset.o !== o) { b.dataset.o = o; goSet = ""; b.innerHTML = `<div class="dcol"><div class="dcard dwait" style="height:58px"></div><div class="dcard dwait dgo" style="height:120px"></div><div class="dcard dwait" style="height:240px"></div></div><div class="dcol dside"><div class="dcard dwait dlast" style="height:130px"></div></div>` }
   const [rows] = await Promise.all([recentMarks(o).catch(() => dashRows[o] || []), loadOwned(o), loadDex().catch(() => { }) /* ownedDex cuenta también las formas */]);
   if (run !== dashRun || owner !== o) return;
   dashGo = goSets(rows); await Promise.all(dashGo.map(s => loadSet(s.code))).catch(() => { });
@@ -1647,8 +1645,8 @@ $("#dash").addEventListener("click", e => {
   $("#dash").addEventListener("pointerleave", e => on(e, false));
 }
 
-/* ---------- mis cartas: todas, repetidas y las de esta semana ---------- */
-const MINE = { cartas: ["Mis cartas", "Todas"], repetidas: ["Repetidas", "Repetidas"], nuevas: ["Esta semana", "Esta semana"] };
+/* ---------- mis cartas: todas, repetidas y las últimas ---------- */
+const MINE = { cartas: ["Mis cartas", "Todas"], repetidas: ["Repetidas", "Repetidas"], nuevas: ["Últimas añadidas", "Últimas"] };
 let mineK = "cartas", mineShown = 240, mineFor = "";
 const MF0 = { l: "", t: "", rar: "", set: "", il: "", q: "" }; let mf = { ...MF0 }; // filtros: idioma, tipo, rareza, set, ilustrador y texto
 const mineSetOf = r => r.split(":")[0];
@@ -1669,22 +1667,23 @@ async function showMine(k, who) {
 }
 function mineRefs() {
   const ord = LS.get("pa-mineord", "set"), at = r => cardOf(r) ? setData[r.split(":")[0]].cards.indexOf(cardOf(r)) : 0;
-  let l = mineK === "nuevas" ? (dashRows[owner] || []).filter(x => Date.now() - x.at < WEEK && rawCount(x.ref)).map(x => x.ref) : ownedRefs().filter(r => mineK === "cartas" || rawCount(r) > 1);
+  let l = mineK === "nuevas" ? (dashRows[owner] || []).filter(x => rawCount(x.ref)).map(x => x.ref) : ownedRefs().filter(r => mineK === "cartas" || rawCount(r) > 1);
   l = l.filter(cardOf); const pos = new Map(l.map(r => [r, at(r)])), bySet = (a, b) => (setOf(b).released || "").localeCompare(setOf(a).released || "") || setOf(a).code.localeCompare(setOf(b).code) || pos.get(a) - pos.get(b);
+  if (mineK === "nuevas" && ord === "set") return l; // ya vienen por fecha
   if (ord === "eur") return byEur(l.sort(bySet));
   return l.sort(ord === "nm" ? (a, b) => cardOf(a).nm.localeCompare(cardOf(b).nm, "es") || bySet(a, b) : ord === "rar" ? (a, b) => rarVal(b) - rarVal(a) || bySet(a, b) : bySet);
 }
 function renderMine() {
   const all = mineRefs(), l = mineFilter(all), who = location.hash.split("@")[1], extra = l.reduce((t, r) => t + rawCount(r) - 1, 0);
   $("#mineTabs").innerHTML = Object.entries(MINE).map(([k, v]) => `<button type="button" data-mine="#/${k}${who ? "@" + who : ""}" aria-pressed="${k === mineK}">${v[1]}</button>`).join("");
-  $("#mineOrd").value = LS.get("pa-mineord", "set"); paintMineFil(all);
+  $("#mineOrd").value = LS.get("pa-mineord", "set"); $("#mineOrd option[value=set]").textContent = mineK === "nuevas" ? "Últimas primero" : "Por set"; paintMineFil(all);
   $("#subtitle").textContent = mineK === "repetidas" ? `${extra} ${extra === 1 ? "repetida" : "repetidas"}, de ${l.length} ${l.length === 1 ? "carta distinta" : "cartas distintas"}` : nCartas(l.length);
   $("#headact").innerHTML = mineK === "repetidas" && l.length ? `<button class="btn" id="mineCopy">Copiar lista</button>` : "";
   $("#mineCopy")?.addEventListener("click", async () => {
     const txt = `${tr("Repetidas")} (${extra}):\n` + l.map(r => { const c = cardOf(r), s = setOf(r), n = rawCount(r) - 1; return `${c.nm} ${c.no} · ${s.name}${s.kind ? "" : ` (${s.lang})`}${n > 1 ? " ×" + n : ""}` }).join("\n");
     try { await navigator.clipboard.writeText(txt); toast("Lista copiada", false) } catch { prompt(tr("Copia la lista:"), txt) }
   });
-  $("#mineNone").hidden = !!l.length; $("#mineGrid").hidden = !l.length; $("#mineNone").textContent = { cartas: "Todavía no hay cartas.", repetidas: "No hay repetidas.", nuevas: "Esta semana no ha entrado ninguna carta." }[mineK]; if (all.length) $("#mineNone").textContent = "Ninguna carta con ese filtro.";
+  $("#mineNone").hidden = !!l.length; $("#mineGrid").hidden = !l.length; $("#mineNone").textContent = { cartas: "Todavía no hay cartas.", repetidas: "No hay repetidas.", nuevas: "Todavía no hay cartas." }[mineK]; if (all.length) $("#mineNone").textContent = "Ninguna carta con ese filtro.";
   $("#mineGrid").innerHTML = l.slice(0, mineShown).map(withFrom).join(""); $("#mineMore").hidden = l.length <= mineShown; $("#mineMore").textContent = `Ver más (${l.length - mineShown})`;
   $$("#mineGrid [data-ref]").forEach(el => paintEl(el)); lazyImgs($("#mineGrid"));
   const eurOn = $("#mineOrd").value === "eur"; eurNote($("#mineEur"), eurOn && !!l.length);

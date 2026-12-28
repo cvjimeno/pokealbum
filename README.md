@@ -19,7 +19,7 @@ Capturas con una colección de ejemplo (no son datos de nadie real):
 | | |
 |---|---|
 | ![Inicio con el progreso de la colección](docs/img/inicio.webp) | ![Página Sets, por eras](docs/img/sets.webp) |
-| Inicio: por dónde seguir, sets en marcha, carta del día y lo nuevo de la semana | Sets: todos por eras desde 1996, con pestañas de idioma, buscador, código impreso y logo |
+| Inicio: por dónde seguir, sets en marcha, carta del día y lo último añadido | Sets: todos por eras desde 1996, con pestañas de idioma, buscador, código impreso y logo |
 | ![151 en vista cuadrícula](docs/img/151-en-progreso.webp) | ![Una carta en grande](docs/img/carta-grande.webp) |
 | 151 en «Cuadrícula», con el mismo set en otros idiomas arriba | La carta en grande: en qué idiomas existe, su precio orientativo y más cartas de ese Pokémon |
 | ![Buscar Eevee en todos los sets](docs/img/buscar.webp) | ![Sets en tabla](docs/img/sets-tabla.webp) |

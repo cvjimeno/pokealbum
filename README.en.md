@@ -21,7 +21,7 @@ Screenshots use a sample collection (not anyone's real data):
 | | |
 |---|---|
 | ![Home with collection progress](docs/img/en/inicio.webp) | ![Sets page with language tabs](docs/img/en/sets.webp) |
-| Home: where to pick up, sets in progress, card of the day and what's new this week | Sets: language tabs, search, printed code and logo of each set |
+| Home: where to pick up, sets in progress, card of the day and the latest additions | Sets: language tabs, search, printed code and logo of each set |
 | ![151 in grid view](docs/img/en/151-en-progreso.webp) | ![A card in large view](docs/img/en/carta-grande.webp) |
 | 151 in "Grid" view, with the same set in other languages at the top | A card in large view: the languages it exists in, its approximate price and more cards of that Pokémon |
 | ![Searching for Eevee across every set](docs/img/en/buscar.webp) | ![Sets as a table](docs/img/en/sets-tabla.webp) |
