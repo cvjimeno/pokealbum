@@ -2,6 +2,10 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.74.0 · 28 dic 2026
+- **Ajustes, mucho más corto.** Ahora es una lista: cada cosa ocupa una fila, enseña lo que tienes puesto y se abre al tocarla.
+- Al pegar el enlace para conectar otro dispositivo ya no se pide la clave aparte.
+
 ## 1.73.2 · 28 dic 2026
 - **Entrar en la app instalada con el enlace del correo.** En el iPhone ese enlace se abre en Safari, no en la app. Ahora la página que se abre te deja copiarlo, y en la app lo pegas para entrar.
 

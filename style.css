@@ -1059,3 +1059,19 @@ html[lang=es] #newsLang{display:none}
 #secs .binder{display:grid;gap:4px;font-size:13px}#secs .binder select{height:44px;font-size:16px;padding-right:30px}
 /* enlace del correo abierto fuera de la app instalada: copiarlo para pegarlo en ella */
 .mailin{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:var(--bg)}.mailin .logincard{display:grid;gap:12px;width:min(440px,100%)}.mailin input{min-height:44px;width:100%;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:16px}
+
+/* ---------- ajustes: lista de filas; lo que pide escribir se abre debajo ---------- */
+#share{padding-top:8px}.setgrp{margin-bottom:22px}.setgrph{display:flex;justify-content:space-between;gap:12px;margin:0 0 8px;padding:0 4px;font-size:14px;font-weight:600;color:var(--mute)}.setgrph small{font-size:14px;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.setlist{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}.setlist>*+*{border-top:1px solid var(--line)}
+.setrow,.setlist summary{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 16px;font-size:16px;font-weight:500;line-height:1.3;color:var(--ink);text-align:left;text-decoration:none}
+.setlist summary{list-style:none;cursor:pointer;user-select:none;-webkit-user-select:none}.setlist summary::-webkit-details-marker{display:none}
+.setlist summary small{margin-left:auto;font-size:15px;font-weight:400;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:is(.setlist summary,.setrow.go)::after{content:"";flex:none;width:8px;height:8px;margin-right:3px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .2s}
+.setrow.go::after,.setlist summary:not(:has(small))::after{margin-left:auto}.setlist [open]>summary::after{transform:translateY(-2px) rotate(45deg)}
+.setlist details>:not(summary){margin:0 16px 14px}.setlist details>div>p{margin:0 0 12px}.setlist details p{line-height:1.4}.setlist #bkMsg:empty{display:none}.setlist .sharelist:empty{display:none}
+.setrow>span{flex:1}.setrow #verNow{flex:1 0 auto}#shareVal{flex:none}.setrow span small{display:block;margin-top:1px;font-size:14px;font-weight:400;color:var(--mute)}
+.setrow select{margin-left:auto;border:0;background:none;padding:0 4px;text-align:right;color:var(--mute)}.setrow .linkbtn{min-height:44px;padding:0;font-size:15px;line-height:1.3;text-align:right}
+button.setrow{border:0;background:none}#logout{color:light-dark(#b3261e,#ff8a80)}
+.switch{appearance:none;-webkit-appearance:none;flex:none;width:48px;height:28px;margin:0;border-radius:99px;background:var(--mute);position:relative;cursor:pointer;transition:background .15s}.switch::before{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}.switch:checked{background:light-dark(#2e7d4f,#3f9d68)}.switch:checked::before{transform:translateX(20px)}
+.setlist :is(summary,button.setrow,a.setrow):focus-visible{outline-offset:-3px;border-radius:15px}
+@media (hover:hover){.setlist :is(summary,button.setrow,a.setrow):hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}}
