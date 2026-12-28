@@ -1,7 +1,7 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=128";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=129";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
-import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=26";
+import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=27";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
@@ -186,7 +186,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.73.0", APP_BUILD = 128;
+const APP_VERSION = "1.73.1", APP_BUILD = 129;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -1721,6 +1721,8 @@ function renderServer() {
   if (on) $("#srvHost").textContent = host;
   $("#srvOff").hidden = !on || !!SERVER.fixed;
 }
+// también vale pegar el enlace de «Copiar enlace para otro dispositivo»: una app recién instalada no tiene barra de direcciones donde abrirlo
+$("#srvUrl").addEventListener("input", e => { const m = e.target.value.trim().match(/#\/?conectar\?(.*)$/), p = m && new URLSearchParams(m[1]); if (p && validServer(p.get("u"), p.get("k"))) { e.target.value = p.get("u"); $("#srvKey").value = p.get("k") } });
 $("#srvForm").addEventListener("submit", e => {
   e.preventDefault();
   const url = $("#srvUrl").value.trim().replace(/\/$/, ""), key = $("#srvKey").value.trim();

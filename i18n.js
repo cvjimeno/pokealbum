@@ -100,7 +100,7 @@ const EN = {
   "Nueva contraseña (mín. 6)": "New password (min. 6)", "Nueva contraseña": "New password", "Guardar contraseña": "Save password", "Mi nombre": "My name",
   "Cómo te verán los demás": "How others will see you", "Tu nombre": "Your name", "Servidor": "Server",
   "Sin servidor, todo se guarda en este navegador y nadie más lo ve. Si tienes tu propio Supabase (mira «Móntalo tú» en el README), conéctalo para sincronizar entre dispositivos y compartir con quien tú invites.": "Without a server, everything is saved in this browser and nobody else sees it. If you have your own Supabase (see «Set it up yourself» in the README), connect it to sync across devices and share with whoever you invite.",
-  "URL del proyecto de Supabase": "Supabase project URL", "Clave publicable (sb_publishable_…)": "Publishable key (sb_publishable_…)", "Clave publicable": "Publishable key", "Conectar": "Connect",
+  "Enlace copiado o URL de Supabase": "Copied link or Supabase URL", "Clave publicable (sb_publishable_…)": "Publishable key (sb_publishable_…)", "Clave publicable": "Publishable key", "Conectar": "Connect",
   "Buscar cartas": "Search cards", "En todos los sets y en todos los idiomas a la vez.": "Across every set and every language at once.", "Cargando cartas…": "Loading cards…",
   "Escribe un Pokémon, un entrenador, un ilustrador, un set o un número. También puedes combinarlos: «gengar 151».": "Type a Pokémon, a trainer, an illustrator, a set or a number. You can combine them too: «gengar 151».",
   "Escribe un Pokémon, un entrenador, un ilustrador, un set o un número, y combínalos como quieras. Por ejemplo:": "Type a Pokémon, a trainer, an illustrator, a set or a number, and combine them any way you like. For example:",

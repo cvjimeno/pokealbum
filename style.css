@@ -304,7 +304,7 @@ a.btn{text-decoration:none;color:var(--ink)}
 .mon-tile b{font:700 15px/1.2 Rubik,sans-serif;text-align:center}
 .mon-tile .num{position:absolute;top:8px;left:10px;font:700 12px Rubik,sans-serif;color:var(--mute);z-index:1}
 .more{grid-column:1/-1;justify-self:center;margin-top:10px}
-.mon:not(.pocket){display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:28px;align-items:center;background:var(--card);border-radius:24px;padding:24px;box-shadow:var(--shadow)}
+.mon:where(:not(.pocket)){display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:28px;align-items:center;background:var(--card);border-radius:24px;padding:24px;box-shadow:var(--shadow)}
 @media (max-width:699px){.mon{grid-template-columns:1fr}}
 .monart{position:relative;border-radius:20px;background:radial-gradient(circle at 50% 55%,color-mix(in srgb,var(--tc) 40%,transparent),color-mix(in srgb,var(--tc) 8%,transparent) 70%);aspect-ratio:1;display:grid;place-items:center}
 .monart img{width:88%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 10px 16px rgba(0,0,0,.25))}
@@ -1035,7 +1035,7 @@ html[lang=es] #newsLang{display:none}
   .ring b small.long{font-size:8.5px}
   #setsInfo,#ilInfo{font-size:13px}#setsInfo{white-space:nowrap}
   :is(#rarBody,#ilSets){margin-top:10px}.settable.rartable .pg{min-width:64px}.rartable td:first-child{white-space:normal}
-  .mon:not(.pocket){padding:16px;gap:14px}.monart{aspect-ratio:auto;height:200px}.monart img{width:auto;height:180px}.moninfo dl{margin:12px 0}
+  .mon:where(:not(.pocket)){padding:16px;gap:14px}.monart{aspect-ratio:auto;height:200px}.monart img{width:auto;height:180px}.moninfo dl{margin:12px 0}
 }
 @media (max-width:379px){#sets .setgrid .tile.set .shead{left:4px;gap:2px}#sets .setgrid .tile.set :is(.sdate,.scode){font-size:9px;padding-left:4px;padding-right:4px;letter-spacing:0}#sets .setgrid .tile .pins{right:3px;gap:1px}#sets .setgrid .pin{min-width:20px;width:20px;height:20px;font-size:11px}}
 /* cuántas por fila en el móvil (--nset, --nflow y --ndex las pone app.js) */
