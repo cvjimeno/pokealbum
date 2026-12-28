@@ -2,6 +2,10 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.84.0 · 28 dic 2026
+- **La página Sets es ahora un solo recuadro.** Al abrir una era, sus sets salen dentro, separados por líneas finas y sin una caja por cada logo, en cuadrícula y en tabla.
+- Arreglado: al bajar, el nombre de la era se montaba sobre la primera fila.
+
 ## 1.83.0 · 28 dic 2026
 - **La página Sets es ahora una lista de eras clara y compacta.** Cada fila lleva el nombre y los años a la izquierda, y cuántos sets hay y cuántos has empezado a la derecha.
 - El menú ⋮ lleva iconos y textos más claros, y puedes compartir la lista de las cartas que te faltan.

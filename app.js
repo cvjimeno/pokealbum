@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=142";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=143";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
 import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=31";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
@@ -204,7 +204,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.83.0", APP_BUILD = 142;
+const APP_VERSION = "1.84.0", APP_BUILD = 143;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -1001,11 +1001,11 @@ function renderSets() {
   else {
     const eras = eraNames(list), open = LS.get("pa-eras", null) || eraNames(setItems()).slice(0, 1), top = eraForced ? [] : mine.filter(s => fav.includes(s.code));
     if (sk === "date" && sd === "asc") eras.reverse();
-    box.innerHTML = (top.length ? `<section class="favs"><h2>★ Fijados</h2>${body(top, [])}</section>` : "") + eras.map(e => {
+    box.innerHTML = (top.length ? `<section class="favs"><h2>★ Fijados</h2>${body(top, [])}</section>` : "") + `<div class="erabox">` + eras.map(e => {
       const l = mine.filter(s => s.series === e), miss = out.filter(s => s.series === e), all = [...l, ...miss], y = all.map(s => +s.year), y0 = Math.min(...y), y1 = Math.max(...y), n = l.filter(s => setHave(s)).length, on = eraForced || open.includes(e);
       eraBody[e] = () => (l.some(s => !inPlay(s)) ? `<p class="muted small">Los sets antiguos en inglés no cuentan en tus porcentajes. Si coleccionas alguno, fíjalo desde ⋮.</p>` : "") + body(l, miss);
       return `<details class="hera" data-era="${esc(e)}"${on ? " open" : ""}><summary><span class="hnm"><b>${esc(e)}</b><small>${y0 === y1 ? y0 : y0 + "–" + y1}</small></span><span class="hct"><span>${all.length} ${all.length === 1 ? "set" : "sets"}</span>${n ? `<span class="hin">${n} ${n === 1 ? "empezado" : "empezados"}</span>` : ""}</span></summary><div class="erab">${on ? eraBody[e]() : ""}</div></details>`;
-    }).join("");
+    }).join("") + "</div>";
   }
   if (!list.length) box.innerHTML = `<p class="muted">Ningún set con esos filtros.</p>`;
   $("#setsH").textContent = q || histWant ? "Resultados" : v.flat ? "Todos los sets" : "Sets por eras";
