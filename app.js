@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=141";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=142";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
 import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=31";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
@@ -110,7 +110,14 @@ function foldAliases(o, sync = true) {
 }
 const saveCounts = () => LS.set("pa-counts", counts);
 const saveView = () => LS.set("pa-view", view);
-const setSync = t => $("#sync").textContent = t;
+// estado del guardado: punto junto a «Ajustes» (verde, todo guardado; amarillo, en marcha o pendiente; rojo, fallo o sin conexión; gris, sin servidor). El texto entero, en Ajustes
+const setSync = t => {
+  if (t === "Todo guardado" && dirty.size) t = "Quedan cartas por subir";
+  const bad = /^(No se pudo|Sin conexión)/.test(t), st = bad ? "bad" : /…$|^Quedan/.test(t) ? "wait" : /^(Todo guardado|Solo lectura)/.test(t) ? "ok" : "off";
+  $("#sync").textContent = t; $$(".syncdot").forEach(d => d.dataset.st = st);
+  $("#syncDot").title = t; $("#syncDot").setAttribute("aria-label", t);
+  $("#syncBad").hidden = !bad; $("#syncBad").textContent = bad ? (t.startsWith("Sin") ? "Sin conexión" : "No se pudo guardar") : "";
+};
 // con una carta en grande, el aviso se apoya dentro del borde de abajo de la carta: así no tapa los botones
 function toastSpot() { const b = $("#lbimg"); if (!$("#lb").hidden) document.body.style.setProperty("--lbtoast", Math.max(b.offsetTop + b.offsetHeight - 10, 60) + "px") }
 addEventListener("resize", toastSpot);
@@ -197,7 +204,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.82.0", APP_BUILD = 141;
+const APP_VERSION = "1.83.0", APP_BUILD = 142;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -343,7 +350,10 @@ $$("[data-ctl]").forEach(row => {
   w.innerHTML = `<button class="icobtn" type="button" data-v="grid" aria-expanded="false" aria-label="Vista" title="Vista">${ICO(`<g class="vgrid">${sq4}</g><g class="vtable"><path d="M4 6h16M4 12h16M4 18h16"/></g><g class="vbinder"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8.5 3.5v17M12.5 9h4M12.5 15h4"/></g>`)}</button>`; w.append(pop);
   row.insertAdjacentHTML("beforeend", `<span class="filwrap"><button class="chip fbtn" type="button" data-fil="${k}" aria-expanded="false" title="Filtros">${ICO('<path d="M4 7h16M7 12h10M10 17h4"/>')}<span>Filtros</span><b hidden></b></button><button class="filx" type="button" data-filx="${k}" title="Quitar filtros" aria-label="Quitar filtros" hidden><i></i></button></span>`);
 });
-const viewBtn = (k, v) => { $(`[data-view="${k}"]>button`).dataset.v = v };
+// con solo dos vistas y nada más que elegir (clase two), en el móvil no hay desplegable: el botón enseña la otra vista y un toque cambia a ella
+const VNAME = { grid: "Ver en cuadrícula", table: "Ver en tabla" };
+$$(".viewwrap").forEach(w => { const g = w.querySelectorAll(".viewpop>*"); w.classList.toggle("two", g.length === 1 && !g[0].dataset.size && g[0].children.length === 2) });
+const viewBtn = (k, v) => { const b = $(`[data-view="${k}"]>button`); b.dataset.v = v; if (b.parentElement.classList.contains("two")) { b.removeAttribute("aria-expanded"); b.title = VNAME[v === "table" ? "grid" : "table"]; b.setAttribute("aria-label", b.title) } };
 function filCount(k, vals) { const n = vals.filter(Boolean).length, b = $(`[data-fil="${k}"] b`); b.hidden = !n; b.textContent = n; $(`[data-filx="${k}"]`).hidden = !n }
 // en el ordenador se recuerda qué paneles estaban abiertos; en el móvil empiezan siempre cerrados: el número del botón avisa
 const filOpen = slim.matches ? {} : { set: LS.get("pa-more", false), mine: LS.get("pa-minefil", false), ...LS.get("pa-fil", {}) };
@@ -549,12 +559,12 @@ async function upsertAll(o, m) { // m = { set_code: { card_id: n } }, solo n > 0
     if (error) { tooOld(error); setSync("No se pudo guardar (" + error.message + ")"); return }
     setDirty(part.filter(r => (counts[o]?.[r.set_code]?.[r.card_id] || 0) === r.count).map(key), false); // si ha cambiado mientras tanto, sigue pendiente
   }
-  setSync("Sincronizado ✓");
+  setSync("Todo guardado");
 }
 let channel = null, channelOwner = null;
 // Cambiar de página no espera a la red: fresh() deja pintar ya con lo guardado y, si hace más de un minuto de la última descarga, la repite por detrás
 const pulled = {}, pulling = {}, touched = {}; // por dueño: última descarga y la que está en marcha · por carta: última vez que cambió aquí
-const syncMsg = o => setSync(o === user.id || canEdit ? "Sincronizado ✓" : "Solo lectura ✓");
+const syncMsg = o => setSync(o === user.id || canEdit ? "Todo guardado" : "Solo lectura");
 async function fresh(o = owner) {
   if (!sb || !user || !counts[o]) return pull(o);
   listen(o);
@@ -611,13 +621,13 @@ function listen(o) {
 async function push(code, id, o = owner) {
   if (!sb || !user || (o !== user.id && !canEdit)) return;
   const k = o + ":" + code + ":" + id; touched[k] = Date.now(); setDirty([k], true); if (busy[k]) { pend[k] = true; return }
-  busy[k] = true;
+  busy[k] = true; setSync("Guardando…");
   try {
     const n = ((counts[o] || {})[code] || {})[id] || 0;
     const q = n > 0 ? sb.from("collection").upsert({ user_id: o, set_code: code, card_id: id, count: n })
                     : sb.from("collection").delete().match({ user_id: o, set_code: code, card_id: id });
     const { error } = await q; if (!tooOld(error) && !pend[k] && (!error || error.code)) setDirty([k], false); // con código, lo ha rechazado el servidor: repetirlo no sirve
-    setSync(error ? "No se pudo guardar (" + error.message + ")" : "Sincronizado ✓");
+    setSync(!error ? "Todo guardado" : error.code ? "No se pudo guardar (" + error.message + ")" : "Sin conexión: guardado aquí");
   } catch { setSync("Sin conexión: guardado aquí") }
   busy[k] = false; touched[k] = Date.now(); if (pend[k]) { pend[k] = false; push(code, id, o) }
 }
@@ -628,6 +638,7 @@ document.addEventListener("visibilitychange", async () => {
   if (!sb || !user || !hidAt || Date.now() - hidAt < 15e3 || Object.values(busy).some(Boolean)) return;
   const o = owner; pulled[o] = 0; delete sharedAlb[o]; wlPulled[o] = 0; wlFresh(o); if (await pull(o) && owner === o) repaint();
 });
+window.addEventListener("offline", () => { if (sb && user) setSync("Sin conexión: guardado aquí") });
 window.addEventListener("online", async () => { if (!sb || !user) return; const o = owner; pulled[o] = 0; wlPulled[o] = 0; wlFresh(o); if (await pull(o) && owner === o) repaint() });
 
 /* ---------- datos remotos: álbumes ---------- */
@@ -662,7 +673,7 @@ async function saveAlbum(a, isNew) {
     if (error) throw error; myAlbums.push(data); return data;
   }
   const { error } = await sb.from("albums").update(clean).eq("id", a.id);
-  setSync(error ? "No se pudo guardar el álbum" : "Sincronizado ✓");
+  setSync(error ? "No se pudo guardar el álbum" : "Todo guardado");
   if (error) throw error; return a;
 }
 async function deleteAlbum(a) {
@@ -672,7 +683,7 @@ async function deleteAlbum(a) {
 }
 const trimSlots = s => { const a = [...s]; while (a.length && !a[a.length - 1]) a.pop(); return a };
 let saveT = null;
-function saveSoon() { const a = cur?.album; if (!a) return; clearTimeout(saveT); setSync("Guardando…"); saveT = setTimeout(() => saveAlbum(a).then(() => { if (!a.local && !albumsLocal) setSync("Sincronizado ✓"); else setSync("Guardado en este dispositivo"); renderNav() }).catch(e => toast("No se pudo guardar: " + e.message, false)), 600) }
+function saveSoon() { const a = cur?.album; if (!a) return; clearTimeout(saveT); setSync("Guardando…"); saveT = setTimeout(() => saveAlbum(a).then(() => { if (!a.local && !albumsLocal) setSync("Todo guardado"); else setSync("Guardado en este dispositivo"); renderNav() }).catch(e => toast("No se pudo guardar: " + e.message, false)), 600) }
 
 /* ---------- wishlists: cartas que se quieren ---------- */
 // Van aparte de la colección (`collection`) y de los álbumes: marcar una carta aquí no la marca como tenida, ni al revés.
@@ -993,10 +1004,11 @@ function renderSets() {
     box.innerHTML = (top.length ? `<section class="favs"><h2>★ Fijados</h2>${body(top, [])}</section>` : "") + eras.map(e => {
       const l = mine.filter(s => s.series === e), miss = out.filter(s => s.series === e), all = [...l, ...miss], y = all.map(s => +s.year), y0 = Math.min(...y), y1 = Math.max(...y), n = l.filter(s => setHave(s)).length, on = eraForced || open.includes(e);
       eraBody[e] = () => (l.some(s => !inPlay(s)) ? `<p class="muted small">Los sets antiguos en inglés no cuentan en tus porcentajes. Si coleccionas alguno, fíjalo desde ⋮.</p>` : "") + body(l, miss);
-      return `<details class="hera" data-era="${esc(e)}"${on ? " open" : ""}><summary><b>${esc(e)}</b><span>${y0 === y1 ? y0 : y0 + "–" + y1}</span><span>${all.length} ${all.length === 1 ? "set" : "sets"}</span>${n ? `<span class="hin">${n} ${n === 1 ? "empezado" : "empezados"}</span>` : ""}</summary><div class="erab">${on ? eraBody[e]() : ""}</div></details>`;
+      return `<details class="hera" data-era="${esc(e)}"${on ? " open" : ""}><summary><span class="hnm"><b>${esc(e)}</b><small>${y0 === y1 ? y0 : y0 + "–" + y1}</small></span><span class="hct"><span>${all.length} ${all.length === 1 ? "set" : "sets"}</span>${n ? `<span class="hin">${n} ${n === 1 ? "empezado" : "empezados"}</span>` : ""}</span></summary><div class="erab">${on ? eraBody[e]() : ""}</div></details>`;
     }).join("");
   }
   if (!list.length) box.innerHTML = `<p class="muted">Ningún set con esos filtros.</p>`;
+  $("#setsH").textContent = q || histWant ? "Resultados" : v.flat ? "Todos los sets" : "Sets por eras";
   $("#hAll").hidden = v.flat || eraForced || !list.length; paintEraAll();
 }
 const paintEraAll = () => { $("#hAll").textContent = $("#setsList .hera:not([open])") ? "Abrir todo" : "Cerrar todo" };
@@ -1036,20 +1048,37 @@ $("#sets").addEventListener("click", e => {
 const favSets = () => LS.get("pa-setfav", []), hiddenSets = () => LS.get("pa-sethide", []);
 /* ---------- menú ⋮: lo que se hace con un set o un álbum, igual en la lista de sets y dentro ---------- */
 const DOTS = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>`;
+const KICO = {
+  miss: '<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/>',
+  copy: '<rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 5.5v0a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/>',
+  share: '<path d="M12 15V3.5M7.8 7.5 12 3.3l4.2 4.2M7 11H5.5v9.5h13V11H17"/>',
+  csv: '<path d="M12 3.5V15M7.8 11l4.2 4.2 4.2-4.2M4.5 20.5h15"/>',
+  rep: '<rect x="3.5" y="6.5" width="11" height="14" rx="2"/><path d="M8 3.5h10.5a2 2 0 0 1 2 2V17M9 10.8v5.4M6.3 13.5h5.4"/>',
+  fav: '<path d="M8.5 3.5h7l-1 6 3.5 4H6l3.5-4zM12 13.5v7"/>',
+  hide: '<path d="M4 4l16 16M9.6 5.8A9 9 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-2.9 3.6M6 7.6A16 16 0 0 0 2.5 12s3.5 6.5 9.5 6.5a9 9 0 0 0 4-.9M10 10.1a2.8 2.8 0 0 0 3.9 3.9"/>',
+  cfg: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+};
 let kebBtn = null, kebY = 0;
 function kebClose(back) { const b = kebBtn; if (!b) return; kebBtn = null; $("#kebab").hidden = true; b.setAttribute("aria-expanded", false); if (back && b.isConnected) b.focus({ preventScroll: true }) }
 function kebOpen(b) {
   const code = b.dataset.menu, inside = !!b.closest("#headact"), st = sets.find(s => s.code === code), pin = st && !st.kind, fav = favSets().includes(code), hid = hiddenSets().includes(code), it = [];
-  const add = (k, t, sub = "") => it.push(`<button type="button" role="menuitem" data-k="${k}"><span>${t}</span>${sub ? `<small>${sub}</small>` : ""}</button>`);
-  if (inside && canEdit && !locked && !editing) add("rep", view.rep ? "Salir del modo repes" : "Modo repes", view.rep ? "" : "Cada toque suma una copia");
-  if (st && !inside) { add("miss", "Ver las que me faltan"); loadSet(code).catch(() => { }) } // se pide ya: al copiar, el iPhone exige que sea en el mismo toque
-  add("copy", "Copiar faltas"); add("csv", "Descargar faltas", "Hoja de cálculo (CSV)");
-  if (pin) { it.push("<hr>"); add("fav", fav ? "Quitar de arriba" : "Fijar arriba"); add("hide", hid ? "Volver a mostrar" : "Ocultar este set") }
-  if (inside && !st && owner === myId() && !locked) { it.push("<hr>"); add("cfg", "Ajustes del álbum") }
+  const add = (k, t, sub = "") => it.push(`<button type="button" role="menuitem" data-k="${k}">${ICO(KICO[k])}<span>${t}${sub ? `<small>${sub}</small>` : ""}</span></button>`);
+  const left = inside ? missing().length : st.count - haveIn(code);
+  if (st && !inside) loadSet(code).catch(() => { }); // se pide ya: al copiar o compartir, el iPhone exige que sea en el mismo toque
+  if (left > 0) {
+    it.push(`<p>${left === 1 ? "Falta 1 carta" : `Faltan ${left} cartas`}</p>`);
+    if (!inside) add("miss", "Ver cuáles son");
+    add("copy", "Copiar la lista"); if (navigator.share) add("share", "Compartir la lista"); add("csv", "Descargar .csv", "Para abrirla en Excel");
+  }
+  if (it.length) it.push("<hr>");
+  if (inside && canEdit && !locked && !editing) add("rep", view.rep ? "Dejar de apuntar repetidas" : "Apuntar repetidas", view.rep ? "" : "Cada toque suma una copia");
+  if (pin) { add("fav", fav ? "Quitar de arriba" : "Fijar arriba", fav ? "" : "Sale el primero en Sets"); add("hide", hid ? "Volver a mostrar" : "Ocultar", hid ? "" : "Deja de salir en Sets") }
+  if (inside && !st && owner === myId() && !locked) add("cfg", "Ajustes del álbum");
+  if (it.at(-1) === "<hr>") it.pop(); if (!it.length) it.push("<p>Completo: no falta ninguna carta</p>");
   const m = $("#kebab"); m.innerHTML = it.join(""); m.hidden = false; kebBtn = b; kebY = scrollY; b.setAttribute("aria-expanded", true);
   const r = b.getBoundingClientRect(), bot = innerHeight - ($("#tabbar")?.offsetHeight || 0) - 8, h = m.offsetHeight;
   m.style.left = Math.max(8, Math.min(r.right - m.offsetWidth, innerWidth - m.offsetWidth - 8)) + "px"; m.style.top = Math.max(8, r.bottom + 4 + h > bot ? r.top - h - 4 : r.bottom + 4) + "px";
-  m.querySelector("button").focus({ preventScroll: true });
+  m.querySelector("button")?.focus({ preventScroll: true });
 }
 $("#kebab").addEventListener("click", async e => {
   const k = e.target.closest("[data-k]")?.dataset.k, b = kebBtn; if (!k || !b) return; const code = b.dataset.menu, inside = !!b.closest("#headact"); kebClose(true);
@@ -1061,7 +1090,7 @@ $("#kebab").addEventListener("click", async e => {
   let name, code_ = code, miss;
   if (inside) { name = cur.kind === "set" ? cur.set.name : cur.album.name; miss = missing(); if (cur.kind !== "set") code_ = "" }
   else { if (!setData[code]) try { await loadSet(code) } catch { return toast("No se pudo cargar el set. Comprueba la conexión", false) } const s = sets.find(x => x.code === code); name = s.name; miss = missingOf(s).map(cardOf) }
-  (k === "csv" ? missCsv : missCopy)(name, miss, code_);
+  ({ csv: missCsv, share: missShare, copy: missCopy })[k](name, miss, code_);
 });
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-menu]"), was = kebBtn;
@@ -2310,7 +2339,7 @@ $("#qBtn").onclick = () => {
   const on = !$("#bar").classList.contains("finding"); setFind(on);
   if (on) $("#q").focus({ preventScroll: true }); else if (view.q) { $("#q").value = view.q = ""; saveView(); filter() } // nunca queda una búsqueda puesta sin verse
 };
-for (const b of $$("#langBtn,.viewwrap>button")) b.onclick = () => { const w = b.parentElement, on = !w.classList.contains("open"); popClose(); w.classList.toggle("open", on); b.setAttribute("aria-expanded", on) };
+for (const b of $$("#langBtn,.viewwrap>button")) b.onclick = () => { const w = b.parentElement, on = !w.classList.contains("open"); if (w.classList.contains("two")) { popClose(); return w.querySelector(".viewpop [aria-pressed=false]")?.click() } popClose(); w.classList.toggle("open", on); b.setAttribute("aria-expanded", on) };
 // tocar fuera cierra el desplegable; si se toca una carta, ese toque no la marca
 document.addEventListener("click", e => {
   const w = $(".langwrap.open,.viewwrap.open"); if (!w || w.contains(e.target)) return;
@@ -2343,9 +2372,13 @@ function missCsv(name, miss, code) {
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + rows.map(r => r.map(q).join(";")).join("\r\n")], { type: "text/csv" }));
   a.download = `faltan-${(code || name).replace(/[^\w-]+/g, "-")}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
+const missTxt = (name, miss) => `${tr(`Me faltan (${miss.length})`)} – ${name}:\n` + miss.map(c => c.no + " " + c.nm + (c.sub ? " " + c.sub : "")).join("\n");
+async function missShare(name, miss) {
+  try { await navigator.share({ title: name, text: missTxt(name, miss) }) } catch (e) { if (e.name !== "AbortError") missCopy(name, miss) } // cerrar el menú de compartir no es un error
+}
 async function missCopy(name, miss) {
-  const txt = `Me faltan (${miss.length}) – ${name}:\n` + miss.map(c => c.no + " " + c.nm + (c.sub ? " " + c.sub : "")).join("\n");
-  try { await navigator.clipboard.writeText(txt); toast("Lista de faltas copiada", false) } catch { const o = $("#out"); if ($("#album").hidden) return toast("No se pudo copiar. Abre el set y prueba desde ahí", false); o.value = txt; o.style.display = "block"; o.select() }
+  const txt = missTxt(name, miss);
+  try { await navigator.clipboard.writeText(txt); toast(miss.length === 1 ? "Lista copiada: 1 carta" : `Lista copiada: ${miss.length} cartas`, false) } catch { const o = $("#out"); if ($("#album").hidden) return toast("No se pudo copiar. Abre el set y prueba desde ahí", false); o.value = txt; o.style.display = "block"; o.select() }
 }
 $("#addCards").onclick = () => openPicker(null);
 $("#editDone").onclick = () => setEditing(false);

@@ -27,7 +27,10 @@ const EN = {
   "Quitar filtros": "Clear filters", "Nombre o número": "Name or number",
   "Quitar": "Remove", "Ajustes": "Settings", "Terminar": "Finish", "✎ Organizar": "✎ Arrange", "Explorar": "Explore", "Colección": "Collection",
   "Colección especial": "Special collection", "Los sets más nuevos": "Newest sets",
-  "Opciones": "Options", "Tamaño": "Size", "Salir del modo repes": "Exit duplicates mode", "Salir": "Exit", "Ver las que me faltan": "See what I'm missing", "Descargar faltas": "Download missing", "Hoja de cálculo (CSV)": "Spreadsheet (CSV)", "Ajustes del álbum": "Album settings", "Fijado": "Pinned",
+  "Opciones": "Options", "Tamaño": "Size", "Salir": "Exit", "Ver cuáles son": "See which ones", "Copiar la lista": "Copy the list", "Compartir la lista": "Share the list", "Descargar .csv": "Download .csv", "Para abrirla en Excel": "Opens in Excel", "Falta 1 carta": "1 card missing", "Completo: no falta ninguna carta": "Complete: no cards missing",
+  "Apuntar repetidas": "Add duplicates", "Dejar de apuntar repetidas": "Stop adding duplicates", "Apuntando repetidas": "Adding duplicates", "Sale el primero en Sets": "Shows first in Sets", "Deja de salir en Sets": "Stops showing in Sets", "Ocultar": "Hide", "Lista copiada: 1 carta": "List copied: 1 card",
+  "Sets por eras": "Sets by era", "Todos los sets": "All sets", "Resultados": "Results", "Ver en cuadrícula": "View as grid", "Ver en tabla": "View as table",
+  "Ajustes del álbum": "Album settings", "Fijado": "Pinned",
   "No se pudo cargar el set. Comprueba la conexión": "Couldn't load the set. Check your connection", "No se pudo copiar. Abre el set y prueba desde ahí": "Couldn't copy. Open the set and try from there",
   "Fuentes de datos e imágenes": "Data and image sources", "Cartas en inglés y español": "English and Spanish cards", "Cartas en japonés": "Japanese cards", "Cartas en coreano": "Korean cards", "Cartas en chino": "Chinese cards", "Lista de sets": "Set list", "Precios": "Prices",
   "pokemontcg.io, TCGdex y Scrydex": "pokemontcg.io, TCGdex and Scrydex", "TCGdex, Scrydex y pokemon-card.com": "TCGdex, Scrydex and pokemon-card.com", "pokemoncard.co.kr, en parte con los datos de ce-dric/pokecard-kr": "pokemoncard.co.kr, partly with data from ce-dric/pokecard-kr", "pokemontcg.io, TCGdex y Bulbapedia": "pokemontcg.io, TCGdex and Bulbapedia", "Cardmarket, a través de TCGdex": "Cardmarket, via TCGdex",
@@ -48,7 +51,7 @@ const EN = {
   "Novedades": "What's new", "Nuevo": "New", "Ver todo ›": "See all ›", "Ver versiones anteriores": "See earlier versions", "Las novedades están en español.": "Release notes are in Spanish.",
   "No se pudieron cargar las novedades. Comprueba la conexión y vuelve a entrar.": "The release notes could not be loaded. Check your connection and come back.",
   // sincronización
-  "Sincronizado ✓": "Synced ✓", "Sincronizando…": "Syncing…", "Sin conexión: guardado aquí": "Offline: saved here", "Solo lectura ✓": "Read only ✓",
+  "Todo guardado": "All saved", "Quedan cartas por subir": "Some cards still to upload", "Estado": "Status", "Sin conexión": "Offline", "Sincronizando…": "Syncing…", "Sin conexión: guardado aquí": "Offline: saved here", "Solo lectura": "Read only",
   "Guardado en este dispositivo": "Saved on this device", "Guardando…": "Saving…", "No se pudo guardar el álbum": "Couldn't save the album", "No se pudo guardar": "Couldn't save",
   // inicio
   "Tu colección": "Your collection",
@@ -159,7 +162,7 @@ const EN = {
   "Contraseña guardada. Ya puedes entrar con ella en cualquier sitio.": "Password saved. You can now sign in with it anywhere.", "Nombre guardado": "Name saved",
   "Idioma de la app": "App language",
   // vista de set / álbum
-  "Buscar por nombre o número…": "Search by name or number…", "Buscar": "Search", "Filtro": "Filter", "Tengo": "Have", "Me faltan": "Missing",
+  "Buscar carta o número…": "Search card or number…", "Buscar carta": "Search card", "Buscar": "Search", "Filtro": "Filter", "Tengo": "Have", "Me faltan": "Missing",
   "Cada toque suma una copia": "Each tap adds a copy", "Modo repes": "Duplicates mode", "Carpeta": "Binder", "Filtros": "Filters", "Buscar set…": "Search sets…", "Buscar set": "Search sets", "Vista de las cartas": "Card view", "Tamaño de las cartas": "Card size", "Hojas de carpeta con bolsillos": "Binder pages with pockets", "Cartas grandes con nombre y número": "Large cards with name and number", "Pequeñas": "Small", "Medianas": "Medium", "Grandes": "Large", "Tamaño de carpeta": "Binder size", "Sin páginas": "No pages",
   "2×2 · 4 bolsillos": "2×2 · 4 pockets", "3×3 · 9 bolsillos": "3×3 · 9 pockets", "4×3 · 12 bolsillos": "4×3 · 12 pockets", "4×4 · 16 bolsillos": "4×4 · 16 pockets",
   "Copiar faltas": "Copy missing", "Rareza": "Rarity", "Orden": "Order", "Número": "Number", "Rareza (comunes primero)": "Rarity (common first)", "Rareza (raras primero)": "Rarity (rare first)", "Precio (caras primero)": "Price (highest first)", "Más caras primero": "Most expensive first", "Buscando precios…": "Getting prices…", "Precios orientativos en Cardmarket. ↕ es muy variable; en $, precio de EE. UU. En las coreanas, el de la japonesa.": "Approximate Cardmarket prices. ↕ means it varies a lot; $ is the US price. Korean cards show the Japanese price.", "en EE. UU.": "in the US", "Precio orientativo": "Rough price", "Precio orientativo de la japonesa": "Rough price of the Japanese card", "la japonesa": "Japanese card", "la japonesa, muy variable": "Japanese card, varies a lot", "Precio orientativo de la japonesa: Cardmarket no lo da aparte para la coreana. El enlace abre las ofertas en coreano": "Rough price of the Japanese card: Cardmarket has no separate price for the Korean one. The link opens the Korean offers", "Precio en TCGplayer, de Estados Unidos: suele ser más alto que en Cardmarket": "TCGplayer price, from the US: usually higher than on Cardmarket",
@@ -286,7 +289,7 @@ const RULES = [
   [/^Faltan (\d+)$/, "$1 missing"], [/^(\d+) \/ (\d+)$/, "$1 / $2"], [/^Hoja (\d+)$/, "Page $1"], [/^(.+) → hoja (\d+)$/, "$1 → page $2"],
   [/^Compartido con (.+)$/, "Shared with $1"], [/^Solo puedes ver la colección de (.+)$/, "You can only view $1's collection"],
   [/^¡(.+) al álbum!$/, "$1 added!"], [/^(.+) repetida \(×(\d+)\)$/, "$1 duplicate (×$2)"], [/^(.+) quitada$/, "$1 removed"], [/^(.+): quedan (\d+)$/, "$1: $2 left"],
-  [/^Me faltan \((\d+)\)/, "Missing ($1)"], [/^Nombre copiado: (.+)$/, "Name copied: $1"], [/^Cartas · tienes (\d+) de (\d+)$/, "Cards · you have $1 of $2"],
+  [/^Faltan (\d+) cartas$/, "$1 cards missing"], [/^Lista copiada: (\d+) cartas$/, "List copied: $1 cards"], [/^Me faltan \((\d+)\)/, "Missing ($1)"], [/^Nombre copiado: (.+)$/, "Name copied: $1"], [/^Cartas · tienes (\d+) de (\d+)$/, "Cards · you have $1 of $2"],
   [/^(\d+) repes$/, "$1 duplicates"], [/^· (\d+) repes$/, "· $1 duplicates"], [/^(\d+) Pokémon$/, "$1 Pokémon"], [/^Ver más \((\d+)\)$/, "Show more ($1)"],
   [/^Más de (.+)$/, "More $1"], [/^Ver ficha de (.+) ›$/, "View $1 ›"], [/^Ver colección (.+) ›$/, "View $1 collection ›"], [/^Todas las de (.+)$/, "All of $1"], [/^Tú y (\d+) más$/, "You and $1 more"],
   [/^Ver (.+) en grande$/, "View $1 large"], [/^Gen (\d+) · Teselia$/, "Gen $1 · Unova"], [/^Año (\d{4})$/, "Year $1"], [/^De (\d{4}) a (\d{4})$/, "$1 to $2"], [/^Desde (\d{4})$/, "Since $1"], [/^Hasta (\d{4})$/, "Up to $1"], [/^Sin «(.+)»$/, "Without «$1»"], [/^Quitar «(.+)» de la búsqueda$/, "Remove «$1» from the search"],

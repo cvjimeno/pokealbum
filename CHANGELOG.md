@@ -2,6 +2,13 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.83.0 · 28 dic 2026
+- **La página Sets es ahora una lista de eras clara y compacta.** Cada fila lleva el nombre y los años a la izquierda, y cuántos sets hay y cuántos has empezado a la derecha.
+- El menú ⋮ lleva iconos y textos más claros, y puedes compartir la lista de las cartas que te faltan.
+- En Sets e Ilustradores, en el móvil, un toque cambia entre cuadrícula y tabla.
+- En el menú, el trofeo de los logros está junto a Ajustes, y un punto de color dice si todo está guardado: verde, sí; amarillo, en ello; rojo, sin conexión o con un fallo.
+- Arreglado: en el móvil, el buscador de dentro de un set salía aplastado. Ahora ocupa su propia línea.
+
 ## 1.82.0 · 28 dic 2026
 - **Un menú ⋮ en cada set: fijar, ocultar, ver o copiar lo que te falta y descargarlo.** Está en la página Sets y dentro de cada set, y sustituye a los iconos ☆ y ⊘.
 - En la ficha de un Pokémon, la misma carta en varios idiomas sale y cuenta una sola vez, con sus banderas.

@@ -25,7 +25,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=141">
+<link rel="stylesheet" href="style.css?v=142">
 <script>document.documentElement.classList.add("boot")</script>
 </head>
 <body>
@@ -66,7 +66,6 @@
         <summary class="navh"><span>Explorar</span></summary>
         <a href="#/ilustradores" data-nav="artists"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 3.3a1.6 1.6 0 0 0-2.3 0L9.6 12.1l2.3 2.3 8.8-8.8a1.6 1.6 0 0 0 0-2.3zM8.4 13.4c-1.9 0-3.4 1.5-3.4 3.4 0 1.2-.8 2.2-2 2.6 1 1 2.5 1.6 4 1.6 2.6 0 4.6-2 4.6-4.6z"/></svg>Ilustradores</a>
         <a href="#/rarezas" data-nav="rarity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg>Rarezas</a>
-        <a href="#/logros" data-nav="awards"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M7 3h10v2h4v3a5 5 0 0 1-4.6 5A5.5 5.5 0 0 1 13.2 15.4V18H17v3H7v-3h3.8v-2.6A5.5 5.5 0 0 1 7.6 13 5 5 0 0 1 3 8V5h4zm0 4H5v1a3 3 0 0 0 2 2.8zm10 0v3.8A3 3 0 0 0 19 8V7z"/></svg>Logros</a>
       </details>
 
       <details class="navg" data-g="special">
@@ -76,7 +75,10 @@
     </nav>
     <div class="me">
       <button class="ver new" id="ver" type="button" hidden></button>
-      <a class="setlink" href="#/compartir" data-nav="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M10.2 2h3.6l.5 2.7 1.7.7 2.3-1.6 2.5 2.5-1.6 2.3.7 1.7 2.7.5v3.6l-2.7.5-.7 1.7 1.6 2.3-2.5 2.5-2.3-1.6-1.7.7-.5 2.7h-3.6l-.5-2.7-1.7-.7-2.3 1.6-2.5-2.5 1.6-2.3-.7-1.7L1.4 14v-3.6l2.7-.5.7-1.7-1.6-2.3 2.5-2.5L8 5.4l1.7-.7zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/></svg><span><b>Ajustes</b><small id="sync">Cargando…</small></span></a>
+      <div class="merow">
+        <a class="setlink" href="#/compartir" data-nav="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M10.2 2h3.6l.5 2.7 1.7.7 2.3-1.6 2.5 2.5-1.6 2.3.7 1.7 2.7.5v3.6l-2.7.5-.7 1.7 1.6 2.3-2.5 2.5-2.3-1.6-1.7.7-.5 2.7h-3.6l-.5-2.7-1.7-.7-2.3 1.6-2.5-2.5 1.6-2.3-.7-1.7L1.4 14v-3.6l2.7-.5.7-1.7-1.6-2.3 2.5-2.5L8 5.4l1.7-.7zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/></svg><span><b>Ajustes<i class="syncdot" id="syncDot" role="img"></i></b><small id="syncBad" hidden></small></span></a>
+        <a class="iconbtn cup" href="#/logros" data-nav="awards" aria-label="Logros" title="Logros"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M7 3h10v2h4v3a5 5 0 0 1-4.6 5A5.5 5.5 0 0 1 13.2 15.4V18H17v3H7v-3h3.8v-2.6A5.5 5.5 0 0 1 7.6 13 5 5 0 0 1 3 8V5h4zm0 4H5v1a3 3 0 0 0 2 2.8zm10 0v3.8A3 3 0 0 0 19 8V7z"/></svg></a>
+      </div>
     </div>
   </aside>
   <div class="scrim" id="scrim"></div>
@@ -297,7 +299,7 @@
           <button type="button" data-lang="KR" aria-pressed="false" title="Coreano"><i>🇰🇷</i><span>Coreano</span></button>
           <button type="button" data-lang="CN" aria-pressed="false" title="Chino"><i>🇨🇳</i><span>Chino</span></button>
         </div>
-        <div class="setsline"><p class="muted" id="setsInfo"></p><button type="button" class="linkbtn" id="hAll" hidden>Abrir todo</button></div>
+        <div class="setsline"><div><h2 id="setsH">Sets por eras</h2><p class="muted" id="setsInfo"></p></div><button type="button" class="linkbtn" id="hAll" hidden>Abrir todo</button></div>
         <div id="setsList"></div>
       </section>
 
@@ -390,6 +392,7 @@
         <div class="setgrp" role="group" aria-labelledby="datT">
           <p class="setgrph"><span id="datT">Tus datos</span></p>
           <div class="setlist">
+            <p class="setrow syncrow">Estado<small><i class="syncdot" aria-hidden="true"></i><span id="sync">Cargando…</span></small></p>
             <details id="srvCard"><summary>Servidor<small id="srvVal"></small></summary>
               <div id="srvLocal">
                 <p class="muted small">Sirve para ver tus cartas en varios dispositivos y compartirlas. Pega el enlace que copiaste en el otro, o la URL de tu propio Supabase (mira «Móntalo tú» en el README).</p>
@@ -445,7 +448,7 @@
       <section id="album" hidden>
         <div class="bar" id="bar">
           <div class="tools ctl" data-ctl="set">
-            <input id="q" type="search" enterkeyhint="search" placeholder="Buscar por nombre o número…" aria-label="Buscar">
+            <input id="q" type="search" enterkeyhint="search" placeholder="Buscar carta o número…" aria-label="Buscar carta" autocomplete="off">
             <div class="seg" id="fSeg" role="group" aria-label="Filtro">
               <button data-f="all" aria-pressed="true">Todas</button>
               <button data-f="have" aria-pressed="false">Tengo</button>
@@ -473,7 +476,7 @@
             <label>Ilustrador <select id="fIl" aria-label="Ilustrador"></select></label>
           </div>
         </div>
-        <p class="reptip" id="repTip" hidden><b>Modo repes</b><span>Cada toque suma una copia</span><button class="btn" type="button" id="repOff">Salir</button></p>
+        <p class="reptip" id="repTip" hidden><b>Apuntando repetidas</b><span>Cada toque suma una copia</span><button class="btn" type="button" id="repOff">Salir</button></p>
         <div class="wrap" id="wrap">
           <textarea id="out" readonly aria-label="Lista de faltas"></textarea>
           <p class="muted small" id="eurNote" hidden></p>
@@ -601,6 +604,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=141"></script>
+<script type="module" src="app.js?v=142"></script>
 </body>
 </html>

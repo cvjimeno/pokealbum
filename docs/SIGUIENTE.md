@@ -60,7 +60,7 @@ Se piden desde Sets. En `wishes.set_id` va el id de `history.json` (en el idioma
 `#/novedades` y el aviso de Inicio (`newsNote`, `showNews`) leen `CHANGELOG.md`, que se publica con la web. Formato que esperan: `## x.y.z · fecha` y líneas `- `. **La negrita de la primera línea es el titular** que sale en el aviso: ponle el cambio más importante, corto y entendible solo. `pa-ver` guarda la última versión cuyas novedades se vieron; los arreglos (`x.y.1`) no avisan. No se traducen al inglés (`data-notr`).
 
 ## Menú lateral (1.51.0)
-- Tres zonas: arriba (marca, ojo y candado en ordenador, y de quién es la colección), la lista, que es lo único que se desplaza, y abajo «Ajustes» con el estado de la sincronización.
+- Tres zonas: arriba (marca, ojo y candado en ordenador, y de quién es la colección), la lista, que es lo único que se desplaza, y abajo «Ajustes» con un punto de estado (`setSync`: verde, amarillo, rojo; gris sin servidor; texto solo si falla, completo en Ajustes) y el trofeo de Logros (1.83.0).
 - `.intab`: enlaces que en móvil ya están en `#tabbar`; el menú los esconde ahí. Si cambias la barra, cambia también esto.
 - Desplegables: `.navg[data-g]` con título, `+` (`.navadd`, opcional) y flecha, siempre en la misma columna. Abierto o cerrado se recuerda en `pa-navg`. Plegado y con la página actual dentro, el título va en rojo (`.here`).
 - Idioma, versión, cuenta y cerrar sesión están en Ajustes (`#/compartir`). Desde la 1.74.0 es una lista (`.setlist`): `<details>` si hay que escribir o elegir algo, `.setrow` si se hace en la propia fila, y el valor actual en el `<small>` de la derecha. `#/compartir/copia` abre directamente la copia de seguridad. `#ver` solo sale en el menú si hay versión nueva; `#uiQuick`, solo en la pantalla de entrar.
@@ -177,7 +177,7 @@ Barra lateral clara (el rojo solo en lo activo). Sets: pestañas `#fLangTabs` y 
 - **Inicio**: ver «Inicio (1.48.0)».
 - **Dentro de un set**: desplegables Rareza, Tipo y Orden (número, nombre, rareza por frecuencia en el set). Rareza y tipo se reinician al cambiar de set; el orden se guarda en `pa-cardord`. «Copiar faltas» y el CSV (menú ⋮) respetan esos filtros.
 - **Visor**: «Buscar en Cardmarket» (solo sets EN) y «Copiar nombre».
-- **Menú ⋮** (1.82.0, `kebOpen`, `#kebab`): un botón `[data-menu=<código>]` vale en cualquier sitio; dentro de un set o álbum va en `#headact`. Ahí van las acciones; en «Filtros», solo filtros. Modo repes activo = aviso `#repTip`. Ordenar Sets por algo que no sea la fecha quita las eras.
+- **Menú ⋮** (1.82.0, `kebOpen`, `#kebab`): un botón `[data-menu=<código>]` vale en cualquier sitio; dentro de un set o álbum va en `#headact`. Ahí van las acciones; en «Filtros», solo filtros. Cada acción lleva icono (`KICO`) y texto corto. Modo repes («Apuntar repetidas») activo = aviso `#repTip`. Vista con solo dos opciones (`.viewwrap.two`): en el móvil el botón cambia directamente, sin desplegable. Ordenar Sets por algo que no sea la fecha quita las eras.
 - **Ficha de un Pokémon** (1.82.0): agrupa con `loadTwins()`, así que una carta en varios idiomas cuenta una vez.
 - **Fuentes**: en Ajustes (`#srcCard`), no al pie de cada set; al añadir una fuente nueva, ponla ahí.
 - **Sets**: desde ⋮ se fija un set arriba (`pa-setfav`) o se oculta (`pa-sethide`); «Ver ocultos» los enseña atenuados. Se guarda en el navegador, no en Supabase.
