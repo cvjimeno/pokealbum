@@ -53,7 +53,7 @@ Screenshots use a sample collection (not anyone's real data):
 
 With your own free [Supabase](https://supabase.com) project you get accounts, sync between devices and the option to share your collection (view only, or view and mark) with the people you invite. Nobody else can create an account on your server.
 
-1. **Create a Supabase project** and, in the SQL editor, run the files in [`supabase/`](supabase/) in order: `schema.sql`, `02_albums.sql`, `03_seguridad.sql`, `04_wishes.sql`, `05_privado.sql`, `06_wishlists.sql`, `07_version_minima.sql` and `08_albumes_compartidos.sql`.
+1. **Create a Supabase project** and, in the SQL editor, run the files in [`supabase/`](supabase/) in order: `schema.sql`, `02_albums.sql`, `03_seguridad.sql`, `04_wishes.sql`, `05_privado.sql`, `06_wishlists.sql` and `07_version_minima.sql`.
 2. **Invite your people** (yourself included) in the SQL editor:
    ```sql
    insert into public.members (email) values ('you@email.com'), ('your-friend@email.com') on conflict do nothing;
