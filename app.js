@@ -136,6 +136,18 @@ async function fixSlots(a) {
 }
 const cardOf = ref => { const [code, id] = ref.split(":"); return setData[code]?.byId[id] };
 const imgUrl = (code, c, big) => { if (!c?.img) return ""; const v = big ? (c.big || c.img) : c.img; return /^https?:/.test(v) ? v : `cards/${code}/${big ? "big" : "thumb"}/${v}.webp` };
+// imagen intermedia, para cuando la carta se pinta grande en la cuadrícula: 600 px en TCGdex, 367 en Scrydex. Vacía si no hay.
+// Las de pokemontcg.io se piden a Scrydex, que usa los mismos números y pesa menos que su propia miniatura.
+// Menos los sets de 2003 a 2010 (ex, dp, pl y dc1), que en Scrydex son escaneos más apagados, y cel25c 15_A-D, que allí no están.
+const midUrl = u => {
+  if (/^https:\/\/assets\.tcgdex\.net\/.+\/low\.webp$/.test(u)) return u.replace(/low\.webp$/, "high.webp");
+  if (/^https:\/\/images\.scrydex\.com\/.+\/small$/.test(u)) return u.replace(/small$/, "medium");
+  const m = /^https:\/\/images\.pokemontcg\.io\/([^/]+)\/([^/]+)\.png$/.exec(u);
+  return m && !m[2].endsWith("_hires") && !/^(ex|dp|pl)\d|^dc1$/.test(m[1]) && !/^15_/.test(m[2]) ? `https://images.scrydex.com/pokemon/${m[1]}-${m[2]}/medium` : "";
+};
+const midSeen = new Set(), midBad = new Set(); // las que ya han cargado y las que han fallado en esta visita
+// la que ya se ha visto de esta carta, para ponerla de fondo mientras llega la grande
+const seenUrl = (code, c) => { const u = imgUrl(code, c), m = u && midUrl(u); return m && midSeen.has(m) ? m : u };
 
 /* ---------- servidor ----------
    Sin servidor la app funciona en modo local (todo se guarda en este navegador).
@@ -174,7 +186,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.71.0", APP_BUILD = 126;
+const APP_VERSION = "1.72.0", APP_BUILD = 127;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -2024,10 +2036,21 @@ function markLangs() {
   });
 }
 // solo se cargan (y decodifican) las imágenes cerca de la pantalla; las lejanas se sueltan para no agotar la memoria en iPhone
+// w: ancho en pantalla. A partir de 2 puntos por píxel la diferencia no se aprecia y solo gastaría datos
+const artSrc = (i, w) => {
+  const u = i.dataset.src, m = midUrl(u); if (!m || midBad.has(m)) return u;
+  return midSeen.has(m) || !navigator.connection?.saveData && w * Math.min(2, devicePixelRatio || 1) > 270 ? m : u;
+};
 const imgIO = "IntersectionObserver" in window ? new IntersectionObserver(es => {
-  for (const e of es) { const i = e.target; if (e.isIntersecting) { if (i.getAttribute("src") !== i.dataset.src || i.dataset.bad) { imgTry.delete(i); delete i.dataset.bad; i.src = i.dataset.src } } else if (i.hasAttribute("src")) i.removeAttribute("src") }
+  for (const e of es) {
+    const i = e.target; if (!e.isIntersecting) { if (i.hasAttribute("src")) i.removeAttribute("src"); continue }
+    const u = artSrc(i, e.boundingClientRect.width); if (i.getAttribute("src") !== u || i.dataset.bad) { imgTry.delete(i); delete i.dataset.bad; i.src = u }
+  }
 }, { rootMargin: "1200px 0px" }) : null;
-function lazyImgs(root) { root.querySelectorAll("img.art[data-src]").forEach(i => imgIO ? imgIO.observe(i) : (i.src = i.dataset.src)) }
+// al agrandar las cartas (S/M/L, girar el móvil), las que ya están a la vista pasan a la imagen intermedia
+const growArt = () => requestAnimationFrame(() => $$("img.art[data-src][src]").forEach(i => { if (i.getAttribute("src") !== i.dataset.src || i.dataset.bad) return; const u = artSrc(i, i.offsetWidth); if (u !== i.dataset.src) i.src = u }));
+let growT; addEventListener("resize", () => { clearTimeout(growT); growT = setTimeout(growArt, 200) });
+function lazyImgs(root) { root.querySelectorAll("img.art[data-src]").forEach(i => imgIO ? imgIO.observe(i) : (i.src = artSrc(i, i.offsetWidth))) }
 // ancho real de un bolsillo → tamaño de letra para que el nombre quepa en una línea
 function fitNames() { requestAnimationFrame(() => { const el = [...document.querySelectorAll("#pages .pocket.mon")].find(e => e.offsetWidth); if (el) $("#pages").style.setProperty("--pw", el.offsetWidth - 8) }) }
 addEventListener("resize", () => { if (cur?.kind === "set") fitNames() });
@@ -2193,7 +2216,7 @@ $("#moreBtn").onclick = () => {
 };
 addEventListener("scroll", () => { if (peekY !== null && Math.abs(scrollY - peekY) > 120) setPeek(false) }, { passive: true });
 $("#cvSeg").addEventListener("click", e => { const b = e.target.closest("[data-cv]"); if (!b || cv.v === b.dataset.cv) return; cv.v = b.dataset.cv; LS.set("pa-cardview", cv); renderAlbum() });
-$("#szSeg").addEventListener("click", e => { const b = e.target.closest("[data-sz]"); if (!b) return; cv.sz = b.dataset.sz; LS.set("pa-cardview", cv); $("#wrap").dataset.sz = cv.sz; $$("#szSeg [data-sz]").forEach(x => x.setAttribute("aria-pressed", x === b)) });
+$("#szSeg").addEventListener("click", e => { const b = e.target.closest("[data-sz]"); if (!b) return; cv.sz = b.dataset.sz; LS.set("pa-cardview", cv); $("#wrap").dataset.sz = cv.sz; $$("#szSeg [data-sz]").forEach(x => x.setAttribute("aria-pressed", x === b)); growArt() });
 $("#qBtn").onclick = () => {
   const on = !$("#bar").classList.contains("finding"); setFind(on);
   if (on) $("#q").focus({ preventScroll: true }); else if (view.q) { $("#q").value = view.q = ""; saveView(); filter() } // nunca queda una búsqueda puesta sin verse
@@ -2489,8 +2512,8 @@ function lbRender(fast) {
   box.style.cssText = `--c1:${k[0]};--c2:${k[1]};--tx:${k[2]}`; box.classList.toggle("miss", !n && !peek && !wlNow() && $("#vlist").hidden); box.classList.toggle("art", !!c.art);
   box.classList.toggle("holo", !!c.img && !["C", "U", "R", "BWR", "—"].includes(c.rg)); // R normal y Black White Rare no son holo
   box.classList.toggle("rainbow", ["SAR", "FUR", "UR", "HR", "Secreta"].includes(c.rg));
-  const full = imgUrl(code, c, true), src = full && fast && imgUrl(code, c) || full; // pasando rápido, solo la miniatura
-  if (src) { if (box.dataset.src !== src) { const th = imgUrl(code, c); box.innerHTML = `<img src="${esc(src)}" alt=""${th && th !== src ? ` style="background-image:url('${esc(th)}')"` : ""}><i class="shine"></i><i class="glare"></i>`; box.dataset.src = src } }
+  const full = imgUrl(code, c, true), src = full && fast && seenUrl(code, c) || full; // pasando rápido, solo la miniatura
+  if (src) { if (box.dataset.src !== src) { const th = seenUrl(code, c); box.innerHTML = `<img src="${esc(src)}" alt=""${th && th !== src ? ` style="background-image:url('${esc(th)}')"` : ""}><i class="shine"></i><i class="glare"></i>`; box.dataset.src = src } }
   else { box.dataset.src = ""; box.innerHTML = `<div class="txt">${esc(c.nm)}<small>${esc(c.no + (c.sub ? " · " + c.sub : "") + " · " + c.rar)}</small><small>Sin ilustración todavía</small></div>` }
   // todo en una línea: set · número · rareza · ilustrador. El set solo enlaza si la carta es de otro (desde Buscar, la Pokédex, un álbum, los lados…)
   const here = cur?.kind === "set" && cur.code === code && !$("#album").hidden, sn = esc(setData[code]?.name || "");
@@ -2688,6 +2711,8 @@ const imgTry = new WeakMap(); // img → { n: intentos, url: la que se pidió pr
 const bigFor = i => { const r = i.closest("[data-ref],[data-side]"), ref = r && (r.dataset.ref || r.dataset.side), c = ref && cardOf(ref); return c ? imgUrl(ref.split(":")[0], c, true) : "" };
 document.addEventListener("error", e => {
   const i = e.target; if (i.tagName !== "IMG" || !i.getAttribute("src")) return;
+  const m = i.getAttribute("src"); // la intermedia no llega: la miniatura de siempre
+  if (i.dataset.src && m !== i.dataset.src && m === midUrl(i.dataset.src)) { midBad.add(m); midSeen.delete(m); i.src = i.dataset.src; return }
   i.style.visibility = "hidden";
   let t = imgTry.get(i); if (!t || i.src !== t.last) imgTry.set(i, t = { n: 0, url: i.src });
   t.last = i.src; const n = t.n++;
@@ -2699,6 +2724,6 @@ document.addEventListener("error", e => {
   const next = n === 1 && bigFor(i) || t.url;
   setTimeout(() => { if (!i.isConnected || !i.hasAttribute("src") || i.src !== t.last) return; i.src = next; t.last = i.src }, [1200, 300, 8000][n]);
 }, true);
-document.addEventListener("load", e => { const i = e.target; if (i.tagName !== "IMG") return; i.style.visibility = ""; delete i.dataset.bad; imgTry.delete(i) }, true);
-window.addEventListener("online", () => $$("img[data-bad]").forEach(i => { const u = i.dataset.bad; delete i.dataset.bad; imgTry.delete(i); i.src = u }));
+document.addEventListener("load", e => { const i = e.target; if (i.tagName !== "IMG") return; const m = i.dataset.src && i.getAttribute("src"); if (m && m !== i.dataset.src && m === midUrl(i.dataset.src)) midSeen.add(m); i.style.visibility = ""; delete i.dataset.bad; imgTry.delete(i) }, true);
+window.addEventListener("online", () => { midBad.clear(); $$("img[data-bad]").forEach(i => { const u = i.dataset.bad; delete i.dataset.bad; imgTry.delete(i); i.src = u }) });
 boot();

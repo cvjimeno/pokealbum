@@ -2,7 +2,8 @@
 // Las miniaturas de otras webs van en IMG, que no se borra al cambiar de versión: si una web falla o no hay conexión, se siguen viendo.
 // Solo webs que permiten leerlas (CORS): así ocupan lo que pesan. Las coreanas no lo permiten y se quedan fuera.
 const IMG = "pa-img-1", IMG_MAX = 1500, IMG_HOSTS = ["assets.tcgdex.net", "images.pokemontcg.io", "images.scrydex.com"];
-const smallOf = u => u.replace(/_hires\.png$/, ".png").replace(/\/high\.webp$/, "/low.webp").replace(/\/large$/, "/small");
+const smallOf = u => u.replace(/_hires\.png$/, ".png").replace(/\/high\.webp$/, "/low.webp").replace(/\/(large|medium)$/, "/small");
+const keep = u => smallOf(u) === u || /\/(high\.webp|medium)$/.test(u); // miniaturas e intermedias; las grandes no
 let puts = 0;
 async function saveImg(url, res) {
   try {
@@ -11,11 +12,15 @@ async function saveImg(url, res) {
   } catch { } // sin sitio: se sigue sin guardar
 }
 async function image(e) {
-  const url = e.request.url, small = smallOf(url), hit = await caches.match(small, { cacheName: IMG });
-  if (hit && small === url) return hit;
+  const url = e.request.url, small = smallOf(url), own = keep(url) && await caches.match(url, { cacheName: IMG }); if (own) return own;
+  // la intermedia, que es la que se guarda si la carta se vio grande; la de pokemontcg.io viene de Scrydex
+  const mid = url.replace(/\/large$/, "/medium").replace(/^https:\/\/images\.pokemontcg\.io\/([^/]+)\/([^/]+?)_hires\.png$/, "https://images.scrydex.com/pokemon/$1-$2/medium");
+  const hit = mid !== url && await caches.match(mid, { cacheName: IMG }) || small !== url && await caches.match(small, { cacheName: IMG });
+  // sin decir qué formatos entiende el navegador, Scrydex manda PNG, que pesa más del doble que WebP o AVIF
+  const accept = (/image\/avif/.test(e.request.headers.get("accept")) ? "image/avif," : "") + "image/webp,*/*;q=0.8";
   try {
-    const res = await fetch(url, { mode: "cors", credentials: "omit" });
-    if (res.ok && small === url) e.waitUntil(saveImg(url, res.clone()));
+    const res = await fetch(url, { mode: "cors", credentials: "omit", headers: { accept } });
+    if (res.ok && keep(url)) e.waitUntil(saveImg(url, res.clone()));
     if (res.ok || !hit) return res;
   } catch (err) { if (!hit) return fetch(e.request) }
   return hit; // la grande no llega: al menos, la pequeña que ya viste
@@ -28,8 +33,8 @@ async function scanData(e) {
   if (res.ok) { const p = new URL(e.request.url).pathname, copy = res.clone(); e.waitUntil((async () => { for (const k of await c.keys()) if (new URL(k.url).pathname === p) await c.delete(k); await c.put(e.request, copy) })().catch(() => { })) }
   return res;
 }
-const V = "pa-v126";
-const SHELL = ["./", "index.html", "style.css?v=126", "app.js?v=126", "i18n.js?v=126", "buscador.js?v=1", "escaner/fotos.js?v=1", "escaner/precio.js?v=24", "config.js", "manifest.webmanifest", "sets/index.json?v=126", "sets/links.json?v=126", "icons/icon-192.png"];
+const V = "pa-v127";
+const SHELL = ["./", "index.html", "style.css?v=127", "app.js?v=127", "i18n.js?v=127", "buscador.js?v=1", "escaner/fotos.js?v=1", "escaner/precio.js?v=24", "config.js", "manifest.webmanifest", "sets/index.json?v=127", "sets/links.json?v=127", "icons/icon-192.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "no-cache" }))))); self.skipWaiting() });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== IMG && k !== SCAN).map(k => caches.delete(k))))); self.clients.claim() });
 self.addEventListener("fetch", e => {

@@ -2,6 +2,11 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.72.0 · 28 dic 2026
+- **Cartas más nítidas en la cuadrícula.** Cuando las cartas se ven grandes, las japonesas, las españolas y casi todas las inglesas usan una imagen con más detalle. En pequeño sigue la miniatura, para no gastar datos de más.
+- Las inglesas y las japonesas más nuevas gastan ahora menos datos, y las que ya has visto se guardan en el móvil.
+- Al abrir una carta que ya veías nítida, ya no aparece borrosa mientras carga la grande.
+
 ## 1.71.0 · 28 dic 2026
 - **Los logros tienen su propia página.** Salen de Inicio y están en el menú lateral, en «Explorar», con un trofeo. En Inicio solo verás un aviso cuando subas de nivel.
 - **Cada logro enseña qué te falta y qué ya cuenta.** En Kanto, por ejemplo, salen los Pokémon que te faltan; en Galería de arte, las cartas que te sirven de tus sets; en Sets, los que tienes más cerca de completar.
