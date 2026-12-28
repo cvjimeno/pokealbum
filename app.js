@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=145";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=146";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
 import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=31";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
@@ -204,7 +204,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.85.0", APP_BUILD = 145;
+const APP_VERSION = "1.85.1", APP_BUILD = 146;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -945,7 +945,7 @@ function setItems() {
   for (const e of history_) for (const h of e.sets) {
     const app = inApp(h);
     if (!app) l.push({ out: h, code: h.id, lang: h.lang, name: h.name, year: +h.date.slice(0, 4), released: h.date, series: e.name, count: h.n, abbr: h.code || "", logo: h.logo });
-    else if (app.kind) l.push({ ...app, series: e.name, released: app.released || h.date, year: +h.date.slice(0, 4), abbr: h.code, logo: app.logo || h.logo }); // McDonald's: en la app es una colección especial
+    else if (app.kind) for (const s of sets.filter(x => x.kind && langFam(x) === langFam(app))) l.push({ ...s, name: s.name.replace(/ \(.+\)$/, ""), series: e.name, released: s.released || h.date, year: +h.date.slice(0, 4), abbr: h.code, logo: s.logo || h.logo }); // McDonald's: en la app es una colección especial, con sus idiomas
   }
   return l;
 }
@@ -1021,7 +1021,7 @@ $("#setsList").addEventListener("toggle", e => {
   LS.set("pa-eras", $$("#setsList .hera[open]").map(x => x.dataset.era)); paintEraAll();
 }, true);
 $("#hAll").onclick = () => { const o = !!$("#setsList .hera:not([open])"); $$("#setsList .hera").forEach(d => { d.open = o }) };
-$("#sets").addEventListener("change", renderSets);
+$("#sets").addEventListener("change", e => { if (e.target.id !== "fQ") renderSets() }); // al salir del buscador también llega «change»: repintar entonces se comía el toque en un set
 $("#fQ").addEventListener("input", renderSets);
 $("#fLangTabs").addEventListener("click", e => { const b = e.target.closest("[data-lang]"); if (b) { $("#fLang").value = b.dataset.lang; renderSets() } });
 $("#fViewSeg").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b) { $("#fView").value = b.dataset.v; renderSets() } });
@@ -1243,7 +1243,7 @@ function renderArtists() {
   lazyImgs($("#ilGrid"));
 }
 $("#artists").addEventListener("input", e => { if (e.target.id === "ilQ") renderArtists() });
-$("#artists").addEventListener("change", e => { if (e.target.id === "ilSort") LS.set("pa-ilview", { ...LS.get("pa-ilview", {}), rev: false }); renderArtists() });
+$("#artists").addEventListener("change", e => { if (e.target.id === "ilQ") return; if (e.target.id === "ilSort") LS.set("pa-ilview", { ...LS.get("pa-ilview", {}), rev: false }); renderArtists() });
 $("#ilTable").addEventListener("click", e => {
   const b = e.target.closest("[data-ilsort]"); if (!b) return;
   e.stopPropagation(); const v = LS.get("pa-ilview", {}), k = b.dataset.ilsort;
@@ -1652,7 +1652,7 @@ function dayList(go) {
   let l = ownedRefs().filter(r => cardOf(r)?.img); if (!l.length && go) l = (setData[go.code]?.cards || []).filter(c => c.img).map(c => go.code + ":" + c.id);
   return l.map(r => [r, h(r), rarVal(r) >= 3]).sort((a, b) => b[2] - a[2] || a[1] - b[1]).map(x => x[0]);
 }
-const dayFace = r => { const c = cardOf(r), code = r.split(":")[0], th = imgUrl(code, c), k = RVAL[c.rg] ?? 3; return `<span class="lbimg${k >= 2 ? " holo" : ""}${k >= 9 ? " rainbow" : ""}"><img src="${esc(imgUrl(code, c, true))}" alt="" style="background-image:url('${esc(th)}')"><i class="shine"></i><i class="glare"></i></span>` };
+const dayFace = r => { const c = cardOf(r), code = r.split(":")[0], th = imgUrl(code, c), k = RVAL[c.rg] ?? 3; return `<span class="lbimg${k >= 2 ? " holo" : ""}${k >= 9 ? " rainbow" : ""}"><img src="${esc(midUrl(th) || imgUrl(code, c, true))}" data-big="${esc(imgUrl(code, c, true))}" onerror="this.onerror=null;this.src=this.dataset.big" alt="" style="background-image:url('${esc(th)}')"><i class="shine"></i><i class="glare"></i></span>` };
 // el dorso de verdad: el japonés en las japonesas y el internacional en el resto (también coreanas y chinas). Scrydex lo sirve para las cartas que no tiene
 const dayBack = r => `https://images.scrydex.com/pokemon/${langOf(r) === "JP" ? "m5_ja-9999" : "card-back"}/medium`;
 const decoded = i => i?.decode ? i.decode().catch(() => { }) : Promise.resolve();
@@ -1662,27 +1662,31 @@ function dayHTML(go) {
   if (dayKey !== key || !l.includes(dayRef)) { dayKey = key; dayRef = l[0] }
   return `<section class="dsec dday"><div class="dhead"><h2>Carta del día</h2></div><div class="dcard"><button type="button" class="dayc" id="dayFlip" aria-label="Dar la vuelta y sacar otra carta"><span class="dayin"><span class="dfront">${dayFace(dayRef)}</span><span class="dback"><img src="${dayBack(dayRef)}" alt="" onerror="this.remove()"></span></span></button><div class="dayt"><div id="dayCap">${dayCap(dayRef)}</div><p class="muted small">${ownedRefs().length ? "Toca la carta para sacar otra." : "Aún no la tienes. Toca la carta para sacar otra."}</p></div></div></section>`;
 }
-// la siguiente se prepara antes de tocar, con su dorso, para que el giro no espere a la red
+// la siguiente se prepara antes de tocar: su miniatura, la imagen y el dorso, y las miniaturas de las que vienen detrás
 let dayNext = null;
+const loaded = u => { const i = new Image(); i.src = u; return decoded(i) };
 function prepDay(go) {
-  const l = dayList(go), ref = l[(l.indexOf(dayRef) + 1) % l.length]; if (!ref || ref === dayRef) return dayNext = null; if (dayNext?.ref === ref && !dayNext.used) return;
-  const t = document.createElement("div"); t.innerHTML = dayFace(ref); /* en un <template> las imágenes no se cargan */ const back = new Image(); back.src = dayBack(ref);
-  const n = dayNext = { ref, el: t.firstElementChild, ok: false }; n.ready = Promise.all([decoded(n.el.querySelector("img")), decoded(back)]).then(() => { n.ok = true });
+  const l = dayList(go), at = l.indexOf(dayRef), nth = k => l[(at + k) % l.length], ref = nth(1); if (!ref || ref === dayRef) return dayNext = null; if (dayNext?.ref === ref && !dayNext.used) return;
+  const t = document.createElement("div"), small = r => loaded(imgUrl(r.split(":")[0], cardOf(r))); t.innerHTML = dayFace(ref); /* en un <template> las imágenes no se cargan */
+  const el = t.firstElementChild; dayNext = { ref, el, ready: Promise.all([Promise.race([small(ref), decoded(el.querySelector("img"))]), loaded(dayBack(dayRef))]) }; loaded(dayBack(ref));
+  for (let k = 2; k < Math.min(5, l.length); k++) small(nth(k));
 }
 async function flipDay(go) {
   const inn = $("#dayFlip .dayin"); if (flipping || !inn) return; prepDay(go); const n = dayNext; if (!n) return;
-  flipping = true; n.used = true; const wait = ms => new Promise(r => setTimeout(r, ms)), back = inn.querySelector(".dback img"), HALF = 230;
+  flipping = true; n.used = true; const wait = ms => new Promise(r => setTimeout(r, ms)), back = inn.querySelector(".dback img"), HALF = 350;
   const swap = () => { dayRef = n.ref; inn.querySelector(".dfront").replaceChildren(n.el); $("#dayCap").innerHTML = dayCap(n.ref) };
-  if (matchMedia("(prefers-reduced-motion:reduce)").matches || !inn.animate) { await Promise.race([n.ready, wait(2500)]); swap() }
-  else {
-    if (back && !back.complete) await Promise.race([decoded(back), wait(1200)]);
-    // una sola vuelta seguida; la carta cambia con el dorso a la vista, y si aún no ha llegado, el dorso espera
-    const an = inn.animate([{ transform: "rotateY(0)", easing: "cubic-bezier(.45,.05,.8,.7)" }, { transform: "rotateY(180deg)", easing: "cubic-bezier(.2,.3,.45,1)" }, { transform: "rotateY(360deg)" }], { duration: HALF * 2 });
-    await wait(HALF); if (!n.ok) { an.pause(); an.currentTime = HALF; await Promise.race([n.ready, wait(2500)]); an.play() }
-    swap(); await Promise.race([an.finished.catch(() => { }), wait(HALF * 3)]);
-  }
+  try {
+    // si hay que esperar a la red, se espera de cara. Una vez que gira no se para nunca: si falta la imagen buena, se ve la miniatura mientras llega
+    await Promise.race([n.ready, wait(1500)]);
+    if (matchMedia("(prefers-reduced-motion:reduce)").matches || !inn.animate) swap();
+    else {
+      inn.classList.add("turn");
+      const an = inn.animate([{ transform: "rotateY(0deg)", easing: "cubic-bezier(.45,.05,.8,.7)" }, { transform: "rotateY(180deg)", easing: "cubic-bezier(.2,.3,.45,1)" }, { transform: "rotateY(360deg)" }], { duration: HALF * 2 });
+      await wait(HALF); swap(); await Promise.race([an.finished.catch(() => { }), wait(HALF * 2)]); an.cancel();
+    }
+  } finally { inn.classList.remove("turn"); flipping = false } // parada, el dorso está oculto: no puede quedarse a la vista
   if (back && back.src !== dayBack(dayRef)) back.src = dayBack(dayRef);
-  if (dashP) dashP.html.day = dayHTML(go); flipping = false; prepDay(go);
+  if (dashP) dashP.html.day = dayHTML(go); prepDay(go);
 }
 function lastHTML(rows, sfx) {
   const refs = rows.map(x => x.ref).filter(cardOf);

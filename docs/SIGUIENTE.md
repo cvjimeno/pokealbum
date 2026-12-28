@@ -214,7 +214,7 @@ Todo sale de `renderDash()` → `paintDash()`, para la colección que se ve (`ow
 - **Sin catálogo en Inicio** (1.81.0): ni sets ni colecciones especiales ni «Compartidos conmigo»; ya tienen su página o su sitio en el menú. `#homeNew` (seis sets recientes) sale solo en la primera visita. El menú lista los álbumes de `defOwner()`.
 - **Álbumes**: cada uno crea los suyos. En la colección de otra persona no sale «+ Nuevo álbum» (decidido el 28 dic 2026).
 - **Sin parpadeos** (1.85.0): `paintDash` compara cada pieza (`dashP.html`) y solo cambia la que es distinta, aprovechando sus `<img>`. Cada función de pieza debe devolver un solo elemento raíz.
-- **Carta del día** (1.85.0): `flipDay` da una vuelta de 460 ms; la siguiente se prepara antes (`prepDay`). Los dorsos (`dayBack`) son la imagen que Scrydex da para cartas que no tiene, en inglés y en japonés: si cambiara, queda un dorso azul liso.
+- **Carta del día** (1.85.0): `flipDay` da una vuelta de 700 ms; la siguiente se prepara antes (`prepDay`). Si hay que esperar a la red, se espera de cara: nunca parar la animación a mitad, que dejaba el dorso a la vista (1.85.1). Los dorsos (`dayBack`) son la imagen que Scrydex da para cartas que no tiene, en inglés y en japonés: si cambiara, queda un dorso azul liso.
 - **Compacto** (1.77.0): en 402×874 y 360×800 deben caber en la primera pantalla los números, «Sigue por aquí», «Últimas añadidas» y «Sets en marcha». Nada nuevo por encima de «Sets en marcha» sin quitar otra cosa. Los tamaños pequeños van con `.dash` o `#home`: `.dcard` y `.drow` también los usan los logros. Zonas de toque de 44 px. Con 379 px o menos salen dos pastillas de set en vez de tres.
 
 ## Escáner de binder (1.63.0)
