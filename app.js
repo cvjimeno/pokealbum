@@ -1,7 +1,7 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=145";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=146";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
-import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=31";
+import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=32";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
@@ -204,7 +204,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.85.0", APP_BUILD = 145;
+const APP_VERSION = "1.86.0", APP_BUILD = 146;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -1570,48 +1570,69 @@ function setsHTML(sfx) {
 // logros: cada uno es un Pokémon, en silueta hasta el primer nivel. Cada nivel suma una estrella y cambia el metal del borde
 const EEVEES = [133, 134, 135, 136, 196, 197, 470, 471, 700], STARTERS = [1, 4, 7, 152, 155, 158, 252, 255, 258, 387, 390, 393, 495, 498, 501, 650, 653, 656, 722, 725, 728, 810, 813, 816, 906, 909, 912];
 const TIERS = ["", "Bronce", "Plata", "Oro", "Platino", "Diamante"], EACH = [1, 2, 3, 4, 5], span = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const FEW = {440:3,771:4,803:4,867:4,881:2,882:3,883:4,891:4,902:4,904:2}; // Pokémon con menos de cinco cartas en la app: para ellos basta con tenerlas todas (recontar al añadir sets)
+const REGIONS = [["kanto", 151, "Kanto", 1, 151], ["johto", 251, "Johto", 152, 251], ["hoenn", 384, "Hoenn", 252, 386], ["sinnoh", 483, "Sinnoh", 387, 493], ["teselia", 643, "Teselia", 494, 649], ["kalos", 716, "Kalos", 650, 721], ["alola", 791, "Alola", 722, 809], ["galar", 888, "Galar", 810, 905], ["paldea", 1007, "Paldea", 906, 1025]];
+const AWG = [["col", "Colección"], ["reg", "Regiones"], ["mon", "Pokémon"], ["esp", "Cartas especiales"]], AWOLD = ["zard", "shiny", "v", "tag", "antes"]; // AWOLD: su página busca en todos los sets, no solo en los tuyos
+// qué cartas son de cada tipo especial, por el nombre, que en todos los idiomas lleva la misma marca. 메가자리 y メガヤンマ son Yanmega; 메가니움 y メガニウム, Meganium
+const KIND = {
+  mega: c => /^(M |Mega[ -]|메가(?!자리|니움)|メガ(?!ヤンマ|ニウム)|超级).*ex( |$)/i.test(c?.nm),
+  ex: c => /(^|[^A-Za-z])ex( |$)/.test(c?.nm),
+  v: c => /(V|VMAX|VSTAR|V-UNI[OÓ]N)( \[|$)/.test(c?.nm),
+  tag: c => /[&＆].*GX$/.test(c?.nm),
+  antes: c => /(EX|GX|BREAK|LV\.X)$/.test(c?.nm),
+  forma: c => !!c?.dex?.length && ["alola", "galar", "hisui", "paldea"].some(k => FORM_RE[k].test(c.nm)),
+};
 const miles = n => String(n).replace(/\B(?=(\d{3})+$)/g, ".");
 function awards() {
   const n = nCards(ownCounts()), refs = ownedRefs(), per = {}; for (const r of refs) for (const x of new Set(cardOf(r)?.dex || [])) per[x] = (per[x] || 0) + 1; // cartas distintas de cada Pokémon: las repetidas no cuentan
   const rg = ks => refs.filter(r => ks.includes(cardOf(r)?.rg)).length, base = sets.filter(s => !s.kind), full = base.filter(s => haveOf(s) >= s.count).length, best = full ? null : base.filter(s => haveOf(s)).sort((a, b) => haveOf(b) / b.count - haveOf(a) / a.count)[0];
-  const num = h => (i, l) => [h, l[i]], each = a => i => [a.filter(x => per[x] > i).length, a.length]; // [llevas, hacen falta] para el nivel i + 1
+  const num = h => (i, l) => [h, l[i]], each = a => i => [a.filter(x => (per[x] || 0) >= goal(x, i + 1)).length, a.length], goal = (x, t) => Math.min(t, FEW[x] || t); // [llevas, hacen falta] para el nivel i + 1
   // qué enseña la página de cada logro: lo que falta para el siguiente nivel (o lo que valdría, si vale cualquiera) y lo que ya cuenta
   const dist = "Cuentan cartas distintas: las repetidas no suman.", tap = "Toca un Pokémon para ver sus cartas.";
-  const mons = (a, each = true) => lv => { const t = each ? Math.min(lv + 1, EACH.length) : 1; return { kind: { t, per }, any: !each, need: a.filter(x => (per[x] || 0) < t), got: a.filter(x => (per[x] || 0) >= t), note: each ? `${dist} ${tap}` : tap } };
-  const cards = (f, all) => () => { // las que valdrían, de los sets en los que ya tienes cartas; primero, los más avanzados
-    const from = base.filter(s => setData[s.code] && inPlay(s) && (all || haveOf(s))).sort((a, b) => haveOf(b) / b.count - haveOf(a) / a.count);
+  const mons = (a, each = true) => lv => { const t = each ? Math.min(lv + 1, EACH.length) : 1; const ok = x => (per[x] || 0) >= goal(x, t); return { kind: { t, per, goal }, any: !each, need: a.filter(x => !ok(x)), got: a.filter(ok), note: each ? `${dist} ${tap}` : tap } };
+  const cards = (f, all, old) => () => { // las que valdrían, de los sets en los que ya tienes cartas; primero, los más avanzados
+    const from = base.filter(s => setData[s.code] && (old || inPlay(s)) && (all || haveOf(s))).sort((a, b) => haveOf(b) / b.count - haveOf(a) / a.count);
     return { kind: "cards", any: true, need: from.flatMap(s => missingOf(s)).filter(r => f(cardOf(r))), got: refs.filter(r => f(cardOf(r))), note: all ? dist : `${dist} Las que te sirven son de sets en los que ya tienes cartas.` } };
   const isRg = ks => c => ks.includes(c?.rg), href = s => `#/s/${s.code}`, setRow = s => { const h = haveOf(s); return { href: href(s), name: `${flag(s.lang)} ${esc(s.name)}`, b: `${Math.floor(h / s.count * 100)}%`, m: [h, s.count], small: h >= s.count ? "" : s.count - h === 1 ? "Falta 1" : `Faltan ${s.count - h}` } };
   const setsSee = () => ({ kind: "rows", any: "Más cerca de completar", need: base.filter(s => haveOf(s) && haveOf(s) < s.count).sort((a, b) => haveOf(b) / b.count - haveOf(a) / a.count).map(setRow), got: base.filter(s => haveOf(s) >= s.count).map(setRow), note: "Vale cualquier set, con todas sus cartas." });
   const byLang = {}; for (const r of refs) { const s = setOf(r); if (!s.kind) byLang[s.lang] = (byLang[s.lang] || 0) + 1 }
   const langRow = x => ({ name: `${flag(x)} <span>${LANGS[x][1]}</span>`, b: byLang[x] || 0 });
   const langsSee = () => ({ kind: "rows", need: Object.keys(LANGS).filter(x => !byLang[x]).map(langRow), got: Object.keys(LANGS).filter(x => byLang[x]).map(langRow), note: "Basta con una carta de cada idioma." });
+  // «t» cartas de un tipo especial; con todo = true, su página enseña las de todos los sets, también los antiguos
+  const kind = (id, art, nm, l, one, many, todo) => [id, [art], nm, l, num(refs.filter(r => KIND[id](cardOf(r))).length), t => t < 2 ? one : many.replace("#", t), cards(KIND[id], todo, todo), "esp"];
   return [
     ["cartas", [10, 11, 12], "Cartas", [100, 500, 1000, 2500, 5000], num(n), t => `Reúne ${miles(t)} cartas distintas.`, () => ({ kind: "cards", got: refs, note: dist, link: ["#/cartas", "Ver mis cartas"] })],
     ["sets", [493], "Sets", [1, 2, 5, 10, 25], (i, l) => !i && best ? [haveOf(best), best.count] : [full, l[i]], t => t < 2 ? "Completa un set entero." : `Completa ${t} sets.`, setsSee],
-    ["kanto", [151], "Kanto", EACH, each(span(1, 151)), t => t < 2 ? "Ten una carta de cada uno de los 151 primeros Pokémon." : `Ten ${t} cartas distintas de cada uno de los 151 primeros Pokémon.`, mons(span(1, 151))],
-    ["johto", [251], "Johto", EACH, each(span(152, 251)), t => t < 2 ? "Ten una carta de cada Pokémon de Johto." : `Ten ${t} cartas distintas de cada Pokémon de Johto.`, mons(span(152, 251))],
-    ["dex", [479], "Pokédex", [100, 250, 500, 750, 1025], num(Object.keys(per).length), t => `Ten cartas de ${miles(t)} Pokémon distintos.`, mons(span(1, 1025), false)],
-    ["eevee", [133], "Familia Eevee", EACH, each(EEVEES), t => t < 2 ? "Ten una carta de Eevee y de sus ocho evoluciones." : `Ten ${t} cartas distintas de Eevee y de cada una de sus ocho evoluciones.`, mons(EEVEES)],
-    ["inicial", [4], "Los iniciales", EACH, each(STARTERS), t => t < 2 ? "Ten una carta de los 27 Pokémon iniciales." : `Ten ${t} cartas distintas de cada uno de los 27 Pokémon iniciales.`, mons(STARTERS)],
-    ["zard", [6], "Charizard", [1, 3, 10, 25, 50], num(per[6] || 0), t => t < 2 ? "Consigue tu primera carta de Charizard." : `Reúne ${t} cartas distintas de Charizard.`, cards(c => c?.dex?.includes(6), true)],
-    ["arte", [235], "Galería de arte", [10, 25, 50, 100, 250], num(rg(["AR", "SAR"])), t => `Reúne ${t} ilustraciones raras (AR y SAR).`, cards(isRg(["AR", "SAR"]))],
-    ["oro", [1000], "Doradas", [1, 2, 5, 10, 25], num(rg(["UR", "MUR", "FUR"])), t => t < 2 ? "Consigue tu primera carta dorada." : `Reúne ${t} cartas doradas.`, cards(isRg(["UR", "MUR", "FUR"]))],
+    ...REGIONS.map(([id, art, nm, a, b]) => [id, [art], nm, EACH, each(span(a, b)), t => t < 2 ? `Ten una carta de cada Pokémon de ${nm}.` : `Ten ${t} cartas distintas de cada Pokémon de ${nm}.`, mons(span(a, b)), "reg"]),
+    ["dex", [479], "Pokédex", [100, 250, 500, 750, 1025], num(Object.keys(per).length), t => `Ten cartas de ${miles(t)} Pokémon distintos.`, mons(span(1, 1025), false), "mon"],
+    ["eevee", [133], "Familia Eevee", EACH, each(EEVEES), t => t < 2 ? "Ten una carta de Eevee y de sus ocho evoluciones." : `Ten ${t} cartas distintas de Eevee y de cada una de sus ocho evoluciones.`, mons(EEVEES), "mon"],
+    ["inicial", [4], "Los iniciales", EACH, each(STARTERS), t => t < 2 ? "Ten una carta de los 27 Pokémon iniciales." : `Ten ${t} cartas distintas de cada uno de los 27 Pokémon iniciales.`, mons(STARTERS), "mon"],
+    ["zard", [6], "Charizard", [1, 3, 10, 25, 50], num(per[6] || 0), t => t < 2 ? "Consigue tu primera carta de Charizard." : `Reúne ${t} cartas distintas de Charizard.`, cards(c => c?.dex?.includes(6), true), "mon"],
+    ["arte", [235], "Galería de arte", [10, 25, 50, 100, 250], num(rg(["AR", "SAR"])), t => `Reúne ${t} ilustraciones raras (AR y SAR).`, cards(isRg(["AR", "SAR"])), "esp"],
+    ["sar", [282], "Ilustraciones especiales", [1, 5, 10, 25, 50], num(rg(["SAR"])), t => t < 2 ? "Consigue tu primera ilustración especial (SAR)." : `Reúne ${t} ilustraciones especiales (SAR).`, cards(isRg(["SAR"])), "esp"],
+    ["oro", [1000], "Doradas", [1, 2, 5, 10, 25], num(rg(["UR", "MUR", "FUR"])), t => t < 2 ? "Consigue tu primera carta dorada." : `Reúne ${t} cartas doradas.`, cards(isRg(["UR", "MUR", "FUR"])), "esp"],
+    ["shiny", [130], "Variocolor", [1, 5, 10, 25, 50], num(rg(["S", "SSR"])), t => t < 2 ? "Consigue tu primera carta variocolor." : `Reúne ${t} cartas variocolor.`, cards(isRg(["S", "SSR"]), true, true), "esp"],
+    kind("ex", 1008, "Cartas ex", [10, 50, 100, 250, 500], "", "Reúne # cartas ex."),
+    kind("mega", 10034, "Megaevoluciones", [1, 5, 10, 25, 50], "Consigue tu primera carta de una Megaevolución.", "Reúne # cartas de Megaevoluciones."),
+    kind("forma", 10114, "Formas regionales", [1, 10, 25, 50, 100], "Consigue tu primera carta de una forma regional.", "Reúne # cartas de formas de Alola, Galar, Hisui o Paldea."),
+    kind("v", 892, "V, VMAX y VSTAR", [1, 10, 25, 50, 100], "Consigue tu primera carta V, VMAX o VSTAR.", "Reúne # cartas V, VMAX o VSTAR.", true),
+    kind("tag", 25, "TAG TEAM", [1, 3, 5, 10, 25], "Consigue tu primera carta TAG TEAM.", "Reúne # cartas TAG TEAM.", true),
+    kind("antes", 250, "De otra época", [1, 5, 15, 30, 60], "Consigue tu primera carta EX, GX, BREAK o LV.X.", "Reúne # cartas EX, GX, BREAK o LV.X.", true),
     ["idioma", [441], "Políglota", [2, 3, 4, 5], num(Object.keys(byLang).length), t => `Ten cartas en ${t} idiomas.`, langsSee],
     ["repe", [132], "Para cambiar", [10, 50, 100, 250, 500], num(refs.reduce((t, r) => t + rawCount(r) - 1, 0)), t => `Junta ${t} repetidas.`, () => ({ kind: "cards", got: refs.filter(r => rawCount(r) > 1), note: "Cuentan todas las copias de más de cada carta.", link: ["#/repetidas", "Ver mis repetidas"] })],
-  ].map(([id, art, nm, l, at, txt, see]) => {
+  ].map(([id, art, nm, l, at, txt, see, g = "col"]) => {
     let lv = 0; while (lv < l.length) { const [h, t] = at(lv, l); if (h < t) break; lv++ }
     const max = lv === l.length, [h, t] = at(max ? lv - 1 : lv, l);
-    return { id, mon: art[Math.min(Math.max(lv, 1), art.length) - 1], n: nm, l, lv, max, h: Math.min(h, t), t, d: txt(l[max ? lv - 1 : lv]), see: () => see(lv) };
-  }).sort((a, b) => b.lv - a.lv || b.h / b.t - a.h / a.t);
+    return { id, g, mon: art[Math.min(Math.max(lv, 1), art.length) - 1], n: nm, l, lv, max, h: Math.min(h, t), t, d: txt(l[max ? lv - 1 : lv]), see: () => see(lv) };
+  });
 }
 const stars = a => `<span class="lgst" role="img" aria-label="${esc(tr(`Nivel ${a.lv} de ${a.l.length}`))}">${"★".repeat(a.lv)}<u>${"★".repeat(a.l.length - a.lv)}</u></span>`;
 const medal = a => `<i class="medal t${a.max ? a.lv : a.lv + 1}" style="--p:${a.h / a.t * 100}%"><img src="${THUMB(a.mon)}" alt="" loading="lazy"></i>`;
-// los que han subido de nivel desde la última vez. La primera vez (o viniendo de los logros sin niveles) no se celebra todo de golpe
+// los que han subido de nivel desde la última vez. La primera vez, viniendo de los logros sin niveles o al estrenar un logro nuevo se apunta el nivel sin celebrarlo
 function awardsUp(l) {
-  const all = LS.get("pa-logros", {}), was = all[owner], up = was && !Array.isArray(was) ? l.filter(a => a.lv > (was[a.id] || 0)) : [];
-  if (!was || Array.isArray(was) || up.length) LS.set("pa-logros", { ...all, [owner]: Object.fromEntries(l.map(a => [a.id, Math.max(a.lv, was?.[a.id] || 0)])) });
-  if (up.length) toast(`🏆 ${tr(up[0].n)}: ${tr(`Nivel ${up[0].lv} · ${TIERS[up[0].lv]}`)}`, false);
+  const all = LS.get("pa-logros", {}), was = all[owner], up = was && !Array.isArray(was) ? l.filter(a => a.id in was && a.lv > was[a.id]) : [];
+  if (!was || Array.isArray(was) || up.length || l.some(a => !(a.id in was))) LS.set("pa-logros", { ...all, [owner]: Object.fromEntries(l.map(a => [a.id, Math.max(a.lv, was?.[a.id] || 0)])) });
+  if (up.length) toast(up.length > 1 ? `🏆 ${tr(`${up.length} logros suben de nivel`)}` : `🏆 ${tr(up[0].n)}: ${tr(`Nivel ${up[0].lv} · ${TIERS[up[0].lv]}`)}`, false);
   return up;
 }
 
@@ -1622,19 +1643,22 @@ async function showAwards(id) {
   const o = owner, at = location.hash, box = id ? "award" : "awards", key = o + ":" + id; show(box);
   setHead(id ? "Logros" : ownerName ? `Colección de ${ownerName}` : "", id ? "Logro" : "Logros", "Cargando cartas…");
   if (awFor !== key) { if (id || !awFor.startsWith(o)) $("#" + box).innerHTML = ""; awFor = key; awShown = { need: 60, got: 60 } }
-  await Promise.all([loadOwned(o), id && loadDex().catch(() => { }), id === "zard" && loadAllSets().catch(() => { })]);
+  await Promise.all([loadOwned(o), id && loadDex().catch(() => { }), AWOLD.includes(id) && loadAllSets().catch(() => { })]);
   if (owner === o && location.hash === at && !$("#" + box).hidden) id ? renderAward(id) : renderAwards();
 }
 function renderAwards() {
-  const l = awards(), up = awardsUp(l), sum = f => l.reduce((t, a) => t + f(a), 0);
-  $("#subtitle").textContent = `★ ${sum(a => a.lv)} de ${sum(a => a.l.length)}`;
-  $("#awards").innerHTML = `<div class="lgs">${l.map(a => `<a class="lg${a.lv ? " ok" : ""} t${a.lv}${up.includes(a) ? " new" : ""}" href="#/logros/${a.id}">${medal(a)}<b>${esc(a.n)}</b>${stars(a)}<small>${a.max ? "Máximo" : `${miles(a.h)}/${miles(a.t)}`}</small></a>`).join("")}</div>`;
+  const l = awards(), up = awardsUp(l), total = l => `★ ${l.reduce((t, a) => t + a.lv, 0)} de ${l.reduce((t, a) => t + a.l.length, 0)}`;
+  $("#subtitle").textContent = total(l);
+  const tile = a => `<a class="lg${a.lv ? " ok" : ""} t${a.lv}${up.includes(a) ? " new" : ""}" href="#/logros/${a.id}">${medal(a)}<b>${esc(a.n)}</b>${stars(a)}<small>${a.max ? "Máximo" : `${miles(a.h)}/${miles(a.t)}`}</small></a>`;
+  // las regiones, en su orden; el resto, lo más avanzado primero
+  $("#awards").innerHTML = AWG.map(([g, nm]) => { const p = l.filter(a => a.g === g); if (g !== "reg") p.sort((a, b) => b.lv - a.lv || b.h / b.t - a.h / a.t);
+    return `<section class="dsec"><div class="dhead"><h2>${nm}</h2><span class="muted small">${total(p)}</span></div><div class="dcard lgs">${p.map(tile).join("")}</div></section>` }).join("");
 }
 function renderAward(id = location.hash.split("/")[2]) {
   const a = awards().find(x => x.id === id); if (!a) return location.replace("#/logros");
   const { need = [], got = [], kind, any, note, link } = a.see();
   setHead("Logros", a.n, a.max ? "¡Todas las estrellas!" : a.d);
-  const mon = n => { const s = dex?.byN?.[n]; return s ? `<a class="mon-tile" href="#/dex/${n}" style="--tc:var(--type-${s.t[0]})"><span class="num">${pad(n)}</span><img src="${THUMB(n)}" alt="" loading="lazy" decoding="async"><b>${esc(s.es)}</b><small>${kind.t > 1 && (kind.per[n] || 0) < kind.t ? `${kind.per[n] || 0} de ${kind.t}` : nCartas(kind.per[n] || 0)}</small></a>` : "" };
+  const mon = n => { const s = dex?.byN?.[n]; return s ? `<a class="mon-tile" href="#/dex/${n}" style="--tc:var(--type-${s.t[0]})"><span class="num">${pad(n)}</span><img src="${THUMB(n)}" alt="" loading="lazy" decoding="async"><b>${esc(s.es)}</b><small>${kind.t > 1 && (kind.per[n] || 0) < kind.goal(n, kind.t) ? `${kind.per[n] || 0} de ${kind.goal(n, kind.t)}` : nCartas(kind.per[n] || 0)}</small></a>` : "" };
   const row = x => `<${x.href ? `a href="${x.href}"` : "div"} class="drow"><span>${x.name}</span><b>${x.b}</b>${x.m ? meter(...x.m) : ""}<small>${x.small || ""}</small></${x.href ? "a" : "div"}>`;
   const block = (k, title, l) => { if (!l.length) return ""; const n = awShown[k], part = l.slice(0, n);
     return `<div class="blockh"><h2>${title} (${miles(l.length)})</h2></div>${kind === "rows" ? `<div class="dcard">${part.map(row).join("")}</div>` : kind === "cards" ? `<div class="grid flow">${part.map(withFrom).join("")}</div>` : `<div class="dexgrid">${part.map(mon).join("")}</div>`}${l.length > n ? `<button class="btn more" type="button" data-awmore="${k}">Ver más (${l.length - n})</button>` : ""}` };

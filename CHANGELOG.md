@@ -2,6 +2,10 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.86.0 · 28 dic 2026
+- **15 logros nuevos.** Uno por cada región, de Kanto a Paldea, y varios de cartas especiales: ilustraciones especiales, variocolor, ex, Megaevoluciones, formas regionales, V, TAG TEAM y las EX y GX de antes.
+- La página de logros está ordenada por grupos: Colección, Regiones, Pokémon y Cartas especiales. Lo que ya tenías cuenta desde el principio.
+
 ## 1.85.0 · 28 dic 2026
 - **La carta del día gira más rápido y enseña su dorso de verdad:** el japonés en las japonesas y el internacional en el resto.
 - Arreglado: en Inicio, al cambiar de set en «Sigue por aquí» ya no parpadea el resto de la página.
