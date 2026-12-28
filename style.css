@@ -1092,16 +1092,26 @@ button.setrow{border:0;background:none}#logout{color:light-dark(#b3261e,#ff8a80)
 @media (min-width:600px){#binderLbl span{display:none}}.reptip b{white-space:nowrap}
 @media (max-width:599px){.head.slim .headside{flex-direction:row;align-items:center;gap:2px}.head.slim .headact .kbtn{width:34px;margin-right:-8px;border:0;background:none}}
 
-/* página Sets: las eras, como filas de una lista; al abrir una, sus sets salen debajo, fuera del recuadro */
+/* página Sets: un solo recuadro para toda la lista. Cada era es una fila; al abrirla, sus sets salen dentro, separados por líneas y sin recuadro propio */
 .setsline h2{margin:0;font:700 18px/1.25 Rubik,sans-serif}.setsline>div{margin-right:auto;min-width:0}.setsline p{font-size:13px}.setsline{align-items:flex-end;margin:14px 0 10px}
-#setsList .hera{border:0;margin-top:-1px}
-#setsList .hera>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;min-height:58px;padding:8px 40px 8px 16px;background:var(--card);border:1px solid var(--line);font-size:13px;line-height:1.35}
+#setsList :is(.erabox,.favs .setgrid,.favs .setrows),#setsList>.setgrid,#setsList>.setrows{border:1px solid var(--line);border-radius:var(--r);background:var(--card);overflow:hidden;overflow:clip}
+#setsList .hera{border:0}#setsList .hera+.hera{border-top:1px solid var(--line)}
+#setsList .hera>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;min-height:58px;padding:8px 40px 8px 16px;background:var(--card);font-size:13px;line-height:1.35}
+#setsList .hera[open]>summary{background:color-mix(in srgb,var(--ink) 6%,var(--card));box-shadow:0 1px var(--line)}
 #setsList .hera>summary b{font-size:16.5px}#setsList .hera>summary small{font-size:13px}.hnm>*,.hct>*{display:block}.hct{text-align:right;font-variant-numeric:tabular-nums}.hct>:first-child{color:var(--ink);font-weight:500}
-#setsList .hera>summary::after{right:18px;top:50%;margin-top:-6px}
-#setsList :is(.hera:first-child,.favs+.hera,.hera[open]+.hera)>summary{border-top-left-radius:var(--r);border-top-right-radius:var(--r)}
-#setsList :is(.hera:last-child,.hera[open])>summary{border-bottom-left-radius:var(--r);border-bottom-right-radius:var(--r)}
-#setsList .erab{padding:14px 0 26px}
-@media (hover:hover){#setsList .hera>summary:hover{border-color:var(--mute);z-index:5}}
+#setsList .hera>summary::after{right:18px;top:50%;margin-top:-6px}#setsList .hera>summary:focus-visible{outline-offset:-3px}
+#setsList .erab{padding:0}#setsList .erab>p{margin:0;padding:12px 16px;border-bottom:1px solid var(--line)}
+#setsList .erab .settable{border:0;border-radius:0;background:none}
+#setsList .outh{margin:0;padding:16px 16px 10px;border:solid var(--line);border-width:1px 0}#setsList .outh:first-child{border-top:0}#setsList>.outh{border:0;padding:22px 0 10px}
+/* cuadrícula: cada celda pinta su línea de abajo y la de la derecha; las del borde caen fuera y no se ven */
+#setsList .setgrid{gap:0;overflow:hidden;overflow:clip}
+#setsList .setgrid>*{margin:0 -1px -1px 0;border:solid var(--line);border-width:0 1px 1px 0;border-radius:0;background:none}
+#setsList .setgrid .tile{padding:8px 12px 16px}#setsList .setgrid .tilew{gap:0}#setsList .tilew .tile{border:0}#setsList .tilew>.hask{margin:0 12px 14px}
+#setsList .setgrid .logobox{border:0;border-radius:0;background:none;padding-left:4px;padding-right:4px}#setsList .setgrid .tile.set .shead{top:11px;left:14px}#setsList .setgrid .kbtn{top:2px;right:2px}
+#setsList .tile.out .logobox{opacity:.6}#setsList .setrows .logobox{border:0;border-radius:0;background:none;padding:0}
+#setsList .setgrid a:focus-visible{outline-offset:-3px}
+@media (hover:hover){#setsList .hera:not([open])>summary:hover,#setsList .setgrid a.tile:hover{background:color-mix(in srgb,var(--ink) 3%,var(--card))}}
+@media (max-width:599px){#setsList .setgrid .tile{padding:4px 12px 14px}#setsList .setgrid .tile.set .shead{top:9px;left:12px}}
 /* vista con dos opciones: el botón enseña la que no está puesta */
 @media (max-width:599px){.two .icobtn::after{display:none}.two .icobtn[data-v=grid] .vgrid,.two .icobtn[data-v=table] .vtable{display:none}.two .icobtn[data-v=grid] .vtable,.two .icobtn[data-v=table] .vgrid{display:inline}.viewwrap.two .icobtn svg{width:20px;height:20px}}
 /* pie del menú: Ajustes con el punto del guardado y, al lado, los logros */
