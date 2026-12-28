@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=150";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=151";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
 import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=35";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
@@ -204,7 +204,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.88.0", APP_BUILD = 150;
+const APP_VERSION = "1.88.1", APP_BUILD = 151;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -1550,9 +1550,9 @@ const thumbBtn = (r, k) => { const c = cardOf(r), u = imgUrl(r.split(":")[0], c)
 const missingOf = s => (setData[s.code]?.cards || []).filter(c => !countOf(s.code + ":" + c.id)).map(c => s.code + ":" + c.id);
 function goHTML(list, sfx) {
   const s = list.find(x => x.code === goSet) || list[0]; if (!s) return "";
-  const h = haveOf(s), left = s.count - h, miss = missingOf(s), href = `#/s/${s.code}${sfx}`;
+  const h = haveOf(s), miss = missingOf(s), href = `#/s/${s.code}${sfx}`;
   return `<section class="dsec dgo"><div class="dhead"><h2>${h ? "Sigue por aquí" : "Empieza por aquí"}</h2>${list.length > 1 ? `<div class="dpick" role="group" aria-label="Elegir set">${list.map(x => `<button type="button" data-go="${x.code}" aria-pressed="${x === s}" title="${esc(x.name)}">${flag(x.lang)} ${esc(abbr(x))}</button>`).join("")}</div>` : ""}</div>
-    <div class="dcard"><a class="dgoset" href="${href}"${h ? ` data-missall="${href}"` : ""}>${coverImg(s)}<span><b>${esc(s.name)}</b><small><span>${h} de ${s.count}</span>${h ? ` · <em>${left === 1 ? "Falta 1" : `Faltan ${left}`}</em>` : ""}</small>${meter(h, s.count)}</span><strong>${Math.floor(h / s.count * 100)}%</strong></a>
+    <div class="dcard"><a class="dgoset" href="${href}"${h ? ` data-missall="${href}"` : ""}>${coverImg(s)}<span><b>${esc(s.name)}</b><small>${h} de ${s.count} cartas</small>${meter(h, s.count)}</span><strong>${Math.floor(h / s.count * 100)}%</strong></a>
     ${miss.length ? `<div class="dmiss">${miss.slice(0, 8).map(r => thumbBtn(r, "miss")).join("")}</div>` : ""}</div></section>`;
 }
 function tilesHTML(sfx) {
@@ -1564,7 +1564,7 @@ function setsHTML(sfx) {
   const base = sets.filter(s => !s.kind), on = base.filter(underWay), full = base.filter(s => haveOf(s) >= s.count), open = on.filter(s => !full.includes(s)).sort((a, b) => haveOf(b) / b.count - haveOf(a) / a.count), few = base.filter(s => haveOf(s) && !on.includes(s) && !full.includes(s)).length;
   if (!on.length && !full.length) return `<section class="dsec"><div class="dhead"><h2>Sets en marcha</h2></div><p class="dcard muted small">Un set entra aquí cuando tienes 10 de sus cartas.</p></section>`;
   return `<section class="dsec"><div class="dhead"><h2>Sets en marcha</h2><p class="dsum"><b>${open.length}</b>${full.length ? ` · <b>${full.length}</b> <span>${full.length === 1 ? "completo" : "completos"}</span>` : ""}</p><button class="dmore" type="button" data-byprog aria-label="Ver todos por progreso">Ver todos ›</button></div>
-    <div class="dcard">    ${open.slice(0, 5).map(s => { const h = haveOf(s); return `<a class="drow" href="#/s/${s.code}${sfx}"><span>${flag(s.lang)} ${esc(s.name)}</span><b>${Math.floor(h / s.count * 100)}%</b>${meter(h, s.count)}<small>${s.count - h === 1 ? "Falta 1" : `Faltan ${s.count - h}`}</small></a>` }).join("")}
+    <div class="dcard">    ${open.slice(0, 5).map(s => { const h = haveOf(s); return `<a class="drow" href="#/s/${s.code}${sfx}"><span>${flag(s.lang)} ${esc(s.name)}</span><b>${Math.floor(h / s.count * 100)}%</b>${meter(h, s.count)}<small>${h}/${s.count}</small></a>` }).join("")}
     ${few ? `<p class="muted small dfew">${few === 1 ? "Tienes cartas sueltas de otro set." : `Tienes cartas sueltas de otros ${few} sets.`}</p>` : ""}</div></section>`;
 }
 // logros: cada uno es un Pokémon, en silueta hasta el primer nivel. Cada nivel suma una estrella y cambia el metal del borde
@@ -1600,11 +1600,11 @@ function awards() {
   const cards = (f, all, old) => () => { // las que valdrían, de los sets en los que ya tienes cartas; primero, los más avanzados
     const from = base.filter(s => setData[s.code] && (old || inPlay(s)) && (all || haveOf(s))).sort((a, b) => haveOf(b) / b.count - haveOf(a) / a.count);
     const got = one(f); return { kind: "cards", any: true, need: awUniq(from.flatMap(s => missingOf(s)).filter(r => f(cardOf(r))), got), got, note: all ? dist : `${dist} Las que te sirven son de sets en los que ya tienes cartas.` } };
-  const href = s => `#/s/${s.code}`, setRow = s => { const h = haveOf(s); return { href: href(s), name: `${flag(s.lang)} ${esc(s.name)}`, b: `${Math.floor(h / s.count * 100)}%`, m: [h, s.count], small: h >= s.count ? "" : s.count - h === 1 ? "Falta 1" : `Faltan ${s.count - h}` } };
+  const href = s => `#/s/${s.code}`, setRow = s => { const h = haveOf(s); return { href: href(s), name: `${flag(s.lang)} ${esc(s.name)}`, b: `${Math.floor(h / s.count * 100)}%`, m: [h, s.count], small: `${h}/${s.count}` } };
   const setsSee = () => ({ kind: "rows", any: "Más cerca de completar", need: base.filter(s => haveOf(s) && haveOf(s) < s.count).sort((a, b) => haveOf(b) / b.count - haveOf(a) / a.count).map(setRow), got: base.filter(s => haveOf(s) >= s.count).map(setRow), note: "Vale cualquier set, con todas sus cartas." });
   const byLang = {}; for (const r of refs) { const s = setOf(r); if (!s.kind) byLang[s.lang] = (byLang[s.lang] || 0) + 1 }
   const langs = Object.keys(LANGS), LANGL = [1, 10, 25, 50, 100];
-  const langsSee = lv => { const t = LANGL[Math.min(lv, LANGL.length - 1)], has = x => byLang[x] || 0, row = x => ({ name: `${flag(x)} <span>${LANGS[x][1]}</span>`, b: miles(has(x)), m: [Math.min(has(x), t), t], small: has(x) >= t ? "" : t - has(x) === 1 ? "Falta 1" : `Faltan ${t - has(x)}` });
+  const langsSee = lv => { const t = LANGL[Math.min(lv, LANGL.length - 1)], has = x => byLang[x] || 0, row = x => ({ name: `${flag(x)} <span>${LANGS[x][1]}</span>`, b: miles(has(x)), m: [Math.min(has(x), t), t], small: has(x) >= t ? "" : `${miles(has(x))}/${miles(t)}` });
     return { kind: "rows", need: langs.filter(x => has(x) < t).map(row), got: langs.filter(x => has(x) >= t).map(row), note: "Cada idioma suma hasta el número del nivel." } };
   // «t» cartas de un tipo especial; con todo = true, su página enseña las de todos los sets, también los antiguos
   const kind = (id, art, nm, l, first, many, todo) => [id, [art], nm, l, num(one(KIND[id]).length), t => t < 2 ? first : many.replace("#", t), cards(KIND[id], todo, todo), "esp"];
