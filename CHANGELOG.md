@@ -2,10 +2,12 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.79.1 · 28 dic 2026
+- «+ Nuevo álbum» solo sale en tu propia colección.
+
 ## 1.79.0 · 28 dic 2026
 - **Los sets de Inicio, en cuadrícula o en lista.** Lo eliges con dos iconos junto al título, y los idiomas están a la vista, con sus banderas.
 - «+ Nuevo álbum» y «+ Nueva wishlist» son ahora un botón pequeño junto al título, sin el recuadro grande.
-- Si puedes marcar cartas en la colección de otra persona, también puedes crearle álbumes. Hace falta ejecutar `supabase/08_albumes_compartidos.sql` en el servidor.
 
 ## 1.78.0 · 28 dic 2026
 - **Inicio, sin recuadros.** Cada parte se separa con espacio, su título y líneas finas, y lo que destaca son las cartas y los logos.

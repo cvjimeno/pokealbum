@@ -14,7 +14,7 @@ const EN = {
   // navegación y general
   "Volver": "Back", "Secciones": "Sections", "Menú": "Menu", "Pulsa / para buscar": "Press / to search", "Este set en otros idiomas": "This set in other languages", "Más cartas": "More cards",
   "Navegación": "Navigation", "Inicio": "Home", "Álbum Pokédex": "Pokédex Album", "Ilustradores": "Illustrators", "Mis álbumes": "My albums",
-  "Nuevo álbum": "New album", "Álbumes": "Albums", "Todavía no tienes álbumes.": "You have no albums yet.", "Todavía no tienes wishlists.": "You have no wishlists yet.", "Todas sus cartas": "All their cards", "falta activar en el servidor el permiso para crear álbumes en la colección de otra persona.": "the server permission to create albums in someone else's collection isn't on yet.", "+ Nuevo álbum": "+ New album", "Colecciones especiales": "Special collections", "Compartidos conmigo": "Shared with me",
+  "Nuevo álbum": "New album", "Álbumes": "Albums", "Todavía no tienes álbumes.": "You have no albums yet.", "Todavía no tienes wishlists.": "You have no wishlists yet.", "+ Nuevo álbum": "+ New album", "Colecciones especiales": "Special collections", "Compartidos conmigo": "Shared with me",
   "Antiguos en inglés": "Older English sets", "Sets antiguos": "Older sets", "Con sets antiguos": "Include older sets", "Secreta (antiguas)": "Secret (older sets)", "Secretas y especiales": "Secret and special", "Arcoíris": "Rainbow",
   "Abrir todo": "Open all", "Cerrar todo": "Close all",
   "No se pudo cargar la lista de los que faltan": "The list of missing sets could not be loaded",
