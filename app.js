@@ -1,7 +1,7 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=132";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=133";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
-import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=29";
+import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=30";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
@@ -197,7 +197,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.75.0", APP_BUILD = 132;
+const APP_VERSION = "1.76.0", APP_BUILD = 133;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -303,6 +303,9 @@ function watchTitle() {
   headIO.observe($("#title"));
 }
 watchTitle(); addEventListener("resize", watchTitle);
+// al tirar de la página más allá del borde, iOS enseña el fondo de <html>: arriba, oscuro como la cabecera (style.css); más abajo, el de la página
+const paintEdge = () => document.documentElement.classList.toggle("low", scrollY > innerHeight / 2);
+addEventListener("scroll", paintEdge, { passive: true }); paintEdge();
 // barra inferior (móvil): tocar la pestaña en la que ya estás sube arriba; Buscar abre el teclado si no hay nada escrito.
 // El foco va dentro del propio toque: iOS no enseña el teclado si se pide después
 $("#tabbar").addEventListener("click", e => {
@@ -509,7 +512,7 @@ function renderNav() {
   $$("[data-nav]").forEach(a => a.toggleAttribute("aria-current", (a.dataset.nav === "home" && (h === "#/" || h === "#" || h === "")) || (a.dataset.nav === "sets" && h === "#/sets") || (a.dataset.nav === "search" && h === "#/buscar") || (a.dataset.nav === "scan" && h === "#/escaneadas") || (a.dataset.nav === "artists" && /^#\/il/.test(h)) || (a.dataset.nav === "rarity" && h.startsWith("#/rarezas")) || (a.dataset.nav === "awards" && h.startsWith("#/logros")) || (a.dataset.nav === "share" && h.startsWith("#/compartir")) || (a.dataset.nav === "dex" && h.startsWith("#/dex")) || (a.dataset.nav === "dexalbum" && h.startsWith("#/s/dexalbum"))));
   $$(".navg").forEach(d => d.classList.toggle("here", !!d.querySelector("[aria-current]"))); // plegado, el título marca que estás dentro
   const code = h.startsWith("#/s/") ? h.slice(4).split("@")[0] : "";
-  const tab = /^#?\/?$/.test(h) || h.startsWith("#/u/") ? "" : h === "#/escaneadas" ? "scan" : h === "#/sets" || (code && isRegular(code)) ? "sets" : h === "#/buscar" ? "search" : h.startsWith("#/dex") ? "dex" : "menu";
+  const tab = /^#?\/?$/.test(h) || h.startsWith("#/u/") ? "home" : h === "#/escaneadas" ? "scan" : h === "#/sets" || (code && isRegular(code)) ? "sets" : h === "#/buscar" ? "search" : "menu";
   $$("#tabbar [data-tab]").forEach(a => a.dataset.tab === tab ? a.setAttribute("aria-current", a.tagName === "A" ? "page" : "true") : a.removeAttribute("aria-current"));
 }
 
@@ -1622,7 +1625,7 @@ function paintDash(sfx) {
 async function renderDash(sfx) {
   const o = owner, run = ++dashRun, b = $("#dash"); homeOld = false;
   if (b.dataset.o !== o) { b.dataset.o = o; goSet = ""; b.innerHTML = `<div class="dcol"><div class="dcard dwait" style="height:340px"></div><div class="dcard dwait" style="height:90px"></div></div><div class="dcol dside"><div class="dcard dwait" style="height:430px"></div></div>` }
-  const [rows] = await Promise.all([recentMarks(o).catch(() => dashRows[o] || []), loadOwned(o)]);
+  const [rows] = await Promise.all([recentMarks(o).catch(() => dashRows[o] || []), loadOwned(o), loadDex().catch(() => { }) /* ownedDex cuenta también las formas */]);
   if (run !== dashRun || owner !== o) return;
   dashGo = goSets(rows); await Promise.all(dashGo.map(s => loadSet(s.code))).catch(() => { });
   while (flipping) await new Promise(r => setTimeout(r, 200)); // no se repinta a media vuelta
@@ -2442,7 +2445,7 @@ function isForm(c, f) { // ¿esta carta es de esa forma?
 const formOf = c => dex.forms.find(f => isForm(c, f));
 function ownedDex() { // especies y formas de las que tengo alguna carta
   const own = new Set();
-  for (const st of sets) { if (isMarks(st.code)) continue; const d = setData[st.code], m = (counts[owner] || {})[st.code]; if (!d || !m) continue; for (const id of Object.keys(m)) { const c = d.byId[id]; for (const n of c?.dex || []) { own.add(n); for (const f of dex.forms) if (f.n === n && isForm(c, f)) own.add(f.id) } } }
+  for (const st of sets) { if (isMarks(st.code)) continue; const d = setData[st.code], m = (counts[owner] || {})[st.code]; if (!d || !m) continue; for (const id of Object.keys(m)) { const c = d.byId[id]; for (const n of c?.dex || []) { own.add(n); for (const f of dex?.forms || []) if (f.n === n && isForm(c, f)) own.add(f.id) } } }
   return own;
 }
 async function showDex() {
