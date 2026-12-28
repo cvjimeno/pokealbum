@@ -2,6 +2,9 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.73.2 · 28 dic 2026
+- **Entrar en la app instalada con el enlace del correo.** En el iPhone ese enlace se abre en Safari, no en la app. Ahora la página que se abre te deja copiarlo, y en la app lo pegas para entrar.
+
 ## 1.73.1 · 28 dic 2026
 - **La ficha de cada Pokémon vuelve a verse bien en el móvil.** Los tipos, los nombres y los botones se salían por la derecha.
 - Para conectar otro dispositivo, o una app recién instalada, basta con pegar el enlace en Ajustes, en «Servidor».

@@ -1057,3 +1057,5 @@ html[lang=es] #newsLang{display:none}
 }
 #secs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}#secs[hidden]{display:none}
 #secs .binder{display:grid;gap:4px;font-size:13px}#secs .binder select{height:44px;font-size:16px;padding-right:30px}
+/* enlace del correo abierto fuera de la app instalada: copiarlo para pegarlo en ella */
+.mailin{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:var(--bg)}.mailin .logincard{display:grid;gap:12px;width:min(440px,100%)}.mailin input{min-height:44px;width:100%;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:16px}

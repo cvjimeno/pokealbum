@@ -1,7 +1,7 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=129";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=130";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
-import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=27";
+import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=28";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
@@ -162,6 +162,17 @@ function takeConnectLink() {   // enlace #/conectar?u=…&k=… para conectar ot
 }
 takeConnectLink();
 const SERVER = SUPABASE_URL && SUPABASE_KEY ? { url: SUPABASE_URL, key: SUPABASE_KEY, fixed: true } : LS.get("pa-server", null);
+// el enlace del correo se abre en el navegador, no en la app instalada. Si aquí no hay servidor, no sirve de nada: se ofrece copiarlo para pegarlo en la app
+const mailIn = /[#&]access_token=.+&refresh_token=|[#&]refresh_token=.+&access_token=/.test(location.hash) ? location.href : "";
+if (mailIn && !SERVER) {
+  history.replaceState(null, "", location.pathname + "#/");
+  const d = document.createElement("div"); d.className = "mailin"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Un paso más");
+  d.innerHTML = `<div class="logincard"><h2>Un paso más</h2><p class="muted">Copia el enlace, vuelve a la app PokeAlbum y pégalo en «Entrar con el enlace». No se lo pases a nadie: sirve para entrar en tu cuenta.</p><input type="text" readonly aria-label="Enlace del correo"><div class="formrow"><button class="btn main" type="button">Copiar</button><button class="btn" type="button">Usar PokeAlbum aquí</button></div><p class="muted" role="status"></p></div>`;
+  const i = d.querySelector("input"), [copy, stay] = d.querySelectorAll("button"); i.value = mailIn;
+  copy.onclick = async () => { i.select(); i.setSelectionRange(0, 9999); try { await navigator.clipboard.writeText(mailIn) } catch { document.execCommand("copy") } d.querySelector("[role=status]").textContent = "¡Copiado! Vuelve a la app y pégalo." };
+  stay.onclick = () => d.remove(); document.body.append(d);
+}
+if (mailIn && SERVER) setTimeout(() => toast("Ya estás dentro en este navegador. Para entrar también en la app instalada, pon una contraseña en «Ajustes».", false), 2500);
 const connectLink = () => `${location.origin}${location.pathname}#/conectar?u=${encodeURIComponent(SERVER.url)}&k=${encodeURIComponent(SERVER.key)}`;
 async function disconnect() { try { await sb?.auth.signOut({ scope: "local" }) } catch { } localStorage.removeItem("pa-server"); location.hash = "#/"; location.reload() }
 
@@ -186,7 +197,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.73.1", APP_BUILD = 129;
+const APP_VERSION = "1.73.2", APP_BUILD = 130;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -428,12 +439,28 @@ $("#loginForm").addEventListener("submit", async e => {
   if (e.submitter?.value === "link" || !pass) {
     $("#loginMsg").textContent = "Enviando…";
     const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true } });
-    $("#loginMsg").textContent = error ? (/new user|sign ?ups? not allowed|not invited/i.test(error.message) ? "Este email no está invitado en este servidor." : "No se pudo enviar: " + error.message) : "¡Enviado! Abre el enlace en este mismo navegador. Después pon una contraseña en «Ajustes».";
+    $("#loginMsg").textContent = error ? (/new user|sign ?ups? not allowed|not invited/i.test(error.message) ? "Este email no está invitado en este servidor." : "No se pudo enviar: " + error.message) : "¡Enviado! Abre el enlace en este mismo navegador o cópialo y pégalo abajo. Después pon una contraseña en «Ajustes».";
     return;
   }
   $("#loginMsg").textContent = "Entrando…";
   const { error } = await sb.auth.signInWithPassword({ email, password: pass });
   $("#loginMsg").textContent = error ? (/invalid/i.test(error.message) ? "Email o contraseña incorrectos. Si aún no tienes contraseña, pide un enlace." : "No se pudo entrar: " + error.message) : "";
+});
+// una app instalada no comparte sesión con Safari, y el enlace del correo se abre siempre allí: pegándolo se entra aquí
+// Vale el enlace del correo (…/verify?token=…), también envuelto por el programa de correo, o la dirección a la que lleva (…#access_token=…)
+function emailLink(t) {
+  try { for (let i = 0; i < 3 && !/[?&#](token|access_token)=/.test(t); i++) t = decodeURIComponent(t) } catch { }
+  const g = k => decodeURIComponent(t.match(new RegExp("[?&#]" + k + "=([^&#\\s]+)"))?.[1] || "");
+  if (g("access_token") && g("refresh_token")) return { access_token: g("access_token"), refresh_token: g("refresh_token") };
+  return g("token") ? { token_hash: g("token"), type: g("type") || "email" } : null;
+}
+$("#linkForm").addEventListener("submit", async e => {
+  e.preventDefault(); const l = emailLink($("#linkIn").value.trim());
+  if (!l) return $("#loginMsg").textContent = "Ese no parece el enlace del correo.";
+  $("#loginMsg").textContent = "Entrando…";
+  const { error } = l.token_hash ? await sb.auth.verifyOtp(l) : await sb.auth.setSession(l);
+  $("#loginMsg").textContent = error ? (/expired|invalid/i.test(error.message) ? "Ese enlace ya se ha usado o ha caducado. Pide otro." : "No se pudo entrar: " + error.message) : "";
+  if (!error) { $("#linkIn").value = ""; toast("Ya estás dentro. Pon una contraseña en «Ajustes» para la próxima vez.", false) }
 });
 $("#logout").addEventListener("click", async () => { if (sb) await sb.auth.signOut(); localStorage.removeItem("pa-cache"); location.hash = "" });
 $("#goLocal").addEventListener("click", e => { e.preventDefault(); disconnect() });

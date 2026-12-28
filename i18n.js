@@ -32,7 +32,12 @@ const EN = {
   "Entra con tu email y contraseña. Si aún no tienes contraseña, pide un enlace por email, ábrelo y ponla en «Ajustes».": "Sign in with your email and password. If you don't have a password yet, ask for a link by email, open it and set one in «Settings».",
   "¿No tienes cuenta en este servidor?": "No account on this server?", "Usar la app en modo local": "Use the app in local mode", ": tus cartas se guardan en este navegador.": ": your cards are saved in this browser.",
   "Este email no está invitado en este servidor.": "This email is not invited to this server.",
-  "¡Enviado! Abre el enlace en este mismo navegador. Después pon una contraseña en «Ajustes».": "Sent! Open the link in this same browser. Then set a password in «Settings».",
+  "¡Enviado! Abre el enlace en este mismo navegador o cópialo y pégalo abajo. Después pon una contraseña en «Ajustes».": "Sent! Open the link in this same browser, or copy it and paste it below. Then set a password in «Settings».",
+  "¿Has instalado la app en el móvil? Abre el enlace del correo, toca «Copiar» en la página que sale, vuelve aquí y pégalo.": "Installed the app on your phone? Open the link in the email, tap «Copy» on the page that appears, come back here and paste it.",
+  "Enlace del correo": "Link from the email", "Entrar con el enlace": "Sign in with the link", "Ese no parece el enlace del correo.": "That doesn't look like the link from the email.",
+  "Ese enlace ya se ha usado o ha caducado. Pide otro.": "That link has been used or has expired. Ask for another one.",
+  "Un paso más": "One more step", "Copia el enlace, vuelve a la app PokeAlbum y pégalo en «Entrar con el enlace». No se lo pases a nadie: sirve para entrar en tu cuenta.": "Copy the link, go back to the PokeAlbum app and paste it in «Sign in with the link». Don't share it: it signs in to your account.", "¡Copiado! Vuelve a la app y pégalo.": "Copied! Go back to the app and paste it.", "Copiar": "Copy", "Usar PokeAlbum aquí": "Use PokeAlbum here",
+  "Ya estás dentro en este navegador. Para entrar también en la app instalada, pon una contraseña en «Ajustes».": "You're signed in on this browser. To sign in to the installed app too, set a password in «Settings».", "Ya estás dentro. Pon una contraseña en «Ajustes» para la próxima vez.": "You're in. Set a password in «Settings» for next time.",
   "Email o contraseña incorrectos. Si aún no tienes contraseña, pide un enlace.": "Wrong email or password. If you don't have a password yet, ask for a link.",
   // novedades
   "Novedades": "What's new", "Nuevo": "New", "Ver todo ›": "See all ›", "Ver versiones anteriores": "See earlier versions", "Las novedades están en español.": "Release notes are in Spanish.",
