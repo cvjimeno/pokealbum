@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=138";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=139";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
 import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=31";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
@@ -197,7 +197,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.79.1", APP_BUILD = 138;
+const APP_VERSION = "1.80.0", APP_BUILD = 139;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -1498,9 +1498,9 @@ const missingOf = s => (setData[s.code]?.cards || []).filter(c => !countOf(s.cod
 function goHTML(list, sfx) {
   const s = list.find(x => x.code === goSet) || list[0]; if (!s) return "";
   const h = haveOf(s), left = s.count - h, miss = missingOf(s), href = `#/s/${s.code}${sfx}`;
-  return `<section class="dcard dgo"><div class="dhead"><h2>${h ? "Sigue por aquí" : "Empieza por aquí"}</h2>${list.length > 1 ? `<div class="dpick" role="group" aria-label="Elegir set">${list.map(x => `<button type="button" data-go="${x.code}" aria-pressed="${x === s}" title="${esc(x.name)}">${flag(x.lang)} ${esc(abbr(x))}</button>`).join("")}</div>` : ""}</div>
-    <a class="dgoset" href="${href}"${h ? ` data-missall="${href}"` : ""}>${coverImg(s)}<span><b>${esc(s.name)}</b><small><span>${h} de ${s.count}</span>${h ? ` · <em>${left === 1 ? "Falta 1" : `Faltan ${left}`}</em>` : ""}</small>${meter(h, s.count)}</span><strong>${Math.floor(h / s.count * 100)}%</strong></a>
-    ${miss.length ? `<div class="dmiss">${miss.slice(0, 8).map(r => thumbBtn(r, "miss")).join("")}</div>` : ""}</section>`;
+  return `<section class="dsec dgo"><div class="dhead"><h2>${h ? "Sigue por aquí" : "Empieza por aquí"}</h2>${list.length > 1 ? `<div class="dpick" role="group" aria-label="Elegir set">${list.map(x => `<button type="button" data-go="${x.code}" aria-pressed="${x === s}" title="${esc(x.name)}">${flag(x.lang)} ${esc(abbr(x))}</button>`).join("")}</div>` : ""}</div>
+    <div class="dcard"><a class="dgoset" href="${href}"${h ? ` data-missall="${href}"` : ""}>${coverImg(s)}<span><b>${esc(s.name)}</b><small><span>${h} de ${s.count}</span>${h ? ` · <em>${left === 1 ? "Falta 1" : `Faltan ${left}`}</em>` : ""}</small>${meter(h, s.count)}</span><strong>${Math.floor(h / s.count * 100)}%</strong></a>
+    ${miss.length ? `<div class="dmiss">${miss.slice(0, 8).map(r => thumbBtn(r, "miss")).join("")}</div>` : ""}</div></section>`;
 }
 function tilesHTML(sfx) {
   const m = ownCounts(), n = nCards(m), rep = ownedRefs().reduce((t, r) => t + rawCount(r) - 1, 0), wl = wlOf(owner), want = new Set(wl.flatMap(l => l.items)).size;
@@ -1509,10 +1509,10 @@ function tilesHTML(sfx) {
 }
 function setsHTML(sfx) {
   const base = sets.filter(s => !s.kind), on = base.filter(underWay), full = base.filter(s => haveOf(s) >= s.count), open = on.filter(s => !full.includes(s)).sort((a, b) => haveOf(b) / b.count - haveOf(a) / a.count), few = base.filter(s => haveOf(s) && !on.includes(s) && !full.includes(s)).length;
-  if (!on.length && !full.length) return `<section class="dcard"><h2>Sets en marcha</h2><p class="muted small">Un set entra aquí cuando tienes 10 de sus cartas.</p></section>`;
-  return `<section class="dcard"><div class="dhead"><h2>Sets en marcha</h2><p class="dsum"><b>${open.length}</b>${full.length ? ` · <b>${full.length}</b> <span>${full.length === 1 ? "completo" : "completos"}</span>` : ""}</p><button class="dmore" type="button" data-byprog aria-label="Ver todos por progreso">Ver todos ›</button></div>
-    ${open.slice(0, 5).map(s => { const h = haveOf(s); return `<a class="drow" href="#/s/${s.code}${sfx}"><span>${flag(s.lang)} ${esc(s.name)}</span><b>${Math.floor(h / s.count * 100)}%</b>${meter(h, s.count)}<small>${s.count - h === 1 ? "Falta 1" : `Faltan ${s.count - h}`}</small></a>` }).join("")}
-    ${few ? `<p class="muted small dfew">${few === 1 ? "Tienes cartas sueltas de otro set." : `Tienes cartas sueltas de otros ${few} sets.`}</p>` : ""}</section>`;
+  if (!on.length && !full.length) return `<section class="dsec"><div class="dhead"><h2>Sets en marcha</h2></div><p class="dcard muted small">Un set entra aquí cuando tienes 10 de sus cartas.</p></section>`;
+  return `<section class="dsec"><div class="dhead"><h2>Sets en marcha</h2><p class="dsum"><b>${open.length}</b>${full.length ? ` · <b>${full.length}</b> <span>${full.length === 1 ? "completo" : "completos"}</span>` : ""}</p><button class="dmore" type="button" data-byprog aria-label="Ver todos por progreso">Ver todos ›</button></div>
+    <div class="dcard">    ${open.slice(0, 5).map(s => { const h = haveOf(s); return `<a class="drow" href="#/s/${s.code}${sfx}"><span>${flag(s.lang)} ${esc(s.name)}</span><b>${Math.floor(h / s.count * 100)}%</b>${meter(h, s.count)}<small>${s.count - h === 1 ? "Falta 1" : `Faltan ${s.count - h}`}</small></a>` }).join("")}
+    ${few ? `<p class="muted small dfew">${few === 1 ? "Tienes cartas sueltas de otro set." : `Tienes cartas sueltas de otros ${few} sets.`}</p>` : ""}</div></section>`;
 }
 // logros: cada uno es un Pokémon, en silueta hasta el primer nivel. Cada nivel suma una estrella y cambia el metal del borde
 const EEVEES = [133, 134, 135, 136, 196, 197, 470, 471, 700], STARTERS = [1, 4, 7, 152, 155, 158, 252, 255, 258, 387, 390, 393, 495, 498, 501, 650, 653, 656, 722, 725, 728, 810, 813, 816, 906, 909, 912];
@@ -1604,7 +1604,7 @@ const dayCap = r => `<button type="button" class="daycap" data-day="${esc(r)}"><
 function dayHTML(go) {
   const key = owner + new Date().toDateString(), l = dayList(go); if (!l.length) return "";
   if (dayKey !== key || !l.includes(dayRef)) { dayKey = key; dayRef = l[0] }
-  return `<section class="dcard dday"><button type="button" class="dayc" id="dayFlip" aria-label="Dar la vuelta y sacar otra carta"><span class="dayin"><span class="dfront">${dayFace(dayRef)}</span><span class="dback"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#fff"/><path d="M2 16a14 14 0 0 1 28 0z" fill="#f3c449"/><path d="M2 16h28" stroke="#1d1a1a" stroke-width="2.4"/><circle cx="16" cy="16" r="4.6" fill="#fff" stroke="#1d1a1a" stroke-width="2.4"/></svg></span></span></button><div class="dayt"><h2>Carta del día</h2><div id="dayCap">${dayCap(dayRef)}</div><p class="muted small">${ownedRefs().length ? "Toca la carta para sacar otra." : "Aún no la tienes. Toca la carta para sacar otra."}</p></div></section>`;
+  return `<section class="dsec dday"><div class="dhead"><h2>Carta del día</h2></div><div class="dcard"><button type="button" class="dayc" id="dayFlip" aria-label="Dar la vuelta y sacar otra carta"><span class="dayin"><span class="dfront">${dayFace(dayRef)}</span><span class="dback"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#fff"/><path d="M2 16a14 14 0 0 1 28 0z" fill="#f3c449"/><path d="M2 16h28" stroke="#1d1a1a" stroke-width="2.4"/><circle cx="16" cy="16" r="4.6" fill="#fff" stroke="#1d1a1a" stroke-width="2.4"/></svg></span></span></button><div class="dayt"><div id="dayCap">${dayCap(dayRef)}</div><p class="muted small">${ownedRefs().length ? "Toca la carta para sacar otra." : "Aún no la tienes. Toca la carta para sacar otra."}</p></div></div></section>`;
 }
 async function flipDay(go) {
   const l = dayList(go), box = $("#dayFlip"), inn = box?.querySelector(".dayin"); if (flipping || !inn || l.length < 2) return;
@@ -1616,8 +1616,8 @@ async function flipDay(go) {
 }
 function lastHTML(rows, sfx) {
   const refs = rows.map(x => x.ref).filter(cardOf);
-  return `<section class="dcard dlast"><div class="dhead"><h2>Últimas añadidas</h2>${refs.length ? `<a class="dmore" href="#/nuevas${sfx}">Ver más ›</a>` : ""}</div>
-    ${refs.length ? `<div class="dthumbs">${refs.slice(0, 12).map(r => thumbBtn(r, "recent")).join("")}</div>` : `<p class="muted small">Todavía no has marcado ninguna carta.</p>`}</section>`;
+  return `<section class="dsec dlast"><div class="dhead"><h2>Últimas añadidas</h2>${refs.length ? `<a class="dmore" href="#/nuevas${sfx}">Ver más ›</a>` : ""}</div>
+    ${refs.length ? `<div class="dcard dthumbs">${refs.slice(0, 12).map(r => thumbBtn(r, "recent")).join("")}</div>` : `<p class="dcard muted small">Todavía no has marcado ninguna carta.</p>`}</section>`;
 }
 let dashGo = [];
 function paintDash(sfx) {
@@ -1627,7 +1627,7 @@ function paintDash(sfx) {
 }
 async function renderDash(sfx) {
   const o = owner, run = ++dashRun, b = $("#dash"); homeOld = false;
-  if (b.dataset.o !== o) { b.dataset.o = o; goSet = ""; b.innerHTML = `<div class="dcol"><div class="dcard dwait" style="height:58px"></div><div class="dcard dwait dgo" style="height:120px"></div><div class="dcard dwait" style="height:240px"></div></div><div class="dcol dside"><div class="dcard dwait dlast" style="height:130px"></div></div>` }
+  if (b.dataset.o !== o) { b.dataset.o = o; goSet = ""; b.innerHTML = `<div class="dcol"><div class="stats dwait" style="height:58px"></div><div class="dsec dcard dwait dgo" style="height:110px"></div><div class="dsec dcard dwait" style="height:240px"></div></div><div class="dcol"><div class="dsec dcard dwait dlast" style="height:120px"></div></div>` }
   const [rows] = await Promise.all([recentMarks(o).catch(() => dashRows[o] || []), loadOwned(o), loadDex().catch(() => { }) /* ownedDex cuenta también las formas */]);
   if (run !== dashRun || owner !== o) return;
   dashGo = goSets(rows); await Promise.all(dashGo.map(s => loadSet(s.code))).catch(() => { });
