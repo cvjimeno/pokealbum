@@ -831,7 +831,7 @@ body.wanting:not(:has(.lb:not([hidden]))) .toast{bottom:calc(92px + env(safe-are
 /* logros */
 .lgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}.lgs .lg{padding:8px 4px 6px;border-radius:12px}.lgs .lg:hover b{text-decoration:underline;text-underline-offset:3px}#awards{display:grid;gap:22px}#awards .dhead span{margin-left:auto}
 /* metal de cada nivel: bronce, plata, oro, platino y diamante */
-.dlog{--t1:#b8703a;--t2:#8b98a7;--t3:#e0a81c;--t4:#24a69a;--t5:#8060e0}
+.dlog{--t1:#b8703a;--t2:#8b98a7;--t3:#e0a81c;--t4:#24a69a;--t5:#a8479c;--holo:#ff8fb8,#ffd977,#8cf0b4,#74d4ff,#b79bff,#ff8fb8;--holot:#b3256f,#8a5a00,#0b7a5c,#1168b8,#7440cf}
 .dlog .t1{--tc:var(--t1)}.dlog .t2{--tc:var(--t2)}.dlog .t3{--tc:var(--t3)}.dlog .t4{--tc:var(--t4)}.dlog .t5{--tc:var(--t5)}
 .lg{--own:var(--tc)}
 .lg{color:inherit;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
@@ -848,10 +848,17 @@ body.wanting:not(:has(.lb:not([hidden]))) .toast{bottom:calc(92px + env(safe-are
 .lghead{--own:var(--tc);display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 20px;align-items:center}.lghead .lg .medal{width:96px;margin:0}.lghead>:is(p,.btn){grid-column:1/-1;margin:6px 0 0}.lghead .btn{justify-self:start;width:auto}#award .blockh:first-child{margin-top:0}#award .grid .pocket{margin-bottom:22px}
 .lginfo{font-size:15px;display:grid;gap:5px;justify-items:start}.lginfo>b{font:700 18px/1.2 Rubik,sans-serif}.lginfo .meter{width:100%;max-width:420px}.lginfo small{color:var(--mute);font-size:13px}
 .lgs .lg .medal{width:min(100%,70px)}.lgs .lg b{font-size:14px}.lgs .lgst{font-size:12px}
-.lgnear{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px}.lgnear .lg{flex-direction:row;gap:12px;text-align:left;padding:4px 0}.lgnear .lg .medal{width:52px;flex:none;margin:0}.lgnear .lg span{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:baseline}.lgnear .meter{grid-column:1/-1;height:5px;margin:0}
 .lgbar{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between}.lgbar .seg button,.awtabs button{white-space:nowrap}.lgbar small,.awtabs small{font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums}
 .awnav{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px}.awnav .btn{display:inline-flex;align-items:center;gap:6px;min-width:0;text-decoration:none;color:inherit}.awnav span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.awtabs{margin:18px 0 12px;width:max-content;max-width:100%}
 .lgsteps{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0}.lgsteps i{font:600 13px/1 Inter,sans-serif;color:var(--mute)}.lgsteps i.on{color:var(--tc)}
+/* el último nivel no es un color: es holo, como una carta brillante. Las letras llevan los mismos tonos, más oscuros o más claros según el fondo */
+.lg .medal.t5{background:conic-gradient(transparent var(--p,0%),var(--line) 0),conic-gradient(from 20deg,var(--holo))}
+.lg.t5 .medal::before{background:linear-gradient(color-mix(in srgb,var(--card) 58%,transparent) 0 0),linear-gradient(115deg,var(--holo)) 0 0/300% 300%,var(--card);animation:lgholo 7s ease-in-out infinite alternate}
+.lg.t5 .medal{box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 18%,transparent)}
+.dlog :is(.lg.t5 .lgst,.lghead.t5 .lgst,.lgsteps .t5.on){background:linear-gradient(100deg,var(--holot));-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes lgholo{to{background-position:0 0,100% 100%,0 0}}
+@media (prefers-color-scheme:dark){.dlog{--t5:#e08fd6;--holot:#ff9cc6,#ffdf8a,#8cf0b4,#84d6ff,#c3aeff}}
+@media (forced-colors:active){.dlog :is(.lgst,.lgsteps .t5.on){background:none;color:CanvasText}}
 /* carta del día */
 .dday .dcard{text-align:center}.dday p{margin:4px 0 0}
 .dayc{display:block;width:min(100%,210px);margin:4px auto 14px;padding:0;border:0;background:none;perspective:1100px;border-radius:14px}
@@ -892,7 +899,7 @@ body.wanting:not(:has(.lb:not([hidden]))) .toast{bottom:calc(92px + env(safe-are
 }
 @media (max-width:599px){
   .lgs{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 2px}.lgs .lg{padding:6px 0}.lgs .lg .medal{width:54px}#awards{gap:14px}.lgs .lg b{font-size:12px}.lgs .lgst{font-size:10.5px}.lgs .lg small{font-size:11.5px}
-  #awards .lgs{padding:8px 6px}.lgnear{grid-template-columns:minmax(0,1fr)}.lgnear .lg{padding:7px 0}.lgnear .lg+.lg{border-top:1px solid var(--line)}.lgnear .lg .medal{width:42px}.lgnear.dcard{padding-block:5px}
+  #awards .lgs{padding:8px 6px}
   .lgbar .seg,.awtabs{width:100%}.lgbar .seg button,.awtabs button{flex:1 1 auto;padding:0 4px;min-height:38px;font-size:13.5px}
   .dcard{padding:12px 14px}
   /* Inicio compacto (1.77.0): en la primera pantalla, los números, el set con el que sigues, lo último y los sets en marcha */
