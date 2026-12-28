@@ -1,7 +1,7 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=147";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=148";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
-import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=32";
+import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=33";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
@@ -204,7 +204,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.86.0", APP_BUILD = 147;
+const APP_VERSION = "1.86.1", APP_BUILD = 148;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -578,7 +578,7 @@ function repaint() { // la colección que se ve ha cambiado fuera: se repinta la
   else if (on("album") && cur?.set?.kind === "special" && !editing) renderAlbum();
   else { $$("main [data-ref]").forEach(el => paintEl(el)); if (cur) { stats(); filter() } if (on("search")) searchCount() }
   if (on("scan")) renderScan(); if (on("mine")) { const o = owner; loadOwned(o).then(() => { if (owner === o && on("mine")) renderMine() }) } // los datos de las cartas recién bajadas pueden no estar aún
-  for (const id of ["awards", "award"]) if (on(id)) { const o = owner; loadOwned(o).then(() => { if (owner === o && on(id)) id === "award" ? renderAward() : renderAwards() }) }
+  for (const id of ["awards", "award"]) if (on(id)) { const o = owner; loadOwned(o).then(() => awReady(id === "award")).catch(() => { }).then(() => { if (owner === o && on(id)) id === "award" ? renderAward() : renderAwards() }) }
   if (lbRef) lbRender(); renderNav();
 }
 const pull = (o = owner) => pulling[o] ??= pullNow(o).finally(() => { delete pulling[o] });
@@ -1570,9 +1570,10 @@ function setsHTML(sfx) {
 // logros: cada uno es un Pokémon, en silueta hasta el primer nivel. Cada nivel suma una estrella y cambia el metal del borde
 const EEVEES = [133, 134, 135, 136, 196, 197, 470, 471, 700], STARTERS = [1, 4, 7, 152, 155, 158, 252, 255, 258, 387, 390, 393, 495, 498, 501, 650, 653, 656, 722, 725, 728, 810, 813, 816, 906, 909, 912];
 const TIERS = ["", "Bronce", "Plata", "Oro", "Platino", "Diamante"], EACH = [1, 2, 3, 4, 5], span = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
-const FEW = {440:3,771:4,803:4,867:4,881:2,882:3,883:4,891:4,902:4,904:2}; // Pokémon con menos de cinco cartas en la app: para ellos basta con tenerlas todas (recontar al añadir sets)
+const FEW = {433:4,438:2,440:3,458:3,651:3,696:4,697:3,698:3,699:4,729:3,732:4,771:4,803:4,867:3,881:2,882:3,883:4,891:2,896:2,897:2,902:3,904:2,947:4,986:4,987:4,988:4,993:4,994:4,997:4,998:4}; // Pokémon con menos de cinco cartas en la app, sin contar idiomas: para ellos basta con tenerlas todas (recontar al añadir sets)
 const REGIONS = [["kanto", 151, "Kanto", 1, 151], ["johto", 251, "Johto", 152, 251], ["hoenn", 384, "Hoenn", 252, 386], ["sinnoh", 483, "Sinnoh", 387, 493], ["teselia", 643, "Teselia", 494, 649], ["kalos", 716, "Kalos", 650, 721], ["alola", 791, "Alola", 722, 809], ["galar", 888, "Galar", 810, 905], ["paldea", 1007, "Paldea", 906, 1025]];
-const AWG = [["col", "Colección"], ["reg", "Regiones"], ["mon", "Pokémon"], ["esp", "Cartas especiales"]], AWOLD = ["zard", "shiny", "v", "tag", "antes"]; // AWOLD: su página busca en todos los sets, no solo en los tuyos
+const AWG = [["col", "Colección"], ["reg", "Regiones"], ["mon", "Pokémon"], ["esp", "Cartas especiales"]];
+const isRg = ks => c => ks.includes(c?.rg);
 // qué cartas son de cada tipo especial, por el nombre, que en todos los idiomas lleva la misma marca. 메가자리 y メガヤンマ son Yanmega; 메가니움 y メガニウム, Meganium
 const KIND = {
   mega: c => /^(M |Mega[ -]|메가(?!자리|니움)|メガ(?!ヤンマ|ニウム)|超级).*ex( |$)/i.test(c?.nm),
@@ -1583,25 +1584,30 @@ const KIND = {
   forma: c => !!c?.dex?.length && ["alola", "galar", "hisui", "paldea"].some(k => FORM_RE[k].test(c.nm)),
 };
 const miles = n => String(n).replace(/\B(?=(\d{3})+$)/g, ".");
+// la misma carta en varios idiomas cuenta una vez, como en las fichas. Con un solo idioma no hay nada que juntar y no hace falta bajar todos los sets
+const awReady = all => all || new Set(ownedRefs().map(langOf)).size > 1 ? loadAllSets().then(loadTwins) : Promise.resolve();
+const awKey = r => twins ? twins(canon(r)) : r;
+const awUniq = (l, skip) => { const seen = new Set(skip?.map(awKey)); return l.filter(r => { const k = awKey(r); return !seen.has(k) && seen.add(k) }) };
 function awards() {
-  const n = nCards(ownCounts()), refs = ownedRefs(), per = {}; for (const r of refs) for (const x of new Set(cardOf(r)?.dex || [])) per[x] = (per[x] || 0) + 1; // cartas distintas de cada Pokémon: las repetidas no cuentan
-  const rg = ks => refs.filter(r => ks.includes(cardOf(r)?.rg)).length, base = sets.filter(s => !s.kind), full = base.filter(s => haveOf(s) >= s.count).length, best = full ? null : base.filter(s => haveOf(s)).sort((a, b) => haveOf(b) / b.count - haveOf(a) / a.count)[0];
+  const n = nCards(ownCounts()), refs = ownedRefs(), one = f => awUniq(refs.filter(r => f(cardOf(r)))), per = {}, seen = new Set(); // per: cartas distintas de cada Pokémon, sin repetidas ni idiomas
+  for (const r of refs) for (const x of cardOf(r)?.dex || []) { const k = x + "/" + awKey(r); if (!seen.has(k)) { seen.add(k); per[x] = (per[x] || 0) + 1 } }
+  const rg = ks => one(isRg(ks)).length, base = sets.filter(s => !s.kind), full = base.filter(s => haveOf(s) >= s.count).length, best = full ? null : base.filter(s => haveOf(s)).sort((a, b) => haveOf(b) / b.count - haveOf(a) / a.count)[0];
   const num = h => (i, l) => [h, l[i]], each = a => i => [a.filter(x => (per[x] || 0) >= goal(x, i + 1)).length, a.length], goal = (x, t) => Math.min(t, FEW[x] || t); // [llevas, hacen falta] para el nivel i + 1
   // qué enseña la página de cada logro: lo que falta para el siguiente nivel (o lo que valdría, si vale cualquiera) y lo que ya cuenta
-  const dist = "Cuentan cartas distintas: las repetidas no suman.", tap = "Toca un Pokémon para ver sus cartas.";
+  const dist = "Cuentan cartas distintas: no suman las repetidas ni la misma carta en otro idioma.", tap = "Toca un Pokémon para ver sus cartas.";
   const mons = (a, each = true) => lv => { const t = each ? Math.min(lv + 1, EACH.length) : 1; const ok = x => (per[x] || 0) >= goal(x, t); return { kind: { t, per, goal }, any: !each, need: a.filter(x => !ok(x)), got: a.filter(ok), note: each ? `${dist} ${tap}` : tap } };
   const cards = (f, all, old) => () => { // las que valdrían, de los sets en los que ya tienes cartas; primero, los más avanzados
     const from = base.filter(s => setData[s.code] && (old || inPlay(s)) && (all || haveOf(s))).sort((a, b) => haveOf(b) / b.count - haveOf(a) / a.count);
-    return { kind: "cards", any: true, need: from.flatMap(s => missingOf(s)).filter(r => f(cardOf(r))), got: refs.filter(r => f(cardOf(r))), note: all ? dist : `${dist} Las que te sirven son de sets en los que ya tienes cartas.` } };
-  const isRg = ks => c => ks.includes(c?.rg), href = s => `#/s/${s.code}`, setRow = s => { const h = haveOf(s); return { href: href(s), name: `${flag(s.lang)} ${esc(s.name)}`, b: `${Math.floor(h / s.count * 100)}%`, m: [h, s.count], small: h >= s.count ? "" : s.count - h === 1 ? "Falta 1" : `Faltan ${s.count - h}` } };
+    const got = one(f); return { kind: "cards", any: true, need: awUniq(from.flatMap(s => missingOf(s)).filter(r => f(cardOf(r))), got), got, note: all ? dist : `${dist} Las que te sirven son de sets en los que ya tienes cartas.` } };
+  const href = s => `#/s/${s.code}`, setRow = s => { const h = haveOf(s); return { href: href(s), name: `${flag(s.lang)} ${esc(s.name)}`, b: `${Math.floor(h / s.count * 100)}%`, m: [h, s.count], small: h >= s.count ? "" : s.count - h === 1 ? "Falta 1" : `Faltan ${s.count - h}` } };
   const setsSee = () => ({ kind: "rows", any: "Más cerca de completar", need: base.filter(s => haveOf(s) && haveOf(s) < s.count).sort((a, b) => haveOf(b) / b.count - haveOf(a) / a.count).map(setRow), got: base.filter(s => haveOf(s) >= s.count).map(setRow), note: "Vale cualquier set, con todas sus cartas." });
   const byLang = {}; for (const r of refs) { const s = setOf(r); if (!s.kind) byLang[s.lang] = (byLang[s.lang] || 0) + 1 }
   const langRow = x => ({ name: `${flag(x)} <span>${LANGS[x][1]}</span>`, b: byLang[x] || 0 });
   const langsSee = () => ({ kind: "rows", need: Object.keys(LANGS).filter(x => !byLang[x]).map(langRow), got: Object.keys(LANGS).filter(x => byLang[x]).map(langRow), note: "Basta con una carta de cada idioma." });
   // «t» cartas de un tipo especial; con todo = true, su página enseña las de todos los sets, también los antiguos
-  const kind = (id, art, nm, l, one, many, todo) => [id, [art], nm, l, num(refs.filter(r => KIND[id](cardOf(r))).length), t => t < 2 ? one : many.replace("#", t), cards(KIND[id], todo, todo), "esp"];
+  const kind = (id, art, nm, l, first, many, todo) => [id, [art], nm, l, num(one(KIND[id]).length), t => t < 2 ? first : many.replace("#", t), cards(KIND[id], todo, todo), "esp"];
   return [
-    ["cartas", [10, 11, 12], "Cartas", [100, 500, 1000, 2500, 5000], num(n), t => `Reúne ${miles(t)} cartas distintas.`, () => ({ kind: "cards", got: refs, note: dist, link: ["#/cartas", "Ver mis cartas"] })],
+    ["cartas", [10, 11, 12], "Cartas", [100, 500, 1000, 2500, 5000], num(n), t => `Reúne ${miles(t)} cartas distintas.`, () => ({ kind: "cards", got: refs, note: "Cuentan como en Inicio: no suman las repetidas, pero sí la misma carta en otro idioma.", link: ["#/cartas", "Ver mis cartas"] })],
     ["sets", [493], "Sets", [1, 2, 5, 10, 25], (i, l) => !i && best ? [haveOf(best), best.count] : [full, l[i]], t => t < 2 ? "Completa un set entero." : `Completa ${t} sets.`, setsSee],
     ...REGIONS.map(([id, art, nm, a, b]) => [id, [art], nm, EACH, each(span(a, b)), t => t < 2 ? `Ten una carta de cada Pokémon de ${nm}.` : `Ten ${t} cartas distintas de cada Pokémon de ${nm}.`, mons(span(a, b)), "reg"]),
     ["dex", [479], "Pokédex", [100, 250, 500, 750, 1025], num(Object.keys(per).length), t => `Ten cartas de ${miles(t)} Pokémon distintos.`, mons(span(1, 1025), false), "mon"],
@@ -1637,13 +1643,13 @@ function awardsUp(l) {
 }
 
 /* ---------- logros: la lista (#/logros) y qué cuenta y qué falta en cada uno (#/logros/<id>) ---------- */
-let awFor = "", awShown = {};
+let awFor = "", awShown = {}, awT;
 async function showAwards(id) {
   await useOwner(defOwner()); await fresh(owner); cur = null;
   const o = owner, at = location.hash, box = id ? "award" : "awards", key = o + ":" + id; show(box);
   setHead(id ? "Logros" : ownerName ? `Colección de ${ownerName}` : "", id ? "Logro" : "Logros", "Cargando cartas…");
   if (awFor !== key) { if (id || !awFor.startsWith(o)) $("#" + box).innerHTML = ""; awFor = key; awShown = { need: 60, got: 60 } }
-  await Promise.all([loadOwned(o), id && loadDex().catch(() => { }), AWOLD.includes(id) && loadAllSets().catch(() => { })]);
+  await Promise.all([loadOwned(o), id && loadDex().catch(() => { }), awReady(!!id).catch(() => { })]);
   if (owner === o && location.hash === at && !$("#" + box).hidden) id ? renderAward(id) : renderAwards();
 }
 function renderAwards() {
@@ -1733,7 +1739,8 @@ function paintDash(sfx) {
   }
   if (!flipping) prepDay(go);
   clearTimeout(goT); goT = setTimeout(() => dashGo.forEach(s => missingOf(s).slice(0, 8).forEach(r => { const u = imgUrl(s.code, cardOf(r)); if (u) new Image().src = u })), 900); // las de los otros sets, para que cambiar sea inmediato
-  awardsUp(awards()); // los logros viven en su página: aquí solo se avisa al subir de nivel
+  // los logros viven en su página: aquí solo se avisa al subir de nivel, con la página ya pintada
+  const o = owner; clearTimeout(awT); awT = setTimeout(() => awReady().then(() => { if (owner === o && !$("#home").hidden) awardsUp(awards()) }).catch(() => { }), 600);
 }
 let goT;
 async function renderDash(sfx) {
