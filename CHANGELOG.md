@@ -2,6 +2,11 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.73.0 · 28 dic 2026
+- **Cartas más nítidas en la cuadrícula.** Cuando las cartas se ven grandes, las japonesas, las españolas y casi todas las inglesas usan una imagen con más detalle. En pequeño sigue la miniatura, para no gastar datos de más.
+- Las inglesas y las japonesas más nuevas gastan ahora menos datos, y las que ya has visto se guardan en el móvil.
+- Al abrir una carta que ya veías nítida, ya no aparece borrosa mientras carga la grande.
+
 ## 1.72.0 · 28 dic 2026
 - **Los filtros son iguales en toda la app.** Sets, dentro de un set, Pokédex, Mis cartas, Ilustradores, Rarezas y Buscar tienen los mismos dos iconos en el mismo sitio: uno para la vista y otro para los filtros, que se abren debajo.
 - Elige cuántas por fila quieres ver en el móvil: de 2 a 5 en la Pokédex y de 1 a 5 en las cartas. La Pokédex empieza en 3 y se recuerda lo que elijas. En el ordenador sigue siendo S, M y L, ahora también en la Pokédex y en el resto de páginas de cartas.

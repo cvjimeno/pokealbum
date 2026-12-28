@@ -132,6 +132,11 @@ Las 15 son reimpresiones: mismo dibujo y texto que la original, y solo cambia el
 ## Página de Sets (1.9.0)
 La barra lateral ya no lista los sets: un enlace «Sets» (#/sets) abre una página con filtros en desplegables (idioma, año, serie) y orden (fecha, nombre, código, % completado, nº de cartas); el filtro se guarda en `pa-setsview`. `sets/index.json` lleva ahora `released` y `series` en cada set normal.
 
+## Imagen intermedia en la cuadrícula (1.73.0)
+- `midUrl(u)` da la intermedia de una miniatura (TCGdex `high.webp`, Scrydex `/medium`; pokemontcg.io pasa a Scrydex) y `artSrc(img, ancho)` decide: intermedia si `ancho × min(2, dpr) > 270` y no hay ahorro de datos; las de pokemontcg.io, siempre (su miniatura pesa el triple). Solo afecta a `img.art[data-src]` (`lazyImgs`). Si falla, vuelve a la miniatura (`midBad`).
+- Los sets ingleses de 2003 a 2010 (`ex*`, `dp*`, `pl*`, `dc1`) se quedan con su miniatura: en Scrydex son otros escaneos, más apagados. El 28 dic 2026 se comprobó que Scrydex tiene todas las demás salvo `cel25c-15_A` a `15_D`; si no tiene una carta no da error, devuelve un dorso genérico de 82.623 bytes en `/medium`. Al añadir un set nuevo de Scrydex o pokemontcg.io, comprobarlo.
+- `sw.js` guarda también las intermedias en `pa-img-1` y pide WebP/AVIF: sin la cabecera `accept`, Scrydex manda PNG, que pesa más del doble.
+
 ## Regla: textos en inglés (1.13.0)
 La app se escribe en español; `i18n.js` traduce al inglés lo que se pinta (texto, placeholder, aria-label, title) con un diccionario `EN` de frases exactas, `RULES` para frases con números y `SUBS` para trozos. Al añadir un texto nuevo en la interfaz, añade su traducción a `EN` (o una regla). Idioma en `pa-ui` ("es"/"en"); `prompt`/`confirm` pasan por `tr()`.
 
