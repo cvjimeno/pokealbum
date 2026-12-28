@@ -2,6 +2,9 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.86.1 · 28 dic 2026
+- **En los logros, la misma carta en varios idiomas cuenta una sola vez,** igual que en las fichas de Pokémon. El logro «Cartas» sigue contando como Inicio.
+
 ## 1.86.0 · 28 dic 2026
 - **15 logros nuevos.** Uno por cada región, de Kanto a Paldea, y varios de cartas especiales: ilustraciones especiales, variocolor, ex, Megaevoluciones, formas regionales, V, TAG TEAM y las EX y GX de antes.
 - La página de logros está ordenada por grupos: Colección, Regiones, Pokémon y Cartas especiales. Lo que ya tenías cuenta desde el principio.
