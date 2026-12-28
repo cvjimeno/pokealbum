@@ -829,7 +829,7 @@ body.wanting:not(:has(.lb:not([hidden]))) .toast{bottom:calc(92px + env(safe-are
 .drow .meter{grid-column:1/-1;order:3;margin-top:6px}
 .dfew{margin:8px 0 0}
 /* logros */
-.lgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.lgs .lg{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 8px 14px;transition:border-color .15s}.lgs .lg:hover{border-color:var(--mute)}
+.lgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.lgs .lg{padding:10px 4px 8px;border-radius:12px}.lgs .lg:hover b{text-decoration:underline;text-underline-offset:3px}#awards{display:grid;gap:22px}#awards .dhead span{margin-left:auto}
 /* metal de cada nivel: bronce, plata, oro, platino y diamante */
 .dlog{--t1:#b8703a;--t2:#8b98a7;--t3:#e0a81c;--t4:#24a69a;--t5:#8060e0}
 .dlog .t1{--tc:var(--t1)}.dlog .t2{--tc:var(--t2)}.dlog .t3{--tc:var(--t3)}.dlog .t4{--tc:var(--t4)}.dlog .t5{--tc:var(--t5)}
@@ -888,7 +888,7 @@ body.wanting:not(:has(.lb:not([hidden]))) .toast{bottom:calc(92px + env(safe-are
 }
 @media (max-width:599px){
   #award .dexgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#award .mon-tile{padding:14px 4px 10px}#award .mon-tile b{font-size:13px;max-width:100%;overflow-wrap:anywhere}
-  .lgs{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.lgs .lg{padding:12px 4px 10px}.lgs .lg b{font-size:13.5px}
+  .lgs{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 4px}.lgs .lg{padding:8px 2px}#awards{gap:16px}.lgs .lg b{font-size:13.5px}
   .dcard{padding:12px 14px}
   /* Inicio compacto (1.77.0): en la primera pantalla, los números, el set con el que sigues, lo último y los sets en marcha */
   .head.athome{padding-top:12px;padding-bottom:10px}.head.athome h1{font-size:22px}.head.athome #subtitle{margin-top:2px;font-size:13px}
