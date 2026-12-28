@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=130";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=132";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
 import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=28";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
@@ -197,7 +197,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.73.2", APP_BUILD = 130;
+const APP_VERSION = "1.75.0", APP_BUILD = 132;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -2217,7 +2217,7 @@ function onPocketClick(e) {
   const c = cardOf(ref); if (!c) return;
   if (wlMode) { // eligiendo cartas para una wishlist: el toque dice «la quiero» y nunca «la tengo»
     if (performance.now() - lastScroll < 300) return;
-    if (isMarks(ref.split(":")[0])) { linkNav = true; location.hash = "#/dex/" + c.dex?.[0]; return } // un Pokémon no es una carta: se eligen en su ficha
+    if (isMarks(ref.split(":")[0])) { linkNav = true; location.hash = "#/dex/" + (c.x ? c.id.slice(1) : c.dex?.[0]); return } // un Pokémon no es una carta: se eligen en su ficha
     return wlToggle(wlMode, ref);
   }
   if (!$("#wlist").hidden || !$("#vlist").hidden || !$("#mine").hidden || !$("#award").hidden) return lbOpen(ref);
@@ -2418,9 +2418,26 @@ const loadAllSets = () => allSets ??= (async () => {
   } catch { }
   await Promise.all(sets.map(s => loadSet(s.code)));
 })().catch(e => { allSets = null; throw e });
-function ownedDex() { // especies de las que tengo alguna carta
+// formas (regionales, mega y Gigamax): su ficha es #/dex/<id de la forma>, siempre mayor que 10000. Las cartas solo llevan la especie en `dex`, así que la forma sale del nombre
+const FORM_RE = { alola: /alola|アローラ|알로라|阿罗拉/i, galar: /galar|ガラル|가라르|伽勒尔/i, hisui: /hisui|ヒスイ|히스이|洗翠/i, paldea: /paldea|パルデア|팔데아|帕底亚/i,
+  mega: /^(M |Mega[ -]|メガ(?!ニウム)|메가(?!니움)|超级|Primal |ゲンシ|원시)/, gmax: /VMAX/ };
+const FORM_JA = { alola: "アローラ ", galar: "ガラル ", hisui: "ヒスイ ", paldea: "パルデア ", mega: "メガ" }, FORM_EN = { alola: "Alolan ", galar: "Galarian ", hisui: "Hisuian ", paldea: "Paldean ", mega: "Mega ", gmax: "Gigantamax " };
+const FORM_KIND = { mega: "Megaevolución", gmax: "Gigamax", alola: "Forma de Alola", galar: "Forma de Galar", hisui: "Forma de Hisui", paldea: "Forma de Paldea" };
+const FORM_EVO = { galar: [862, 863, 864, 865, 866, 867], hisui: [902, 903, 904], paldea: [980] }; // solo evolucionan de la forma regional
+const formById = id => dex.forms.find(f => f.id === id);
+function isForm(c, f) { // ¿esta carta es de esa forma?
+  if (!(c.dex || []).includes(f.n)) return false;
+  const sp = dex.byN[f.n], parts = c.nm.split(" & "), re = FORM_RE[f.k];
+  if (!parts.some(p => re.test(p) && (parts.length < 2 || [sp.en, sp.es, sp.ja].some(x => p.includes(x))))) return false;
+  if (f.k === "mega") { const has = /([XYZ]) ?ex$/.exec(c.nm)?.[1], want = / ([XYZ])$/.exec(f.es)?.[1]; return has ? has === want : want !== "Z" } // las M-EX antiguas no dicen si son X o Y: salen en las dos
+  if (f.k === "paldea" && f.n === 128) return c.t === ({ fire: "R", water: "W" }[f.t[1]] || "F");
+  if (f.k === "gmax" && f.n === 892) return /Rapid|れんげき|연격|Fluido/.test(c.nm) === (f.id === 10227);
+  return true;
+}
+const formOf = c => dex.forms.find(f => isForm(c, f));
+function ownedDex() { // especies y formas de las que tengo alguna carta
   const own = new Set();
-  for (const st of sets) { if (isMarks(st.code)) continue; const d = setData[st.code], m = (counts[owner] || {})[st.code]; if (!d || !m) continue; for (const id of Object.keys(m)) for (const n of d.byId[id]?.dex || []) own.add(n) }
+  for (const st of sets) { if (isMarks(st.code)) continue; const d = setData[st.code], m = (counts[owner] || {})[st.code]; if (!d || !m) continue; for (const id of Object.keys(m)) { const c = d.byId[id]; for (const n of c?.dex || []) { own.add(n); for (const f of dex.forms) if (f.n === n && isForm(c, f)) own.add(f.id) } } }
   return own;
 }
 async function showDex() {
@@ -2437,16 +2454,16 @@ async function showDex() {
 }
 function dexList() {
   const q = $("#dexQ").value.trim().toLowerCase().replace(/^#0*/, ""), ty = dexType, mine = $("#dexMine").checked ? ownedDex() : null;
-  const isForm = dex.cats.some(c => c.k === dexCat);
+  const inForms = dex.cats.some(c => c.k === dexCat);
   const mech = dexCat.startsWith("m:") ? dex.mech[dexCat.slice(2)] : null;
   let list = mech ? Object.entries(mech).map(([n, e]) => ({ ...dex.byN[n], img: dex.byN[n]?.n, sp: dex.byN[n], card: e })).filter(x => x.sp)
-           : isForm ? dex.forms.filter(f => f.k === dexCat).map(f => ({ ...f, img: f.id, sp: dex.byN[f.n] }))
+           : inForms ? dex.forms.filter(f => f.k === dexCat).map(f => ({ ...f, img: f.id, sp: dex.byN[f.n] }))
                     : dex.species.filter(s => dexCat === "all" || "g" + s.g === dexCat).map(s => ({ ...s, img: s.n, sp: s }));
-  if (q && !mech && !isForm) list = list.concat(dex.forms.filter(f => dexCat === "all" || "g" + dex.byN[f.n]?.g === dexCat).map(f => ({ ...f, img: f.id, sp: dex.byN[f.n] }))).sort((a, b) => a.n - b.n);
+  if (q && !mech && !inForms) list = list.concat(dex.forms.filter(f => dexCat === "all" || "g" + dex.byN[f.n]?.g === dexCat).map(f => ({ ...f, img: f.id, sp: dex.byN[f.n] }))).sort((a, b) => a.n - b.n);
   const nq = norm(q);
   if (q) list = list.filter(x => String(x.n) === q || norm(x.es).includes(nq) || norm(x.sp.en || "").includes(nq) || (x.sp.ja || "").includes(q));
   if (ty) list = list.filter(x => x.t.includes(ty));
-  if (mine) list = list.filter(x => mine.has(x.n));
+  if (mine) list = list.filter(x => mine.has(x.id || x.n));
   const th = themeOf(dexTheme); if (th) list = list.filter(x => th.has(+x.n));
   return list;
 }
@@ -2457,7 +2474,7 @@ function renderDex() {
   $("#dexGrid").classList.toggle("cards", dexCat.startsWith("m:"));
   $("#dexGrid").innerHTML = list.slice(0, dexShown).map(x => x.card
       ? `<a class="mon-tile cardt" href="#/dex/${x.n}" data-cv="${x.n}" style="--tc:var(--type-${x.t[0]})"><span class="num">${pad(x.n)}</span><img src="${esc(x.card[1])}" alt="${esc(x.card[3])}" loading="lazy" decoding="async"><b>${esc(x.es)}</b><small>${x.card[0]} ${x.card[0] === 1 ? "carta" : "cartas"}</small></a>`
-      : `<a class="mon-tile" href="#/dex/${x.n}" style="--tc:var(--type-${x.t[0]})"><span class="num">${pad(x.n)}</span><img src="${THUMB(x.img)}" data-full="${ART(x.img)}" alt="" loading="lazy" decoding="async"><b>${esc(x.es)}</b><span class="types">${typePills(x.t)}</span></a>`).join("")
+      : `<a class="mon-tile" href="#/dex/${x.id || x.n}" style="--tc:var(--type-${x.t[0]})"><span class="num">${pad(x.n)}</span><img src="${THUMB(x.img)}" data-full="${ART(x.img)}" alt="" loading="lazy" decoding="async"><b>${esc(x.es)}</b><span class="types">${typePills(x.t)}</span></a>`).join("")
     + (list.length > dexShown ? `<button class="btn more" id="dexMore">Ver más (${list.length - dexShown})</button>` : "")
     || `<p class="muted">Ningún Pokémon coincide.</p>`;
   $("#dexMore")?.addEventListener("click", () => { dexShown += 300; renderDex() });
@@ -2481,30 +2498,45 @@ function paintDexTypes() {
 $("#dexTypes").addEventListener("click", e => { const b = e.target.closest("[data-dt]"); if (!b) return; const t = b.dataset.dt; dexType = dexType === t ? "" : t; dexShown = 200; renderDex(); $(`[data-dt="${t}"]`).focus({ preventScroll: true }) });
 $("#dexMine").onchange = async () => { if ($("#dexMine").checked) await loadAllSets(); dexShown = 200; renderDex() };
 
-async function showMon(n) {
+// «Evoluciones» de una forma: la regional sigue su propia rama (Meowth de Galar › Perrserker); la mega y la Gigamax van detrás de su Pokémon
+function formStages(f, s) {
+  const reg = !["mega", "gmax"].includes(f.k), as = x => reg && dex.forms.find(y => y.n === x.n && y.k === f.k) || x, st = [[f]];
+  if (!reg) st.unshift([s]);
+  for (let p = dex.byN[s.from]; p; p = dex.byN[p.from]) st.unshift([as(p)]);
+  if (reg) for (let l = [s]; l.length;) { l = dex.species.filter(x => l.some(y => y.n === x.from) && (as(x) !== x || FORM_EVO[f.k]?.includes(x.n))); if (l.length) st.push(l.map(as)) }
+  return st;
+}
+async function showMon(id) {
+  const at = location.hash;
   await useOwner(defOwner()); await fresh(owner); cur = null; await loadDex();
-  const s = dex.byN[n]; if (!s) return showDex();
+  const f = id > 10000 ? formById(id) : null, n = f ? f.n : id, s = dex.byN[n]; if (!s || id > 10000 && !f) return showDex();
+  const me = f || s, key = x => x.id || x.n;
+  const primal = f && /Primigenio/.test(f.es);
   show("mon"); renderNav();
-  setHead(`${pad(n)} · Generación ${s.g}${s.leg ? " · Legendario" : s.myth ? " · Singular" : ""}`, s.es, UI === "en" ? "" : s.gen || "");
-  $("#monArt").innerHTML = `<img src="${ART(n)}" alt="${esc(s.es)}">`;
-  $("#monArt").style.setProperty("--tc", `var(--type-${s.t[0]})`);
-  const prev = dex.byN[n - 1], next = dex.byN[n + 1];
-  $("#monInfo").innerHTML = `<div class="types big">${typePills(s.t)}</div>
-    <dl><dt>Inglés</dt><dd>${esc(s.en)}</dd><dt>Japonés</dt><dd>${esc(s.ja)}</dd></dl>
-    <div class="monnav">${prev ? `<a class="btn" href="#/dex/${prev.n}">‹ ${pad(prev.n)} ${esc(prev.es)}</a>` : ""}${next ? `<a class="btn" href="#/dex/${next.n}">${pad(next.n)} ${esc(next.es)} ›</a>` : ""}</div>`;
+  setHead(f ? `${pad(n)} · ${primal ? "Regresión Primigenia" : FORM_KIND[f.k]}` : `${pad(n)} · Generación ${s.g}${s.leg ? " · Legendario" : s.myth ? " · Singular" : ""}`, me.es, UI === "en" ? "" : s.gen || "");
+  $("#monArt").innerHTML = `<img src="${ART(id)}" alt="${esc(me.es)}">`;
+  $("#monArt").style.setProperty("--tc", `var(--type-${me.t[0]})`);
+  // en una forma, ‹ y › recorren las de su grupo (todas las de Alola, todas las mega…)
+  const row = f ? dex.forms.filter(x => x.k === f.k) : null, prev = row ? row[row.indexOf(f) - 1] : dex.byN[n - 1], next = row ? row[row.indexOf(f) + 1] : dex.byN[n + 1];
+  const xyz = f && / [XYZ]$/.exec(f.es)?.[0] || "";
+  const en = f ? (primal ? "Primal " : FORM_EN[f.k]) + s.en + xyz : s.en, ja = !f ? s.ja : f.k === "gmax" ? `${s.ja}（キョダイマックス）` : (primal ? "ゲンシ" : FORM_JA[f.k]) + s.ja + xyz.trim();
+  $("#monInfo").innerHTML = `<div class="types big">${typePills(me.t)}</div>
+    <dl><dt>Inglés</dt><dd>${esc(en)}</dd><dt>Japonés</dt><dd>${esc(ja)}</dd></dl>
+    <div class="monnav">${prev ? `<a class="btn" href="#/dex/${key(prev)}">‹ ${pad(prev.n)} ${esc(prev.es)}</a>` : ""}${next ? `<a class="btn" href="#/dex/${key(next)}">${pad(next.n)} ${esc(next.es)} ›</a>` : ""}</div>`;
+  const tile = (x, sub) => `<a class="evomon${x === me ? " cur" : ""}" href="#/dex/${key(x)}"><img src="${THUMB(key(x))}" data-full="${ART(key(x))}" alt="" loading="lazy"><b>${esc(x.es)}</b>${sub}</a>`;
   // evoluciones: toda la cadena, por etapas
   const chain = dex.species.filter(x => x.c === s.c), stage = x => x.from ? 1 + stage(dex.byN[x.from]) : 0;
-  const stages = []; for (const x of chain) (stages[stage(x)] ??= []).push(x);
-  $("#monEvo").innerHTML = chain.length > 1 ? `<div class="blockh"><h2>Evoluciones</h2></div><div class="evo">${stages.map(st => `<div class="evostage">${st.map(x => `<a class="evomon${x.n === n ? " cur" : ""}" href="#/dex/${x.n}"><img src="${THUMB(x.n)}" data-full="${ART(x.n)}" alt="" loading="lazy"><b>${esc(x.es)}</b><small>${pad(x.n)}</small></a>`).join("")}</div>`).join('<span class="arrow" aria-hidden="true">›</span>')}</div>` : "";
-  const forms = dex.forms.filter(f => f.n === n);
-  $("#monForms").innerHTML = forms.length ? `<div class="blockh"><h2>Formas</h2></div><div class="evo forms">${forms.map(f => `<div class="evomon"><img src="${THUMB(f.id)}" data-full="${ART(f.id)}" alt="" loading="lazy"><b>${esc(f.es)}</b><span class="types">${typePills(f.t)}</span></div>`).join("")}</div>` : "";
-  const ms = dex.mechs.filter(m => dex.mech[m.k][n]);
+  let stages = []; if (f) stages = formStages(f, s); else for (const x of chain) (stages[stage(x)] ??= []).push(x);
+  $("#monEvo").innerHTML = stages.flat().length > 1 ? `<div class="blockh"><h2>Evoluciones</h2></div><div class="evo">${stages.map(st => `<div class="evostage">${st.map(x => tile(x, `<small>${pad(x.n)}</small>`)).join("")}</div>`).join('<span class="arrow" aria-hidden="true">›</span>')}</div>` : "";
+  const forms = [...(f ? [s] : []), ...dex.forms.filter(x => x.n === n && x !== f)];
+  $("#monForms").innerHTML = forms.length ? `<div class="blockh"><h2>${f ? "Otras formas" : "Formas"}</h2></div><div class="evo forms">${forms.map(x => tile(x, `<span class="types">${typePills(x.t)}</span>`)).join("")}</div>` : "";
+  const ms = f ? [] : dex.mechs.filter(m => dex.mech[m.k][n]);
   $("#monMech").innerHTML = ms.length ? `<div class="blockh"><h2>En cartas especiales</h2></div><div class="mechs">${ms.map(m => { const e = dex.mech[m.k][n]; return `<a class="mechcard" href="${esc(e[2])}" data-col="${MECHCOL[m.k] || ""}" data-colname="${esc(m.n)}" data-big="${esc(e[2])}" data-img="${esc(e[1])}" data-cap="${esc(e[3] + " · " + e[4])}"><img src="${esc(e[1])}" alt="${esc(e[3])}" loading="lazy"><b>${esc(m.n)}</b><small>${e[0]} ${e[0] === 1 ? "carta" : "cartas"} · ${esc(e[4])}</small></a>` }).join("")}</div>` : "";
   // cartas de este Pokémon en todos los sets
   $("#dexCards").innerHTML = ""; $("#monCardsH").textContent = "Cartas"; $("#monNoCards").hidden = true;
-  await loadAllSets();
+  await loadAllSets(); if (location.hash !== at) return; // ya estás en otra ficha
   const refs = [];
-  for (const st of sets) if (!isMarks(st.code)) for (const c of setData[st.code].cards) if ((c.dex || []).includes(n)) { const r = st.code + ":" + c.id; if (canon(r) === r) refs.push(r) }
+  for (const st of sets) if (!isMarks(st.code)) for (const c of setData[st.code].cards) if (f ? isForm(c, f) : (c.dex || []).includes(n)) { const r = st.code + ":" + c.id; if (canon(r) === r) refs.push(r) }
   refs.sort((a, b) => (countOf(b) > 0) - (countOf(a) > 0));
   const have = refs.filter(r => countOf(r) > 0).length;
   $("#monCardsH").textContent = refs.length ? `Cartas · tienes ${have} de ${refs.length}` : "Cartas";
@@ -2606,7 +2638,7 @@ const wideLb = matchMedia("(min-width:1180px) and (min-height:560px)");
 let kin = null; // { find, by: raíz → refs, dex: nº → raíces }
 async function loadKin() {
   if (kin) return kin;
-  const find = await loadTwins(), by = {}, dx = {};
+  const find = await loadTwins(), by = {}, dx = {}; await loadDex();
   for (const st of sets) {
     if (st.kind === "dex") continue;
     for (const c of setData[st.code].cards) {
@@ -2625,7 +2657,7 @@ function lbFlags() {
   const mon = lbRef && isMarks(me.split(":")[0]); box.classList.toggle("mine", !!mon); $("#lb").classList.toggle("lbmon", !!mon);
   if (mon) { // un Pokémon del Álbum Pokédex: debajo, las cartas suyas que tienes en los sets
     if (!kin) { box.innerHTML = ""; return }
-    const n = cardOf(lbRef).dex?.[0], own = [...(kin.dx[n] || [])].flatMap(k => kin.by[k]).filter(r => countOf(r) > 0);
+    const m = cardOf(lbRef), n = m.dex?.[0], f = m.x && formById(+m.id.slice(1)), own = [...(kin.dx[n] || [])].flatMap(k => kin.by[k]).filter(r => countOf(r) > 0 && (!f || isForm(cardOf(r), f)));
     box.innerHTML = `<h3>${own.length ? `Cartas que tienes: ${own.length}` : "Todavía no tienes cartas de este Pokémon"}</h3>${own.length ? `<div>${own.map(sideTile).join("")}</div>` : ""}`; return;
   }
   box.innerHTML = all.length < 2 ? "" : all.map(r => { const s = setOf(r), c = cardOf(r), own = countOf(r) > 0, l = langOf(r), many = all.some(x => x !== r && langOf(x) === l);
@@ -2642,9 +2674,9 @@ async function lbSides() {
   const rest = more.filter(r => rareRank(r) === 99).sort((a, b) => own(a, b) || rel(b).localeCompare(rel(a)));
   L.hidden = !top.length; R.hidden = !more.length; if (R.hidden) { L.innerHTML = R.innerHTML = ""; return }
   await loadDex(); if (lbRef !== ref) return;
-  const nm = dex.byN[n]?.es || c.nm, grid = l => `<div>${l.slice(0, 12).map(sideTile).join("")}</div>`;
+  const nm = dex.byN[n]?.es || c.nm, f = formOf(c), grid = l => `<div>${l.slice(0, 12).map(sideTile).join("")}</div>`;
   L.innerHTML = top.length ? `<h3>Ilustraciones especiales</h3>${grid(top)}` : "";
-  R.innerHTML = `<h3>${esc(`Más de ${nm}`)}</h3>${grid(rest)}<a href="#/dex/${n}">${esc(`Ver ficha de ${nm} ›`)}</a>`;
+  R.innerHTML = `<h3>${esc(`Más de ${nm}`)}</h3>${grid(rest)}<a href="#/dex/${f ? f.id : n}">${esc(`Ver ficha de ${f ? f.es : nm} ›`)}</a>`;
 }
 // una carta del lateral ocupa el sitio de la que miras: las flechas y el slider siguen por donde ibas
 $("#lb").addEventListener("click", e => {

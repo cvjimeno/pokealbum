@@ -2,6 +2,11 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.75.0 · 28 dic 2026
+- **Las formas regionales tienen su propia ficha.** Toca el Rattata de Alola, por ejemplo, y verás sus tipos, sus evoluciones y solo sus cartas, con las que tienes. También las megaevoluciones y las Gigamax.
+- En la ficha de cada Pokémon, sus formas ya se pueden tocar.
+- Pokédex: en las formas, «Solo los que tengo» enseña las formas de las que tienes carta, no todas las de ese Pokémon.
+
 ## 1.73.2 · 28 dic 2026
 - **Entrar en la app instalada con el enlace del correo.** En el iPhone ese enlace se abre en Safari, no en la app. Ahora la página que se abre te deja copiarlo, y en la app lo pegas para entrar.
 

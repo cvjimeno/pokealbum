@@ -91,6 +91,9 @@ Las 15 son reimpresiones: mismo dibujo y texto que la original, y solo cambia el
 ## Pokédex en todas las cartas (1.25.0)
 `mkdexfill.py` (scripts del proyecto) pone `dex` por el nombre de la especie (PokeAPI, `pokemon_species_names.csv`) en las cartas que no lo traen, sobre todo KR. Pásalo al añadir sets; de paso compara con las que ya lo tenían.
 
+## Fichas de formas (1.75.0)
+Las formas regionales, las mega y las Gigamax tienen ficha en `#/dex/<id de PokeAPI>` (siempre mayor que 10000), con la misma `showMon()`. Las cartas solo guardan la especie, así que `isForm(carta, forma)` la saca del nombre en cada idioma (`FORM_RE`): si añades un idioma, añade ahí sus palabras. Gigamax = carta VMAX de una especie con forma Gigamax. Las «M …-EX» de Charizard y Mewtwo no dicen si son X o Y y salen en las dos. Las evoluciones que solo tiene la forma regional (Perrserker, Clodsire…) van en `FORM_EVO`. Tras `mkdex.py`, pasa `mkformas.py`.
+
 ## Buscador (1.57.0)
 `buscador.js` no toca la página: `buildIndex()` prepara las cartas, `parse()` convierte el texto en términos y `search()` los aplica; `renderSearch()` (app.js) pinta. Si cambia, sube su `?v=` en `app.js` y `sw.js`.
 - **Orden al interpretar**: comillas (texto tal cual), años, número/total, generación, nombre completo de set o serie (2+ palabras), Pokémon, palabras del vocabulario (`RARITIES`, `CARD_TYPES`, `MECHS`…), código de set y, si nada encaja, texto suelto.

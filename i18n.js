@@ -63,7 +63,7 @@ const EN = {
   "5 columnas": "5 columns", "6 columnas": "6 columns", "Solo los que tengo": "Only the ones I have", "Cartas": "Cards", "Carta": "Card", "carta": "card", "cartas": "cards",
   "Todavía no hay cartas de este Pokémon en los sets de la app.": "There are no cards of this Pokémon in the app's sets yet.", "Pokédex nacional": "National Pokédex",
   "Los 1025 Pokémon y sus formas regionales, megaevoluciones y Gigamax. Toca uno para ver sus evoluciones y tus cartas.": "All 1025 Pokémon with their regional forms, Mega Evolutions and Gigantamax. Tap one to see its evolutions and your cards.",
-  "1 Pokémon": "1 Pokémon", "Ningún Pokémon coincide.": "No Pokémon match.", "En cartas especiales": "On special cards", "Evoluciones": "Evolutions", "Formas": "Forms",
+  "1 Pokémon": "1 Pokémon", "Ningún Pokémon coincide.": "No Pokémon match.", "En cartas especiales": "On special cards", "Evoluciones": "Evolutions", "Formas": "Forms", "Otras formas": "Other forms",
   "Todas las generaciones": "All generations", "Todos los temas": "All themes", "Tema": "Theme", "Generación o forma": "Generation or form", "Tu lista de Pokémon": "Your Pokémon list",
   "Iniciales": "Starters", "Legendarios": "Legendaries", "Singulares (míticos)": "Mythicals", "Pseudolegendarios": "Pseudo-legendaries", "Ultraentes": "Ultra Beasts",
   "Pokémon paradoja": "Paradox Pokémon", "Fósiles": "Fossils", "Bebés": "Babies", "Eevee y sus evoluciones": "Eevee and its evolutions", "Teselia": "Unova", "30th Celebration: iniciales": "30th Celebration: starters", "Iniciales": "Starters",
@@ -297,8 +297,11 @@ const ADJ = { Alola: "Alolan", Galar: "Galarian", Hisui: "Hisuian", Paldea: "Pal
 const ENERGY = { Planta: "Grass", Fuego: "Fire", Agua: "Water", Rayo: "Lightning", Psíquica: "Psychic", Lucha: "Fighting", Oscura: "Darkness", Metálica: "Metal" };
 const MON = { "Código Cero": "Type: Null", "Colmilargo": "Great Tusk", "Colagrito": "Scream Tail", "Furioseta": "Brute Bonnet", "Melenaleteo": "Flutter Mane", "Reptalada": "Slither Wing", "Pelarena": "Sandy Shocks", "Ferrodada": "Iron Treads", "Ferrosaco": "Iron Bundle", "Ferropalmas": "Iron Hands", "Ferrocuello": "Iron Jugulis", "Ferropolilla": "Iron Moth", "Ferropúas": "Iron Thorns", "Bramaluna": "Roaring Moon", "Ferropaladín": "Iron Valiant", "Ondulagua": "Walking Wake", "Ferroverdor": "Iron Leaves", "Flamariete": "Gouging Fire", "Electrofuria": "Raging Bolt", "Ferromole": "Iron Boulder", "Ferrotesta": "Iron Crown" };
 const SUBS = [
+  [/Forma de (Alola|Galar|Hisui|Paldea)/g, (m, r) => `${ADJ[r]} Form`],
   [/(?!Destinos )((?:Mr\. )?[A-ZÀ-Ý][\w’'.é-]*) de (Alola|Galar|Hisui|Paldea)\b/g, (m, n, r) => `${ADJ[r]} ${n}`],
-  [/(Kyogre|Groudon) Primigenio/g, "Primal $1"], [/\(Modo Daruma\)/g, "(Zen Mode)"], [/\(Combatiente\)/g, "(Combat Breed)"], [/\(Ardiente\)/g, "(Blaze Breed)"],
+  [/([A-Z][\wé]*) Gigamax/g, "Gigantamax $1"], [/\bGigamax\b/g, "Gigantamax"], [/\(Aguda\)/g, "(Amped)"], [/\(Grave\)/g, "(Low Key)"], [/\(Golpe Brusco\)/g, "(Single Strike)"], [/\(Fluido\)/g, "(Rapid Strike)"],
+  [/\(Curvada\)/g, "(Curly)"], [/\(Recta\)/g, "(Stretchy)"], [/\(Color Original\)/g, "(Original Color)"],
+  [/Regresión Primigenia/g, "Primal Reversion"], [/(Kyogre|Groudon) Primigenio/g, "Primal $1"], [/\(Modo Daruma\)/g, "(Zen Mode)"], [/\(Combatiente\)/g, "(Combat Breed)"], [/\(Ardiente\)/g, "(Blaze Breed)"],
   [/\(Acuático\)/g, "(Aqua Breed)"], [/\(Lánguida\)/g, "(Droopy)"], [/Energía (Planta|Fuego|Agua|Rayo|Psíquica|Lucha|Oscura|Metálica)/g, (m, t) => `${ENERGY[t]} Energy`],
   [new RegExp(Object.keys(MON).join("|"), "g"), m => MON[m]], [/Escarlata y Púrpura/g, "Scarlet & Violet"], [/Megaevolución/g, "Mega Evolution"],
   [/(\S+) de (Erika|Misty|Brock|Sabrina|Blaine|Koga|Giovanni|Iono|Ethan|Cynthia|Arven|Steven|Marnie|Hop|Lillie)\b/g, "$2's $1"],
