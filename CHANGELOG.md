@@ -2,6 +2,12 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.77.0 · 28 dic 2026
+- **Inicio ocupa mucho menos.** En el móvil, nada más entrar se ven tus números, el set con el que sigues, las últimas cartas y los sets en marcha.
+- «Sigue por aquí» es ahora una franja: tócala para ver las cartas que te faltan de ese set.
+- La carta del día baja y se hace más pequeña, los sets van de dos en dos y el aviso de novedades cabe en una línea.
+- En el ordenador también está todo más junto.
+
 ## 1.76.1 · 28 dic 2026
 - iPhone: segundo arreglo para la franja blanca que asomaba sobre la cabecera al tirar de la página hacia abajo.
 
