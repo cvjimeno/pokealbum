@@ -2,6 +2,13 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.88.0 · 28 dic 2026
+- **Logros con más recorrido.** Los objetivos eran fáciles de cumplir para quien colecciona durante años: ahora el primer nivel sale pronto, los del medio cuestan meses y el último, años. Algunos logros pueden bajarte de nivel.
+- Las regiones, la familia Eevee y los iniciales estrenan un primer nivel más cercano: tener la mitad de los Pokémon.
+- Políglota pide ahora cartas en los cinco idiomas, no solo una de cada.
+- El último nivel ya no es de un color liso: brilla como una carta holo.
+- Fuera el apartado «Más cerca de subir».
+
 ## 1.87.0 · 28 dic 2026
 - **Logros, más fáciles de recorrer.** Arriba salen los tres que tienes más cerca de subir de nivel, con lo que te falta.
 - Puedes ver todos, solo los que te faltan o solo los conseguidos, y quedarte con un grupo de un toque. Las casillas son más pequeñas y caben más.
