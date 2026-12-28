@@ -2,6 +2,10 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.81.0 · 28 dic 2026
+- **Inicio se queda en lo tuyo: tus números, por dónde seguir, lo último, tus álbumes y tus wishlists.** Los sets y las colecciones especiales ya no se repiten ahí: están en Sets y en el menú.
+- El menú enseña los álbumes de la colección que estás viendo, como ya hacía con las wishlists.
+
 ## 1.80.0 · 28 dic 2026
 - **Cada sección se distingue mejor, y toda la app comparte el mismo estilo.** El título va encima y debajo hay un solo recuadro liso, con borde fino y sin sombras. Sin recuadros dentro de otros.
 - Los sets enseñan el logo en su recuadro, con la fecha y el código, y debajo el nombre y lo que llevas.

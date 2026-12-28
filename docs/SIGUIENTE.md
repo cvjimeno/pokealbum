@@ -177,7 +177,7 @@ Barra lateral clara (el rojo solo en lo activo). Sets: pestañas `#fLangTabs` y 
 - **Inicio**: ver «Inicio (1.48.0)».
 - **Dentro de un set**: desplegables Rareza, Tipo y Orden (número, nombre, rareza por frecuencia en el set). Rareza y tipo se reinician al cambiar de set; el orden se guarda en `pa-cardord`. «Copiar faltas» y «⬇ CSV» respetan esos filtros.
 - **Visor**: «Buscar en Cardmarket» (solo sets EN) y «Copiar nombre».
-- **Sets**: ☆ fija un set arriba (`pa-setfav`) y ⊘ lo oculta (`pa-sethide`), también en Inicio; «Ver ocultos» los enseña atenuados. Se guarda en el navegador, no en Supabase.
+- **Sets**: ☆ fija un set arriba (`pa-setfav`) y ⊘ lo oculta (`pa-sethide`); «Ver ocultos» los enseña atenuados. Se guarda en el navegador, no en Supabase.
 - Siguientes ideas pendientes: variantes (normal/reverse/holo, cambia la tabla `collection`) y precios para sets EN (pokemontcg.io trae Cardmarket).
 
 ## Regla: nada personal en el repo
@@ -206,7 +206,7 @@ Todo sale de `renderDash()` → `paintDash()`, para la colección que se ve (`ow
 - **Mis cartas**: `#/cartas`, `#/repetidas` y `#/nuevas` (con `@dueño`), en la sección `#mine`; tocar abre la carta, nunca marca. Filtros (1.68.0) en `mf`: cada opción cuenta las cartas que pasan los demás filtros (`mineFilter(l, but)`; en Repetidas, las copias de sobra), y solo salen opciones con cartas. Se conservan entre pestañas y al volver atrás; entrar por un enlace los quita (`mineKeep`). El globito con la X (`.filx`) sale en todos los botones «Filtros»; `FILX` dice qué limpia cada uno, que debe ser lo mismo que cuenta su número. En la Pokédex el tipo sigue en un desplegable: son 18.
 - Tocar la franja de «Sigue por aquí» (`data-missall`) abre el set con el filtro de las que faltan solo para esa visita (`missFor`).
 - **Estilo de secciones, en toda la app** (1.80.0; sustituye a «Sin cajas» de la 1.78.0): título fuera, encima, con su acción a la derecha (`.dhead` o `.blockh`), y debajo UN recuadro liso: fondo `--card`, borde de 1 px, radio `--r`, sin sombra. Dentro, filas separadas por líneas o barras, nunca otro recuadro. `--shadow` es ese borde fino: no volver a ponerle difuminado (las sombras quedan para cartas y lo que flota). Al pasar el ratón cambia el borde, no se levanta. En los sets con logo (`.haslogo`) el recuadro es `.logobox` y los datos van debajo, sin recuadro. Las hojas de carpeta conservan su fondo gris.
-- **Sets en Inicio** (1.79.0): `pa-homeview` guarda cuadrícula o lista (`setLine`), aparte de la vista de la página Sets; el idioma sigue en `pa-lang`.
+- **Sin catálogo en Inicio** (1.81.0): ni sets ni colecciones especiales ni «Compartidos conmigo»; ya tienen su página o su sitio en el menú. `#homeNew` (seis sets recientes) sale solo en la primera visita. El menú lista los álbumes de `defOwner()`.
 - **Álbumes**: cada uno crea los suyos. En la colección de otra persona no sale «+ Nuevo álbum» (decidido el 28 dic 2026).
 - **Compacto** (1.77.0): en 402×874 y 360×800 deben caber en la primera pantalla los números, «Sigue por aquí», «Últimas añadidas» y «Sets en marcha». Nada nuevo por encima de «Sets en marcha» sin quitar otra cosa. Los tamaños pequeños van con `.dash` o `#home`: `.dcard` y `.drow` también los usan los logros. Zonas de toque de 44 px. Con 379 px o menos salen dos pastillas de set en vez de tres.
 

@@ -26,7 +26,7 @@ const EN = {
   "Actualizando…": "Updating…", "Cerrar": "Close", "Cancelar": "Cancel", "Crear": "Create", "Guardar": "Save", "Hecho": "Done", "Deshacer": "Undo",
   "Quitar filtros": "Clear filters", "Nombre o número": "Name or number",
   "Quitar": "Remove", "Ajustes": "Settings", "Terminar": "Finish", "✎ Organizar": "✎ Arrange", "Explorar": "Explore", "Colección": "Collection",
-  "Colección especial": "Special collection", "En otros idiomas": "In other languages", "Ilustraciones especiales": "Special illustrations", "Cartas tuyas de este tipo que no tienen hueco en la edición inglesa. No cuentan en el total.": "Your cards of this type with no slot in the English edition. They don't count towards the total.", "Especial": "Special", "Alguien": "Someone", "otra persona": "someone else",
+  "Colección especial": "Special collection", "Los sets más nuevos": "Newest sets", "En otros idiomas": "In other languages", "Ilustraciones especiales": "Special illustrations", "Cartas tuyas de este tipo que no tienen hueco en la edición inglesa. No cuentan en el total.": "Your cards of this type with no slot in the English edition. They don't count towards the total.", "Especial": "Special", "Alguien": "Someone", "otra persona": "someone else",
   // login
   "Entrar": "Sign in", "Entrando…": "Signing in…", "Email": "Email", "Contraseña": "Password", "Enviarme un enlace": "Email me a link", "Enviando…": "Sending…",
   "Entra con tu email y contraseña. Si aún no tienes contraseña, pide un enlace por email, ábrelo y ponla en «Ajustes».": "Sign in with your email and password. If you don't have a password yet, ask for a link by email, open it and set one in «Settings».",
