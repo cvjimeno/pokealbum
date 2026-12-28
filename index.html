@@ -25,7 +25,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=126">
+<link rel="stylesheet" href="style.css?v=127">
 <script>document.documentElement.classList.add("boot")</script>
 </head>
 <body>
@@ -177,13 +177,18 @@
 
       <!-- Buscador general -->
       <section id="search" hidden>
-        <div class="bar"><div class="tools">
+        <div class="bar"><div class="tools ctl" data-ctl="find">
           <input id="sQ" type="search" enterkeyhint="search" placeholder="Gengar, Pikachu 151, Jerky…" aria-label="Buscar cartas" autocomplete="off">
           <a class="btn scanbtn" href="escaner/" aria-label="Escanear cartas con la cámara" title="Escanear cartas con la cámara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5V5a2 2 0 0 1 2-2h2.5M16.5 3H19a2 2 0 0 1 2 2v2.5M21 16.5V19a2 2 0 0 1-2 2h-2.5M7.5 21H5a2 2 0 0 1-2-2v-2.5M7 12h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-          <select id="sLang" aria-label="Idioma"><option value="">🌐 Todos los idiomas</option><option value="EN">🇬🇧 Inglés</option><option value="ES">🇪🇸 Español</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option><option value="CN">🇨🇳 Chino</option></select>
-          <select id="sHave" aria-label="Filtro"><option value="">Todas</option><option value="have">Tengo</option><option value="miss">Me faltan</option></select>
-          <select id="sOrd" aria-label="Orden"><option value="">Orden</option><option value="new">Nuevas primero</option><option value="old">Antiguas primero</option><option value="rar">Más raras primero</option></select>
+          <div class="viewpop"><div class="seg rowseg" data-size="flow" role="group" aria-label="Por fila"></div></div>
         </div></div>
+        <div class="morepanel" data-panel="find" hidden>
+          <div class="minesel">
+            <label>Idioma <select id="sLang"><option value="">🌐 Todos</option><option value="EN">🇬🇧 Inglés</option><option value="ES">🇪🇸 Español</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option><option value="CN">🇨🇳 Chino</option></select></label>
+            <label>Mostrar <select id="sHave"><option value="">Todas</option><option value="have">Tengo</option><option value="miss">Me faltan</option></select></label>
+            <label>Orden <select id="sOrd"><option value="">Automático</option><option value="new">Nuevas primero</option><option value="old">Antiguas primero</option><option value="rar">Más raras primero</option></select></label>
+          </div>
+        </div>
         <div class="terms" id="sTerms" role="group" aria-label="Lo que ha entendido el buscador" hidden></div>
         <div class="snote" id="sNote" role="status" hidden></div>
         <p class="muted small" id="sInfo" role="status"></p>
@@ -202,20 +207,20 @@
       <!-- Wishlist compartida con un enlace: solo ver, sin cuenta -->
       <!-- Mis cartas: todas, repetidas o las de esta semana -->
       <section id="mine" hidden>
-        <div class="minebar"><nav class="seg" id="mineTabs" aria-label="Qué cartas"></nav>
-          <label class="binder">Orden <select id="mineOrd" aria-label="Orden"><option value="set">Por set</option><option value="rar">Más raras primero</option><option value="eur">Más caras primero</option><option value="nm">Nombre</option></select></label>
-          <span class="filwrap"><button class="chip filbtn" type="button" id="mineFil" aria-expanded="false" aria-controls="minePanel">Filtros<b hidden></b></button><button class="filx" type="button" data-filx="mine" title="Quitar filtros" aria-label="Quitar filtros" hidden><i></i></button></span></div>
-        <div class="mflags" id="mineLangs" role="group" aria-label="Idioma de las cartas"></div>
-        <div class="morepanel" id="minePanel" hidden>
+        <div class="bar"><div class="tools ctl" data-ctl="mine"><nav class="seg" id="mineTabs" aria-label="Qué cartas"></nav>
+          <div class="viewpop"><div class="seg rowseg" data-size="flow" role="group" aria-label="Por fila"></div></div></div></div>
+        <div class="morepanel" data-panel="mine" hidden>
           <div id="mineTypeBox"><p class="mtlab" aria-hidden="true"><span>Tipo</span><b id="mineTypeNow"></b></p>
             <div class="mtypes" id="mineTypes" role="group" aria-label="Tipo"></div></div>
           <div class="minesel">
             <label>Nombre o número <input id="mineQ" type="search" enterkeyhint="search" autocomplete="off"></label>
+            <label>Orden <select id="mineOrd"><option value="set">Por set</option><option value="rar">Más raras primero</option><option value="eur">Más caras primero</option><option value="nm">Nombre</option></select></label>
             <label>Set <select id="mineSet"></select></label>
             <label>Rareza <select id="mineRar"></select></label>
             <label>Ilustrador <select id="mineIl"></select></label>
           </div>
         </div>
+        <div class="mflags" id="mineLangs" role="group" aria-label="Idioma de las cartas"></div>
         <p class="empty" id="mineNone" hidden></p>
         <p class="muted small" id="mineEur" hidden></p>
         <div class="grid flow" id="mineGrid"></div>
@@ -235,24 +240,19 @@
       </section>
 
       <!-- Pokédex -->
-      <section id="dex" class="fcol" data-fcol="dex" hidden>
-        <div class="bar dexbar">
-          <div class="tools">
-            <input id="dexQ" type="search" enterkeyhint="search" placeholder="Busca por nombre o número (p. ej. 537)…" aria-label="Buscar Pokémon"><span class="filwrap mob"><button class="chip filbtn" type="button" data-fil="dex" aria-expanded="false">Filtros<b hidden></b></button><button class="filx" type="button" data-filx="dex" title="Quitar filtros" aria-label="Quitar filtros" hidden><i></i></button></span>
-            <select class="fx" id="dexType" aria-label="Tipo"><option value="">Todos los tipos</option></select>
-            <label class="binder fx">Cuadrícula
-              <select id="dexCols" aria-label="Columnas de la Pokédex">
-                <option value="0">Automática</option>
-                <option value="2">2 columnas</option>
-                <option value="3">3 columnas</option>
-                <option value="4">4 columnas</option>
-                <option value="5">5 columnas</option>
-                <option value="6">6 columnas</option>
-              </select>
-            </label>
-            <label class="check small fx"><input type="checkbox" id="dexMine"> Solo los que tengo</label>
+      <section id="dex" hidden>
+        <div class="bar"><div class="tools ctl" data-ctl="dex">
+          <input id="dexQ" type="search" enterkeyhint="search" placeholder="Nombre o número…" aria-label="Buscar Pokémon">
+          <div class="viewpop"><div class="seg rowseg" data-size="dex" role="group" aria-label="Por fila"></div></div>
+        </div></div>
+        <div class="morepanel" data-panel="dex" hidden>
+          <div><p class="mtlab" aria-hidden="true"><span>Tipo</span><b id="dexTypeNow"></b></p>
+            <div class="mtypes two" id="dexTypes" role="group" aria-label="Tipo"></div></div>
+          <div class="minesel">
+            <label>Generación o forma <select id="dexCatSel"></select></label>
+            <label>Tema <select id="dexThemeSel"></select></label>
           </div>
-          <div class="tools fx" id="dexCats"></div>
+          <div class="tools"><label class="check"><input type="checkbox" id="dexMine"> Solo los que tengo</label></div>
         </div>
         <p class="muted small" id="dexInfo"></p>
         <div class="dexgrid" id="dexGrid"></div>
@@ -273,41 +273,52 @@
       </section>
 
       <!-- Sets -->
-      <section id="sets" class="fcol" data-fcol="sets" hidden>
-        <div class="setstop">
-          <div class="seg langtabs" id="fLangTabs" role="group" aria-label="Idioma">
-            <button type="button" data-lang="" aria-pressed="true">Todos</button>
-            <button type="button" data-lang="EN" aria-pressed="false" title="Inglés">🇬🇧<span> Inglés</span></button>
-            <button type="button" data-lang="ES" aria-pressed="false" title="Español">🇪🇸<span> Español</span></button>
-            <button type="button" data-lang="JP" aria-pressed="false" title="Japonés">🇯🇵<span> Japonés</span></button>
-            <button type="button" data-lang="KR" aria-pressed="false" title="Coreano">🇰🇷<span> Coreano</span></button>
-            <button type="button" data-lang="CN" aria-pressed="false" title="Chino">🇨🇳<span> Chino</span></button>
+      <section id="sets" hidden>
+        <div class="bar"><div class="tools ctl" data-ctl="sets">
+          <input id="fQ" type="search" enterkeyhint="search" placeholder="Buscar set…" aria-label="Buscar set">
+          <div class="viewpop"><div class="seg" id="fViewSeg" role="group" aria-label="Vista"><button type="button" data-v="grid" aria-pressed="true">Cuadrícula</button><button type="button" data-v="table" aria-pressed="false">Tabla</button></div></div>
+        </div></div>
+        <div class="morepanel" data-panel="sets" hidden>
+          <div class="minesel">
+            <label>Año <select id="fYear"></select></label>
+            <label>Era <select id="fSerie"></select></label>
+            <label>Orden <select id="fSort"></select></label>
           </div>
-          <input id="fQ" type="search" enterkeyhint="search" placeholder="Buscar set…" aria-label="Buscar set"><span class="filwrap mob"><button class="chip filbtn" type="button" data-fil="sets" aria-expanded="false">Filtros<b hidden></b></button><button class="filx" type="button" data-filx="sets" title="Quitar filtros" aria-label="Quitar filtros" hidden><i></i></button></span>
+          <div class="tools">
+            <button type="button" class="chip" id="fEras" aria-pressed="true">Por eras</button><button type="button" class="chip" id="hWant" aria-pressed="false" hidden>★ Pedidos</button>
+            <label class="check"><input type="checkbox" id="fApp"> Solo los de la app</label>
+            <label class="check"><input type="checkbox" id="fHidden"> Ver ocultos</label>
+          </div>
+          <p class="muted small" id="setsTip">Toca ☆ para fijar un set arriba y ⊘ para ocultarlo.</p>
           <select id="fLang" hidden aria-hidden="true"><option value=""></option><option value="EN"></option><option value="ES"></option><option value="JP"></option><option value="KR"></option><option value="CN"></option></select>
-        </div>
-        <div class="bar setsbar setsfil fx">
-          <label>Año <select id="fYear"></select></label>
-          <label>Era <select id="fSerie"></select></label>
-          <label>Ordenar <select id="fSort"></select></label>
           <select id="fView" hidden aria-hidden="true"><option value="grid"></option><option value="table"></option></select>
-          <label class="check pillchk"><input type="checkbox" id="fHidden"> Ver ocultos</label>
         </div>
-        <div class="setsline fx"><button type="button" class="chip" id="fEras" aria-pressed="true">Por eras</button><div class="seg" id="fViewSeg" role="group" aria-label="Vista"><button type="button" data-v="grid" aria-pressed="true">▦ Cuadrícula</button><button type="button" data-v="table" aria-pressed="false">☰ Tabla</button></div><button type="button" class="chip" id="hWant" aria-pressed="false" hidden>★ Pedidos</button><label class="check fx"><input type="checkbox" id="fApp"> Solo los de la app</label></div>
+        <div class="mflags" id="fLangTabs" role="group" aria-label="Idioma">
+          <button type="button" data-lang="" aria-pressed="true">Todos</button>
+          <button type="button" data-lang="EN" aria-pressed="false" title="Inglés"><i>🇬🇧</i><span>Inglés</span></button>
+          <button type="button" data-lang="ES" aria-pressed="false" title="Español"><i>🇪🇸</i><span>Español</span></button>
+          <button type="button" data-lang="JP" aria-pressed="false" title="Japonés"><i>🇯🇵</i><span>Japonés</span></button>
+          <button type="button" data-lang="KR" aria-pressed="false" title="Coreano"><i>🇰🇷</i><span>Coreano</span></button>
+          <button type="button" data-lang="CN" aria-pressed="false" title="Chino"><i>🇨🇳</i><span>Chino</span></button>
+        </div>
         <div class="setsline"><p class="muted" id="setsInfo"></p><button type="button" class="linkbtn" id="hAll" hidden>Abrir todo</button></div>
-        <p class="muted small fx" id="setsTip">Toca ☆ para fijar un set arriba y ⊘ para ocultarlo.</p>
         <div id="setsList"></div>
         <p class="src">En los sets sin añadir, las cartas son las del número impreso, sin las secretas. No están los mazos ni las promos japonesas. Lista de sets de pokemontcg.io, TCGdex y Bulbapedia.</p>
       </section>
 
       <!-- Ilustradores -->
-      <section id="artists" class="fcol" data-fcol="il" hidden>
-        <div class="bar setsbar">
-          <input id="ilQ" type="search" enterkeyhint="search" placeholder="Busca un ilustrador (p. ej. Jerky, Shinji Kanda)…" aria-label="Buscar ilustrador"><span class="filwrap mob"><button class="chip filbtn" type="button" data-fil="il" aria-expanded="false">Filtros<b hidden></b></button><button class="filx" type="button" data-filx="il" title="Quitar filtros" aria-label="Quitar filtros" hidden><i></i></button></span>
-          <label class="fx">Con versión en <select id="ilLang"><option value="">🌐 Cualquier idioma</option><option value="EN">🇬🇧 Inglés</option><option value="ES">🇪🇸 Español</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option></select></label>
-          <label class="fx">Vista <select id="ilView"><option value="grid">▦ Cuadrícula</option><option value="table">☰ Tabla</option></select></label>
-          <label class="fx">Ordenar <select id="ilSort"><option value="n">Más ilustraciones</option><option value="az">Nombre (A-Z)</option><option value="have">Las que más tengo</option><option value="prog">% que tengo</option></select></label>
-          <label class="check pillchk fx"><input type="checkbox" id="ilOld" data-old> Con sets antiguos</label>
+      <section id="artists" hidden>
+        <div class="bar"><div class="tools ctl" data-ctl="il">
+          <input id="ilQ" type="search" enterkeyhint="search" placeholder="Buscar ilustrador…" aria-label="Buscar ilustrador">
+          <div class="viewpop"><div class="seg selseg" data-sel="ilView" role="group" aria-label="Vista"><button type="button" data-v="grid">Cuadrícula</button><button type="button" data-v="table">Tabla</button></div></div>
+        </div></div>
+        <div class="morepanel" data-panel="il" hidden>
+          <div class="minesel">
+            <label>Idioma <select id="ilLang"><option value="">🌐 Cualquier idioma</option><option value="EN">🇬🇧 Inglés</option><option value="ES">🇪🇸 Español</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option></select></label>
+            <label>Orden <select id="ilSort"><option value="n">Más ilustraciones</option><option value="az">Nombre (A-Z)</option><option value="have">Las que más tengo</option><option value="prog">% que tengo</option></select></label>
+          </div>
+          <div class="tools"><label class="check"><input type="checkbox" id="ilOld" data-old> Con sets antiguos</label></div>
+          <select id="ilView" hidden aria-hidden="true"><option value="grid"></option><option value="table"></option></select>
         </div>
         <p class="muted" id="ilInfo"></p>
         <div class="ilgrid" id="ilGrid"></div>
@@ -316,21 +327,30 @@
 
       <!-- Un ilustrador -->
       <section id="artist" hidden>
-        <div class="bar setsbar selrow">
-          <label>Idioma <select id="aLang"><option value="">🌐 Todos (inglés primero)</option><option value="EN">🇬🇧 Inglés</option><option value="ES">🇪🇸 Español</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option></select></label>
-          <label>Vista <select id="aGroup"><option value="art">Por ilustración</option><option value="set">Por set</option></select></label>
-          <label>Mostrar <select id="aShow"><option value="all">Todas</option><option value="have">Las que tengo</option><option value="miss">Las que me faltan</option></select></label>
+        <div class="bar"><div class="tools ctl" data-ctl="art">
+          <div class="seg selseg" data-sel="aShow" role="group" aria-label="Filtro"><button type="button" data-v="all">Todas</button><button type="button" data-v="have">Tengo</button><button type="button" data-v="miss">Me faltan</button></div>
+          <div class="viewpop"><div class="seg selseg" data-sel="aGroup" role="group" aria-label="Vista"><button type="button" data-v="art">Por ilustración</button><button type="button" data-v="set">Por set</button></div><div class="seg rowseg" data-size="flow" role="group" aria-label="Por fila"></div></div>
+        </div></div>
+        <div class="morepanel" data-panel="art" hidden>
+          <div class="minesel"><label>Idioma <select id="aLang"><option value="">🌐 Todos (inglés primero)</option><option value="EN">🇬🇧 Inglés</option><option value="ES">🇪🇸 Español</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option></select></label></div>
+          <select id="aShow" hidden aria-hidden="true"><option value="all"></option><option value="have"></option><option value="miss"></option></select>
+          <select id="aGroup" hidden aria-hidden="true"><option value="art"></option><option value="set"></option></select>
         </div>
         <div id="ilSets"></div>
       </section>
 
       <!-- Rarezas -->
       <section id="rarity" hidden>
-        <div class="bar setsbar selrow">
-          <label>Rareza <select id="rSel"></select></label>
-          <label>Idioma <select id="rLang"><option value="">🌐 Todos</option><option value="EN">🇬🇧 Inglés</option><option value="ES">🇪🇸 Español</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option><option value="CN">🇨🇳 Chino</option></select></label>
-          <label>Mostrar <select id="rShow"><option value="all">Todas</option><option value="have">Las que tengo</option><option value="miss">Las que me faltan</option></select></label>
-          <label class="check pillchk"><input type="checkbox" id="rOld" data-old> Con sets antiguos</label>
+        <div class="bar"><div class="tools ctl" data-ctl="rar">
+          <select id="rSel" aria-label="Rareza"></select>
+          <div class="viewpop"><div class="seg rowseg" data-size="flow" role="group" aria-label="Por fila"></div></div>
+        </div></div>
+        <div class="morepanel" data-panel="rar" hidden>
+          <div class="minesel">
+            <label>Idioma <select id="rLang"><option value="">🌐 Todos</option><option value="EN">🇬🇧 Inglés</option><option value="ES">🇪🇸 Español</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option><option value="CN">🇨🇳 Chino</option></select></label>
+            <label>Mostrar <select id="rShow"><option value="all">Todas</option><option value="have">Las que tengo</option><option value="miss">Las que me faltan</option></select></label>
+          </div>
+          <div class="tools"><label class="check"><input type="checkbox" id="rOld" data-old> Con sets antiguos</label></div>
         </div>
         <div id="rarBody"></div>
       </section>
@@ -422,7 +442,7 @@
       <!-- Álbum (set o personalizado) -->
       <section id="album" hidden>
         <div class="bar" id="bar">
-          <div class="tools">
+          <div class="tools ctl" data-ctl="set">
             <input id="q" type="search" enterkeyhint="search" placeholder="Buscar por nombre o número…" aria-label="Buscar">
             <div class="seg" id="fSeg" role="group" aria-label="Filtro">
               <button data-f="all" aria-pressed="true">Todas</button>
@@ -430,11 +450,8 @@
               <button data-f="miss" aria-pressed="false">Me faltan</button>
             </div>
             <button class="icobtn" id="qBtn" type="button" aria-expanded="false" aria-controls="q" aria-label="Buscar" title="Buscar"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
-            <div class="viewwrap" id="viewWrap"><button class="icobtn" id="viewBtn" type="button" aria-expanded="false" aria-controls="viewPop" aria-label="Vista de las cartas" title="Vista de las cartas"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><g class="vgrid"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></g><g class="vbinder"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8.5 3.5v17M12.5 9h4M12.5 15h4"/></g></svg></button><div class="viewpop" id="viewPop">
-            <div class="seg" id="cvSeg" role="group" aria-label="Vista de las cartas"><button type="button" data-cv="binder" aria-pressed="true" title="Hojas de carpeta con bolsillos">Carpeta</button><button type="button" data-cv="grid" aria-pressed="false" title="Cartas grandes con nombre y número">Cuadrícula</button></div>
-            <div class="seg" id="szSeg" role="group" aria-label="Tamaño de las cartas" hidden><button type="button" data-sz="s" aria-pressed="false" title="Pequeñas">S</button><button type="button" data-sz="m" aria-pressed="true" title="Medianas">M</button><button type="button" data-sz="l" aria-pressed="false" title="Grandes">L</button></div>
-            </div></div>
-            <span class="filwrap"><button class="chip" id="moreBtn" type="button" aria-expanded="false" aria-controls="morePanel" title="Filtros"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span>Filtros</span><b id="moreN" hidden></b></button><button class="filx" type="button" data-filx="set" title="Quitar filtros" aria-label="Quitar filtros" hidden><i></i></button></span>
+            <div class="viewpop"><div class="seg" id="cvSeg" role="group" aria-label="Vista de las cartas"><button type="button" data-cv="binder" aria-pressed="true" title="Hojas de carpeta con bolsillos">Carpeta</button><button type="button" data-cv="grid" aria-pressed="false" title="Cartas grandes con nombre y número">Cuadrícula</button></div>
+            <div class="seg rowseg" data-size="set" role="group" aria-label="Por fila"></div></div>
           </div>
           <div class="editbar" id="editbar" hidden>
             <span id="edithint">Toca un hueco vacío para añadir una carta. Toca dos cartas para cambiarlas de sitio.</span>
@@ -442,7 +459,7 @@
             <button class="btn" id="editDone">Hecho</button>
           </div>
         </div>
-        <div class="morepanel" id="morePanel" hidden>
+        <div class="morepanel" id="morePanel" data-panel="set" hidden>
           <div class="tools" id="secs"></div>
           <div class="tools extras" id="extras" hidden></div>
           <div id="fTBox"><p class="mtlab" aria-hidden="true"><span>Tipo</span><b id="fTNow"></b></p>
@@ -594,6 +611,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=126"></script>
+<script type="module" src="app.js?v=127"></script>
 </body>
 </html>

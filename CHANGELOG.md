@@ -2,6 +2,14 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.72.0 · 28 dic 2026
+- **Los filtros son iguales en toda la app.** Sets, dentro de un set, Pokédex, Mis cartas, Ilustradores, Rarezas y Buscar tienen los mismos dos iconos en el mismo sitio: uno para la vista y otro para los filtros, que se abren debajo.
+- Elige cuántas por fila quieres ver en el móvil: de 2 a 5 en la Pokédex y de 1 a 5 en las cartas. La Pokédex empieza en 3 y se recuerda lo que elijas. En el ordenador sigue siendo S, M y L, ahora también en la Pokédex y en el resto de páginas de cartas.
+- Pokédex: el tipo se elige con puntos de color, como en las cartas.
+- Sets: los idiomas son una fila de banderas, como en Mis cartas.
+- iPhone: los iconos de arriba empiezan por debajo de la franja que difumina iOS, sin tener que reinstalar la app.
+- Álbum Pokédex: en cuadrícula, cada Pokémon aprovecha todo su hueco.
+
 ## 1.71.0 · 28 dic 2026
 - **Los logros tienen su propia página.** Salen de Inicio y están en el menú lateral, en «Explorar», con un trofeo. En Inicio solo verás un aviso cuando subas de nivel.
 - **Cada logro enseña qué te falta y qué ya cuenta.** En Kanto, por ejemplo, salen los Pokémon que te faltan; en Galería de arte, las cartas que te sirven de tus sets; en Sets, los que tienes más cerca de completar.
