@@ -1,7 +1,7 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=125";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=126";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
-import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=22";
+import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=24";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
@@ -174,7 +174,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.70.0", APP_BUILD = 125;
+const APP_VERSION = "1.71.0", APP_BUILD = 126;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -253,16 +253,22 @@ function closeMenu() {
   behind().forEach(e => { e.inert = false }); $("#menu").setAttribute("aria-expanded", "false");
   clearTimeout(veilT); veilT = setTimeout(() => document.body.classList.remove("closing"), 350);
 }
+// móvil, dentro de un set: idiomas y vista en desplegables, y el buscador tras la lupa (en ordenador todo sigue a la vista)
+const slim = matchMedia("(max-width:599px)");
+function popClose() { $$(".langwrap.open,.viewwrap.open").forEach(w => { w.classList.remove("open"); w.querySelector("button").setAttribute("aria-expanded", "false") }) }
+function setFind(on) { $("#bar").classList.toggle("finding", on); $("#qBtn").setAttribute("aria-expanded", on) }
 function show(id) {
   for (const s of ["login", "home", "sets", "artists", "artist", "rarity", "share", "album", "dex", "mon", "search", "scan", "wlist", "vlist", "mine", "awards", "award", "news"]) $("#" + s).hidden = s !== id;
   $("#about").hidden = true; document.documentElement.classList.remove("boot"); // «Qué es» solo sale en la primera visita (showHome)
-  $("#ring").hidden = id !== "album"; $("#headact").innerHTML = ""; $("#setLangs").hidden = true;
+  $("#ring").hidden = id !== "album"; $("#headact").innerHTML = ""; $("#langWrap").hidden = true; $("#head").classList.remove("slim"); popClose();
   closeMenu();
   renderNav();
 }
 // barra de arriba (móvil): marca al principio de la página y, cuando el título ya no se ve, el nombre de la página
 const HOME_TITLE = document.title; // el de index.html: es el que sale en Google
-function setHead(kicker, title, sub, short = title) {
+// tip: el subtítulo solo explica la página; en el móvil no sale, para que el contenido empiece antes
+function setHead(kicker, title, sub, short = title, tip = false) {
+  $("#subtitle").classList.toggle("tip", tip); $("#head").classList.toggle("athome", !$("#home").hidden);
   $("#kicker").textContent = kicker || ""; $("#title").textContent = title; $("#subtitle").textContent = sub || "";
   $("#mtitle").textContent = short; document.title = $("#home").hidden ? `${title} · PokeAlbum` : tr(HOME_TITLE);
 }
@@ -306,7 +312,7 @@ function paintFil() { $$("[data-fcol]").forEach(s => { const on = !!filOpen[s.da
 function filCount(k, vals) { const n = vals.filter(Boolean).length, b = $(`[data-fil="${k}"] b`); b.hidden = !n; b.textContent = n; $(`[data-filx="${k}"]`).hidden = !n }
 // el globito con la X de «Filtros» deja a cero todo lo que cuenta su número
 const FILX = {
-  sets: () => { for (const id of ["#fYear", "#fSerie"]) $(id).value = ""; $("#fSort").value = "date:desc"; $("#fHidden").checked = $("#fApp").checked = false; renderSets() },
+  sets: () => { for (const id of ["#fYear", "#fSerie"]) $(id).value = ""; $("#fSort").value = "date:desc"; $("#fHidden").checked = $("#fApp").checked = histWant = false; renderSets() },
   dex: () => { $("#dexType").value = dexTheme = ""; dexCat = "all"; $("#dexMine").checked = false; dexShown = 200; renderDex() },
   il: () => { $("#ilLang").value = ""; $("#ilSort").value = "n"; LS.set("pa-old", false); oldBoxes(); renderArtists() },
   set: () => { Object.assign(cf, { rar: "", t: "", il: "" }); if (cur.kind === "set") { cf.o = "no"; LS.set("pa-cardord", "no"); view.sec = "all"; view.th = "" } view.rep = false; saveView(); renderAlbum() },
@@ -817,7 +823,7 @@ async function useOwner(o) {
 /* ---------- página de sets: todos los publicados, por eras, estén o no en la app ---------- */
 async function showSets() {
   await useOwner(defOwner()); await fresh(owner); cur = null; show("sets");
-  setHead(ownerName ? `Colección de ${ownerName}` : "Colección", "Sets", "Todos los sets por eras, desde 1996. Si falta alguno en la app, toca «Pedir».");
+  setHead(ownerName ? `Colección de ${ownerName}` : "", "Sets", "Todos los sets por eras, desde 1996. Si falta alguno en la app, toca «Pedir».", "Sets", true);
   histWant = false; paintSets();
   const had = !!history_; await loadHist();
   if ($("#sets").hidden) return;
@@ -854,7 +860,7 @@ const setHave = s => s.out ? 0 : haveIn(s.code);
 let eraBody = {}, eraForced = false; // cuerpo de cada era: se pinta al abrirla
 function renderSets() {
   const v = { lang: $("#fLang").value, year: $("#fYear").value, serie: $("#fSerie").value, sort: $("#fSort").value, view: $("#fView").value, hid: $("#fHidden").checked, app: $("#fApp").checked, flat: $("#fEras").getAttribute("aria-pressed") !== "true" };
-  LS.set("pa-setsview", v); filCount("sets", [v.year, v.serie, v.hid, v.app, normSort(v.sort) !== "date:desc"]);
+  LS.set("pa-setsview", v); filCount("sets", [v.year, v.serie, v.hid, v.app, histWant, normSort(v.sort) !== "date:desc"]);
   $$("#fLangTabs [data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === v.lang)); $$("#fViewSeg [data-v]").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v.view));
   const q = norm($("#fQ").value.trim()), en = history_ ? enNames() : {}, hist = {}, tb = v.view === "table";
   if (history_) { for (const h of histAll()) { const app = inApp(h); if (app) hist[app.code] = h } paintWant() }
@@ -1054,7 +1060,7 @@ const pick = (g, lang) => g.find(r => langOf(r) === lang) || g[0]; // la versió
 const gHave = g => g.some(r => countOf(r) > 0);
 async function showArtists() {
   await useOwner(defOwner()); await fresh(owner); cur = null; show("artists"); renderNav();
-  setHead("Explorar", "Ilustradores", "Elige un ilustrador para ver todas sus ilustraciones.");
+  setHead("", "Ilustradores", "Elige un ilustrador para ver todas sus ilustraciones.", "Ilustradores", true);
   $("#ilInfo").textContent = "Cargando cartas…"; $("#ilGrid").innerHTML = ""; $("#ilTable").innerHTML = "";
   const v = LS.get("pa-ilview", {}); $("#ilLang").value = v.lang || ""; $("#ilSort").value = v.sort || "n"; $("#ilQ").value = v.q || ""; $("#ilView").value = v.view === "table" ? "table" : "grid";
   oldBoxes(); await loadArtists(); renderArtists();
@@ -1191,7 +1197,7 @@ async function loadTwins() {
 async function showRarity(k) {
   await useOwner(defOwner()); await fresh(owner); cur = null; show("rarity"); renderNav();
   const v = LS.get("pa-rarview", {}); $("#rLang").value = ["", "EN", "ES", "JP", "KR"].includes(v.lang) ? v.lang : ""; $("#rShow").value = v.show || "all";
-  setHead("Explorar", k ? rgName(k) : "Rarezas", "Cargando cartas…"); $("#rarBody").innerHTML = ""; oldBoxes();
+  setHead("", k ? rgName(k) : "Rarezas", "Cargando cartas…"); $("#rarBody").innerHTML = ""; oldBoxes();
   await loadAllSets(); await loadTwins(); renderRarity();
 }
 function renderRarity() {
@@ -1216,7 +1222,7 @@ function renderRarity() {
   $("#rShow").parentElement.hidden = !k;
   if (!k) {
     const tot = keys.reduce((n, x) => n + by[x].length, 0);
-    setHead("Explorar", "Rarezas", `${tot} cartas de ${base.length} sets${one ? " (cada carta una vez, en cualquier idioma)" : ""}. Toca una rareza para ver sus cartas. Cada idioma la llama a su manera: se juntan (AR = IR, SAR = SIR…).`);
+    setHead("", "Rarezas", `${tot} cartas de ${base.length} sets${one ? " (cada carta una vez, en cualquier idioma)" : ""}. Toca una rareza para ver sus cartas. Cada idioma la llama a su manera: se juntan (AR = IR, SAR = SIR…).`, "Rarezas", true);
     $("#rarBody").innerHTML = `<div class="settable rartable"><table><thead><tr><th>Rareza</th><th class="n">Cartas</th><th class="n">Tienes</th><th>Progreso</th></tr></thead><tbody>` + keys.map(x => {
       const h = by[x].filter(r => countOf(r) > 0).length, t = by[x].length;
       return `<tr onclick="location.hash='#/rarezas/${encodeURIComponent(x)}'"><td><a href="#/rarezas/${encodeURIComponent(x)}"><b>${esc(rgShort(x))}</b></a> <small class="muted">${esc(RINFO[x] && RINFO[x].n !== RINFO[x].s ? RINFO[x].n : "")}</small></td><td class="n">${t}</td><td class="n">${h}</td><td class="pg"><span>${Math.round(h / t * 100)}%</span>${meter(h, t)}</td></tr>`;
@@ -1225,7 +1231,7 @@ function renderRarity() {
   }
   // cada carta (todas sus versiones) va en la sección de su set; los sets gemelos de varios idiomas van juntos
   const items = gv[k] || [], has = v => v.some(own), h = items.filter(has).length;
-  setHead("Rareza", rgName(k), items.length ? `Tienes ${h} de ${items.length} cartas${L ? " en " + LANGS[L][1].toLowerCase() : ""}.` : "");
+  setHead("", rgName(k), items.length ? `Tienes ${h} de ${items.length} cartas${L ? " en " + LANGS[L][1].toLowerCase() : ""}.` : "");
   if (!items.length) { $("#rarBody").innerHTML = `<p class="muted">No hay cartas de esta rareza${L ? " en " + LANGS[L][1].toLowerCase() : ""}.</p>`; return }
   const sec = {}; for (const v of items) (sec[famOf(v[0])] ??= []).push(v);
   const order = Object.keys(sec).sort((x, y) => (setOf(y + ":")?.released || "").localeCompare(setOf(x + ":")?.released || ""));
@@ -1473,7 +1479,7 @@ let awFor = "", awShown = {};
 async function showAwards(id) {
   await useOwner(defOwner()); await fresh(owner); cur = null;
   const o = owner, at = location.hash, box = id ? "award" : "awards", key = o + ":" + id; show(box);
-  setHead(id ? "Logros" : ownerName ? `Colección de ${ownerName}` : "Tu colección", id ? "Logro" : "Logros", "Cargando cartas…");
+  setHead(id ? "Logros" : ownerName ? `Colección de ${ownerName}` : "", id ? "Logro" : "Logros", "Cargando cartas…");
   if (awFor !== key) { if (id || !awFor.startsWith(o)) $("#" + box).innerHTML = ""; awFor = key; awShown = { need: 60, got: 60 } }
   await Promise.all([loadOwned(o), id && loadDex().catch(() => { }), id === "zard" && loadAllSets().catch(() => { })]);
   if (owner === o && location.hash === at && !$("#" + box).hidden) id ? renderAward(id) : renderAwards();
@@ -1741,7 +1747,7 @@ async function searchIndex() {
 }
 async function showSearch() {
   await useOwner(defOwner()); await fresh(owner); cur = null; show("search");
-  setHead(ownerName ? `Colección de ${ownerName}` : "Explorar", "Buscar cartas", "En todos los sets y en todos los idiomas a la vez.");
+  setHead(ownerName ? `Colección de ${ownerName}` : "", "Buscar cartas", "En todos los sets y en todos los idiomas a la vez.", "Buscar cartas", true);
   if (document.activeElement !== $("#sQ")) { $("#sQ").value = sq; if (!touch.matches || !sq) $("#sQ").focus({ preventScroll: true }) } $("#sInfo").textContent = "Cargando cartas…"; $("#sGrid").innerHTML = "";
   await searchIndex(); if (!$("#search").hidden) renderSearch();
 }
@@ -1879,8 +1885,11 @@ async function openSet(code, who) {
   cur = { kind: "set", code, set: s }; show("album");
   await fresh(owner);
   if (s.kind === "special") await Promise.all([...new Set([...s.cards.map(c => slotRef(code + ":" + c.id)), ...looseOf(code)].map(r => r.split(":")[0]))].map(loadSet)); // datos de tus cartas en otros idiomas
-  setHead(ownerName ? `Set · de ${ownerName}` : s.kind === "dex" ? "Tu lista de Pokémon" : s.kind === "special" ? "Colección especial" : `Set · ${flag(s.lang)} ${s.lang} · ${abbr(sets.find(x => x.code === s.code) || s)}${s.released ? " · " + s.released.slice(0, 4) : ""}`, s.name, s.note || "");
-  $("#src").innerHTML = esc(s.src || "Ilustraciones de la base de datos oficial japonesa (pokemon-card.com) y de la web oficial del 30 aniversario.") + " Lo que no tenga ilustración se ve con el color de su tipo.";
+  const plain = s.note && s.kind !== "dex"; // lo que explica el set va al pie: arriba ya están el nombre, el idioma y el total
+  setHead(ownerName ? `Set · de ${ownerName}` : s.kind === "dex" ? "Tu lista de Pokémon" : s.kind === "special" ? "Colección especial" : `Set · ${flag(s.lang)} ${s.lang} · ${abbr(sets.find(x => x.code === s.code) || s)}${s.released ? " · " + s.released.slice(0, 4) : ""}`, s.name, plain ? "" : s.note || "");
+  if (!s.kind) { $("#head").classList.add("slim"); $("#ofWho").textContent = !ownerName ? "" : UI === "es" ? `de ${ownerName}` : `${ownerName}'s` }
+  if (!view.q) setFind(false);
+  $("#src").innerHTML = (plain ? esc(s.note) + "<br>" : "") + esc(s.src || "Ilustraciones de la base de datos oficial japonesa (pokemon-card.com) y de la web oficial del 30 aniversario.") + " Lo que no tenga ilustración se ve con el color de su tipo.";
   if (!activeSecs(s).some(x => x.k === view.sec)) view.sec = "all";
   if (s.kind === "dex" && view.th) await loadDex();
   renderAlbum();
@@ -1892,18 +1901,24 @@ const CN_JP = { "30thc": "m6a" }; // sets chinos con los mismos números que el 
 const langFam = s => { const jp = s.lang === "KR" ? jpOfKr(s.code) : s.lang === "ES" ? s.code.replace(/es$/, "") : s.code; return FAMILY[jp] || FAM_CN[jp] || jp };
 const LANG_ORD = ["EN", "ES", "JP", "KR", "CN"], byLang = (a, b) => LANG_ORD.indexOf(a.lang) - LANG_ORD.indexOf(b.lang) || a.code.localeCompare(b.code);
 function paintSetLangs() {
-  const s = cur?.kind === "set" && sets.find(x => x.code === cur.code), box = $("#setLangs");
-  const fam = s ? sets.filter(x => !x.kind === !s.kind && langFam(x) === langFam(s)).sort(byLang) : [];
+  const s = cur?.kind === "set" && sets.find(x => x.code === cur.code), box = $("#setLangs"), btn = $("#langBtn"); if (!s) { $("#langWrap").hidden = true; return }
+  const fam = sets.filter(x => !x.kind === !s.kind && langFam(x) === langFam(s)).sort(byLang);
   // «Otro idioma»: si este set se publicó y falta en alguno de los que se pueden pedir. La lista de sets llega después de pintar
-  const h = s && history_ && histAll().find(x => inApp(x) === s), ask = h && ASK_LANGS[h.lang].some(l => !inApp(h, l)), mine = ask && wantsOf(h).find(w => w.who === myId());
-  if (s && !history_ && !histFail) Promise.all([loadHist(), loadWishes()]).then(() => { if (cur?.code === s.code) paintSetLangs() });
-  box.hidden = fam.length < 2 && !ask; if (box.hidden) { box.innerHTML = ""; return }
+  const h = history_ && histAll().find(x => inApp(x) === s), ask = !!h && ASK_LANGS[h.lang].some(l => !inApp(h, l)), mine = ask && wantsOf(h).find(w => w.who === myId());
+  if (!history_ && !histFail) Promise.all([loadHist(), loadWishes()]).then(() => { if (cur?.code === s.code) paintSetLangs() });
+  const more = fam.length > 1 || ask;
+  $("#langWrap").hidden = !more && !!s.kind; btn.disabled = !more; box.hidden = !more;
+  // en el móvil, un botón con la edición abierta; al lado, las otras en las que hay cartas, para que no queden escondidas
+  const also = fam.filter(x => x !== s).map(x => [x, haveIn(x.code)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+  btn.innerHTML = `<i>${flag(s.lang)}</i><b>${esc(abbr(s))}</b>` + also.slice(0, 2).map(([x, n]) => `<span><i>${flag(x.lang)}</i>${n}</span>`).join("") + (also.length > 2 ? `<span>+${also.length - 2}</span>` : "");
+  btn.setAttribute("aria-label", [LANGS[s.lang]?.[1] || s.lang, abbr(s), ...also.map(([x, n]) => `${LANGS[x.lang]?.[1] || x.lang} ${abbr(x)}: ${n}`)].join(" · "));
+  if (!more) { box.innerHTML = ""; return }
   const who = location.hash.split("@")[1];
   box.innerHTML = (fam.length < 2 ? [] : fam).map(x => { const h = haveIn(x.code), n = LANGS[x.lang]?.[1] || x.lang;
-    return `<a href="#/s/${x.code}${who ? "@" + who : ""}"${x === s ? ' aria-current="page"' : ""} title="${esc(x.name)}" aria-label="${esc(`${n} · ${x.name} · ${abbr(x)} · ${h} / ${x.count}`)}"><i>${flag(x.lang)}</i><b>${esc(abbr(x))}</b><span>${h}<small>/${x.count}</small></span></a>` }).join("") + (ask ? `<button type="button" class="hask${mine ? " on" : ""}" data-ask="${esc(h.id)}" data-al="${h.lang}">${mine ? `<span>★ Pedido</span> ${mine.langs.map(flag).join(" ")}` : "☆ Otro idioma"}</button>` : "");
+    return `<a href="#/s/${x.code}${who ? "@" + who : ""}"${x === s ? ' aria-current="page"' : ""} title="${esc(x.name)}" aria-label="${esc(`${n} · ${x.name} · ${abbr(x)} · ${h} / ${x.count}`)}"><i>${flag(x.lang)}</i><b>${esc(abbr(x))}</b><em>${esc(n)}</em><span>${h}<small>/${x.count}</small></span></a>` }).join("") + (ask ? `<button type="button" class="hask${mine ? " on" : ""}" data-ask="${esc(h.id)}" data-al="${h.lang}">${mine ? `<span>★ Pedido</span> ${mine.langs.map(flag).join(" ")}` : "☆ Otro idioma"}</button>` : "");
 }
 // cambia de idioma sin sumar un paso atrás: «Volver» sigue llevando a donde estabas antes de abrir el set
-$("#setLangs").addEventListener("click", e => { const k = e.target.closest("[data-ask]"); if (k) return askOpen(k.dataset.ask, k.dataset.al); const a = e.target.closest("a"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); if (a.hasAttribute("aria-current")) return; navDepth--; location.replace(a.getAttribute("href")) });
+$("#setLangs").addEventListener("click", e => { if (e.target.closest("a,button")) popClose(); const k = e.target.closest("[data-ask]"); if (k) return askOpen(k.dataset.ask, k.dataset.al); const a = e.target.closest("a"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); if (a.hasAttribute("aria-current")) return; navDepth--; location.replace(a.getAttribute("href")) });
 async function openAlbum(id) {
   let a = myAlbums.find(x => x.id === id) || Object.values(albSeen).flat().find(x => x?.id === id);
   if (!a && sb && user) { const { data } = await sb.from("albums").select("*").eq("id", id).maybeSingle(); a = data }
@@ -1931,7 +1946,7 @@ function renderAlbum() {
   const grid = isSet && cv.v === "grid"; // la cuadrícula solo en sets; los álbumes propios siempre son carpeta
   $("#wrap").classList.toggle("paged", !!bs && !grid); $("#wrap").classList.toggle("editing", editing);
   $("#wrap").classList.toggle("gridv", grid); $("#wrap").dataset.sz = cv.sz;
-  $("#cvSeg").hidden = !isSet; $("#szSeg").hidden = !grid; $("#binderLbl").hidden = grid;
+  $("#viewWrap").hidden = $("#cvSeg").hidden = !isSet; $("#viewBtn").dataset.v = cv.v; $("#szSeg").hidden = !grid; $("#binderLbl").hidden = grid;
   $$("#cvSeg [data-cv]").forEach(b => b.setAttribute("aria-pressed", b.dataset.cv === cv.v)); $$("#szSeg [data-sz]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sz === cv.sz));
   $("#editbar").hidden = !editing;
   // acciones de cabecera
@@ -2040,7 +2055,7 @@ function stats() {
   const all = curRefs(), isDex = cur.kind === "set" && cur.set.kind === "dex";
   const refs = isDex ? all.filter(r => !cardOf(r)?.x) : all, tot = refs.length, own = refs.filter(r => countOf(r) > 0).length;
   if (isDex) { const fx = all.filter(r => cardOf(r)?.x), fo = fx.filter(r => countOf(r) > 0).length; $("#subtitle").textContent = (themeOf(view.th) ? themeName(view.th) + " · " : "") + `Pokédex ${own}/${tot}` + (fx.length ? ` · Formas ${fo}/${fx.length}` : "") }
-  $("#pct").textContent = tot ? Math.round(own / tot * 100) + "%" : "–"; $("#frac").textContent = own + "/" + tot;
+  $("#pct").textContent = tot ? Math.round(own / tot * 100) + "%" : "–"; $("#frac").textContent = own + "/" + tot; $("#frac").classList.toggle("long", tot > 999);
   $("#arc").style.strokeDashoffset = 314.2 * (1 - (tot ? own / tot : 0));
   if (cur.kind === "set") for (const s of activeSecs(cur.set)) {
     const cs = cur.set.cards.filter(c => c.sec === s.k && cardOn(cur.set, c)), cn = c => countOf(slotRef(cur.code + ":" + c.id)), h = cs.filter(c => cn(c) > 0).length, reps = cs.reduce((a, c) => a + Math.max(0, cn(c) - 1), 0);
@@ -2050,7 +2065,7 @@ function stats() {
 }
 const norm = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/#0*/g, "#");
 function filter() {
-  if (!cur) return;
+  if (!cur) return; if (view.q) setFind(true);
   const q = view.q.trim().toLowerCase(), narrowing = cur.kind === "set" && !editing && (!!q || view.f !== "all" || !!cf.rar || !!cf.t || !!cf.il);
   $("#wrap").classList.toggle("narrow", narrowing && !$("#wrap").classList.contains("gridv"));
   const paged = $("#wrap").classList.contains("paged") && !narrowing; let any = false;
@@ -2170,7 +2185,7 @@ const setPeek = on => {
   p.style.setProperty("--peek", (parseFloat(getComputedStyle($("#bar")).top) || 0) + $("#bar").offsetHeight + "px");
   setTimeout(() => { if (p.classList.contains("peek")) peekY = scrollY }, 150); // al abrirse, el navegador puede recolocar la página
 };
-setMore(LS.get("pa-more", false));
+setMore(LS.get("pa-more", false) && !slim.matches); // en el móvil empieza siempre cerrado
 $("#moreBtn").onclick = () => {
   const p = $("#morePanel"), edge = $("#bar").getBoundingClientRect().bottom, away = () => p.getBoundingClientRect().top < edge - 8;
   if (!p.hidden && (p.classList.contains("peek") || !away())) { setPeek(false); return setMore(false) }
@@ -2179,6 +2194,17 @@ $("#moreBtn").onclick = () => {
 addEventListener("scroll", () => { if (peekY !== null && Math.abs(scrollY - peekY) > 120) setPeek(false) }, { passive: true });
 $("#cvSeg").addEventListener("click", e => { const b = e.target.closest("[data-cv]"); if (!b || cv.v === b.dataset.cv) return; cv.v = b.dataset.cv; LS.set("pa-cardview", cv); renderAlbum() });
 $("#szSeg").addEventListener("click", e => { const b = e.target.closest("[data-sz]"); if (!b) return; cv.sz = b.dataset.sz; LS.set("pa-cardview", cv); $("#wrap").dataset.sz = cv.sz; $$("#szSeg [data-sz]").forEach(x => x.setAttribute("aria-pressed", x === b)) });
+$("#qBtn").onclick = () => {
+  const on = !$("#bar").classList.contains("finding"); setFind(on);
+  if (on) $("#q").focus({ preventScroll: true }); else if (view.q) { $("#q").value = view.q = ""; saveView(); filter() } // nunca queda una búsqueda puesta sin verse
+};
+for (const [b, w] of [["#langBtn", "#langWrap"], ["#viewBtn", "#viewWrap"]]) $(b).onclick = () => { const on = !$(w).classList.contains("open"); popClose(); $(w).classList.toggle("open", on); $(b).setAttribute("aria-expanded", on) };
+// tocar fuera cierra el desplegable; si se toca una carta, ese toque no la marca
+document.addEventListener("click", e => {
+  const w = $(".langwrap.open,.viewwrap.open"); if (!w || w.contains(e.target)) return;
+  popClose(); if (e.target.closest("#pages")) { e.preventDefault(); e.stopPropagation() }
+}, true);
+document.addEventListener("keydown", e => { const w = e.key === "Escape" && $(".langwrap.open,.viewwrap.open"); if (w) { popClose(); w.querySelector("button").focus({ preventScroll: true }) } });
 $("#q").oninput = e => { view.q = e.target.value; saveView(); filter() };
 $("#q").value = view.q;
 $("#binder").onchange = e => {
@@ -2321,7 +2347,7 @@ function ownedDex() { // especies de las que tengo alguna carta
 }
 async function showDex() {
   await useOwner(defOwner()); await fresh(owner); cur = null; show("dex");
-  setHead("Pokédex nacional", "Pokédex", "Los 1025 Pokémon y sus formas regionales, megaevoluciones y Gigamax. Toca uno para ver sus evoluciones y tus cartas.");
+  setHead("", "Pokédex", "Los 1025 Pokémon y sus formas regionales, megaevoluciones y Gigamax. Toca uno para ver sus evoluciones y tus cartas.", "Pokédex", true);
   await loadDex();
   if (!$("#dexType").options[1]) $("#dexType").innerHTML += Object.entries(dex.types).filter(([k]) => k !== "stellar").map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("");
   const gens = [...new Set(dex.species.map(s => s.g))];
