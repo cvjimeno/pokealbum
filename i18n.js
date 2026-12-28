@@ -14,7 +14,7 @@ const EN = {
   // navegación y general
   "Volver": "Back", "Secciones": "Sections", "Menú": "Menu", "Pulsa / para buscar": "Press / to search", "Este set en otros idiomas": "This set in other languages", "Más cartas": "More cards",
   "Navegación": "Navigation", "Inicio": "Home", "Álbum Pokédex": "Pokédex Album", "Ilustradores": "Illustrators", "Mis álbumes": "My albums",
-  "Nuevo álbum": "New album", "+ Nuevo álbum": "+ New album", "Colecciones especiales": "Special collections", "Compartidos conmigo": "Shared with me",
+  "Nuevo álbum": "New album", "Álbumes": "Albums", "Todavía no tienes álbumes.": "You have no albums yet.", "Todavía no tienes wishlists.": "You have no wishlists yet.", "Todas sus cartas": "All their cards", "falta activar en el servidor el permiso para crear álbumes en la colección de otra persona.": "the server permission to create albums in someone else's collection isn't on yet.", "+ Nuevo álbum": "+ New album", "Colecciones especiales": "Special collections", "Compartidos conmigo": "Shared with me",
   "Antiguos en inglés": "Older English sets", "Sets antiguos": "Older sets", "Con sets antiguos": "Include older sets", "Secreta (antiguas)": "Secret (older sets)", "Secretas y especiales": "Secret and special", "Arcoíris": "Rainbow",
   "Abrir todo": "Open all", "Cerrar todo": "Close all",
   "No se pudo cargar la lista de los que faltan": "The list of missing sets could not be loaded",
@@ -49,7 +49,7 @@ const EN = {
   "Tu colección": "Your collection",
   "Solo puedes verla.": "You can only view it.",
   "cartas distintas": "different cards", "Todavía no tienes cartas de este Pokémon": "You have no cards of this Pokémon yet", "repetidas": "duplicates", "álbum": "album", "álbumes": "albums", "de todos los sets": "of all sets",
-  "Crear un álbum": "Create an album", "Tu propia carpeta, con las cartas que quieras": "Your own binder, with any cards you like", "Todavía no tiene álbumes.": "No albums yet.",
+  "Todavía no tiene álbumes.": "No albums yet.",
   // Inicio (1.48) y Mis cartas
   "Logro": "Achievement", "Cuentan cartas distintas: las repetidas no suman. Toca un Pokémon para ver sus cartas.": "Different cards count: duplicates don't. Tap a Pokémon to see its cards.", "Toca un Pokémon para ver sus cartas.": "Tap a Pokémon to see its cards.", "Cuentan cartas distintas: las repetidas no suman.": "Different cards count: duplicates don't.", "Cuentan cartas distintas: las repetidas no suman. Las que te sirven son de sets en los que ya tienes cartas.": "Different cards count: duplicates don't. Suggestions come from sets where you already have cards.", "Vale cualquier set, con todas sus cartas.": "Any set counts, once you have all its cards.", "Basta con una carta de cada idioma.": "One card in each language is enough.", "Cuentan todas las copias de más de cada carta.": "Every extra copy of a card counts.", "Ver mis cartas": "See my cards", "Ver mis repetidas": "See my duplicates",
   "Doradas": "Gold cards", "Bronce": "Bronze", "Plata": "Silver", "Oro": "Gold", "Diamante": "Diamond", "Aún sin estrellas": "No stars yet", "¡Todas las estrellas!": "All the stars!", "Máximo": "Max", "Consigue tu primera carta de Charizard.": "Get your first Charizard card.",
@@ -176,7 +176,7 @@ const EN = {
   "Este enlace no tiene cartas. Pide que te lo manden otra vez.": "This link has no cards. Ask for it to be sent again.", "No se pudieron cargar las cartas. Comprueba la conexión y recarga.": "The cards could not be loaded. Check your connection and reload.",
   "Lista hecha con PokéAlbum, un álbum gratis para tus cartas Pokémon.": "List made with PokéAlbum, a free album for your Pokémon cards.", "Ver PokéAlbum": "See PokéAlbum",
   "Nueva wishlist": "New wishlist", "+ Nueva wishlist": "+ New wishlist", "Mi wishlist": "My wishlist", "Aún no hay wishlists": "No wishlists yet", "Todavía no tiene wishlists.": "No wishlists yet.",
-  "Crear una wishlist": "Create a wishlist", "Las cartas que quieres, aparte de las que tienes": "The cards you want, separate from the ones you have",
+  
   "Ajustes de la wishlist": "Wishlist settings", "Borrar wishlist": "Delete wishlist", "Para Navidad, Gengars, Próxima compra…": "For Christmas, Gengars, Next order…",
   "Añadir a wishlist": "Add to wishlist", "Nombre de otra wishlist": "Name of another wishlist", "Crear y añadir": "Create and add", "Toca las que quieres": "Tap the ones you want",
   "Eligiendo cartas para la wishlist": "Choosing cards for the wishlist", "♡ La quiero": "♡ I want it", "♥ En la wishlist": "♥ On the wishlist", "Lista copiada": "List copied", "Copia la lista:": "Copy the list:",

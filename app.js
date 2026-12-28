@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=136";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=137";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
 import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=31";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
@@ -197,7 +197,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.78.0", APP_BUILD = 136;
+const APP_VERSION = "1.79.0", APP_BUILD = 137;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -653,8 +653,9 @@ async function saveAlbum(a, isNew) {
     LS.set("pa-albums", all); if (a.user_id === myId() || !a.user_id) myAlbums = all; return a;
   }
   if (isNew) {
-    const { data, error } = await sb.from("albums").insert(clean).select().single();
-    if (error) throw error; myAlbums.push(data); return data;
+    const o = a.user_id, mine = o === myId(), { data, error } = await sb.from("albums").insert(mine ? clean : { ...clean, user_id: o }).select().single();
+    if (error) throw !mine && error.code === "42501" ? new Error(tr("falta activar en el servidor el permiso para crear álbumes en la colección de otra persona.")) : error;
+    if (mine) myAlbums.push(data); else { (albSeen[o] ||= []).push(data); saveCache() } return data;
   }
   const { error } = await sb.from("albums").update(clean).eq("id", a.id);
   setSync(error ? "No se pudo guardar el álbum" : "Sincronizado ✓");
@@ -775,8 +776,8 @@ $("#wlDone").onclick = () => { const id = wlMode; wlStop(); if (location.hash ==
 function wlTiles() {
   const ed = wlCan(owner);
   $("#wlTiles").innerHTML = wlOf(owner).map(l => `<a class="tile album" href="#/w/${l.id}"><div class="minisheet" data-wl="${l.id}" style="--c:3"></div><div class="tinfo"><b>${esc(l.name)}</b><small>${nCartas(l.items.length)}</small></div></a>`).join("")
-    + (ed ? `<button class="tile newtile" id="newWlTile"><span>♡</span>Crear una wishlist<small>Las cartas que quieres, aparte de las que tienes</small></button>` : "") || `<p class="muted">Todavía no tiene wishlists.</p>`;
-  $("#newWl").hidden = !ed; $("#newWlTile")?.addEventListener("click", () => openWlDlg(null, owner));
+    || `<p class="muted">${owner === myId() ? "Todavía no tienes wishlists." : "Todavía no tiene wishlists."}</p>`;
+  $("#newWl").hidden = !ed;
   for (const l of wlOf(owner)) { const refs = l.items.slice(-9).reverse(); loadRefs(refs).then(() => { const b = $(`[data-wl="${l.id}"]`); if (b) b.innerHTML = Array.from({ length: 9 }, (_, i) => { const c = refs[i] && cardOf(refs[i]), u = c ? imgUrl(refs[i].split(":")[0], c) : ""; return `<i class="on">${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : ""}</i>` }).join("") }).catch(() => { }) }
 }
 const loadRefs = refs => Promise.all([...new Set(refs.map(r => r.split(":")[0]))].filter(setBy).map(loadSet));
@@ -1377,6 +1378,11 @@ function setTile(s, href, eds = [s]) {
   const h = haveIn(s.code), multi = eds.length > 1;
   return `<a class="tile set${s.logo ? " haslogo" : ""}" href="${href}">${coverImg(s)}<div class="tinfo"><span class="tag">${s.kind === "dex" ? "Pokédex" : s.kind === "special" ? "Especial" : flag(s.lang) + " " + esc(s.lang) + " · " + esc(s.year || "")}</span>${s.kind ? "" : `<span class="scode">${esc(abbr(s))}</span>`}<b>${esc(eds[0].name)}</b><small>${multi ? eds.map(x => `<span class="ted">${flag(x.lang)} ${haveIn(x.code)}/${x.count}</span>`).join(" ") : `${h} de ${s.count} ${isMarks(s.code) ? "Pokémon marcados" : "cartas"}`}</small>${meter(h, s.count)}</div></a>`;
 }
+// la misma información que setTile, en una fila
+function setLine(s, href) {
+  const h = haveIn(s.code);
+  return `<a class="hrow" href="${href}">${coverImg(s)}<span class="hn"><b>${flag(s.lang)} ${esc(s.name)}</b><small>${esc(abbr(s))} · ${esc(s.year || "")}</small></span><span class="hp"><b>${Math.floor(h / s.count * 100)}%</b><small>${h} de ${s.count}</small></span>${meter(h, s.count)}</a>`;
+}
 let homeSfx = "", homeAll = false;
 function renderSetTiles() {
   const lg = LS.get("pa-lang", "");
@@ -1386,7 +1392,10 @@ function renderSetTiles() {
   const must = s => fav.includes(s.code) || underWay(s); let room = Math.max(0, 12 - all.filter(must).length);
   const list = homeAll ? all : all.filter(s => must(s) || room-- > 0);
   $("#setsMore").hidden = list.length === all.length; $("#setsMore").textContent = `Ver los ${all.length} sets`;
-  $("#setTiles").innerHTML = list.map(s => setTile(s, `#/s/${s.code}${homeSfx}`)).join("") || `<p class="muted">No hay sets en ese idioma.</p>`;
+  const tb = LS.get("pa-homeview", "grid") === "table", href = s => `#/s/${s.code}${homeSfx}`, box = $("#setTiles");
+  $$("#homeLangs [data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lg)); $$("#homeView [data-v]").forEach(b => b.setAttribute("aria-pressed", (b.dataset.v === "table") === tb));
+  box.className = tb ? "hrows" : "tiles sets";
+  box.innerHTML = list.map(s => tb ? setLine(s, href(s)) : setTile(s, href(s))).join("") || `<p class="muted">No hay sets en ese idioma.</p>`;
 }
 async function showHome(o) {
   await useOwner(o); cur = null; show("home");
@@ -1404,15 +1413,14 @@ async function showHome(o) {
   const sfx = mine ? "" : "@" + owner;
   const bk = LS.get("pa-backup", null); $("#bkNote").hidden = !!user || !mine || marks < 20 || (bk && marks - bk.n < 30);
   renderDash(sfx); newsNote(first);
-  $("#albumTiles").innerHTML = albums.map(a => albumTile(a, `#/a/${a.id}`)).join("") + (mine ? `<button class="tile newtile" id="newAlbumTile"><span>+</span>Crear un álbum<small>Tu propia carpeta, con las cartas que quieras</small></button>` : "") || `<p class="muted">Todavía no tiene álbumes.</p>`;
-  $("#newAlbum").hidden = !mine;
+  $("#albumTiles").innerHTML = albums.map(a => albumTile(a, `#/a/${a.id}`)).join("") || `<p class="muted">${mine ? "Todavía no tienes álbumes." : "Todavía no tiene álbumes."}</p>`;
+  $("#newAlbum").hidden = !mine && !canEdit; $("#hAlb").textContent = mine ? "Mis álbumes" : "Álbumes";
   wlTiles();
-  homeSfx = sfx; $("#langSel").value = LS.get("pa-lang", ""); renderSetTiles();
+  homeSfx = sfx; renderSetTiles();
   $("#specialTiles").innerHTML = specialTiles(sfx);
   $("#sharedHome").hidden = !mine || !sharedOwners.length;
   { const q = scanRead().reduce((t, x) => t + x.n, 0), l = $("#scanLeft"); l.hidden = !q; l.textContent = `Tienes ${q} carta${q === 1 ? "" : "s"} escaneada${q === 1 ? "" : "s"} sin revisar ›` }
   $("#sharedTiles").innerHTML = sharedOwners.map(o => `<a class="tile person" href="#/u/${o.id}"><i class="dot ava big">${esc(o.name[0]?.toUpperCase() || "?")}</i><div class="tinfo"><b>${esc(o.name)}</b><small>${o.canEdit ? "Puedes ver y marcar" : "Solo ver"}</small></div></a>`).join("");
-  $("#newAlbumTile")?.addEventListener("click", () => openAlbumDlg());
 }
 /* Novedades: salen de CHANGELOG.md, el mismo archivo que se rellena en cada publicación.
    pa-ver = última versión cuyas novedades se han visto en este navegador. Sin ella (o en la primera visita) no se sabe desde cuál venías. */
@@ -1722,9 +1730,10 @@ $("#mineQ").oninput = e => setMf("q", e.target.value);
 $("#mineTabs").addEventListener("click", e => { const b = e.target.closest("[data-mine]"); if (b) { navDepth--; location.replace(b.dataset.mine) } });
 $("#mineOrd").onchange = e => { LS.set("pa-mineord", e.target.value); renderMine() };
 $("#mineMore").onclick = () => { mineShown += 480; renderMine() };
-$("#newAlbum").onclick = () => openAlbumDlg();
+$("#newAlbum").onclick = () => openAlbumDlg(null, owner);
 $("#setsMore").onclick = () => { homeAll = true; renderSetTiles() };
-$("#langSel").onchange = e => { LS.set("pa-lang", e.target.value); renderSetTiles(); renderNav() };
+$("#homeLangs").onclick = e => { const b = e.target.closest("[data-lang]"); if (b) { LS.set("pa-lang", b.dataset.lang); renderSetTiles(); renderNav() } };
+$("#homeView").onclick = e => { const b = e.target.closest("[data-v]"); if (b) { LS.set("pa-homeview", b.dataset.v); renderSetTiles() } };
 $("#newAlbumSide").onclick = () => openAlbumDlg();
 
 /* ---------- ajustes ---------- */
@@ -2325,15 +2334,16 @@ $("#editDone").onclick = () => setEditing(false);
 
 /* ---------- crear / editar álbum ---------- */
 let dlgAlbum = null;
-function openAlbumDlg(a = null) {
-  dlgAlbum = a;
+let dlgOwner = null; // de quién será el álbum nuevo
+function openAlbumDlg(a = null, o = myId()) {
+  dlgAlbum = a; dlgOwner = o;
   $("#albumDlgTitle").textContent = a ? "Ajustes del álbum" : "Nuevo álbum";
   $("#albumOk").textContent = a ? "Guardar" : "Crear";
   $("#albumName").value = a?.name || "";
   const size = a ? `${a.cols}x${a.rows}` : "3x3";
   $$("#sizes input").forEach(i => i.checked = i.value === size);
   $("#seedWrap").hidden = !!a; $("#albumDel").hidden = !a; $("#albumErr").textContent = "";
-  $("#albumSeed").innerHTML = `<option value="">Un álbum vacío</option><option value="*own">Todas las cartas que tengo</option>` + setOpts(s => `<option value="${s.code}">Todas las de ${esc(s.name)}</option>`);
+  $("#albumSeed").innerHTML = `<option value="">Un álbum vacío</option><option value="*own">${o === myId() ? "Todas las cartas que tengo" : "Todas sus cartas"}</option>` + setOpts(s => `<option value="${s.code}">Todas las de ${esc(s.name)}</option>`);
   $("#albumDlg").showModal(); $("#albumName").focus();
 }
 $("#albumForm").addEventListener("submit", async e => {
@@ -2348,9 +2358,9 @@ $("#albumForm").addEventListener("submit", async e => {
       return;
     }
     const seed = $("#albumSeed").value; let slots = [];
-    if (seed === "*own") { for (const st of sets) { const m = setCounts(st.code, myId()); if (!Object.keys(m).length) continue; const d = await loadSet(st.code); slots.push(...d.cards.filter(c => m[c.id]).map(c => st.code + ":" + c.id)) } }
+    if (seed === "*own") { for (const st of sets) { const m = setCounts(st.code, dlgOwner); if (!Object.keys(m).length) continue; const d = await loadSet(st.code); slots.push(...d.cards.filter(c => m[c.id]).map(c => st.code + ":" + c.id)) } }
     else if (seed) { const d = await loadSet(seed); slots = d.cards.map(c => seed + ":" + c.id) }
-    const a = await saveAlbum({ id: "l-" + Date.now().toString(36), user_id: myId(), name, ...s, slots }, true);
+    const a = await saveAlbum({ id: "l-" + Date.now().toString(36), user_id: dlgOwner, name, ...s, slots }, true);
     $("#albumDlg").close(); renderNav(); location.hash = `#/a/${a.id}`;
   } catch (err) { $("#albumErr").textContent = "No se pudo guardar: " + err.message }
 });
