@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=144";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=145";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
 import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=31";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
@@ -204,7 +204,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.84.1", APP_BUILD = 144;
+const APP_VERSION = "1.85.0", APP_BUILD = 145;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -1653,31 +1653,61 @@ function dayList(go) {
   return l.map(r => [r, h(r), rarVal(r) >= 3]).sort((a, b) => b[2] - a[2] || a[1] - b[1]).map(x => x[0]);
 }
 const dayFace = r => { const c = cardOf(r), code = r.split(":")[0], th = imgUrl(code, c), k = RVAL[c.rg] ?? 3; return `<span class="lbimg${k >= 2 ? " holo" : ""}${k >= 9 ? " rainbow" : ""}"><img src="${esc(imgUrl(code, c, true))}" alt="" style="background-image:url('${esc(th)}')"><i class="shine"></i><i class="glare"></i></span>` };
+// el dorso de verdad: el japonés en las japonesas y el internacional en el resto (también coreanas y chinas). Scrydex lo sirve para las cartas que no tiene
+const dayBack = r => `https://images.scrydex.com/pokemon/${langOf(r) === "JP" ? "m5_ja-9999" : "card-back"}/medium`;
+const decoded = i => i?.decode ? i.decode().catch(() => { }) : Promise.resolve();
 const dayCap = r => `<button type="button" class="daycap" data-day="${esc(r)}"><b>${esc(cardOf(r).nm)}</b><small>${flag(setOf(r)?.kind ? "" : langOf(r))} ${esc(setOf(r)?.name || "")} · ${esc(cardOf(r).no)}</small></button>`;
 function dayHTML(go) {
   const key = owner + new Date().toDateString(), l = dayList(go); if (!l.length) return "";
   if (dayKey !== key || !l.includes(dayRef)) { dayKey = key; dayRef = l[0] }
-  return `<section class="dsec dday"><div class="dhead"><h2>Carta del día</h2></div><div class="dcard"><button type="button" class="dayc" id="dayFlip" aria-label="Dar la vuelta y sacar otra carta"><span class="dayin"><span class="dfront">${dayFace(dayRef)}</span><span class="dback"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#fff"/><path d="M2 16a14 14 0 0 1 28 0z" fill="#f3c449"/><path d="M2 16h28" stroke="#1d1a1a" stroke-width="2.4"/><circle cx="16" cy="16" r="4.6" fill="#fff" stroke="#1d1a1a" stroke-width="2.4"/></svg></span></span></button><div class="dayt"><div id="dayCap">${dayCap(dayRef)}</div><p class="muted small">${ownedRefs().length ? "Toca la carta para sacar otra." : "Aún no la tienes. Toca la carta para sacar otra."}</p></div></div></section>`;
+  return `<section class="dsec dday"><div class="dhead"><h2>Carta del día</h2></div><div class="dcard"><button type="button" class="dayc" id="dayFlip" aria-label="Dar la vuelta y sacar otra carta"><span class="dayin"><span class="dfront">${dayFace(dayRef)}</span><span class="dback"><img src="${dayBack(dayRef)}" alt="" onerror="this.remove()"></span></span></button><div class="dayt"><div id="dayCap">${dayCap(dayRef)}</div><p class="muted small">${ownedRefs().length ? "Toca la carta para sacar otra." : "Aún no la tienes. Toca la carta para sacar otra."}</p></div></div></section>`;
+}
+// la siguiente se prepara antes de tocar, con su dorso, para que el giro no espere a la red
+let dayNext = null;
+function prepDay(go) {
+  const l = dayList(go), ref = l[(l.indexOf(dayRef) + 1) % l.length]; if (!ref || ref === dayRef) return dayNext = null; if (dayNext?.ref === ref && !dayNext.used) return;
+  const t = document.createElement("div"); t.innerHTML = dayFace(ref); /* en un <template> las imágenes no se cargan */ const back = new Image(); back.src = dayBack(ref);
+  const n = dayNext = { ref, el: t.firstElementChild, ok: false }; n.ready = Promise.all([decoded(n.el.querySelector("img")), decoded(back)]).then(() => { n.ok = true });
 }
 async function flipDay(go) {
-  const l = dayList(go), box = $("#dayFlip"), inn = box?.querySelector(".dayin"); if (flipping || !inn || l.length < 2) return;
-  flipping = true; const next = l[(l.indexOf(dayRef) + 1) % l.length], calm = matchMedia("(prefers-reduced-motion:reduce)").matches, wait = ms => new Promise(r => setTimeout(r, calm ? 0 : ms));
-  const im = new Image(), ready = new Promise(r => { im.onload = im.onerror = r; setTimeout(r, 2500) }); im.src = imgUrl(next.split(":")[0], cardOf(next), true);
-  inn.classList.add("t1"); await Promise.all([wait(360), ready]);
-  dayRef = next; if (inn.isConnected) { inn.querySelector(".dfront").innerHTML = dayFace(next); $("#dayCap").innerHTML = dayCap(next); inn.classList.add("t2"); await wait(380); inn.classList.remove("t1", "t2") }
-  flipping = false;
+  const inn = $("#dayFlip .dayin"); if (flipping || !inn) return; prepDay(go); const n = dayNext; if (!n) return;
+  flipping = true; n.used = true; const wait = ms => new Promise(r => setTimeout(r, ms)), back = inn.querySelector(".dback img"), HALF = 230;
+  const swap = () => { dayRef = n.ref; inn.querySelector(".dfront").replaceChildren(n.el); $("#dayCap").innerHTML = dayCap(n.ref) };
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches || !inn.animate) { await Promise.race([n.ready, wait(2500)]); swap() }
+  else {
+    if (back && !back.complete) await Promise.race([decoded(back), wait(1200)]);
+    // una sola vuelta seguida; la carta cambia con el dorso a la vista, y si aún no ha llegado, el dorso espera
+    const an = inn.animate([{ transform: "rotateY(0)", easing: "cubic-bezier(.45,.05,.8,.7)" }, { transform: "rotateY(180deg)", easing: "cubic-bezier(.2,.3,.45,1)" }, { transform: "rotateY(360deg)" }], { duration: HALF * 2 });
+    await wait(HALF); if (!n.ok) { an.pause(); an.currentTime = HALF; await Promise.race([n.ready, wait(2500)]); an.play() }
+    swap(); await Promise.race([an.finished.catch(() => { }), wait(HALF * 3)]);
+  }
+  if (back && back.src !== dayBack(dayRef)) back.src = dayBack(dayRef);
+  if (dashP) dashP.html.day = dayHTML(go); flipping = false; prepDay(go);
 }
 function lastHTML(rows, sfx) {
   const refs = rows.map(x => x.ref).filter(cardOf);
   return `<section class="dsec dlast"><div class="dhead"><h2>Últimas añadidas</h2>${refs.length ? `<a class="dmore" href="#/nuevas${sfx}">Ver más ›</a>` : ""}</div>
     ${refs.length ? `<div class="dcard dthumbs">${refs.slice(0, 12).map(r => thumbBtn(r, "recent")).join("")}</div>` : `<p class="dcard muted small">Todavía no has marcado ninguna carta.</p>`}</section>`;
 }
-let dashGo = [];
+let dashGo = [], dashP = null; // dashP: lo pintado en Inicio, pieza a pieza
+// solo se cambia la pieza que es distinta, y aprovechando sus imágenes ya cargadas: repintarlo todo se veía como un parpadeo
 function paintDash(sfx) {
   const rows = dashRows[owner] || [], go = dashGo.find(s => s.code === goSet) || dashGo[0], b = $("#dash");
-  b.innerHTML = `<div class="dcol">${tilesHTML(sfx)}${goHTML(dashGo, sfx)}${setsHTML(sfx)}</div><div class="dcol dside">${dayHTML(go)}${lastHTML(rows, sfx)}</div>`;
+  const html = { stats: tilesHTML(sfx), go: goHTML(dashGo, sfx), sets: setsHTML(sfx), day: dayHTML(go), last: lastHTML(rows, sfx) }, ks = Object.keys(html);
+  if (!dashP || dashP.root !== b.firstElementChild || ks.some(k => !html[k] !== !dashP.html[k])) {
+    b.innerHTML = `<div class="dcol">${html.stats}${html.go}${html.sets}</div><div class="dcol dside">${html.day}${html.last}</div>`;
+    const kids = $$("#dash>.dcol>*"), el = {}; ks.filter(k => html[k]).forEach((k, i) => el[k] = kids[i]); dashP = { root: b.firstElementChild, html, el };
+  } else for (const k of ks) {
+    if (html[k] === dashP.html[k] || (k === "day" && flipping)) continue;
+    const old = dashP.el[k], t = document.createElement("template"); t.innerHTML = html[k]; const el = t.content.firstElementChild, had = old.contains(document.activeElement) && document.activeElement.dataset.go;
+    const imgs = new Map([...old.querySelectorAll("img")].map(i => [i.getAttribute("src"), i])); el.querySelectorAll("img").forEach(i => { const u = i.getAttribute("src"), was = imgs.get(u); if (was && was.className === i.className) { i.replaceWith(was); imgs.delete(u) } });
+    old.replaceWith(el); dashP.el[k] = el; dashP.html[k] = html[k]; if (had) el.querySelector(`[data-go="${had}"]`)?.focus({ preventScroll: true });
+  }
+  if (!flipping) prepDay(go);
+  clearTimeout(goT); goT = setTimeout(() => dashGo.forEach(s => missingOf(s).slice(0, 8).forEach(r => { const u = imgUrl(s.code, cardOf(r)); if (u) new Image().src = u })), 900); // las de los otros sets, para que cambiar sea inmediato
   awardsUp(awards()); // los logros viven en su página: aquí solo se avisa al subir de nivel
 }
+let goT;
 async function renderDash(sfx) {
   const o = owner, run = ++dashRun, b = $("#dash"); homeOld = false;
   if (b.dataset.o !== o) { b.dataset.o = o; goSet = ""; b.innerHTML = `<div class="dcol"><div class="stats dwait" style="height:58px"></div><div class="dsec dcard dwait dgo" style="height:110px"></div><div class="dsec dcard dwait" style="height:240px"></div></div><div class="dcol"><div class="dsec dcard dwait dlast" style="height:120px"></div></div>` }
