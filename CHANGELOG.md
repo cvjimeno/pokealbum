@@ -2,6 +2,11 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.85.1 · 28 dic 2026
+- **La carta del día ya no se queda parada enseñando el dorso.** El giro es algo más lento y no se detiene aunque la red vaya mal.
+- El McDonald's 30º aniversario en español sale también en Sets, en su era, en el filtro de español y en el buscador.
+- Arreglado: en Sets e Ilustradores, después de buscar, el primer toque en un resultado a veces no hacía nada.
+
 ## 1.85.0 · 28 dic 2026
 - **La carta del día gira más rápido y enseña su dorso de verdad:** el japonés en las japonesas y el internacional en el resto.
 - Arreglado: en Inicio, al cambiar de set en «Sigue por aquí» ya no parpadea el resto de la página.
