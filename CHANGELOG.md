@@ -2,6 +2,10 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.73.1 · 28 dic 2026
+- **La ficha de cada Pokémon vuelve a verse bien en el móvil.** Los tipos, los nombres y los botones se salían por la derecha.
+- Para conectar otro dispositivo, o una app recién instalada, basta con pegar el enlace en Ajustes, en «Servidor».
+
 ## 1.73.0 · 28 dic 2026
 - **Cartas más nítidas en la cuadrícula.** Cuando las cartas se ven grandes, las japonesas, las españolas y casi todas las inglesas usan una imagen con más detalle. En pequeño sigue la miniatura, para no gastar datos de más.
 - Las inglesas y las japonesas más nuevas gastan ahora menos datos, y las que ya has visto se guardan en el móvil.
