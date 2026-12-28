@@ -1,7 +1,7 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=148";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=149";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
-import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=33";
+import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=34";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
 
@@ -204,7 +204,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.86.1", APP_BUILD = 148;
+const APP_VERSION = "1.87.0", APP_BUILD = 149;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -1572,7 +1572,7 @@ const EEVEES = [133, 134, 135, 136, 196, 197, 470, 471, 700], STARTERS = [1, 4, 
 const TIERS = ["", "Bronce", "Plata", "Oro", "Platino", "Diamante"], EACH = [1, 2, 3, 4, 5], span = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const FEW = {433:4,438:2,440:3,458:3,651:3,696:4,697:3,698:3,699:4,729:3,732:4,771:4,803:4,867:3,881:2,882:3,883:4,891:2,896:2,897:2,902:3,904:2,947:4,986:4,987:4,988:4,993:4,994:4,997:4,998:4}; // Pokémon con menos de cinco cartas en la app, sin contar idiomas: para ellos basta con tenerlas todas (recontar al añadir sets)
 const REGIONS = [["kanto", 151, "Kanto", 1, 151], ["johto", 251, "Johto", 152, 251], ["hoenn", 384, "Hoenn", 252, 386], ["sinnoh", 483, "Sinnoh", 387, 493], ["teselia", 643, "Teselia", 494, 649], ["kalos", 716, "Kalos", 650, 721], ["alola", 791, "Alola", 722, 809], ["galar", 888, "Galar", 810, 905], ["paldea", 1007, "Paldea", 906, 1025]];
-const AWG = [["col", "Colección"], ["reg", "Regiones"], ["mon", "Pokémon"], ["esp", "Cartas especiales"]];
+const AWG = [["col", "Colección", "Colección"], ["reg", "Regiones", "Regiones"], ["mon", "Pokémon", "Pokémon"], ["esp", "Cartas especiales", "Especiales"]];
 const isRg = ks => c => ks.includes(c?.rg);
 // qué cartas son de cada tipo especial, por el nombre, que en todos los idiomas lleva la misma marca. 메가자리 y メガヤンマ son Yanmega; 메가니움 y メガニウム, Meganium
 const KIND = {
@@ -1615,13 +1615,13 @@ function awards() {
     ["inicial", [4], "Los iniciales", EACH, each(STARTERS), t => t < 2 ? "Ten una carta de los 27 Pokémon iniciales." : `Ten ${t} cartas distintas de cada uno de los 27 Pokémon iniciales.`, mons(STARTERS), "mon"],
     ["zard", [6], "Charizard", [1, 3, 10, 25, 50], num(per[6] || 0), t => t < 2 ? "Consigue tu primera carta de Charizard." : `Reúne ${t} cartas distintas de Charizard.`, cards(c => c?.dex?.includes(6), true), "mon"],
     ["arte", [235], "Galería de arte", [10, 25, 50, 100, 250], num(rg(["AR", "SAR"])), t => `Reúne ${t} ilustraciones raras (AR y SAR).`, cards(isRg(["AR", "SAR"])), "esp"],
-    ["sar", [282], "Ilustraciones especiales", [1, 5, 10, 25, 50], num(rg(["SAR"])), t => t < 2 ? "Consigue tu primera ilustración especial (SAR)." : `Reúne ${t} ilustraciones especiales (SAR).`, cards(isRg(["SAR"])), "esp"],
+    ["sar", [282], "Especiales SAR", [1, 5, 10, 25, 50], num(rg(["SAR"])), t => t < 2 ? "Consigue tu primera ilustración especial (SAR)." : `Reúne ${t} ilustraciones especiales (SAR).`, cards(isRg(["SAR"])), "esp"],
     ["oro", [1000], "Doradas", [1, 2, 5, 10, 25], num(rg(["UR", "MUR", "FUR"])), t => t < 2 ? "Consigue tu primera carta dorada." : `Reúne ${t} cartas doradas.`, cards(isRg(["UR", "MUR", "FUR"])), "esp"],
     ["shiny", [130], "Variocolor", [1, 5, 10, 25, 50], num(rg(["S", "SSR"])), t => t < 2 ? "Consigue tu primera carta variocolor." : `Reúne ${t} cartas variocolor.`, cards(isRg(["S", "SSR"]), true, true), "esp"],
     kind("ex", 1008, "Cartas ex", [10, 50, 100, 250, 500], "", "Reúne # cartas ex."),
-    kind("mega", 10034, "Megaevoluciones", [1, 5, 10, 25, 50], "Consigue tu primera carta de una Megaevolución.", "Reúne # cartas de Megaevoluciones."),
+    kind("mega", 10034, "Megas", [1, 5, 10, 25, 50], "Consigue tu primera carta de una Megaevolución.", "Reúne # cartas de Megaevoluciones."),
     kind("forma", 10114, "Formas regionales", [1, 10, 25, 50, 100], "Consigue tu primera carta de una forma regional.", "Reúne # cartas de formas de Alola, Galar, Hisui o Paldea."),
-    kind("v", 892, "V, VMAX y VSTAR", [1, 10, 25, 50, 100], "Consigue tu primera carta V, VMAX o VSTAR.", "Reúne # cartas V, VMAX o VSTAR.", true),
+    kind("v", 892, "Familia V", [1, 10, 25, 50, 100], "Consigue tu primera carta V, VMAX o VSTAR.", "Reúne # cartas V, VMAX o VSTAR.", true),
     kind("tag", 25, "TAG TEAM", [1, 3, 5, 10, 25], "Consigue tu primera carta TAG TEAM.", "Reúne # cartas TAG TEAM.", true),
     kind("antes", 250, "De otra época", [1, 5, 15, 30, 60], "Consigue tu primera carta EX, GX, BREAK o LV.X.", "Reúne # cartas EX, GX, BREAK o LV.X.", true),
     ["idioma", [441], "Políglota", [2, 3, 4, 5], num(Object.keys(byLang).length), t => `Ten cartas en ${t} idiomas.`, langsSee],
@@ -1636,6 +1636,7 @@ const stars = a => `<span class="lgst" role="img" aria-label="${esc(tr(`Nivel ${
 const medal = a => `<i class="medal t${a.max ? a.lv : a.lv + 1}" style="--p:${a.h / a.t * 100}%"><img src="${THUMB(a.mon)}" alt="" loading="lazy"></i>`;
 // los que han subido de nivel desde la última vez. La primera vez, viniendo de los logros sin niveles o al estrenar un logro nuevo se apunta el nivel sin celebrarlo
 function awardsUp(l) {
+  if (!ownedRefs().length) return []; // aún sin cartas (o sin sincronizar): apuntar ceros haría celebrarlo todo después
   const all = LS.get("pa-logros", {}), was = all[owner], up = was && !Array.isArray(was) ? l.filter(a => a.id in was && a.lv > was[a.id]) : [];
   if (!was || Array.isArray(was) || up.length || l.some(a => !(a.id in was))) LS.set("pa-logros", { ...all, [owner]: Object.fromEntries(l.map(a => [a.id, Math.max(a.lv, was?.[a.id] || 0)])) });
   if (up.length) toast(up.length > 1 ? `🏆 ${tr(`${up.length} logros suben de nivel`)}` : `🏆 ${tr(up[0].n)}: ${tr(`Nivel ${up[0].lv} · ${TIERS[up[0].lv]}`)}`, false);
@@ -1643,12 +1644,16 @@ function awardsUp(l) {
 }
 
 /* ---------- logros: la lista (#/logros) y qué cuenta y qué falta en cada uno (#/logros/<id>) ---------- */
-let awFor = "", awShown = {}, awT;
+let awFor = "", awShown = {}, awT, awTab = "";
+const awF = { s: "", g: "" }; // filtros de la lista: "" todos, "no" sin ninguna estrella, "ok" con alguna; y grupo
+// en el orden de la página: las regiones, en el suyo; el resto, lo más avanzado primero
+const awSorted = l => AWG.flatMap(([g]) => { const p = l.filter(a => a.g === g); return g === "reg" ? p : p.sort((a, b) => b.lv - a.lv || b.h / b.t - a.h / a.t) });
+const awLeft = a => `${a.t - a.h === 1 ? "Falta 1" : `Faltan ${miles(a.t - a.h)}`} para ${TIERS[a.lv + 1]}`;
 async function showAwards(id) {
   await useOwner(defOwner()); await fresh(owner); cur = null;
   const o = owner, at = location.hash, box = id ? "award" : "awards", key = o + ":" + id; show(box);
   setHead(id ? "Logros" : ownerName ? `Colección de ${ownerName}` : "", id ? "Logro" : "Logros", "Cargando cartas…");
-  if (awFor !== key) { if (id || !awFor.startsWith(o)) $("#" + box).innerHTML = ""; awFor = key; awShown = { need: 60, got: 60 } }
+  if (awFor !== key) { if (id || !awFor.startsWith(o)) $("#" + box).innerHTML = ""; awFor = key; awTab = ""; awShown = { need: 60, got: 60 } }
   await Promise.all([loadOwned(o), id && loadDex().catch(() => { }), awReady(!!id).catch(() => { })]);
   if (owner === o && location.hash === at && !$("#" + box).hidden) id ? renderAward(id) : renderAwards();
 }
@@ -1656,25 +1661,41 @@ function renderAwards() {
   const l = awards(), up = awardsUp(l), total = l => `★ ${l.reduce((t, a) => t + a.lv, 0)} de ${l.reduce((t, a) => t + a.l.length, 0)}`;
   $("#subtitle").textContent = total(l);
   const tile = a => `<a class="lg${a.lv ? " ok" : ""} t${a.lv}${up.includes(a) ? " new" : ""}" href="#/logros/${a.id}">${medal(a)}<b>${esc(a.n)}</b>${stars(a)}<small>${a.max ? "Máximo" : `${miles(a.h)}/${miles(a.t)}`}</small></a>`;
-  // las regiones, en su orden; el resto, lo más avanzado primero
-  $("#awards").innerHTML = AWG.map(([g, nm]) => { const p = l.filter(a => a.g === g); if (g !== "reg") p.sort((a, b) => b.lv - a.lv || b.h / b.t - a.h / a.t);
-    return `<section class="dsec"><div class="dhead"><h2>${nm}</h2><span class="muted small">${total(p)}</span></div><div class="dcard lgs">${p.map(tile).join("")}</div></section>` }).join("");
+  const is = { "": () => true, no: a => !a.lv, ok: a => a.lv > 0 }, inG = a => !awF.g || a.g === awF.g, show = awSorted(l).filter(a => inG(a) && is[awF.s](a));
+  const near = awF.s || awF.g ? [] : l.filter(a => !a.max && a.h).sort((a, b) => b.h / b.t - a.h / a.t).slice(0, 3);
+  const btn = (k, v, nm, n) => `<button type="button" data-aw${k}="${v}" aria-pressed="${awF[k] === v}"><span>${nm}</span>${n === undefined ? "" : ` <small>${n}</small>`}</button>`;
+  $("#awards").innerHTML = `<div class="lgbar"><div class="seg" role="group" aria-label="Qué logros">${[["", "Todos"], ["no", "Me faltan"], ["ok", "Conseguidos"]].map(([v, nm]) => btn("s", v, nm, l.filter(a => inG(a) && is[v](a)).length)).join("")}</div>
+    <div class="seg" role="group" aria-label="Grupo">${AWG.map(([g, , nm]) => btn("g", g, nm)).join("")}</div></div>
+    ${near.length ? `<section class="dsec"><div class="dhead"><h2>Más cerca de subir</h2></div><div class="dcard lgnear">${near.map(a => `<a class="lg${a.lv ? " ok" : ""} t${a.lv}" href="#/logros/${a.id}">${medal(a)}<span><b>${esc(a.n)}</b><small>${awLeft(a)}</small>${meter(a.h, a.t)}</span></a>`).join("")}</div></section>` : ""}
+    ${AWG.map(([g, nm]) => { const p = show.filter(a => a.g === g); return p.length ? `<section class="dsec"><div class="dhead"><h2>${nm}</h2><span class="muted small">${total(l.filter(a => a.g === g))}</span></div><div class="dcard lgs">${p.map(tile).join("")}</div></section>` : "" }).join("") || `<p class="muted">${awF.s === "no" ? "Aquí ya tienes al menos una estrella en todos." : "Todavía no hay ninguno conseguido."}</p>`}`;
 }
+$("#awards").addEventListener("click", e => {
+  const b = e.target.closest("[data-aws],[data-awg]"); if (!b) return; const k = "aws" in b.dataset ? "s" : "g", v = b.dataset["aw" + k];
+  awF[k] = k === "g" && awF.g === v ? "" : v; renderAwards(); $(`#awards [data-aw${k}="${v}"]`)?.focus({ preventScroll: true });
+});
 function renderAward(id = location.hash.split("/")[2]) {
-  const a = awards().find(x => x.id === id); if (!a) return location.replace("#/logros");
+  const all = awSorted(awards()), at = all.findIndex(x => x.id === id), a = all[at]; if (!a) return location.replace("#/logros");
+  const prev = all.at(at - 1), next = all[(at + 1) % all.length];
   const { need = [], got = [], kind, any, note, link } = a.see();
   setHead("Logros", a.n, a.max ? "¡Todas las estrellas!" : a.d);
   const mon = n => { const s = dex?.byN?.[n]; return s ? `<a class="mon-tile" href="#/dex/${n}" style="--tc:var(--type-${s.t[0]})"><span class="num">${pad(n)}</span><img src="${THUMB(n)}" alt="" loading="lazy" decoding="async"><b>${esc(s.es)}</b><small>${kind.t > 1 && (kind.per[n] || 0) < kind.goal(n, kind.t) ? `${kind.per[n] || 0} de ${kind.goal(n, kind.t)}` : nCartas(kind.per[n] || 0)}</small></a>` : "" };
   const row = x => `<${x.href ? `a href="${x.href}"` : "div"} class="drow"><span>${x.name}</span><b>${x.b}</b>${x.m ? meter(...x.m) : ""}<small>${x.small || ""}</small></${x.href ? "a" : "div"}>`;
-  const block = (k, title, l) => { if (!l.length) return ""; const n = awShown[k], part = l.slice(0, n);
-    return `<div class="blockh"><h2>${title} (${miles(l.length)})</h2></div>${kind === "rows" ? `<div class="dcard">${part.map(row).join("")}</div>` : kind === "cards" ? `<div class="grid flow">${part.map(withFrom).join("")}</div>` : `<div class="dexgrid">${part.map(mon).join("")}</div>`}${l.length > n ? `<button class="btn more" type="button" data-awmore="${k}">Ver más (${l.length - n})</button>` : ""}` };
-  $("#award").innerHTML = `<div class="dcard lghead t${a.lv}"><div class="lg${a.lv ? " ok" : ""} t${a.lv}">${medal(a)}</div><div class="lginfo"><b>${a.lv ? `Nivel ${a.lv} · ${TIERS[a.lv]}` : "Aún sin estrellas"}</b>${stars(a)}
-    ${a.max ? "" : `${meter(a.h, a.t)}<small><span>${miles(a.h)} de ${miles(a.t)}</span> · <span>${a.t - a.h === 1 ? "Falta 1" : `Faltan ${miles(a.t - a.h)}`} para ${TIERS[a.lv + 1]}</span></small>`}
+  // lo que falta y lo que ya cuenta, en dos pestañas: así no hay que recorrer una lista para llegar a la otra
+  const tabs = [["need", any === true ? "Te sirven" : any || "Te faltan", a.max ? [] : need], ["got", "Ya cuentan", got]].filter(x => x[2].length), [k, title, l] = tabs.find(x => x[0] === awTab) || tabs[0] || ["", "", []], n = awShown[k], part = l.slice(0, n);
+  const list = !k ? "" : `${tabs.length > 1 ? `<div class="seg awtabs" role="group" aria-label="Qué se ve">${tabs.map(x => `<button type="button" data-awtab="${x[0]}" aria-pressed="${x[0] === k}"><span>${x[1]}</span> <small>${miles(x[2].length)}</small></button>`).join("")}</div>` : `<div class="blockh"><h2>${title} (${miles(l.length)})</h2></div>`}
+    ${kind === "rows" ? `<div class="dcard">${part.map(row).join("")}</div>` : kind === "cards" ? `<div class="grid flow">${part.map(withFrom).join("")}</div>` : `<div class="dexgrid">${part.map(mon).join("")}</div>`}${l.length > n ? `<button class="btn more" type="button" data-awmore="${k}">Ver más (${l.length - n})</button>` : ""}`;
+  $("#award").innerHTML = `<nav class="awnav" aria-label="Otros logros"><a class="btn" href="#/logros/${prev.id}" data-awgo>‹ <span>${esc(prev.n)}</span></a><a class="btn" href="#/logros/${next.id}" data-awgo><span>${esc(next.n)}</span> ›</a></nav><div class="dcard lghead t${a.lv}"><div class="lg${a.lv ? " ok" : ""} t${a.lv}">${medal(a)}</div><div class="lginfo"><b>${a.lv ? `Nivel ${a.lv} · ${TIERS[a.lv]}` : "Aún sin estrellas"}</b>${stars(a)}
+    ${a.max ? "" : `${meter(a.h, a.t)}<small><span>${miles(a.h)} de ${miles(a.t)}</span> · <span>${awLeft(a)}</span></small>`}
     <span class="lgsteps">${a.l.map((t, i) => `<i class="t${i + 1}${i < a.lv ? " on" : ""}">${a.l === EACH ? "×" : ""}${miles(t)}</i>`).join("")}</span></div>
-    <p class="muted small">${note}</p>${link ? `<a class="btn" href="${link[0]}">${link[1]}</a>` : ""}</div>${a.max ? "" : block("need", any === true ? "Te sirven" : any || "Te faltan", need)}${block("got", "Ya cuentan", got)}`;
+    <p class="muted small">${note}</p>${link ? `<a class="btn" href="${link[0]}">${link[1]}</a>` : ""}</div>${list}`;
   $$("#award [data-ref]").forEach(el => paintEl(el)); lazyImgs($("#award"));
 }
-$("#award").addEventListener("click", e => { const k = e.target.closest("[data-awmore]")?.dataset.awmore; if (k) { awShown[k] += 240; renderAward() } });
+$("#award").addEventListener("click", e => {
+  const b = e.target.closest("[data-awmore],[data-awtab],[data-awgo]"); if (!b) return; const d = b.dataset;
+  if (d.awmore) { awShown[d.awmore] += 240; return renderAward() }
+  if (d.awtab) { awTab = d.awtab; renderAward(); return $(`#award [data-awtab="${awTab}"]`)?.focus({ preventScroll: true }) }
+  if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); navDepth--; location.replace(b.getAttribute("href")); // «Volver» lleva a la lista, no logro a logro
+});
 
 // carta del día: la misma todo el día para cada colección; las especiales salen antes. Sin cartas, una del set más nuevo
 function dayList(go) {

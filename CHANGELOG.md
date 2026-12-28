@@ -2,6 +2,12 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.87.0 · 28 dic 2026
+- **Logros, más fáciles de recorrer.** Arriba salen los tres que tienes más cerca de subir de nivel, con lo que te falta.
+- Puedes ver todos, solo los que te faltan o solo los conseguidos, y quedarte con un grupo de un toque. Las casillas son más pequeñas y caben más.
+- Dentro de un logro, lo que te falta y lo que ya cuenta van en dos pestañas, y arriba puedes pasar al siguiente o al anterior.
+- Arreglado: al abrir los logros por primera vez en un móvil podía salir un aviso de que habían subido varios de nivel.
+
 ## 1.86.1 · 28 dic 2026
 - **En los logros, la misma carta en varios idiomas cuenta una sola vez,** igual que en las fichas de Pokémon. El logro «Cartas» sigue contando como Inicio.
 

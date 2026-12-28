@@ -819,7 +819,7 @@ body.wanting:not(:has(.lb:not([hidden]))) .toast{bottom:calc(92px + env(safe-are
 .stat{padding:11px 18px;color:inherit;text-decoration:none;transition:background .15s}.stat+.stat{border-left:1px solid var(--line)}
 .stat b{display:block;font:800 23px/1.1 Rubik,sans-serif;font-variant-numeric:tabular-nums}
 .stat span{display:block;color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media (hover:hover){.stat:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}}.stat:focus-visible{outline-offset:-3px}.lg:active i{transform:scale(.97)}
+@media (hover:hover){.stat:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}}.stat:focus-visible{outline-offset:-3px}.lg:active .medal{transform:scale(.97)}
 .dsum{margin:8px 0 4px;font-size:15px}.dsum b{font:800 24px/1 Rubik,sans-serif;margin-right:2px}.dsum span{color:var(--mute);margin-right:14px}
 .drow{display:grid;grid-template-columns:minmax(0,1fr) 92px 48px;gap:0 14px;align-items:center;text-decoration:none;color:inherit;padding:9px 0}
 .drow+.drow:not(:has(.meter)){border-top:1px solid var(--line)}
@@ -829,24 +829,28 @@ body.wanting:not(:has(.lb:not([hidden]))) .toast{bottom:calc(92px + env(safe-are
 .drow .meter{grid-column:1/-1;order:3;margin-top:6px}
 .dfew{margin:8px 0 0}
 /* logros */
-.lgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.lgs .lg{padding:10px 4px 8px;border-radius:12px}.lgs .lg:hover b{text-decoration:underline;text-underline-offset:3px}#awards{display:grid;gap:22px}#awards .dhead span{margin-left:auto}
+.lgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}.lgs .lg{padding:8px 4px 6px;border-radius:12px}.lgs .lg:hover b{text-decoration:underline;text-underline-offset:3px}#awards{display:grid;gap:22px}#awards .dhead span{margin-left:auto}
 /* metal de cada nivel: bronce, plata, oro, platino y diamante */
 .dlog{--t1:#b8703a;--t2:#8b98a7;--t3:#e0a81c;--t4:#24a69a;--t5:#8060e0}
 .dlog .t1{--tc:var(--t1)}.dlog .t2{--tc:var(--t2)}.dlog .t3{--tc:var(--t3)}.dlog .t4{--tc:var(--t4)}.dlog .t5{--tc:var(--t5)}
 .lg{--own:var(--tc)}
 .lg{color:inherit;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
-.lg i{width:min(100%,88px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;padding:4px;background:conic-gradient(var(--tc) var(--p,0%),var(--line) 0);margin-bottom:4px;transition:transform .15s}
+.lg .medal{width:min(100%,88px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;padding:4px;background:conic-gradient(var(--tc) var(--p,0%),var(--line) 0);margin-bottom:4px;transition:transform .15s}
 .lg img{grid-area:1/1;width:100%;aspect-ratio:1;object-fit:contain;padding:12%;box-sizing:border-box}
 .lg img{position:relative}
-.lg i::before{content:"";grid-area:1/1;width:100%;height:100%;border-radius:50%;background:var(--card)}
-.lg.ok i::before{background:color-mix(in srgb,var(--own) 30%,var(--card))}
+.lg .medal::before{content:"";grid-area:1/1;width:100%;height:100%;border-radius:50%;background:var(--card)}
+.lg.ok .medal::before{background:color-mix(in srgb,var(--own) 30%,var(--card))}
 .lg:not(.ok) img{filter:brightness(0);opacity:.28}
 .lg b{font-size:15px;line-height:1.2;font-weight:600}.lg small{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 .lgst{font-size:14px;line-height:1.2;letter-spacing:.5px;color:var(--own,var(--mute))}.lgst u{text-decoration:none;color:var(--line)}
-.lg.new i{animation:lgnew .7s cubic-bezier(.3,1.6,.5,1) .3s both}
+.lg.new .medal{animation:lgnew .7s cubic-bezier(.3,1.6,.5,1) .3s both}
 @keyframes lgnew{from{transform:scale(.2) rotate(-160deg)}to{transform:none}}
-.lghead{--own:var(--tc);display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 20px;align-items:center}.lghead .lg i{width:96px;margin:0}.lghead>:is(p,.btn){grid-column:1/-1;margin:6px 0 0}.lghead .btn{justify-self:start;width:auto}#award .blockh:first-child{margin-top:0}#award .grid .pocket{margin-bottom:22px}
+.lghead{--own:var(--tc);display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 20px;align-items:center}.lghead .lg .medal{width:96px;margin:0}.lghead>:is(p,.btn){grid-column:1/-1;margin:6px 0 0}.lghead .btn{justify-self:start;width:auto}#award .blockh:first-child{margin-top:0}#award .grid .pocket{margin-bottom:22px}
 .lginfo{font-size:15px;display:grid;gap:5px;justify-items:start}.lginfo>b{font:700 18px/1.2 Rubik,sans-serif}.lginfo .meter{width:100%;max-width:420px}.lginfo small{color:var(--mute);font-size:13px}
+.lgs .lg .medal{width:min(100%,70px)}.lgs .lg b{font-size:14px}.lgs .lgst{font-size:12px}
+.lgnear{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px}.lgnear .lg{flex-direction:row;gap:12px;text-align:left;padding:4px 0}.lgnear .lg .medal{width:52px;flex:none;margin:0}.lgnear .lg span{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:baseline}.lgnear .meter{grid-column:1/-1;height:5px;margin:0}
+.lgbar{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between}.lgbar .seg button,.awtabs button{white-space:nowrap}.lgbar small,.awtabs small{font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums}
+.awnav{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px}.awnav .btn{display:inline-flex;align-items:center;gap:6px;min-width:0;text-decoration:none;color:inherit}.awnav span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.awtabs{margin:18px 0 12px;width:max-content;max-width:100%}
 .lgsteps{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0}.lgsteps i{font:600 13px/1 Inter,sans-serif;color:var(--mute)}.lgsteps i.on{color:var(--tc)}
 /* carta del día */
 .dday .dcard{text-align:center}.dday p{margin:4px 0 0}
@@ -887,8 +891,9 @@ body.wanting:not(:has(.lb:not([hidden]))) .toast{bottom:calc(92px + env(safe-are
   .dday .dcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;text-align:left}.dday .dayc{width:112px;margin:0}.daycap{padding:6px 0;text-align:left}
 }
 @media (max-width:599px){
-  #award .dexgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#award .mon-tile{padding:14px 4px 10px}#award .mon-tile b{font-size:13px;max-width:100%;overflow-wrap:anywhere}
-  .lgs{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 4px}.lgs .lg{padding:8px 2px}#awards{gap:16px}.lgs .lg b{font-size:13.5px}
+  .lgs{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 2px}.lgs .lg{padding:6px 0}.lgs .lg .medal{width:54px}#awards{gap:14px}.lgs .lg b{font-size:12px}.lgs .lgst{font-size:10.5px}.lgs .lg small{font-size:11.5px}
+  #awards .lgs{padding:8px 6px}.lgnear{grid-template-columns:minmax(0,1fr)}.lgnear .lg{padding:7px 0}.lgnear .lg+.lg{border-top:1px solid var(--line)}.lgnear .lg .medal{width:42px}.lgnear.dcard{padding-block:5px}
+  .lgbar .seg,.awtabs{width:100%}.lgbar .seg button,.awtabs button{flex:1 1 auto;padding:0 4px;min-height:38px;font-size:13.5px}
   .dcard{padding:12px 14px}
   /* Inicio compacto (1.77.0): en la primera pantalla, los números, el set con el que sigues, lo último y los sets en marcha */
   .head.athome{padding-top:12px;padding-bottom:10px}.head.athome h1{font-size:22px}.head.athome #subtitle{margin-top:2px;font-size:13px}
@@ -1046,7 +1051,7 @@ html[lang=es] #newsLang{display:none}
   body:is([data-ndex="4"],[data-ndex="5"]) :is(.dexgrid,.mechs){gap:6px}body:is([data-ndex="4"],[data-ndex="5"]) .mon-tile{padding:6px 3px 8px;gap:2px}body:is([data-ndex="4"],[data-ndex="5"]) .mon-tile b{font-size:11px}
   body:is([data-ndex="4"],[data-ndex="5"]) .mon-tile .num{font-size:10px;top:4px;left:6px}body:is([data-ndex="4"],[data-ndex="5"]) :is(.mon-tile .types,.mon-tile small,.mechcard small){display:none}
   body[data-ndex="5"] .mon-tile b{font-size:min(9.5px,2.4vw);letter-spacing:-.01em}body[data-nflow="5"] .grid.flow .pic:not(.mon) .no{font-size:9px;padding:3px 4px;left:3px}body[data-nflow="5"] .grid.flow .ct{font-size:10px}
-  #award .dexgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #award .dexgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#award .mon-tile{padding:12px 3px 7px;gap:2px}#award .mon-tile b{font-size:11px}#award .mon-tile small{font-size:11px}#award .mon-tile .num{font-size:10px;top:4px;left:6px}
   .mtypes.two{display:grid;grid-template-columns:repeat(9,minmax(0,1fr))}.mtypes.two button{max-width:none;height:44px}
   #fLangTabs{margin:12px 0 4px}#fLangTabs span{display:none}
   .minesel label:nth-child(odd):last-child,.minesel:has([hidden]) label{grid-column:1/-1}
