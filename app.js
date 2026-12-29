@@ -1,6 +1,6 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=165";
-import { shine } from "./holo.js?v=165";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=166";
+import { shine } from "./holo.js?v=166";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
 import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=43";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
@@ -34,13 +34,14 @@ const RK = { AR: "AR", SAR: "SAR", FUR: "FUR", UR: "FUR", HR: "FUR", Classic: "C
 const FOIL_ERA = { "Negro y Blanco": "tinsel", XY: "diagonal", "Sol y Luna": "agua", "Espada y Escudo": "lineas", "Escarlata y Púrpura": "horizontal", "Megaevolución": "horizontal" };
 const FOIL_R = { AR: "diagonal", SR: "relieve", SAR: "purpurina", MA: "agua", PIKA: "estrellas", S: "hielo", SSR: "hielo", ACE: "confeti", UR: "oro", MUR: "oro", HR: "arco", FUR: "arco", Secreta: "arco" };
 const FOIL_WIN = { "Base y Gym": [.11, .118, .89, .516], Neo: [.11, .118, .89, .516], "e-Card, VS y web": [.1, .125, .93, .485], EX: [.075, .104, .925, .47], "Negro y Blanco": [.085, .105, .925, .495], XY: [.08, .105, .92, .495], "Sol y Luna": [.075, .095, .925, .475], "Espada y Escudo": [.075, .1, .925, .48], "Escarlata y Púrpura": [.075, .1, .925, .48], "Megaevolución": [.075, .1, .925, .48] }; // izquierda, arriba, derecha y abajo, de 0 a 1
-const isHolo = c => !!c?.img && !["C", "U", "R", "BWR", "—", "Energía"].includes(c.rg); // R normal y Black White Rare no son holo
+const isHolo = (c, s) => !!c?.img && !["C", "U", "BWR", "—", "Energía"].includes(c.rg) && (c.rg !== "R" || ["EN", "ES"].includes(s?.lang) && ["Escarlata y Púrpura", "Megaevolución"].includes(s.series)); // la R normal solo es holo en inglés y español desde Escarlata y Púrpura; Black White Rare no lo es
 function foilOf(ref) { // { k: patrón, win: ventana (sin ella, toda la carta), border, text }
-  const c = cardOf(ref); if (!isHolo(c) || c.art) return null;
+  const c = cardOf(ref); if (!c || c.art) return null;
   const [code, id] = canon(ref).split(":"), i = id.indexOf("-"), from = i > 0 ? id.slice(0, i) : code; // en las especiales, el set del que viene la carta
   const s = setBy(from) || setBy(code), era = s?.series, old = from === "xy12"; // Evolutions copia las cartas y las estrellas de 1999
+  if (!isHolo(c, s)) return null;
   const k = /^mcd/.test(code) || c.rg === "Classic" ? "confeti" : FOIL_R[c.rg] || (c.rg === "Promo" ? "cosmos" : old || /^base[123]$/.test(from) ? "estrellas" : FOIL_ERA[era] || "cosmos");
-  if (!["Holo", "Amazing", "Shining", "Star", "Prism", "ACE", "Secret"].includes(c.rg) && !(c.rg === "ex" && era === "EX")) return { k, text: true };
+  if (!["R", "Holo", "Amazing", "Shining", "Star", "Prism", "ACE", "Secret"].includes(c.rg) && !(c.rg === "ex" && era === "EX")) return { k, text: true };
   const jp = s?.lang === "JP" && !!FOIL_ERA[era];
   return { k, win: old ? [.11, .142, .89, .53] : FOIL_WIN[era] || [.075, .122, .935, .505], border: jp || k === "horizontal" || c.rg === "ex" };
 }
@@ -253,7 +254,7 @@ const actFirst = () => { if (!STATS || LS.get("pa-act1", false) || owner !== (us
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.96.0", APP_BUILD = 165;
+const APP_VERSION = "1.96.0", APP_BUILD = 166;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -3209,12 +3210,12 @@ let lbEurT; function lbPrice(ref, prod, a) {
 function lbRender(fast) {
   const ref = lbRef, [code] = ref.split(":"), c = cardOf(ref), n = countOf(ref), k = COL[c.t] || COL.C, box = $("#lbimg");
   box.style.cssText = `--c1:${k[0]};--c2:${k[1]};--tx:${k[2]}`; box.classList.toggle("miss", !n && !peek && !wlNow() && $("#vlist").hidden); box.classList.toggle("art", !!c.art);
-  box.classList.toggle("holo", isHolo(c));
+  const foil = foilOf(ref); box.classList.toggle("holo", !!foil);
   box.classList.toggle("rainbow", ["SAR", "FUR", "UR", "HR", "Secreta"].includes(c.rg));
   const full = imgUrl(code, c, true), src = full && fast && seenUrl(code, c) || full; // pasando rápido, solo la miniatura
   if (src) { if (box.dataset.src !== src) { const th = seenUrl(code, c); box.innerHTML = `<img src="${esc(src)}" alt=""${th && th !== src ? ` style="background-image:url('${esc(th)}')"` : ""}><i class="glare"></i>`; box.dataset.src = src } }
   else { box.dataset.src = ""; box.innerHTML = `<div class="txt">${esc(c.nm)}<small>${esc(c.no + (c.sub ? " · " + c.sub : "") + " · " + c.rar)}</small><small>Sin ilustración todavía</small></div>` }
-  shine(box, src && isHolo(c) ? foilOf(ref) : null);
+  shine(box, src ? foil : null);
   // todo en una línea: set · número · rareza · ilustrador. El set solo enlaza si la carta es de otro (desde Buscar, la Pokédex, un álbum, los lados…)
   const here = cur?.kind === "set" && cur.code === code && !$("#album").hidden, sn = esc(setData[code]?.name || "");
   $("#lbcap").innerHTML = `${esc(c.nm)}<span class="lbinfo">${here ? `<span class="lbset" title="${sn}">${sn}</span>` : `<a class="lbset" title="${sn}" href="#/s/${code}${owner !== defOwner() ? "@" + owner : ""}">${sn}</a>`}<span>${esc("· " + c.no + (c.sub ? " · " + c.sub : "") + (c.art ? "" : " · " + c.rar))}${n > 1 ? " · ×" + n : ""}</span>${c.il ? `<span class="lbil">🖌 ${ilsOf(c).map(a => `<a href="#/il/${encodeURIComponent(ilKey(a))}">${esc(a)}</a>`).join(" + ")}</span>` : ""}</span>`;
