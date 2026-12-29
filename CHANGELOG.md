@@ -4,7 +4,7 @@ Historial de versiones de HoloAlbum. La versión sigue [semver](https://semver.o
 
 ## 1.96.0 · 29 dic 2026
 - **Nuevo aspecto arcoíris, y tema a elegir.** El color sale del arcoíris de las cartas rainbow: cada barra lo destapa según avanzas y, al completar un set, brilla. En Ajustes → «Tema» puedes cambiarlo por verde y dorado, plateado, ámbar, violeta o el clásico.
-- **Las cartas holo que tienes brillan con patrones de cartas reales**: estrellas, burbujas, trazos, agua, líneas, hielo roto, confeti y brillo liso. En las holo normales va el patrón de su época; en las ilustraciones y secretas, uno por rareza. El reflejo se mueve al desplazarte.
+- **Las cartas holo brillan como las de verdad.** Casi todo está apagado y, al mover la carta, se encienden trozos sueltos: destellos, puntos, trazos, líneas, ondas, esquirlas o relieve. En las holo normales, solo en la ilustración y con el patrón de su época; en las demás, en toda la carta. En la carpeta, el reflejo cruza al desplazarte.
 - El logo es la misma carpeta, ahora con tres cartas arcoíris. En el menú, iconos nuevos para Sets, Álbum Pokédex y Escanear.
 - En el móvil, el título de la barra de arriba ya no toca el logo.
 

@@ -242,8 +242,9 @@ Listas de cartas que se quieren, `#/w/<id>`, separadas de `collection` y de `alb
 ## Temas y papel holo (1.96.0)
 - Temas: variables en `:root` y `[data-theme=…]` al principio de `style.css`; nombres en `THEMES` (app.js). Se guarda en `pa-theme` y se aplica en el `<head>`, antes de pintar, también en el escáner. Texto sobre `--gold`, siempre `--ongold`.
 - El degradado holo (`--foil`) solo va en lo conseguido: barras y anillo al 100 % y cartas que tienes. En Arcoíris, las barras lo destapan.
-- Patrones: `foilOf()` (app.js). Por época en las holo normales (Bulbapedia, «Holofoil»); por rareza en ilustraciones y secretas, elegido por nosotros porque no hay dato por carta. Texturas en `icons/holo/`; si cambian, subir su `?v=` en style.css.
-- El reflejo de la carpeta usa `animation-timeline:view()`; donde no existe, se queda quieto.
+- Patrones: `foilOf()` (app.js) dice cuál y en qué parte de la carta (`FOIL_WIN`, ventana por era). Por época en las holo normales (Bulbapedia, «Holofoil»); por rareza en el resto, elegido por nosotros porque no hay dato por carta.
+- `holo.js` pinta la luz con WebGL en la vista grande y en la carta del día: cada pieza del patrón tiene su ángulo y solo se ve al coincidir con la inclinación. Nada de capas uniformes ni focos que sigan al ratón: Carlos lo vio falso. El Pokémon va sobre tinta opaca en las holo de ventana, por eso se baja el centro. Sin WebGL queda `.glare`.
+- La carpeta usa CSS: dos franjas de luz sobre las texturas de `icons/holo/`, sacadas de `holo.js` con todo encendido (`draw(…, 1)`). Si cambian, subir su `?v=` en style.css. El movimiento usa `animation-timeline:view()`; donde no existe, se queda quieto.
 
 ## Inicio (1.48.0)
 Todo sale de `renderDash()` → `paintDash()`, para la colección que se ve (`owner`), sea propia o compartida.

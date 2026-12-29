@@ -212,10 +212,16 @@ input[type=email],input[type=url],input[type=password],input[type=text],input[ty
 .rar{font-size:10.5px;font-weight:600;padding:2px 6px;border-radius:5px;background:var(--line);color:var(--mute);white-space:nowrap}
 .own .pk{border:2px solid rgba(255,255,255,.55);background:linear-gradient(155deg,var(--c1),var(--c2));box-shadow:0 3px 8px rgba(0,0,0,.25)}
 .own .pk::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 60%);background-size:250% 100%;background-position:120% 0;mix-blend-mode:soft-light;pointer-events:none}
-/* las holo que tienes llevan su patrón también en la carpeta. El reflejo cruza la carta al desplazar la página: ni sensor ni JavaScript. Las más raras, con más fuerza */
-.pocket.own[data-foil]:not(.fresh) .pk::after{background:linear-gradient(var(--fa,115deg),transparent 8%,var(--fd),transparent 92%) 50% 50%/260% 260%;mix-blend-mode:color-dodge;opacity:.45;
-  -webkit-mask:var(--pat) 0 0/calc(var(--ps)*.72),linear-gradient(rgba(0,0,0,.4) 0 0);mask:var(--pat) 0 0/calc(var(--ps)*.72),linear-gradient(rgba(0,0,0,.4) 0 0)}
-.pocket.own[data-foil].top:not(.fresh) .pk::after{opacity:.75}.pocket[data-foil=horizontal]{--fa:180deg}
+/* en la carpeta, las holo que tienes: casi todo apagado y dos franjas de luz estrechas que, al desplazar la página, encienden solo los trozos del patrón por donde pasan.
+   --pat sale de holo.js (texturas.cjs); --in es la ventana de la ilustración, si el papel holo solo está ahí */
+[data-foil]{--pat:linear-gradient(#000 0 0);--fa:115deg}
+[data-foil=estrellas]{--pat:url(icons/holo/estrellas.webp?v=2)}[data-foil=cosmos]{--pat:url(icons/holo/cosmos.webp?v=2)}[data-foil=tinsel]{--pat:url(icons/holo/tinsel.webp?v=2)}
+[data-foil=agua]{--pat:url(icons/holo/agua.webp?v=2)}[data-foil=lineas]{--pat:url(icons/holo/lineas.webp?v=2);--fa:165deg}[data-foil=hielo]{--pat:url(icons/holo/hielo.webp?v=2)}[data-foil=confeti]{--pat:url(icons/holo/confeti.webp?v=2)}
+[data-foil=relieve],[data-foil=arco]{--pat:url(icons/holo/relieve.webp?v=2)}[data-foil=purpurina],[data-foil=oro]{--pat:url(icons/holo/purpurina.webp?v=2)}[data-foil=horizontal]{--fa:95deg}
+.pocket.own[data-foil]:not(.fresh) .pk::after{clip-path:inset(var(--in,0));background:linear-gradient(var(--fa),transparent 18%,#a34a72 24%,#a8904a 28%,#4c9a78 32%,transparent 38%,transparent 57%,#8f9ab0 61%,transparent 65%) 50% 50%/240% 240%;mix-blend-mode:color-dodge;opacity:.9;
+  -webkit-mask:var(--pat) 0 0/100% 100%;mask:var(--pat) 0 0/100% 100%}
+.pocket.own[data-foil=diagonal]:not(.fresh) .pk::after,.pocket.own[data-foil=horizontal]:not(.fresh) .pk::after{opacity:.6}
+.pocket.own[data-foil=oro]:not(.fresh) .pk::after{background-image:linear-gradient(var(--fa),transparent 18%,#a8782a 26%,#b8a050 31%,transparent 38%,transparent 57%,#a89860 61%,transparent 65%)}
 @supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){.pocket.own[data-foil]:not(.fresh) .pk::after{animation:foilcard linear both;animation-timeline:view()}}}
 @keyframes foilcard{from{background-position:100% 100%}to{background-position:0 0}}
 .own.fresh .pk::after{animation:shine .9s ease-out}
@@ -291,21 +297,11 @@ p.empty{padding:40px 10px;text-align:center;color:var(--mute)}
 .lbimg{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .4s ease;--mx:50%;--my:50%}
 .lbimg.live{transition:transform .08s linear}
 .lbimg img{width:100%;height:100%;object-fit:cover;display:block;transition:filter .2s}
-.lbimg .shine,.lbimg .glare{position:absolute;inset:0;pointer-events:none;display:none}
-.lbimg.holo:not(.miss) .shine,.lbimg.holo:not(.miss) .glare{display:block}
-/* patrones de papel holo (foilOf en app.js): la textura va de máscara, sobre un fondo tenue para que el resto de la carta también brille un poco */
-[data-foil]{--pat:none;--ps:180px;--fc:#ff7aa8,#ffd86b,#7dffb2,#6bd8ff,#b88cff,#ff7aa8;--fd:#8a2f55,#8a6a22,#2f8055,#286f96,#6a48a8}
-[data-foil=estrellas]{--pat:url(icons/holo/estrellas.webp?v=1)}[data-foil=cosmos]{--pat:url(icons/holo/cosmos.webp?v=1)}[data-foil=tinsel]{--pat:url(icons/holo/tinsel.webp?v=1)}
-[data-foil=agua]{--pat:url(icons/holo/agua.webp?v=1)}[data-foil=lineas],[data-foil=arco]{--pat:url(icons/holo/lineas.webp?v=1)}[data-foil=hielo]{--pat:url(icons/holo/hielo.webp?v=1)}[data-foil=confeti]{--pat:url(icons/holo/confeti.webp?v=1)}
-[data-foil=oro]{--pat:url(icons/holo/estrellas.webp?v=1);--fc:#fff0a8,#ffc93c,#ffe98a,#e8a020,#fff6c8,#fff0a8;--fd:#7a5a10,#8a6a22,#9a8a40,#8a5a10,#7a6420}
-.lbimg .shine{background:repeating-linear-gradient(var(--fa,115deg),var(--fc) 35%);background-size:300% 300%;background-position:var(--mx) var(--my);mix-blend-mode:color-dodge;opacity:.42;filter:saturate(1.4);animation:holoidle 6s ease-in-out infinite alternate;
-  -webkit-mask:var(--pat,none) 0 0/var(--ps,180px),linear-gradient(rgba(0,0,0,.45) 0 0);mask:var(--pat,none) 0 0/var(--ps,180px),linear-gradient(rgba(0,0,0,.45) 0 0)}
-.lbimg:not([data-foil]) .shine{--fc:#ff7aa8,#ffd86b,#7dffb2,#6bd8ff,#b88cff,#ff7aa8}
-.lbimg[data-foil=horizontal]{--fa:180deg}
-.lbimg.live .shine{animation:none}
-.lbimg.rainbow .shine{opacity:.6}
-.lbimg .glare{background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.55),rgba(255,255,255,.1) 25%,transparent 55%);mix-blend-mode:overlay}
-@keyframes holoidle{from{background-position:0% 0%}to{background-position:100% 100%}}
+/* papel holo (foilOf en app.js). En grande lo pinta holo.js en un lienzo; sin WebGL queda un reflejo suave */
+.lbimg .foil{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:color-dodge}
+.lbimg.miss .foil{display:none}
+.lbimg .glare{position:absolute;inset:0;pointer-events:none;display:none;background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.55),rgba(255,255,255,.1) 25%,transparent 55%);mix-blend-mode:overlay}
+.lbimg.holo:not(.miss,.gl) .glare{display:block}
 .lbimg.miss img{filter:grayscale(.85) brightness(.75)}
 .lbimg .txt{position:absolute;inset:0;background:linear-gradient(155deg,var(--c1),var(--c2));color:var(--tx);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px;font:800 26px/1.1 Rubik,sans-serif}
 .lbimg .txt small{font:600 15px Inter,sans-serif;margin-top:10px;opacity:.85}
