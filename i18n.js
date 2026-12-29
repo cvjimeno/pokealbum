@@ -220,7 +220,7 @@ const EN = {
   "Dorada": "Gold", "Secretas": "Secret", "Ilustración (AR, SAR)": "Illustration (AR, SAR)",
   "Ninguna carta coincide con esa búsqueda.": "No cards match that search.", "Bloqueado": "Locked", "🔒 Bloqueado": "🔒 Locked", "Bloquear": "Lock",
   "Desbloquear para poder marcar cartas": "Unlock to mark cards", "Bloquear para no marcar cartas sin querer": "Lock to avoid marking cards by accident",
-  "Todo bloqueado en este dispositivo: tocar una carta la abre en grande, sin marcarla": "Everything locked on this device: tapping a card opens it large, without marking it", "🔒 Está bloqueado: quita el candado, junto al ojo, para hacer cambios": "🔒 Locked: tap the padlock, next to the eye, to make changes", "Desbloqueado: ya puedes marcar cartas": "Unlocked: you can mark cards again",
+  "Todo bloqueado en este dispositivo: tocar una carta la abre en grande, sin marcarla": "Everything locked on this device: tapping a card opens it large, without marking it", "🔒 Está bloqueado: quita el candado, arriba, para hacer cambios": "🔒 Locked: tap the padlock at the top to make changes", "Desbloqueado: ya puedes marcar cartas": "Unlocked: you can mark cards again",
   // primera visita e instalar (1.90)
   "Añade tu primera carta": "Add your first card",
   "Búscala por su nombre o abre su set y toca las que tienes.": "Search for it by name, or open its set and tap the ones you own.",

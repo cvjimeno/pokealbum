@@ -1,6 +1,6 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=170";
-import { shine } from "./holo.js?v=170";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=171";
+import { shine } from "./holo.js?v=171";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
 import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=43";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
@@ -254,7 +254,7 @@ const actFirst = () => { if (!STATS || LS.get("pa-act1", false) || owner !== (us
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.97.0", APP_BUILD = 170;
+const APP_VERSION = "1.97.1", APP_BUILD = 171;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -2789,7 +2789,7 @@ function filter() {
   filCount("set", Array(nf).fill(1));
 }
 let persisted = false;
-const LOCKMSG = "🔒 Está bloqueado: quita el candado, junto al ojo, para hacer cambios";
+const LOCKMSG = "🔒 Está bloqueado: quita el candado, arriba, para hacer cambios";
 function change(ref, n, label) {
   if (!canEdit) return toast(`Solo puedes ver la colección de ${ownerName}`, false);
   if (locked) return toast(LOCKMSG, false);
