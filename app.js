@@ -1,7 +1,7 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=157";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=158";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
-import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=38";
+import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=39";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "", CLOUD_URL = CFG.CLOUD_URL || "", CLOUD_KEY = CFG.CLOUD_KEY || "", GOOGLE_CLIENT_ID = CFG.GOOGLE_CLIENT_ID || "";
 
@@ -220,7 +220,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.92.0", APP_BUILD = 157;
+const APP_VERSION = "1.92.1", APP_BUILD = 158;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -2126,6 +2126,8 @@ for (const b of $$(".galt")) b.onclick = async () => {
   try { await accConnect(); const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } }); if (error) throw error }
   catch { accBusy = false; sb = null; accMsg("No se pudo abrir Google. Comprueba la conexión.", true) }
 };
+// en pruebas la política aún no está publicada: se dice, en vez de llevar a una página que no existe
+if (TRY) document.addEventListener("click", e => { if (e.target.closest?.('a[href="privacidad.html"]')) { e.preventDefault(); toast("La política de privacidad se publicará al abrir las cuentas.", false) } });
 function accPaint() {
   if (CLOUD) $$("[data-cloud]").forEach(e => { e.hidden = false });
   $("#cloudCard").hidden = !CLOUD; if (!CLOUD) return;
