@@ -25,7 +25,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=152">
+<link rel="stylesheet" href="style.css?v=153">
 <script>document.documentElement.classList.add("boot")</script>
 </head>
 <body>
@@ -169,6 +169,7 @@
         </ul>
         <h3>¿Hace falta crear una cuenta?</h3>
         <p>No. Entras y empiezas a marcar. Tus cartas se guardan solo en este navegador y nadie más las ve.</p>
+        <p data-cloud hidden>Si quieres verlas en otro móvil o no perderlas, puedes <a href="#/compartir/cuenta">entrar con Google</a>.</p>
         <h3>¿Puedo perder mi colección?</h3>
         <p>Sí, si borras los datos del navegador o cambias de móvil. Guarda de vez en cuando una copia de seguridad desde Ajustes: es un archivo que puedes recuperar en cualquier dispositivo. En iPhone, el navegador también puede borrarlas si pasas unos días sin entrar: instala la app para evitarlo.</p>
         <h3>¿Se puede instalar?</h3>
@@ -364,6 +365,19 @@
 
       <!-- Ajustes -->
       <section id="share" class="panel" hidden>
+        <!-- cuenta opcional de la web pública (CLOUD en app.js). No sale si config.js no la trae o si el navegador usa otro servidor -->
+        <div class="setgrp" id="cloudCard" role="group" aria-labelledby="cloudT" hidden>
+          <p class="setgrph"><span id="cloudT">Cuenta</span><small id="accWho" data-notr></small></p>
+          <div class="setlist">
+            <details id="accIn"><summary>Guardar mis cartas en una cuenta</summary>
+              <p class="muted small">Es opcional. Sirve para no perder tus cartas y verlas en otro móvil u ordenador. Lo que ya has marcado aquí se sube solo.</p>
+              <div id="accTry"><div id="gBtn"></div><button class="linkbtn" id="accAlt" type="button">¿No se abre? Entrar por otra vía</button></div>
+              <p class="muted small" id="accMsg" role="status"></p>
+              <p class="muted small">Al entrar confirmas que tienes 16 años o más y que has leído la <a href="privacidad.html">política de privacidad</a>.</p>
+            </details>
+            <div id="accOn" hidden><button class="setrow" id="accSave" type="button">Descargar mis datos</button><button class="setrow" id="accDel" type="button">Borrar mi cuenta</button></div>
+          </div>
+        </div>
         <div class="setgrp" id="accCard" role="group" aria-labelledby="accT">
           <p class="setgrph"><span id="accT">Cuenta</span><small id="who" data-notr></small></p>
           <div class="setlist">
@@ -427,6 +441,7 @@
             <label class="setrow" id="statCard" hidden><span>No contar mis visitas<small>Estadísticas anónimas, sin cookies</small></span><input type="checkbox" role="switch" class="switch" id="noCount"></label>
             <details id="insCard"><summary>Instalar la app</summary><p class="muted small" id="insTxt"></p><p class="muted small" id="insMove" hidden>La app instalada empieza vacía. Si ya has marcado cartas aquí, guarda antes una <a href="#/compartir/copia">copia de seguridad</a> y recupérala en ella.</p><button class="btn main" id="insBtn" type="button" hidden>Instalar</button></details>
             <a class="setrow go" href="#/novedades">Ver novedades</a>
+            <a class="setrow go" data-cloud href="privacidad.html" hidden>Política de privacidad</a>
             <details id="srcCard"><summary>Fuentes de datos e imágenes</summary>
               <dl class="srcs">
                 <dt>Cartas en inglés y español</dt><dd>pokemontcg.io, TCGdex y Scrydex</dd>
@@ -553,6 +568,26 @@
   </form>
 </dialog>
 
+<dialog id="accDlg" class="dlg" aria-labelledby="accDlgT">
+  <form method="dialog">
+    <h2 id="accDlgT">¿Juntamos tus cartas?</h2>
+    <p>En este navegador tienes <b id="accHere"></b> y en tu cuenta, <b id="accThere"></b>.</p>
+    <p class="muted small">Al juntarlas no se borra nada. Si una está en los dos sitios, se queda la cantidad mayor. Si eliges solo las de la cuenta, las de aquí se guardan aparte y vuelven al cerrar sesión.</p>
+    <div class="dlgact"><button class="btn" value="keep">Solo las de la cuenta</button><span></span><button class="btn main" value="join">Juntarlas</button></div>
+  </form>
+</dialog>
+
+<dialog id="delDlg" class="dlg" aria-labelledby="delT">
+  <form method="dialog" id="delForm">
+    <h2 id="delT">Borrar mi cuenta</h2>
+    <p>Se borran del servidor tu correo, tus cartas, tus álbumes y tus wishlists. No se puede deshacer.</p>
+    <label class="check keep"><input type="checkbox" id="delKeep" checked> Dejar mis cartas en este navegador</label>
+    <p><button class="linkbtn" id="delSave" type="button">Descargar antes mis datos</button></p>
+    <p class="askerr" id="delMsg" role="alert"></p>
+    <div class="dlgact"><button class="btn" value="no">Cancelar</button><span></span><button class="btn danger" value="del">Borrar mi cuenta</button></div>
+  </form>
+</dialog>
+
 <dialog id="ask" class="dlg" aria-labelledby="askTitle">
   <form method="dialog">
     <h2 id="askTitle">Pedir <span id="askName"></span></h2>
@@ -606,6 +641,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=152"></script>
+<script type="module" src="app.js?v=153"></script>
 </body>
 </html>

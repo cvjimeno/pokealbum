@@ -33,9 +33,11 @@ async function scanData(e) {
   if (res.ok) { const p = new URL(e.request.url).pathname, copy = res.clone(); e.waitUntil((async () => { for (const k of await c.keys()) if (new URL(k.url).pathname === p) await c.delete(k); await c.put(e.request, copy) })().catch(() => { })) }
   return res;
 }
-const V = "pa-v152";
-const SHELL = ["./", "index.html", "style.css?v=152", "app.js?v=152", "i18n.js?v=152", "buscador.js?v=1", "escaner/fotos.js?v=1", "escaner/precio.js?v=35", "config.js", "manifest.webmanifest", "sets/index.json?v=152", "sets/links.json?v=152", "icons/icon-192.png"];
-self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "no-cache" }))))); self.skipWaiting() });
+const V = "pa-v153";
+const SHELL = ["./", "index.html", "style.css?v=153", "app.js?v=153", "i18n.js?v=153", "buscador.js?v=1", "escaner/fotos.js?v=1", "escaner/precio.js?v=35", "config.js", "manifest.webmanifest", "sets/index.json?v=153", "sets/links.json?v=153", "icons/icon-192.png"];
+// la librería de las cuentas solo la tiene quien ha entrado: pasa de la caché de la versión anterior a la nueva para que también abra sin conexión
+const LIB = "vendor/supabase.js?v=2.121.0", keepLib = async () => { const r = await caches.match(LIB); if (r) await (await caches.open(V)).put(LIB, r) };
+self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "no-cache" })))).then(keepLib)); self.skipWaiting() });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== IMG && k !== SCAN).map(k => caches.delete(k))))); self.clients.claim() });
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);

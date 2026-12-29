@@ -9,6 +9,16 @@ La web pública (GitHub Pages, publicada con `.github/workflows/pages.yml`) va *
 - `INAPP` reconoce por el agente de usuario los navegadores de dentro de otras apps. No reconoce las que abren un Safari integrado (SFSafariViewController), que se presenta igual que Safari.
 - `#/compartir/instalar` abre «Instalar la app» en Ajustes. Si algún día hay cuentas para todos, revisa estos avisos.
 
+## Cuentas (opcionales, con Google)
+La web pública puede ofrecer cuentas sin dejar de funcionar en modo local. Todo sale de `CLOUD` en `app.js`: existe solo si `config.js` trae `CLOUD_URL`, `CLOUD_KEY` y `GOOGLE_CLIENT_ID` (los pone el workflow desde las variables del repo, junto con `PRIVACY_EMAIL`; si falta una, se publica sin cuentas) y el navegador no usa otro servidor. **Un servidor propio manda siempre**: no pongas la nube en `SUPABASE_URL`, que ganaría al conectado en Ajustes y obligaría a entrar.
+- Sin sesión, `sb` y `user` están vacíos y la app no nota nada. Las librerías de Supabase y Google se descargan solo al usarlas.
+- **Base de datos**: la misma del servidor de los miembros, con `supabase/08_publico.sql` (decisión de Carlos, 29 dic 2026). Con correo solo entran los miembros; con Google, cualquiera. Quien no es miembro ve solo lo suyo y no comparte por correo; hay topes por cuenta y `delete_my_account()` borra la cuenta entera (la de un miembro, solo desde el panel). En las cuentas públicas no hay cambios en directo.
+- **Pasar lo local a la cuenta** (`accMerge`, `accAdd`): suma y se queda la cantidad mayor; lo local solo se quita cuando todo ha subido. `pa-merge` recuerda que falta terminar; repetir no duplica. Con cartas distintas en los dos sitios se pregunta, y si se eligen solo las de la cuenta, las locales se quedan en `counts.local` y vuelven al cerrar sesión.
+- **Entrar**: botón de Google (`signInWithIdToken`) y, si no va, redirección (`signInWithOAuth`, PKCE).
+- **Probar sin publicarlas**: con las variables vacías, `#/probar?u=<url>&k=<clave publicable>&g=<id de Google>` las enciende solo en ese navegador (`pa-cloud`). En la app instalada, pega el enlace en «Ajustes → Servidor».
+- **`vendor/supabase.js`**: supabase-js empaquetada con esbuild (`export { createClient } from "@supabase/supabase-js"`, `--bundle --minify --format=esm --target=es2020`). Al actualizarla, cambia la versión en `SBLIB` (`app.js`) y `LIB` (`sw.js`).
+- **`privacidad.html`**: si cambia lo que se guarda o quién interviene, cámbiala también (español e inglés).
+
 ## Versión mínima en el servidor (1.44.0)
 La app envía `X-Client-Info: pokealbum/<versión>` y `supabase/07_version_minima.sql` rechaza (`PT426`) añadir o cambiar cartas desde una versión menor que la mínima. Si alguna vez un fallo de sincronización obliga a cortar versiones viejas: publicar, comprobar que los dispositivos se han actualizado, subir `minima` en ese archivo y ejecutarlo. Se usa esa cabecera porque supabase-js ya la envía siempre, así que no hay permisos CORS nuevos que puedan fallar.
 

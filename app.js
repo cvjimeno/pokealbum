@@ -1,9 +1,9 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=152";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=153";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
 import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=35";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
-const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "";
+const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "", CLOUD_URL = CFG.CLOUD_URL || "", CLOUD_KEY = CFG.CLOUD_KEY || "", GOOGLE_CLIENT_ID = CFG.GOOGLE_CLIENT_ID || "";
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -180,6 +180,16 @@ if (mailIn && !SERVER) {
   stay.onclick = () => d.remove(); document.body.append(d);
 }
 if (mailIn && SERVER) setTimeout(() => toast("Ya estás dentro en este navegador. Para entrar también en la app instalada, pon una contraseña en «Ajustes».", false), 2500);
+// cuentas opcionales de la web pública. Un servidor propio (el de config.js o el conectado en Ajustes) manda siempre: quien lo tiene no ve nada de esto
+// Mientras la web no las trae, un enlace #/probar?u=…&k=…&g=… las enciende solo en ese navegador para poder probarlas (pa-cloud); al publicarlas deja de contar
+function takeTryLink(t) {
+  const m = !CLOUD_URL && t.match(/#\/?probar\?(.*)$/); if (!m) return false;
+  const p = new URLSearchParams(m[1]), c = { u: p.get("u"), k: p.get("k"), g: p.get("g") };
+  return validServer(c.u, c.k) && /^[\w.-]+\.apps\.googleusercontent\.com$/.test(c.g || "") && confirm(tr("¿Activar aquí las cuentas en pruebas?")) && !LS.set("pa-cloud", c);
+}
+if (takeTryLink(location.hash)) history.replaceState(null, "", location.pathname + "#/compartir/cuenta");
+const TRY = !CLOUD_URL && LS.get("pa-cloud", null), CL = TRY ? { url: TRY.u, key: TRY.k, gid: TRY.g } : { url: CLOUD_URL, key: CLOUD_KEY, gid: GOOGLE_CLIENT_ID };
+const CLOUD = !SERVER && validServer(CL.url, CL.key) && CL.gid ? { ...CL, url: CL.url.replace(/\/$/, "") } : null;
 const connectLink = () => `${location.origin}${location.pathname}#/conectar?u=${encodeURIComponent(SERVER.url)}&k=${encodeURIComponent(SERVER.key)}`;
 async function disconnect() { try { await sb?.auth.signOut({ scope: "local" }) } catch { } localStorage.removeItem("pa-server"); location.hash = "#/"; location.reload() }
 
@@ -204,7 +214,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.89.0", APP_BUILD = 152;
+const APP_VERSION = "1.89.1", APP_BUILD = 153;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -225,8 +235,9 @@ $("#ver").onclick = async () => {
   try { const r = await navigator.serviceWorker?.getRegistration(); await r?.update() } catch { }
   location.reload();
 };
+const SBLIB = "./vendor/supabase.js?v=2.121.0";
 async function boot() {
-  startI18n();
+  startI18n(); if (CLOUD) accPaint();
   $("#uiLang").value = UI; $("#uiLang").onchange = e => setUI(e.target.value);
   $("#uiQuick").textContent = UI === "en" ? "🇪🇸 Español" : "🇬🇧 English"; $("#uiQuick").onclick = () => setUI(UI === "en" ? "es" : "en");
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => { });
@@ -234,13 +245,14 @@ async function boot() {
   document.addEventListener("visibilitychange", () => { if (!document.hidden) checkVersion() });
   [sets] = await Promise.all([getData("index"), loadLinks()]);
   if (SERVER) {
-    const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+    const { createClient } = await import(SBLIB);
     sb = createClient(SERVER.url, SERVER.key, { global: { headers: { "X-Client-Info": "pokealbum/" + APP_VERSION } } }); // el servidor no deja guardar cartas a versiones viejas (supabase/07_version_minima.sql)
     const { data } = await sb.auth.getSession();
     user = data.session?.user ?? null;
     sb.auth.onAuthStateChange((_e, s) => { const was = user?.id; user = s?.user ?? null; if (was !== user?.id) start() });
   }
   for (const l of Object.values(wlStore).flat()) l.items = nowRefs(l.items);
+  await accBoot();
   window.addEventListener("hashchange", route);
   start();
 }
@@ -408,6 +420,7 @@ $("#back").onclick = () => { if (navDepth > 0) history.back(); else location.has
 let linkNav = false, mineKeep = false;
 document.addEventListener("click", e => { const a = e.target.closest('a[href^="#/"]'); if (a && !e.defaultPrevented) linkNav = true });
 async function route() {
+  if (/^#\/?probar\?/.test(location.hash)) { location.replace(takeTryLink(location.hash) ? "#/compartir/cuenta" : "#/"); return location.reload() }
   if (/^#\/?conectar\?/.test(location.hash)) { takeConnectLink(); return location.reload() }
   navDepth++; closeModals(); trackView();
   mineKeep = !linkNav; // al volver o cambiar de pestaña, «Mis cartas» conserva sus filtros; al entrar por un enlace, empieza sin ellos
@@ -475,7 +488,7 @@ $("#linkForm").addEventListener("submit", async e => {
   $("#loginMsg").textContent = error ? (/expired|invalid/i.test(error.message) ? "Ese enlace ya se ha usado o ha caducado. Pide otro." : "No se pudo entrar: " + error.message) : "";
   if (!error) { $("#linkIn").value = ""; toast("Ya estás dentro. Pon una contraseña en «Ajustes» para la próxima vez.", false) }
 });
-$("#logout").addEventListener("click", async () => { if (sb) await sb.auth.signOut(); localStorage.removeItem("pa-cache"); location.hash = "" });
+$("#logout").addEventListener("click", async () => { if (CLOUD) return accOut(); if (sb) await sb.auth.signOut(); localStorage.removeItem("pa-cache"); location.hash = "" });
 $("#goLocal").addEventListener("click", e => { e.preventDefault(); disconnect() });
 
 /* ---------- menú lateral ---------- */
@@ -595,7 +608,7 @@ async function pullNow(o) { // → true si ha cambiado algo
     const n = counts[o]?.[code]?.[id] || 0; if (n) (remote[code] ??= {})[id] = n; else if (remote[code]) delete remote[code][id];
   }
   const local = counts.local || {};
-  if (o === user.id && !data.length && Object.values(local).some(m => Object.keys(m).length)) {
+  if (!CLOUD && o === user.id && !data.length && Object.values(local).some(m => Object.keys(m).length)) {
     counts[o] = local; delete counts.local;               // primera vez: subir lo marcado sin cuenta
     upsertAll(o, local);
   } else counts[o] = remote;
@@ -605,7 +618,7 @@ async function pullNow(o) { // → true si ha cambiado algo
   return !before || !sameCounts(before, counts[o]);
 }
 function listen(o) {
-  if (!sb || channelOwner === o) return;
+  if (!sb || CLOUD || channelOwner === o) return; // en las cuentas públicas no hay cambios en directo: se traen al abrir la app o al volver a ella
   if (channel) sb.removeChannel(channel);
   channelOwner = o;
   channel = sb.channel("col-" + o).on("postgres_changes", { event: "*", schema: "public", table: "collection", filter: "user_id=eq." + o }, p => {
@@ -903,7 +916,7 @@ $("#wlPickForm").addEventListener("submit", e => {
 
 /* ---------- compartidos ---------- */
 async function loadShared() {
-  if (!sb || !user) { sharedOwners = []; return }
+  if (!sb || !user || CLOUD) { sharedOwners = []; return }
   const { data: inc, error } = await selectAll(() => sb.from("shares").select("owner_id,can_edit").eq("viewer_email", user.email.toLowerCase()).order("owner_id"));
   if (error) return; // sin conexión: se quedan los que había
   const others = (inc || []).filter(r => r.owner_id !== user.id); if (!others.length) { sharedOwners = []; return }
@@ -1494,6 +1507,7 @@ function storeNote(local, marks, first) {
   el.hidden = true; if (!local) return;
   if (INAPP && !installed()) { put("Estás en el navegador de otra app: lo que marques aquí no lo verás luego en tu navegador de siempre. Ábrela allí.", "Copiar enlace", "#"); el.querySelector("a").onclick = async e => { e.preventDefault(); const u = location.origin + location.pathname; try { await navigator.clipboard.writeText(u); toast("Enlace copiado. Pégalo en Safari o Chrome.", false) } catch { prompt(tr("Copia el enlace:"), u) } }; return }
   if (first) { if (IOS) installed() ? put("¿Ya marcaste cartas en el navegador? Guarda allí una copia, en Ajustes, y ábrela aquí.", "Recuperar una copia", "#/compartir/copia") : put("En iPhone, mejor instálala antes de empezar: lo que marques aquí no pasa solo a la app instalada.", "Cómo instalarla", "#/compartir/instalar"); return }
+  if (CLOUD && marks >= 5) return put(marks >= 20 ? "Tu colección vive solo en este navegador: si borras sus datos, se pierde." : "Tus cartas se guardan solo en este navegador.", "Guardar en mi cuenta", "#/compartir/cuenta");
   if (saved) return;
   if (WIPES && !installed()) { if (marks >= 5) put("Si pasas unos días sin entrar, este navegador puede borrar tus cartas.", "Cómo evitarlo", "#/compartir/instalar"); return }
   if (marks >= 20) put("Tu colección vive solo en este navegador: si borras sus datos, se pierde.", "Guarda una copia de seguridad", "#/compartir/copia");
@@ -1915,29 +1929,30 @@ $("#newAlbumSide").onclick = () => openAlbumDlg();
 /* ---------- ajustes ---------- */
 // una fila por cosa, con lo que hay puesto a la derecha; lo que pide escribir o elegir se abre debajo. #/compartir/copia llega con la copia ya abierta
 async function showShare(open) {
-  if ($("#share").hidden || open) $$("#share details").forEach(d => d.open = d.id === { copia: "bkCard", instalar: "insCard" }[open]);
+  if ($("#share").hidden || open) $$("#share details").forEach(d => d.open = d.id === { copia: "bkCard", instalar: "insCard", cuenta: "accIn" }[open]);
   await useOwner(myId()); cur = null; show("share");
   setHead("", "Ajustes", sb ? "" : "Modo local: tus cartas se guardan solo en este navegador.");
-  const on = !!(sb && user);
+  const on = !!(sb && user); accPaint();
   renderServer(); renderBackup(); renderInstall();
+  if (open === "cuenta") $("#cloudCard").scrollIntoView({ block: "center" });
   if (open === "instalar") $("#insCard").scrollIntoView({ block: "center" });
   if (newVer) $("#verCheck").textContent = `Actualizar a la versión ${newVer}`;
-  $("#bkImport").hidden = !!sb; $("#bkMsg").textContent = "";
+  $("#bkImport").hidden = !!sb && !CLOUD; $("#bkMsg").textContent = "";
   $("#statCard").hidden = !GOATCOUNTER; $("#noCount").checked = LS.get("pa-nocount", false) === true;
-  $("#accCard").hidden = $("#outCard").hidden = !on; if (on) $("#passUser").value = user.email;
-  if (!on) return;
+  $("#outCard").hidden = !on; $("#accCard").hidden = !on || !!CLOUD; if (on) $("#passUser").value = user.email;
+  if (!on || CLOUD) return;
   renderShares();
   const { data: me } = await sb.from("profiles").select("name").eq("id", user.id).maybeSingle();
   $("#myName").value = $("#nameVal").textContent = me?.name || "";
 }
 function renderServer() {
-  const on = !!sb, host = on ? new URL(SERVER.url).host : "";
+  const on = !!(sb && SERVER), host = on ? new URL(SERVER.url).host : ""; $("#srvCard").hidden = !!(CLOUD && user);
   $("#srvLocal").hidden = on; $("#srvOn").hidden = !on; $("#srvVal").textContent = on ? "Conectado" : "Sin conectar";
   if (on) $("#srvHost").textContent = host;
   $("#srvOff").hidden = !on || !!SERVER.fixed;
 }
 // también vale pegar el enlace de «Copiar enlace para otro dispositivo»: una app recién instalada no tiene barra de direcciones donde abrirlo
-$("#srvUrl").addEventListener("input", e => { const m = e.target.value.trim().match(/#\/?conectar\?(.*)$/), p = m && new URLSearchParams(m[1]); if (p && validServer(p.get("u"), p.get("k"))) { e.target.value = p.get("u"); $("#srvKey").value = p.get("k") } });
+$("#srvUrl").addEventListener("input", e => { if (takeTryLink(e.target.value.trim())) { e.target.value = ""; location.hash = "#/compartir/cuenta"; return location.reload() } const m = e.target.value.trim().match(/#\/?conectar\?(.*)$/), p = m && new URLSearchParams(m[1]); if (p && validServer(p.get("u"), p.get("k"))) { e.target.value = p.get("u"); $("#srvKey").value = p.get("k") } });
 $("#srvUrl").addEventListener("change", () => { if ($("#srvUrl").value && !$("#srvKey").value) $("#srvKey").hidden = false }); // la clave solo se pide si no venía en un enlace
 $("#srvForm").addEventListener("submit", e => {
   e.preventDefault();
@@ -1977,13 +1992,163 @@ $("#nameForm").addEventListener("submit", async e => {
   toast(error ? "No se pudo guardar" : "Nombre guardado", false); if (!error) $("#nameVal").textContent = $("#myName").value.trim();
 });
 
+/* ---------- cuentas opcionales de la web pública (CLOUD) ----------
+   Solo existen si config.js las trae y este navegador no usa otro servidor. Sin sesión, `sb` y `user` siguen vacíos y la app va en
+   modo local, igual que siempre: así ninguna página tiene que saber si hay cuentas. La librería de Supabase y la de Google solo se
+   descargan al usarlas. pa-acc = { id, email } de quien ha entrado aquí · pa-merge = id de la cuenta a la que falta por subir lo de
+   este navegador (si se corta a medias, se repite al volver a abrir; repetir no duplica) */
+const accSay = m => sessionStorage.setItem("pa-say", m); // aviso para después de recargar
+let accBusy = false, accGis = null, accDown = false;
+async function accConnect() {
+  if (sb) return;
+  const { createClient } = await import(SBLIB);
+  sb = createClient(CLOUD.url, CLOUD.key, { auth: { flowType: "pkce", storageKey: "pa-sb" }, global: { headers: { "X-Client-Info": "pokealbum/" + APP_VERSION } } });
+  sb.auth.onAuthStateChange((e, s) => setTimeout(() => {
+    if (accBusy) return;
+    if (s?.user && s.user.id === user?.id) user = s.user;
+    else if (e === "SIGNED_OUT" && user) { localStorage.removeItem("pa-acc"); accSay("Tu sesión ha caducado. Vuelve a entrar en «Ajustes»."); location.reload() }
+  }));
+}
+// si en otra pestaña se entra o se sale, esta se recarga: con dos pestañas en cuentas distintas se pisarían lo guardado
+if (CLOUD) addEventListener("storage", e => { if (e.key === "pa-acc" && !accBusy && (JSON.parse(e.newValue || "null")?.id || "") !== (user?.id || "")) location.reload() });
+async function accBoot() {
+  const say = sessionStorage.getItem("pa-say"); if (say) { sessionStorage.removeItem("pa-say"); setTimeout(() => toast(say, false), 600) }
+  if (!CLOUD) return;
+  const back = /[?&](code|error)=/.test(location.search), known = LS.get("pa-acc", null); if (!known && !back) return;
+  accBusy = true;
+  try {
+    await accConnect();
+    const { data, error } = await sb.auth.getSession(), u = data.session?.user;
+    if (u) await accEnter(u);
+    else if (known && (error?.name === "AuthRetryableFetchError" || !navigator.onLine)) user = known; // sin conexión: se sigue con lo guardado aquí y se sube al volver
+    else { sb = null; localStorage.removeItem("pa-acc"); setTimeout(() => toast(back ? "No se pudo entrar con Google. Prueba otra vez." : "Tu sesión ha caducado. Vuelve a entrar en «Ajustes».", false), 600) }
+  } catch { sb = null; if (known) { user = known; accDown = locked = true; setTimeout(() => toast("No se pudo abrir tu cuenta: solo puedes mirar. Recarga la página con conexión.", false), 600) } }
+  if (back) history.replaceState(null, "", location.pathname + "#/");
+  accBusy = false;
+}
+async function accEnter(u) {
+  const now = LS.get("pa-acc", null)?.id !== u.id; user = u;
+  if (now || LS.get("pa-merge", "") === u.id) try { await accMerge() } catch { setTimeout(() => toast("Falta por subir algo de este navegador. Se reintentará al volver a abrir la app.", false), 900) }
+  LS.set("pa-acc", { id: u.id, email: u.email });
+}
+const accHere = () => ({ counts: counts.local || {}, albums: localAlbums(), wls: wlOf("local"), asks: LS.get("pa-wishes", []) });
+async function accPull() { const o = user.id; pulled[o] = 0; await pull(o); if (!pulled[o]) throw new Error("sin conexión") }
+// lo de este navegador pasa a la cuenta. Si en los dos sitios hay cosas distintas, se pregunta
+async function accMerge() {
+  const d = accHere(), n = nCards(d.counts); if (!nMarks(d.counts) && !d.albums.length && !d.wls.length && !d.asks.length) { localStorage.removeItem("pa-merge"); return }
+  await accPull();
+  const mine = counts[user.id] || {}, news = Object.entries(d.counts).some(([c, m]) => Object.entries(m).some(([id, k]) => k > (mine[c]?.[id] || 0))) || d.albums.length || d.wls.length;
+  if (LS.get("pa-merge", "") !== user.id && news && nMarks(mine) && !await accAsk(n, nCards(mine))) return; // lo de aquí se queda guardado y vuelve al cerrar sesión
+  LS.set("pa-merge", user.id);
+  const left = await accAdd(d);
+  delete counts.local; saveCounts(); LS.set("pa-albums", left.albums); wlStore.local = left.wls; wlSave();
+  localStorage.removeItem("pa-wishes"); localStorage.removeItem("pa-merge");
+  if (left.albums.length || left.wls.length) setTimeout(() => toast("Algún álbum o wishlist no cabe en la cuenta y sigue solo en este navegador.", false), 900);
+}
+const accAsk = (here, there) => new Promise(ok => {
+  $("#accHere").textContent = nCartas(here); $("#accThere").textContent = nCartas(there); const d = $("#accDlg");
+  d.returnValue = ""; d.oncancel = e => e.preventDefault(); d.onclose = () => ok(d.returnValue !== "keep"); d.showModal();
+});
+// los ids de antes («l-…») no valen en el servidor, y uno repetido puede ser de otra cuenta: el nuevo sale siempre igual para que repetir no duplique
+const accId = async id => { const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(user.id + ":" + id)))].slice(0, 16); h[6] = h[6] & 15 | 64; h[8] = h[8] & 63 | 128; return h.map(b => b.toString(16).padStart(2, "0")).join("").replace(/^(.{8})(.{4})(.{4})(.{4})/, "$1-$2-$3-$4-") };
+const isUuid = id => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id);
+// suma cartas, álbumes, wishlists y sets pedidos a la cuenta: no borra nada y se queda la cantidad mayor. → lo que el servidor no admite
+async function accAdd({ counts: c, albums = [], wls = [], asks = [] }) {
+  const o = user.id, left = { albums: [], wls: [] }; await accPull();
+  const up = {}; counts[o] ??= {};
+  for (const [code, m] of Object.entries(c)) for (const [id, n] of Object.entries(m)) if (n > (counts[o][code]?.[id] || 0)) (up[code] ??= {})[id] = (counts[o][code] ??= {})[id] = Math.min(999, n);
+  saveCounts(); await upsertAll(o, up); foldAliases(o);
+  const send = async (table, list, row, keep) => {
+    const { data, error } = await selectAll(() => sb.from(table).select("id").eq("user_id", o).order("id")); if (error) throw error;
+    const have = new Set(data.map(r => r.id));
+    for (const a of list) {
+      const alt = await accId(a.id); if (have.has(a.id) || have.has(alt)) continue;
+      let { error } = isUuid(a.id) ? await sb.from(table).insert({ id: a.id, ...row(a) }) : { error: { code: "23505" } };
+      if (error?.code === "23505") ({ error } = await sb.from(table).insert({ id: alt, ...row(a) }));
+      if (error && !error.code) throw error; // sin conexión: se repetirá entero
+      if (error) keep.push(a);
+    }
+  };
+  await send("albums", albums, a => ({ name: a.name, cols: a.cols, rows: a.rows, slots: trimSlots(a.slots) }), left.albums);
+  await send("wishlists", wls, l => ({ name: l.name, items: l.items }), left.wls);
+  if (asks.length) { const { error } = await sb.from("wishes").upsert(asks.map(id => ({ user_id: o, set_id: id })), { ignoreDuplicates: true }); if (error && !error.code) throw error }
+  if (albums.length) await loadMyAlbums();
+  await wlSync(o); return left;
+}
+// quita de este navegador lo de la cuenta. La librería no borra la sesión si no hay conexión, así que se quita a mano
+async function accWipe() {
+  const o = user.id; accBusy = true;
+  try { await sb?.auth.signOut({ scope: "local" }) } catch { }
+  delete counts[o]; delete wlStore[o]; for (const [id, p] of Object.entries(wlOps)) if (p.o === o) delete wlOps[id];
+  setDirty([...dirty].filter(k => k.startsWith(o + ":")), false); saveCounts(); wlSave();
+  const aw = LS.get("pa-logros", {}); delete aw[o]; LS.set("pa-logros", aw);
+  for (const k of ["pa-cache", "pa-acc", "pa-merge", "pa-sb", "pa-sb-code-verifier", "pa-sb-user", "pa-email"]) localStorage.removeItem(k);
+}
+async function accOut() {
+  if (([...dirty].some(k => k.startsWith(user.id + ":")) || Object.values(wlOps).length) && !confirm(tr("Hay cambios que aún no se han subido a tu cuenta. Si cierras sesión ahora, se pierden. ¿Cerrar igualmente?"))) return;
+  await accWipe(); accSay("Sesión cerrada. Tus cartas siguen en tu cuenta."); location.hash = "#/"; location.reload();
+}
+
+/* entrar con Google. Lo normal es su botón, que da un comprobante (id_token) sin salir de la página; si no carga o no se abre, por redirección */
+const accMsg = t => { $("#accMsg").textContent = t };
+async function accGoogle() {
+  if (!CLOUD || user || accGis) return;
+  if (INAPP && !installed()) { $("#accTry").hidden = true; return accMsg("Google no deja entrar desde el navegador de otra app. Abre PokéAlbum en Safari o Chrome.") }
+  accGis = true;
+  try {
+    await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.onload = ok; s.onerror = no; document.head.append(s) });
+    const raw = [...crypto.getRandomValues(new Uint8Array(24))].map(b => b.toString(16).padStart(2, "0")).join("");
+    const nonce = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw)))].map(b => b.toString(16).padStart(2, "0")).join("");
+    google.accounts.id.initialize({ client_id: CLOUD.gid, nonce, callback: r => accToken(r.credential, raw) });
+    google.accounts.id.renderButton($("#gBtn"), { theme: "outline", size: "large", text: "continue_with", shape: "pill", locale: UI, width: 280 });
+  } catch { accGis = null; accMsg("No se pudo cargar el botón de Google. Prueba el enlace de abajo.") }
+}
+async function accToken(token, nonce) {
+  accMsg("Entrando…"); accBusy = locked = true; const was = LS.get("pa-lockall", false); // mientras se suben las cartas no se marca nada: se perdería
+  try {
+    await accConnect(); const { data, error } = await sb.auth.signInWithIdToken({ provider: "google", token, nonce }); if (error) throw error;
+    await accEnter(data.user); accSay("Ya estás dentro. Tus cartas se guardan en tu cuenta."); location.hash = "#/"; location.reload();
+  } catch { accBusy = false; locked = was; user = sb = null; accMsg("No se pudo entrar con Google. Prueba otra vez.") }
+}
+$("#accAlt").onclick = async () => {
+  accMsg("Abriendo Google…"); accBusy = true;
+  try { await accConnect(); const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } }); if (error) throw error }
+  catch { accBusy = false; sb = null; accMsg("No se pudo abrir Google. Comprueba la conexión.") }
+};
+function accPaint() {
+  if (CLOUD) $$("[data-cloud]").forEach(e => { e.hidden = false });
+  $("#cloudCard").hidden = !CLOUD; if (!CLOUD) return;
+  $("#accIn").hidden = !!user; $("#accOn").hidden = !user; $("#accWho").textContent = user?.email || "";
+}
+$("#accIn").addEventListener("toggle", () => { if ($("#accIn").open) accGoogle() });
+$("#accSave").onclick = () => $("#bkSave").click();
+$("#accDel").onclick = () => { $("#delMsg").textContent = ""; $("#delKeep").checked = true; $("#delDlg").showModal() };
+$("#delSave").onclick = () => $("#bkSave").click();
+$("#delForm").addEventListener("submit", async e => {
+  if (e.submitter?.value !== "del") return; e.preventDefault(); const b = e.submitter; b.disabled = true; $("#delMsg").textContent = "Borrando…";
+  const { error } = sb ? await sb.rpc("delete_my_account") : { error: true };
+  b.disabled = false; if (error) return $("#delMsg").textContent = "No se pudo borrar. Comprueba la conexión y vuelve a intentarlo.";
+  if ($("#delKeep").checked) { // las cartas se quedan en este navegador, sin cuenta
+    for (const [code, m] of Object.entries(counts[user.id] || {})) { const t = setCounts(code, "local"); for (const [id, n] of Object.entries(m)) t[id] = Math.max(t[id] || 0, n) }
+    const l = localAlbums(); LS.set("pa-albums", [...l, ...myAlbums.filter(a => !l.some(x => x.id === a.id)).map(a => ({ id: a.id, user_id: "local", local: true, name: a.name, cols: a.cols, rows: a.rows, slots: a.slots }))]);
+    wlStore.local = [...wlOf("local"), ...wlOf(user.id).filter(x => !wlOf("local").some(y => y.id === x.id)).map(x => ({ ...x, o: "local" }))];
+  }
+  await accWipe(); accSay("Cuenta borrada."); location.hash = "#/"; location.reload();
+});
+
 /* ---------- copia de seguridad ---------- */
 const nMarks = m => Object.values(m || {}).reduce((n, x) => n + Object.keys(x).length, 0); // todo lo marcado, para saber si hay algo que guardar
 const nCards = m => nMarks(Object.fromEntries(Object.entries(m || {}).filter(([k]) => !isMarks(k)))); // solo cartas
 const renderBackup = () => { const d = LS.get("pa-backup", null)?.d; $("#bkVal").textContent = d ? new Date(d + "T12:00").toLocaleDateString(UI, { day: "numeric", month: "short", year: "numeric" }) : sb ? "" : "Sin guardar" };
 $("#bkSave").onclick = async () => {
   const c = counts[myId()] || {}, d = new Date().toISOString().slice(0, 10);
-  const body = JSON.stringify({ app: "pokealbum", v: 1, date: d, counts: c, albums: myAlbums.map(({ id, name, cols, rows, slots }) => ({ id, name, cols, rows, slots })), wishlists: wlOf(myId()).map(({ id, name, items }) => ({ id, name, items })) });
+  let acc = {};
+  if (CLOUD && user && sb) { // con cuenta, el archivo lleva todo lo que se guarda de ti
+    if (!Object.values(wlOps).length) await wlSync(user.id);
+    const { data } = await selectAll(() => sb.from("wishes").select("set_id,created_at").eq("user_id", user.id).order("set_id")), m = user.user_metadata || {};
+    acc = { account: { email: user.email, name: m.full_name || m.name, picture: m.avatar_url || m.picture, created: user.created_at, lastSignIn: user.last_sign_in_at }, requested: data || [] };
+  }
+  const body = JSON.stringify({ app: "pokealbum", v: 1, date: d, ...acc, counts: c, albums: myAlbums.map(({ id, name, cols, rows, slots }) => ({ id, name, cols, rows, slots })), wishlists: wlOf(myId()).map(({ id, name, items }) => ({ id, name, items })) });
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([body], { type: "application/json" })); a.download = `pokealbum-copia-${d}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   LS.set("pa-backup", { d, n: nMarks(c) }); renderBackup(); toast(`Copia guardada: ${nCards(c)} cartas`, false);
 };
@@ -2000,7 +2165,13 @@ function readBackup(txt) {
   return { c, albums, wls };
 }
 $("#bkFile").onchange = async e => {
-  const f = e.target.files[0]; e.target.value = ""; if (!f || sb) return;
+  const f = e.target.files[0]; e.target.value = ""; if (!f || (sb && !CLOUD)) return;
+  if (user) { // con cuenta, lo del archivo se suma a la cuenta
+    let d; try { d = readBackup(await f.text()) } catch { $("#bkMsg").textContent = "Ese archivo no es una copia de PokéAlbum."; return }
+    const before = nCards(counts[user.id]);
+    try { await accAdd({ counts: d.c, albums: d.albums, wls: d.wls }); $("#bkMsg").textContent = `Recuperado en tu cuenta: ${nCards(counts[user.id]) - before} cartas nuevas.` } catch { $("#bkMsg").textContent = "No se pudo recuperar del todo. Comprueba la conexión y vuelve a intentarlo: no se duplica nada." }
+    renderNav(); return;
+  }
   try {
     const { c, albums, wls } = readBackup(await f.text()), before = nCards(counts.local);
     for (const [code, m] of Object.entries(c)) { const t = setCounts(code, "local"); for (const [id, n] of Object.entries(m)) t[id] = Math.max(t[id] || 0, n) }
@@ -2457,6 +2628,7 @@ function paintToggles() {
 paintToggles();
 $$(".peekbtn").forEach(b => b.onclick = () => { peek = !peek; LS.set("pa-peek", peek); paintToggles(); if (peek) toast("Modo ver: tocar una carta la abre en grande, sin marcarla", false) });
 $$(".lockbtn").forEach(b => b.onclick = () => {
+  if (accDown) return toast("Recarga la página con conexión para poder marcar.", false);
   locked = !locked; LS.set("pa-lockall", locked); if (locked) { editing = false; selSlot = null }
   paintToggles(); if (cur && !$("#album").hidden) renderAlbum(); if (!$("#scan").hidden) renderScan(); if (locked && wlMode) wlStop(); if (!$("#wlist").hidden) renderWl();
   toast(locked ? "Todo bloqueado en este dispositivo: tocar una carta la abre en grande, sin marcarla" : "Desbloqueado: ya puedes marcar cartas", false);
