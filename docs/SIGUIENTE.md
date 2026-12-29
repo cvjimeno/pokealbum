@@ -139,7 +139,7 @@ Las formas regionales, las mega y las Gigamax tienen ficha en `#/dex/<id de Poke
 - Las erratas solo se miran cuando una palabra no está en ninguna carta.
 
 ## Bloqueo, búsqueda y copia (1.25.0)
-- **Bloquear** (`pa-lockall`, uno para todo, solo en ese navegador): `change()` no marca y los álbumes no se organizan. Desde la 1.29.0 el candado y el ojo (`pa-peek`, clase `peek` en `body`) están en la barra de arriba (móvil) y en el menú lateral (ordenador); `paintToggles()` pinta las dos copias.
+- **Bloquear** (`pa-lockall`, uno para todo, solo en ese navegador): `change()` no marca y los álbumes no se organizan. Desde la 1.29.0 el candado y «Ver en color» (`pa-peek`; icono de carta a medio colorear desde la 1.97.1, antes un ojo, clase `peek` en `body`) están en la barra de arriba (móvil) y en el menú lateral (ordenador); `paintToggles()` pinta las dos copias.
 - **Barra de arriba** (1.29.0): `watchTitle()` pone `scrolled` en `body` cuando el título de la página queda tapado; solo entonces la barra enseña el nombre de la página.
 - **Buscar** (`#/buscar`): ver «Buscador (1.57.0)». La consulta no va en la URL para que no acabe en las estadísticas.
 - **Colección por defecto**: `pa-viewing` guarda de quién se ve («me» = la propia). Sin elección, si tienes menos de 10 cartas y te comparten una sola colección, se abre esa.

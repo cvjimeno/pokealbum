@@ -33,8 +33,8 @@ async function scanData(e) {
   if (res.ok) { const p = new URL(e.request.url).pathname, copy = res.clone(); e.waitUntil((async () => { for (const k of await c.keys()) if (new URL(k.url).pathname === p) await c.delete(k); await c.put(e.request, copy) })().catch(() => { })) }
   return res;
 }
-const V = "pa-v170";
-const SHELL = ["./", "style.css?v=170", "app.js?v=170", "i18n.js?v=170", "holo.js?v=170", "buscador.js?v=1", "escaner/fotos.js?v=1", "escaner/precio.js?v=43", "config.js", "manifest.webmanifest", "sets/index.json?v=170", "sets/links.json?v=170", "icons/icon-192.png", "icons/menu.webp"];
+const V = "pa-v171";
+const SHELL = ["./", "style.css?v=171", "app.js?v=171", "i18n.js?v=171", "holo.js?v=171", "buscador.js?v=1", "escaner/fotos.js?v=1", "escaner/precio.js?v=43", "config.js", "manifest.webmanifest", "sets/index.json?v=171", "sets/links.json?v=171", "icons/icon-192.png", "icons/menu.webp"];
 // la librería de las cuentas solo la tiene quien ha entrado: pasa de la caché de la versión anterior a la nueva para que también abra sin conexión
 const LIB = "vendor/supabase.js?v=2.121.0", keepLib = async () => { const r = await caches.match(LIB); if (r) await (await caches.open(V)).put(LIB, r) };
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "no-cache" })))).then(keepLib)); self.skipWaiting() });

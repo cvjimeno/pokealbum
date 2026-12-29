@@ -1,6 +1,6 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=170";
-import { shine } from "./holo.js?v=170";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=171";
+import { shine } from "./holo.js?v=171";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
 import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=43";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
@@ -254,7 +254,7 @@ const actFirst = () => { if (!STATS || LS.get("pa-act1", false) || owner !== (us
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.97.0", APP_BUILD = 170;
+const APP_VERSION = "1.97.1", APP_BUILD = 171;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -881,7 +881,8 @@ async function renderWl() {
   const ed = wlCan(l.o) && !locked, miss = l.items.some(r => setBy(r.split(":")[0]) && !setData[r.split(":")[0]]);
   if (miss) { await loadRefs(l.items).catch(() => { }); if (wlPage !== l.id || $("#wlist").hidden) return }
   setHead(l.o === myId() ? "Mi wishlist" : `Wishlist de ${ownerName}`, l.name, nCartas(l.items.length));
-  $("#headact").innerHTML = (ed && l.items.length ? `<button class="btn main" id="wlAdd">+ Añadir cartas</button>` : "") + (l.items.length ? `<button class="btn" id="wlShare">Compartir</button><button class="btn" id="wlCopy">Copiar lista</button>` : "") + (ed ? `<button class="btn" id="wlSettings">Ajustes</button>` : "");
+  $("#headact").innerHTML = (ed && l.items.length ? `<button class="btn main" id="wlAdd">+ Añadir cartas</button>` : "") + (l.items.length ? `<button class="btn" id="wlShare">Compartir</button><button class="btn" id="wlCopy">Copiar lista</button>` : "") + (ed ? `<button class="btn" id="wlSettings">Ajustes</button>` : "")
+    + (ed && l.items.length ? `<button type="button" class="kbtn" data-menu="wl" aria-haspopup="menu" aria-label="Opciones" title="Opciones">${DOTS}</button>` : ""); // en el móvil, copiar y ajustes van en ⋮
   const add = to => { wlStart(l.id); linkNav = true; location.hash = to };
   $("#wlAdd")?.addEventListener("click", () => add("#/buscar"));
   $("#wlShare")?.addEventListener("click", () => wlShare(l));
@@ -1125,6 +1126,7 @@ const favSets = () => LS.get("pa-setfav", []), hiddenSets = () => LS.get("pa-set
 /* ---------- menú ⋮: lo que se hace con un set o un álbum, igual en la lista de sets y dentro ---------- */
 const DOTS = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>`;
 const KICO = {
+  get wlCopy() { return this.copy }, get wlSettings() { return this.cfg },
   miss: '<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/>',
   copy: '<rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 5.5v0a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/>',
   share: '<path d="M12 15V3.5M7.8 7.5 12 3.3l4.2 4.2M7 11H5.5v9.5h13V11H17"/>',
@@ -1139,7 +1141,8 @@ function kebClose(back) { const b = kebBtn; if (!b) return; kebBtn = null; $("#k
 function kebOpen(b) {
   const code = b.dataset.menu, inside = !!b.closest("#headact"), st = sets.find(s => s.code === code), pin = st && !st.kind, fav = favSets().includes(code), hid = hiddenSets().includes(code), it = [];
   const add = (k, t, sub = "") => it.push(`<button type="button" role="menuitem" data-k="${k}">${ICO(KICO[k])}<span>${t}${sub ? `<small>${sub}</small>` : ""}</span></button>`);
-  const left = inside ? missing().length : st.count - haveIn(code);
+  if (code === "wl") { add("wlCopy", "Copiar la lista"); add("wlSettings", "Ajustes de la wishlist") }
+  const left = code === "wl" ? 0 : inside ? missing().length : st.count - haveIn(code);
   if (st && !inside) loadSet(code).catch(() => { }); // se pide ya: al copiar o compartir, el iPhone exige que sea en el mismo toque
   if (left > 0) {
     it.push(`<p>${left === 1 ? "Falta 1 carta" : `Faltan ${left} cartas`}</p>`);
@@ -1147,9 +1150,11 @@ function kebOpen(b) {
     add("copy", "Copiar la lista"); if (navigator.share) add("share", "Compartir la lista"); add("csv", "Descargar .csv", "Para abrirla en Excel");
   }
   if (it.length) it.push("<hr>");
+  if (code !== "wl") {
   if (inside && canEdit && !locked && !editing) add("rep", view.rep ? "Dejar de apuntar repetidas" : "Apuntar repetidas", view.rep ? "" : "Cada toque suma una copia");
   if (pin) { add("fav", fav ? "Quitar de arriba" : "Fijar arriba", fav ? "" : "Sale el primero en Sets"); add("hide", hid ? "Volver a mostrar" : "Ocultar", hid ? "" : "Deja de salir en Sets") }
   if (inside && !st && owner === myId() && !locked) add("cfg", "Ajustes del álbum");
+  }
   if (it.at(-1) === "<hr>") it.pop(); if (!it.length) it.push("<p>Completo: no falta ninguna carta</p>");
   const m = $("#kebab"); m.innerHTML = it.join(""); m.hidden = false; kebBtn = b; kebY = scrollY; b.setAttribute("aria-expanded", true);
   const r = b.getBoundingClientRect(), bot = innerHeight - ($("#tabbar")?.offsetHeight || 0) - 8, h = m.offsetHeight;
@@ -1158,6 +1163,7 @@ function kebOpen(b) {
 }
 $("#kebab").addEventListener("click", async e => {
   const k = e.target.closest("[data-k]")?.dataset.k, b = kebBtn; if (!k || !b) return; const code = b.dataset.menu, inside = !!b.closest("#headact"); kebClose(true);
+  if (code === "wl") return $("#" + k)?.click(); // los mismos botones que se ven en ordenador
   if (k === "rep") return setRep(!view.rep);
   if (k === "cfg") return openAlbumDlg(cur.album);
   if (k === "fav" || k === "hide") return pinSet(code, k, b);
@@ -2783,7 +2789,7 @@ function filter() {
   filCount("set", Array(nf).fill(1));
 }
 let persisted = false;
-const LOCKMSG = "🔒 Está bloqueado: quita el candado, junto al ojo, para hacer cambios";
+const LOCKMSG = "🔒 Está bloqueado: quita el candado, arriba, para hacer cambios";
 function change(ref, n, label) {
   if (!canEdit) return toast(`Solo puedes ver la colección de ${ownerName}`, false);
   if (locked) return toast(LOCKMSG, false);
