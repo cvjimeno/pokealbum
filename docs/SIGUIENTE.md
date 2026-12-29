@@ -3,6 +3,12 @@
 ## Estado (13 dic 2026, 1.7.0)
 La web pública (GitHub Pages, publicada con `.github/workflows/pages.yml`) va **sin servidor**: modo local para todos. `config.js` está vacío en el repo y no debe llevar la URL ni la clave de ningún Supabase. Quien tenga servidor propio lo conecta desde «Ajustes → Servidor» (se guarda en su navegador). Para que un servidor sea privado: `supabase/05_privado.sql` (lista `members` + registros cerrados).
 
+## Primera visita y dónde viven las cartas (1.89.0)
+- `#home.fresh`: bienvenida (`#welcome`) y sets nuevos en el idioma elegido (`newTiles`). El idioma se guarda en `pa-setsview.lang`, el mismo filtro de Sets, solo si se toca una bandera o «Ver todos».
+- `storeNote()` decide el único aviso de Inicio sobre el guardado, solo sin servidor. Motivo: Safari y los navegadores del iPhone borran lo que guarda una web tras 7 días de uso del navegador sin entrar en ella; la app instalada cuenta aparte, pero **no comparte almacén con Safari** (bugs.webkit.org 181849), así que empieza vacía.
+- `INAPP` reconoce por el agente de usuario los navegadores de dentro de otras apps. No reconoce las que abren un Safari integrado (SFSafariViewController), que se presenta igual que Safari.
+- `#/compartir/instalar` abre «Instalar la app» en Ajustes. Si algún día hay cuentas para todos, revisa estos avisos.
+
 ## Versión mínima en el servidor (1.44.0)
 La app envía `X-Client-Info: pokealbum/<versión>` y `supabase/07_version_minima.sql` rechaza (`PT426`) añadir o cambiar cartas desde una versión menor que la mínima. Si alguna vez un fallo de sincronización obliga a cortar versiones viejas: publicar, comprobar que los dispositivos se han actualizado, subir `minima` en ese archivo y ejecutarlo. Se usa esa cabecera porque supabase-js ya la envía siempre, así que no hay permisos CORS nuevos que puedan fallar.
 
