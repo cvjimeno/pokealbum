@@ -25,7 +25,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=151">
+<link rel="stylesheet" href="style.css?v=152">
 <script>document.documentElement.classList.add("boot")</script>
 </head>
 <body>
@@ -136,14 +136,14 @@
       <!-- Inicio -->
       <section id="home" hidden>
         <a class="scanleft" id="scanLeft" href="#/escaneadas" hidden></a>
+        <!-- dónde se guardan las cartas y cómo no perderlas, según el navegador (storeNote) -->
+        <p class="bknote" id="bkNote" hidden></p>
         <div class="card welcome" id="welcome">
-          <h2>Empieza tu álbum</h2>
-          <p class="muted">Abre un set y toca las cartas que tienes. No hace falta cuenta: se guardan solo en este navegador.</p>
-          <form id="homeQ" class="form"><input id="homeQi" type="search" enterkeyhint="search" placeholder="Busca una carta: Gengar, Pikachu 151…" aria-label="Buscar cartas"><button class="btn main" type="submit">Buscar</button><a class="btn scanbtn" href="escaner/" aria-label="Escanear cartas con la cámara" title="Escanear cartas con la cámara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5V5a2 2 0 0 1 2-2h2.5M16.5 3H19a2 2 0 0 1 2 2v2.5M21 16.5V19a2 2 0 0 1-2 2h-2.5M7.5 21H5a2 2 0 0 1-2-2v-2.5M7 12h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></form>
-          <div class="formrow"><a class="btn" href="#/sets">Ver todos los sets</a><a class="btn" href="#/dex">Explorar la Pokédex</a><a class="btn" href="#/compartir/copia">Recuperar una copia</a></div>
-          <p class="muted small">Cuando lleves unas cuantas, guarda una copia en <a href="#/compartir/copia">Ajustes</a>. Si borras los datos del navegador, se pierden.</p>
+          <h2>Añade tu primera carta</h2>
+          <p class="muted">Búscala por su nombre o abre su set y toca las que tienes.</p>
+          <form id="homeQ" class="form"><input id="homeQi" type="search" enterkeyhint="search" placeholder="Gengar, Pikachu 151…" aria-label="Buscar cartas"><button class="btn main" type="submit">Buscar</button></form>
+          <a class="btn camwide" href="escaner/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5V5a2 2 0 0 1 2-2h2.5M16.5 3H19a2 2 0 0 1 2 2v2.5M21 16.5V19a2 2 0 0 1-2 2h-2.5M7.5 21H5a2 2 0 0 1-2-2v-2.5M7 12h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Escanear con la cámara</a>
         </div>
-        <p class="note bknote" id="bkNote" hidden>Tu colección vive solo en este navegador: si borras sus datos, se pierde. <a href="#/compartir/copia">Guarda una copia de seguridad</a></p>
         <div class="card newsnote" id="newsNote" hidden></div>
         <div class="dash" id="dash"></div>
         <div class="blockh h-alb"><h2 id="hAlb">Mis álbumes</h2><button class="dmore" type="button" id="newAlbum">+ Nuevo álbum</button></div>
@@ -151,7 +151,7 @@
         <div class="blockh h-alb" id="hWl"><h2>Wishlists</h2><button class="dmore" type="button" id="newWl">+ Nueva wishlist</button></div>
         <div class="tiles" id="wlTiles"></div>
         <!-- solo en la primera visita: con cartas, los sets están en su página -->
-        <div id="homeNew" hidden><div class="blockh"><h2>Los sets más nuevos</h2><a class="dmore" href="#/sets">Ver todos ›</a></div><div class="tiles sets" id="setTiles"></div></div>
+        <div id="homeNew" hidden><div class="blockh"><h2>¿En qué idioma son tus cartas?</h2><a class="dmore" id="homeAll" href="#/sets">Ver todos ›</a></div><div class="mflags" id="homeLangs" role="group" aria-label="Idioma de tus cartas"><button type="button" data-lang="ES" aria-pressed="false" title="Español"><i>🇪🇸</i><span>Español</span></button><button type="button" data-lang="EN" aria-pressed="false" title="Inglés"><i>🇬🇧</i><span>Inglés</span></button><button type="button" data-lang="JP" aria-pressed="false" title="Japonés"><i>🇯🇵</i><span>Japonés</span></button><button type="button" data-lang="KR" aria-pressed="false" title="Coreano"><i>🇰🇷</i><span>Coreano</span></button><button type="button" data-lang="CN" aria-pressed="false" title="Chino"><i>🇨🇳</i><span>Chino</span></button></div><div class="tiles sets" id="setTiles"></div><p class="muted small keepnote">Tus cartas se guardan solo en este navegador. <a href="#/compartir/copia">Recuperar una copia</a></p></div>
       </section>
 
       <!-- Qué es: lo leen los buscadores y quien entra por primera vez. Va sin «hidden» para que se lea sin ejecutar la app; la clase boot lo tapa mientras arranca -->
@@ -170,9 +170,9 @@
         <h3>¿Hace falta crear una cuenta?</h3>
         <p>No. Entras y empiezas a marcar. Tus cartas se guardan solo en este navegador y nadie más las ve.</p>
         <h3>¿Puedo perder mi colección?</h3>
-        <p>Sí, si borras los datos del navegador o cambias de móvil. Guarda de vez en cuando una copia de seguridad desde Ajustes: es un archivo que puedes recuperar en cualquier dispositivo.</p>
+        <p>Sí, si borras los datos del navegador o cambias de móvil. Guarda de vez en cuando una copia de seguridad desde Ajustes: es un archivo que puedes recuperar en cualquier dispositivo. En iPhone, el navegador también puede borrarlas si pasas unos días sin entrar: instala la app para evitarlo.</p>
         <h3>¿Se puede instalar?</h3>
-        <p>Sí. En el menú del navegador, elige «Añadir a pantalla de inicio» y la tendrás como una app más.</p>
+        <p>Sí, y la tendrás como una app más. En <a href="#/compartir/instalar">Ajustes</a> tienes los pasos para tu móvil u ordenador.</p>
         <p class="muted small">PokéAlbum es un proyecto personal de <a href="https://carlosvj.com">Carlos VJ</a>. No es una web oficial ni tiene relación con The Pokémon Company, Nintendo, Creatures o GAME FREAK, dueños de los nombres y las imágenes de Pokémon.</p>
       </section>
 
@@ -222,7 +222,7 @@
           </div>
         </div>
         <div class="mflags" id="mineLangs" role="group" aria-label="Idioma de las cartas"></div>
-        <p class="empty" id="mineNone" hidden></p>
+        <div class="empty" id="mineNone" hidden></div>
         <p class="muted small" id="mineEur" hidden></p>
         <div class="grid flow" id="mineGrid"></div>
         <button class="btn more" id="mineMore" type="button" hidden></button>
@@ -425,6 +425,7 @@
           <div class="setlist">
             <label class="setrow">Idioma de la app<select id="uiLang"><option value="es">🇪🇸 Español</option><option value="en">🇬🇧 English</option></select></label>
             <label class="setrow" id="statCard" hidden><span>No contar mis visitas<small>Estadísticas anónimas, sin cookies</small></span><input type="checkbox" role="switch" class="switch" id="noCount"></label>
+            <details id="insCard"><summary>Instalar la app</summary><p class="muted small" id="insTxt"></p><p class="muted small" id="insMove" hidden>La app instalada empieza vacía. Si ya has marcado cartas aquí, guarda antes una <a href="#/compartir/copia">copia de seguridad</a> y recupérala en ella.</p><button class="btn main" id="insBtn" type="button" hidden>Instalar</button></details>
             <a class="setrow go" href="#/novedades">Ver novedades</a>
             <details id="srcCard"><summary>Fuentes de datos e imágenes</summary>
               <dl class="srcs">
@@ -476,6 +477,7 @@
             <label>Ilustrador <select id="fIl" aria-label="Ilustrador"></select></label>
           </div>
         </div>
+        <p class="reptip" id="firstTip" hidden><b>Toca las cartas que tienes</b><span>Se guardan solas. Otro toque las quita.</span></p>
         <p class="reptip" id="repTip" hidden><b>Apuntando repetidas</b><span>Cada toque suma una copia</span><button class="btn" type="button" id="repOff">Salir</button></p>
         <div class="wrap" id="wrap">
           <textarea id="out" readonly aria-label="Lista de faltas"></textarea>
@@ -604,6 +606,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=151"></script>
+<script type="module" src="app.js?v=152"></script>
 </body>
 </html>

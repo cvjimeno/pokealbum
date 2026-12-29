@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=151";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=152";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
 import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=35";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
@@ -108,7 +108,7 @@ function foldAliases(o, sync = true) {
   if (moved) saveCounts();
   return moved;
 }
-const saveCounts = () => LS.set("pa-counts", counts);
+const saveCounts = () => { try { localStorage.setItem("pa-counts", JSON.stringify(counts)); return true } catch { return false } }; // false: sin sitio, o el navegador no deja guardar
 const saveView = () => LS.set("pa-view", view);
 // estado del guardado: punto junto a «Ajustes» (verde, todo guardado; amarillo, en marcha o pendiente; rojo, fallo o sin conexión; gris, sin servidor). El texto entero, en Ajustes
 const setSync = t => {
@@ -204,7 +204,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.88.1", APP_BUILD = 151;
+const APP_VERSION = "1.89.0", APP_BUILD = 152;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -1465,15 +1465,52 @@ async function showHome(o) {
   if (first) setHead("Gratis y sin cuenta", "Tu álbum de cartas Pokémon", "Marca las que tienes y mira cuáles te faltan.", "Inicio");
   else setHead("", mine ? "Tu colección" : `La colección de ${name}`, mine || canEdit ? "" : "Solo puedes verla.", mine ? "Inicio" : undefined);
   const sfx = mine ? "" : "@" + owner;
-  const bk = LS.get("pa-backup", null); $("#bkNote").hidden = !!user || !mine || marks < 20 || (bk && marks - bk.n < 30);
+  storeNote(mine && !user && !sb, marks, first);
   renderDash(sfx); newsNote(first);
   $("#albumTiles").innerHTML = albums.map(a => albumTile(a, `#/a/${a.id}`)).join("") || `<p class="muted">${mine ? "Todavía no tienes álbumes." : "Todavía no tiene álbumes."}</p>`;
   $("#newAlbum").hidden = !mine; $("#hAlb").parentElement.hidden = $("#albumTiles").hidden = !mine && !albums.length; $("#hAlb").textContent = mine ? "Mis álbumes" : "Álbumes";
   wlTiles();
-  $("#homeNew").hidden = !first;
-  $("#setTiles").innerHTML = first ? sets.filter(s => !s.kind && s.lang === (UI === "es" ? "ES" : "EN")).sort((a, b) => (b.released || "").localeCompare(a.released || "")).slice(0, 6).map(s => setTile(s, `#/s/${s.code}`)).join("") : "";
+  $("#homeNew").hidden = !first; if (first) newTiles();
   { const q = scanRead().reduce((t, x) => t + x.n, 0), l = $("#scanLeft"); l.hidden = !q; l.textContent = `Tienes ${q} carta${q === 1 ? "" : "s"} escaneada${q === 1 ? "" : "s"} sin revisar ›` }
 }
+// primera visita: los sets más nuevos en el idioma de tus cartas. Al elegirlo, Sets sale ya con ese filtro
+const homeLang = () => LS.get("pa-setsview", {}).lang || (UI === "es" ? "ES" : "EN");
+function newTiles() {
+  const l = homeLang(); $$("#homeLangs [data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === l));
+  $("#setTiles").innerHTML = sets.filter(s => !s.kind && s.lang === l).sort((a, b) => (b.released || "").localeCompare(a.released || "")).slice(0, 6).map(s => setTile(s, `#/s/${s.code}`)).join("");
+}
+const keepLang = l => LS.set("pa-setsview", { ...LS.get("pa-setsview", {}), lang: l });
+$("#homeLangs").onclick = e => { const b = e.target.closest("[data-lang]"); if (b) { keepLang(b.dataset.lang); newTiles() } };
+$("#homeAll").onclick = () => keepLang(homeLang());
+
+/* Dónde viven las cartas sin servidor. Safari y todos los navegadores del iPhone borran lo que guarda una web tras 7 días de uso sin entrar en ella;
+   la app instalada en la pantalla de inicio no, pero tiene su propio almacén: no ve lo marcado en el navegador. Los navegadores de dentro de otras apps también van aparte */
+const UA = navigator.userAgent, IOS = /iP(hone|ad|od)/.test(UA) || /Macintosh/.test(UA) && navigator.maxTouchPoints > 1;
+const WIPES = IOS || /^((?!Chrom|Android|Firefox|Edg).)*Safari/.test(UA);
+const INAPP = /Instagram|\bFB[\w_]+\/|Twitter|\bReddit\/|musical_ly|Bytedance|Barcelona|Snapchat|LinkedInApp|\bLine\/|Android.*; wv\)/i.test(UA);
+const installed = () => navigator.standalone === true || matchMedia("(display-mode:standalone)").matches;
+function storeNote(local, marks, first) {
+  const el = $("#bkNote"), bk = LS.get("pa-backup", null), saved = bk && marks - bk.n < 30, put = (txt, a, href) => { el.innerHTML = `<span>${txt}</span> <a href="${href}">${a}</a>`; el.hidden = false };
+  el.hidden = true; if (!local) return;
+  if (INAPP && !installed()) { put("Estás en el navegador de otra app: lo que marques aquí no lo verás luego en tu navegador de siempre. Ábrela allí.", "Copiar enlace", "#"); el.querySelector("a").onclick = async e => { e.preventDefault(); const u = location.origin + location.pathname; try { await navigator.clipboard.writeText(u); toast("Enlace copiado. Pégalo en Safari o Chrome.", false) } catch { prompt(tr("Copia el enlace:"), u) } }; return }
+  if (first) { if (IOS) installed() ? put("¿Ya marcaste cartas en el navegador? Guarda allí una copia, en Ajustes, y ábrela aquí.", "Recuperar una copia", "#/compartir/copia") : put("En iPhone, mejor instálala antes de empezar: lo que marques aquí no pasa solo a la app instalada.", "Cómo instalarla", "#/compartir/instalar"); return }
+  if (saved) return;
+  if (WIPES && !installed()) { if (marks >= 5) put("Si pasas unos días sin entrar, este navegador puede borrar tus cartas.", "Cómo evitarlo", "#/compartir/instalar"); return }
+  if (marks >= 20) put("Tu colección vive solo en este navegador: si borras sus datos, se pierde.", "Guarda una copia de seguridad", "#/compartir/copia");
+}
+let insAsk = null; // Chrome, Edge y Samsung Internet dejan instalar con un botón
+addEventListener("beforeinstallprompt", e => { insAsk = e; renderInstall() });
+addEventListener("appinstalled", () => { insAsk = null; $("#insCard").hidden = true });
+function renderInstall() {
+  $("#insCard").hidden = installed(); $("#insBtn").hidden = !insAsk; $("#insMove").hidden = !!sb || !WIPES;
+  $("#insTxt").textContent = insAsk ? "Se abre como una app más, a pantalla completa y sin barra de direcciones."
+    : IOS ? "Toca Compartir, el cuadrado con una flecha hacia arriba, y elige «Añadir a pantalla de inicio». Si no lo ves, abre la web en Safari."
+    : WIPES ? "En Safari, abre el menú Archivo y elige «Añadir al Dock»."
+    : /Android/.test(UA) ? "Abre el menú del navegador y elige «Instalar app» o «Añadir a pantalla de inicio»."
+    : "En Chrome o Edge, pulsa el icono de instalar que sale en la barra de direcciones.";
+}
+$("#insBtn").onclick = async () => { const p = insAsk; if (!p) return; insAsk = null; await p.prompt(); renderInstall() };
+
 /* Novedades: salen de CHANGELOG.md, el mismo archivo que se rellena en cada publicación.
    pa-ver = última versión cuyas novedades se han visto en este navegador. Sin ella (o en la primera visita) no se sabe desde cuál venías. */
 let newsList = null, newsSeen = null;
@@ -1833,6 +1870,7 @@ function renderMine() {
     try { await navigator.clipboard.writeText(txt); toast("Lista copiada", false) } catch { prompt(tr("Copia la lista:"), txt) }
   });
   $("#mineNone").hidden = !!l.length; $("#mineGrid").hidden = !l.length; $("#mineNone").textContent = { cartas: "Todavía no hay cartas.", repetidas: "No hay repetidas.", nuevas: "Todavía no hay cartas." }[mineK]; if (all.length) $("#mineNone").textContent = "Ninguna carta con ese filtro.";
+  else if (canEdit) $("#mineNone").insertAdjacentHTML("beforeend", mineK === "repetidas" ? `<p class="small">Para apuntarlas, abre un set y elige «Apuntar repetidas» en el menú ⋮.</p><p><a class="btn" href="#/sets">Ver los sets</a></p>` : `<p class="small">Abre un set y toca las que tienes, o escanéalas.</p><p><a class="btn main" href="#/sets">Ver los sets</a> <a class="btn" href="escaner/">Escanear cartas</a></p>`);
   $("#mineGrid").innerHTML = l.slice(0, mineShown).map(withFrom).join(""); $("#mineMore").hidden = l.length <= mineShown; $("#mineMore").textContent = `Ver más (${l.length - mineShown})`;
   $$("#mineGrid [data-ref]").forEach(el => paintEl(el)); lazyImgs($("#mineGrid"));
   const eurOn = $("#mineOrd").value === "eur"; eurNote($("#mineEur"), eurOn && !!l.length);
@@ -1877,11 +1915,12 @@ $("#newAlbumSide").onclick = () => openAlbumDlg();
 /* ---------- ajustes ---------- */
 // una fila por cosa, con lo que hay puesto a la derecha; lo que pide escribir o elegir se abre debajo. #/compartir/copia llega con la copia ya abierta
 async function showShare(open) {
-  if ($("#share").hidden || open) $$("#share details").forEach(d => d.open = open === "copia" && d.id === "bkCard");
+  if ($("#share").hidden || open) $$("#share details").forEach(d => d.open = d.id === { copia: "bkCard", instalar: "insCard" }[open]);
   await useOwner(myId()); cur = null; show("share");
   setHead("", "Ajustes", sb ? "" : "Modo local: tus cartas se guardan solo en este navegador.");
   const on = !!(sb && user);
-  renderServer(); renderBackup();
+  renderServer(); renderBackup(); renderInstall();
+  if (open === "instalar") $("#insCard").scrollIntoView({ block: "center" });
   if (newVer) $("#verCheck").textContent = `Actualizar a la versión ${newVer}`;
   $("#bkImport").hidden = !!sb; $("#bkMsg").textContent = "";
   $("#statCard").hidden = !GOATCOUNTER; $("#noCount").checked = LS.get("pa-nocount", false) === true;
@@ -2330,6 +2369,7 @@ function filter() {
   fitNames();
   $$("[data-sec]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sec === view.sec));
   $$("[data-f]").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === view.f));
+  $("#firstTip").hidden = !(cur.kind === "set" && !cur.set?.kind && canEdit && !locked && !peek && !wlMode && !view.rep && !nMarks(counts[owner])); // la primera carta de la colección
   $("#repTip").hidden = !view.rep || !canEdit || locked || editing; $("#wrap").classList.toggle("repmode", view.rep && !editing);
   // número de filtros activos en el botón «Filtros»
   const nf = cur.kind === "set" ? [cf.rar, cf.t, cf.il, view.sec !== "all", $("#fOrd").value !== "no", cur.set?.kind === "dex" && view.th].filter(Boolean).length : 0;
@@ -2344,9 +2384,9 @@ function change(ref, n, label) {
   if (n) m[id] = n; else delete m[id];
   if (!sb && n > prev && !persisted) { persisted = true; navigator.storage?.persist?.().catch(() => { }) } // que el navegador no borre la colección por falta de espacio
   if (n > prev) logMarks([canon(ref)]); homeOld = true;
-  last = { ref, owner, prev }; paintRef(ref, n > prev); stats(); saveCounts(); push(code, id);
+  last = { ref, owner, prev }; paintRef(ref, n > prev); stats(); const kept = saveCounts() || sb; push(code, id); $("#firstTip").hidden = true;
   if (view.f !== "all") filter();
-  toast(label);
+  kept ? toast(label) : toast("Este navegador no deja guardar tus cartas. Prueba fuera del modo privado o en otro navegador.", false);
 }
 $("#undo").onclick = () => { if (!last || last.owner !== owner) return; if (last.scan) return undoScan(); if (last.wl) { const { wl, ref, on } = last; last = null; wlSet(wl, ref, on); $("#toast").classList.remove("on"); return } const { ref, prev } = last; last = null; const [code, id] = canon(ref).split(":"), m = setCounts(code); if (prev) m[id] = prev; else delete m[id]; paintRef(ref); stats(); saveCounts(); push(code, id); filter(); $("#toast").classList.remove("on"); if (!$("#home").hidden && $("#lb").hidden) showHome(owner) };
 
