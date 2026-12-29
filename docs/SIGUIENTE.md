@@ -1,7 +1,14 @@
 # Notas de trabajo
 
+## Publicación y dirección (1.93.0)
+
+- `scripts/publicar.py` deja la web en `_site/`. Lo usan Cloudflare Pages (`holoalbum.carlosvj.com`, admite repositorio privado) y, hasta la mudanza, GitHub Pages (`pages.yml`, dirección antigua). Las variables van en cada alojamiento.
+- En Cloudflare: comando `python3 scripts/publicar.py`, carpeta `_site`. Quita `.html` de las direcciones (redirige), y sin `404.html` devolvería `index.html` con un 200 para cualquier archivo que falte: no borrar `404.html` ni poner `index.html` en el `SHELL` de `sw.js`.
+- Lo guardado en un navegador va por dominio. `mudanza/index.html` es lo único que se publicará en la dirección antigua (`publicar.py mudanza`): pasa las cartas con `#/mudanza?d=…` (copia gzip en base64url) y la app pregunta antes de añadirlas (`takeMove()`). A quien tiene servidor propio lo lleva a `#/conectar`.
+- Por dentro sigue siendo «pokealbum» en minúsculas: `app` de las copias de seguridad y `X-Client-Info` (lo comprueba el servidor). No cambiarlo.
+
 ## Estado (13 dic 2026, 1.7.0)
-La web pública (GitHub Pages, publicada con `.github/workflows/pages.yml`) va **sin servidor**: modo local para todos. `config.js` está vacío en el repo y no debe llevar la URL ni la clave de ningún Supabase. Quien tenga servidor propio lo conecta desde «Ajustes → Servidor» (se guarda en su navegador). Para que un servidor sea privado: `supabase/05_privado.sql` (lista `members` + registros cerrados).
+La web pública (ver «Publicación y dirección») va **sin servidor**: modo local para todos. `config.js` está vacío en el repo y no debe llevar la URL ni la clave de ningún Supabase. Quien tenga servidor propio lo conecta desde «Ajustes → Servidor» (se guarda en su navegador). Para que un servidor sea privado: `supabase/05_privado.sql` (lista `members` + registros cerrados).
 
 ## Primera visita y dónde viven las cartas (1.89.0)
 - `#home.fresh`: bienvenida (`#welcome`) y sets nuevos en el idioma elegido (`newTiles`). El idioma se guarda en `pa-setsview.lang`, el mismo filtro de Sets, solo si se toca una bandera o «Ver todos».
@@ -66,7 +73,7 @@ Sets e Histórico son la misma página, `#/sets` (`#/historico` y `#/pedir` redi
 Se piden desde Sets. En `wishes.set_id` va el id de `history.json` (en el idioma de esa entrada: `s6a` = japonés) o ese id con `:ES` / `:KR` para la edición española o coreana, que no tienen entrada propia. Lo que ya está en la app (`inApp(s, idioma)`) deja de contar como pedido sin borrar la fila. Sin servidor se guarda en `pa-wishes`.
 
 ## Datos juntos, caché de imágenes y coreanas en WebP (1.32.0)
-- **`sets/all.json`** no está en el repo: lo crea `pages.yml` al publicar, con todos los sets. `loadAllSets()` lo usa y, si no está (en local) o le falta alguno, pide los sets uno a uno.
+- **`sets/all.json`** no está en el repo: lo crea `scripts/publicar.py` al publicar, con todos los sets. `loadAllSets()` lo usa y, si no está (en local) o le falta alguno, pide los sets uno a uno.
 - **`sw.js`** guarda en `pa-img-1` las miniaturas de TCGdex, pokemontcg.io y Scrydex (máx. 1.500, fuera las más antiguas). Esa caché no se borra al subir de versión. Las coreanas no van: su web no da CORS y el navegador las contaría como mucho más grandes, con riesgo de quedarse sin sitio para las marcas del modo local.
 - **`mkkrwebp.py`** (scripts del proyecto) cambia las coreanas al WebP de la web oficial (`wmimages/…webp`). Pásalo después de `mkkr.py`, `mkkroff.py` o `mkm7.py`. El 23 dic faltaba el WebP de M7 079–114 y SV11B 109 (siguen en PNG); M6 072, 074 y 076, y M6a 152 y energía de metal, no cargan en ningún formato.
 

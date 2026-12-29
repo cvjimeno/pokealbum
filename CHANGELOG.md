@@ -2,6 +2,9 @@
 
 Historial de versiones de HoloAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.93.0 · 29 dic 2026
+- **PokéAlbum ahora se llama HoloAlbum.** Nombre e icono nuevos; tus cartas siguen igual. Si la tienes instalada, no la reinstales todavía: pronto tendrá dirección nueva y así lo haces una sola vez.
+
 ## 1.92.2 · 29 dic 2026
 - Cuentas en pruebas: al entrar con Google también salen las colecciones que ya te comparten. Al cerrar sesión se quitan del navegador.
 

@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=159";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=160";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
 import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=40";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
@@ -220,7 +220,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.92.2", APP_BUILD = 159;
+const APP_VERSION = "1.93.0", APP_BUILD = 160;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -260,7 +260,7 @@ async function boot() {
   for (const l of Object.values(wlStore).flat()) l.items = nowRefs(l.items);
   await accBoot();
   window.addEventListener("hashchange", route);
-  start();
+  await start(); takeMove();
 }
 async function start() {
   $("#who").textContent = user?.email || "";
@@ -2178,6 +2178,29 @@ function readBackup(txt) {
     .map(l => ({ id: l.id, o: "local", name: l.name.trim().slice(0, 60), items: nowRefs(l.items.slice(0, 20000).map(ref)) }));
   return { c, albums, wls };
 }
+function addBackup({ c, albums, wls }) {
+  const before = nCards(counts.local);
+  for (const [code, m] of Object.entries(c)) { const t = setCounts(code, "local"); for (const [id, n] of Object.entries(m)) t[id] = Math.max(t[id] || 0, n) }
+  foldAliases("local", false); const ok = saveCounts();
+  const have = localAlbums(), add = albums.filter(a => !have.some(x => x.id === a.id)); LS.set("pa-albums", [...have, ...add]); myAlbums = localAlbums();
+  const newWl = wls.filter(l => !wlFind(l.id)); if (newWl.length) { wlStore.local = [...wlOf("local"), ...newWl]; wlSave() }
+  renderNav(); if (!ok) return "No hay sitio en este navegador para guardar las cartas.";
+  return `Recuperado: ${nCards(counts.local) - before} cartas nuevas, ${add.length} álbumes y ${newWl.length} wishlists.`;
+}
+/* mudanza desde la dirección antigua (mudanza/index.html): #/mudanza?d=<copia comprimida>. El enlace puede venir de cualquiera: pasa por readBackup y siempre se pregunta */
+const moveIn = location.hash.match(/^#\/mudanza\?d=([\w-]+)$/)?.[1]; if (moveIn) history.replaceState(null, "", location.pathname + "#/");
+async function takeMove() {
+  if (!moveIn || sb && !CLOUD) return;
+  let d; try {
+    const a = Uint8Array.from(atob(moveIn.replace(/-/g, "+").replace(/_/g, "/")), x => x.charCodeAt(0)), r = new Blob([a]).stream().pipeThrough(new DecompressionStream("gzip")).getReader(), parts = [];
+    for (let n = 0, x; !(x = await r.read()).done; parts.push(x.value)) if ((n += x.value.length) > 5e6) throw new Error("tamaño");
+    d = readBackup(await new Blob(parts).text());
+  } catch { return toast("No se han podido traer tus cartas. Vuelve a la dirección antigua y guarda una copia.", false) }
+  if (!confirm(tr(`¿Añadir aquí las ${nCards(d.c)} cartas que tenías en la dirección antigua?`))) return;
+  if (user) { try { await accAdd({ counts: d.c, albums: d.albums, wls: d.wls }); toast("Cartas añadidas a tu cuenta", false) } catch { toast("No se pudo recuperar del todo. Comprueba la conexión y vuelve a intentarlo: no se duplica nada.", false) } }
+  else toast(addBackup(d), false);
+  route();
+}
 $("#bkFile").onchange = async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f || (sb && !CLOUD)) return;
   if (user) { // con cuenta, lo del archivo se suma a la cuenta
@@ -2186,14 +2209,7 @@ $("#bkFile").onchange = async e => {
     try { await accAdd({ counts: d.c, albums: d.albums, wls: d.wls }); $("#bkMsg").textContent = `Recuperado en tu cuenta: ${nCards(counts[user.id]) - before} cartas nuevas.` } catch { $("#bkMsg").textContent = "No se pudo recuperar del todo. Comprueba la conexión y vuelve a intentarlo: no se duplica nada." }
     renderNav(); return;
   }
-  try {
-    const { c, albums, wls } = readBackup(await f.text()), before = nCards(counts.local);
-    for (const [code, m] of Object.entries(c)) { const t = setCounts(code, "local"); for (const [id, n] of Object.entries(m)) t[id] = Math.max(t[id] || 0, n) }
-    foldAliases("local", false); saveCounts();
-    const have = localAlbums(), add = albums.filter(a => !have.some(x => x.id === a.id)); LS.set("pa-albums", [...have, ...add]); myAlbums = localAlbums();
-    const newWl = wls.filter(l => !wlFind(l.id)); if (newWl.length) { wlStore.local = [...wlOf("local"), ...newWl]; wlSave() }
-    renderNav(); $("#bkMsg").textContent = `Recuperado: ${nCards(counts.local) - before} cartas nuevas, ${add.length} álbumes y ${newWl.length} wishlists.`;
-  } catch { $("#bkMsg").textContent = "Ese archivo no es una copia de HoloAlbum." }
+  try { $("#bkMsg").textContent = addBackup(readBackup(await f.text())) } catch { $("#bkMsg").textContent = "Ese archivo no es una copia de HoloAlbum." }
 };
 
 /* ---------- buscador general ---------- */
