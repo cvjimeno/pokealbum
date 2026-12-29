@@ -2,6 +2,10 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.89.1 · 29 dic 2026
+- Si usas tu propio servidor, la app ya no descarga la librería de Supabase de una web ajena: va incluida en PokéAlbum.
+- Preparado por dentro para tener cuentas opcionales con Google. Están apagadas y no se ven.
+
 ## 1.89.0 · 29 dic 2026
 - **Empezar de cero es más fácil.** La primera pantalla va al grano: busca una carta, escanéala o elige el idioma de tus cartas para ver sus sets más nuevos.
 - En el primer set que abres, una línea explica cómo se marcan las cartas. «Mis cartas» y «Repetidas», cuando están vacías, dicen qué hacer.
