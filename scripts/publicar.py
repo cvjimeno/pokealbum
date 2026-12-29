@@ -2,7 +2,7 @@
 """Prepara la web en _site/. Lo usan Cloudflare Pages (holoalbum.carlosvj.com) y GitHub Pages (la dirección antigua).
   publicar.py          la app
   publicar.py mudanza  solo la página que lleva a la dirección nueva, para la dirección antigua
-Variables, todas opcionales: SUPABASE_URL y SUPABASE_KEY (tu propio servidor), GOATCOUNTER (código de xxx.goatcounter.com)
+Variables, todas opcionales: SUPABASE_URL y SUPABASE_KEY (tu propio servidor), UMAMI (id del sitio en Umami)
 y, para las cuentas, CLOUD_URL, CLOUD_KEY, GOOGLE_CLIENT_ID y PRIVACY_EMAIL: o están las cuatro o se publica sin cuentas."""
 import html, json, os, pathlib, shutil, sys
 
@@ -35,7 +35,7 @@ if all(cloud.values()) and env("PRIVACY_EMAIL"):
 else:  # sin las cuatro variables: sin cuentas y sin política de privacidad
     cloud = dict.fromkeys(cloud, "")
     privacy.unlink()
-conf = {k: env(k) for k in ("SUPABASE_URL", "SUPABASE_KEY", "GOATCOUNTER")} | cloud
+conf = {k: env(k) for k in ("SUPABASE_URL", "SUPABASE_KEY", "UMAMI")} | cloud
 (OUT / "config.js").write_text("".join(f"export const {k} = {json.dumps(v)};\n" for k, v in conf.items()), encoding="utf-8")
 print((OUT / "config.js").read_text(encoding="utf-8"))
 

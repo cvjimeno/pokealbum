@@ -7,6 +7,12 @@
 - Lo guardado en un navegador va por dominio. `mudanza/index.html` es lo único que se publicará en la dirección antigua (`publicar.py mudanza`): pasa las cartas con `#/mudanza?d=…` (copia gzip en base64url) y la app pregunta antes de añadirlas (`takeMove()`). A quien tiene servidor propio lo lleva a `#/conectar`.
 - Por dentro sigue siendo «pokealbum» en minúsculas: `app` de las copias de seguridad y `X-Client-Info` (lo comprueba el servidor). No cambiarlo.
 
+## Estadísticas (Umami, 1.95.0)
+- Variable `UMAMI` del alojamiento: el id del sitio. Es el mismo sitio que carlosvj.com (el plan gratis deja uno): en el panel se separan con el filtro «Hostname». La web de Carlos solo mide `carlosvj.com` (`data-domains`), así que no se pisan.
+- El script va con `data-auto-track="false"`: por su cuenta mandaría la dirección entera, con lo que lleve detrás de la `#` (el 28 dic se coló así un enlace de acceso en GoatCounter). Todo sale de `statSend`, con los datos elegidos a mano, y `statPath` solo deja pasar secciones de una lista; lo demás cuenta como «/otra». **Página nueva: añádela a esa lista.**
+- Acciones (`act`): `primera-carta`, `entra-google`, `invitado`, `instala`. Nombres fijos y sin datos. No pongas `data-umami-event` en el HTML ni uses `umami.identify`. Si añades una, dilo en `privacidad.html`.
+- No cuentan: servidor propio, «No contar mis visitas», navegadores automáticos, localhost ni `*.pages.dev`.
+
 ## Estado (13 dic 2026, 1.7.0)
 La web pública (ver «Publicación y dirección») va **sin servidor**: modo local para todos. `config.js` está vacío en el repo y no debe llevar la URL ni la clave de ningún Supabase. Quien tenga servidor propio lo conecta desde «Ajustes → Servidor» (se guarda en su navegador). Para que un servidor sea privado: `supabase/05_privado.sql` (lista `members` + registros cerrados).
 

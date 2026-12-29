@@ -2,7 +2,7 @@
 # La web pública va SIN servidor de Supabase: quien entre usa el modo local (sus cartas en su navegador)
 # y no puede crear cuentas en ningún servidor. Si publicas tu propia copia con tu Supabase, define en
 # Settings → Secrets and variables → Actions → Variables: SUPABASE_URL y SUPABASE_KEY (clave publicable).
-# GOATCOUNTER (opcional): código de GoatCounter (xxx de xxx.goatcounter.com) para estadísticas anónimas.
+# UMAMI (opcional): id del sitio en Umami, para estadísticas anónimas.
 name: Pages
 
 on:
@@ -32,7 +32,7 @@ jobs:
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_KEY: ${{ vars.SUPABASE_KEY }}
-          GOATCOUNTER: ${{ vars.GOATCOUNTER }}
+          UMAMI: ${{ vars.UMAMI }}
           CLOUD_URL: ${{ vars.CLOUD_URL }}
           CLOUD_KEY: ${{ vars.CLOUD_KEY }}
           GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
