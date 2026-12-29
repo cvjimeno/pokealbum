@@ -1,6 +1,6 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=168";
-import { shine } from "./holo.js?v=168";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=169";
+import { shine } from "./holo.js?v=169";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
 import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=43";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
@@ -254,7 +254,7 @@ const actFirst = () => { if (!STATS || LS.get("pa-act1", false) || owner !== (us
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.96.0", APP_BUILD = 168;
+const APP_VERSION = "1.96.1", APP_BUILD = 169;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;

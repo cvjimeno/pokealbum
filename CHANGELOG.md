@@ -2,6 +2,9 @@
 
 Historial de versiones de HoloAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.96.1 · 29 dic 2026
+- El logo del menú, de la barra del móvil y del escáner es más sencillo: solo las tres cartas holo y el hueco, más grandes.
+
 ## 1.96.0 · 29 dic 2026
 - **Nuevo aspecto arcoíris, y tema a elegir.** El color sale del arcoíris de las cartas rainbow: cada barra lo destapa según avanzas y, al completar un set, la cruza un reflejo. En Ajustes → «Tema» puedes cambiarlo por verde y dorado, plateado, ámbar, violeta o el clásico, cada uno con su degradado.
 - **Las cartas holo brillan como las de verdad.** Casi todo está apagado y, al mover la carta, se encienden trozos sueltos: destellos, puntos, trazos, líneas, ondas, esquirlas o relieve. En las holo normales, solo en la ilustración y con el patrón de su época; en las demás, en toda la carta. En la carpeta, el reflejo cruza al desplazarte.
