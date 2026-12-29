@@ -25,7 +25,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=155">
+<link rel="stylesheet" href="style.css?v=156">
 <script>document.documentElement.classList.add("boot")</script>
 </head>
 <body>
@@ -76,7 +76,7 @@
     <div class="me">
       <button class="ver new" id="ver" type="button" hidden></button>
       <div class="merow">
-        <a class="setlink" href="#/compartir" data-nav="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M10.2 2h3.6l.5 2.7 1.7.7 2.3-1.6 2.5 2.5-1.6 2.3.7 1.7 2.7.5v3.6l-2.7.5-.7 1.7 1.6 2.3-2.5 2.5-2.3-1.6-1.7.7-.5 2.7h-3.6l-.5-2.7-1.7-.7-2.3 1.6-2.5-2.5 1.6-2.3-.7-1.7L1.4 14v-3.6l2.7-.5.7-1.7-1.6-2.3 2.5-2.5L8 5.4l1.7-.7zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/></svg><span><b>Ajustes<i class="syncdot" id="syncDot" role="img"></i></b><small id="syncBad" hidden></small></span></a>
+        <a class="setlink" href="#/compartir" data-nav="share"><i class="gear"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M10.2 2h3.6l.5 2.7 1.7.7 2.3-1.6 2.5 2.5-1.6 2.3.7 1.7 2.7.5v3.6l-2.7.5-.7 1.7 1.6 2.3-2.5 2.5-2.3-1.6-1.7.7-.5 2.7h-3.6l-.5-2.7-1.7-.7-2.3 1.6-2.5-2.5 1.6-2.3-.7-1.7L1.4 14v-3.6l2.7-.5.7-1.7-1.6-2.3 2.5-2.5L8 5.4l1.7-.7zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/></svg></i><span><b>Ajustes<i class="syncdot" id="syncDot" role="img"></i></b><small id="syncBad" hidden></small></span></a>
         <a class="iconbtn cup" href="#/logros" data-nav="awards" aria-label="Logros" title="Logros"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M7 3h10v2h4v3a5 5 0 0 1-4.6 5A5.5 5.5 0 0 1 13.2 15.4V18H17v3H7v-3h3.8v-2.6A5.5 5.5 0 0 1 7.6 13 5 5 0 0 1 3 8V5h4zm0 4H5v1a3 3 0 0 0 2 2.8zm10 0v3.8A3 3 0 0 0 19 8V7z"/></svg></a>
       </div>
     </div>
@@ -144,7 +144,6 @@
           <form id="homeQ" class="form"><input id="homeQi" type="search" enterkeyhint="search" placeholder="Gengar, Pikachu 151…" aria-label="Buscar cartas"><button class="btn main" type="submit">Buscar</button></form>
           <a class="btn camwide" href="escaner/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5V5a2 2 0 0 1 2-2h2.5M16.5 3H19a2 2 0 0 1 2 2v2.5M21 16.5V19a2 2 0 0 1-2 2h-2.5M7.5 21H5a2 2 0 0 1-2-2v-2.5M7 12h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Escanear con la cámara</a>
         </div>
-        <div class="card newsnote" id="newsNote" hidden></div>
         <div class="dash" id="dash"></div>
         <div class="blockh h-alb"><h2 id="hAlb">Mis álbumes</h2><button class="dmore" type="button" id="newAlbum">+ Nuevo álbum</button></div>
         <div class="tiles" id="albumTiles"></div>
@@ -439,7 +438,6 @@
             <label class="setrow">Idioma de la app<select id="uiLang"><option value="es">🇪🇸 Español</option><option value="en">🇬🇧 English</option></select></label>
             <label class="setrow" id="statCard" hidden><span>No contar mis visitas<small>Estadísticas anónimas, sin cookies</small></span><input type="checkbox" role="switch" class="switch" id="noCount"></label>
             <details id="insCard"><summary>Instalar la app</summary><p class="muted small" id="insTxt"></p><p class="muted small" id="insMove" hidden>La app instalada empieza vacía. Si ya has marcado cartas aquí, guarda antes una <a href="#/compartir/copia">copia de seguridad</a> y recupérala en ella.</p><button class="btn main" id="insBtn" type="button" hidden>Instalar</button></details>
-            <a class="setrow go" href="#/novedades">Ver novedades</a>
             <a class="setrow go" data-cloud href="privacidad.html" hidden>Política de privacidad</a>
             <details id="srcCard"><summary>Fuentes de datos e imágenes</summary>
               <dl class="srcs">
@@ -453,7 +451,8 @@
               </dl>
               <p class="muted small">Las cartas sin ilustración se ven con el color de su tipo. En los sets sin añadir se cuentan las del número impreso, sin las secretas, y no están los mazos ni las promos japonesas.</p>
             </details>
-            <div class="setrow"><span id="verNow" role="status"></span><button class="linkbtn" id="verCheck" type="button">Buscar actualización</button></div>
+            <a class="setrow go" href="#/novedades">Qué hay de nuevo<small><i class="newsdot" id="newsNew" role="img" aria-label="Sin leer" hidden></i><span id="verNow"></span></small></a>
+            <button class="setrow" id="verCheck" type="button">Buscar actualización</button>
           </div>
         </div>
         <div class="setlist" id="outCard"><button class="setrow" id="logout" type="button">Cerrar sesión</button></div>
@@ -640,6 +639,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=155"></script>
+<script type="module" src="app.js?v=156"></script>
 </body>
 </html>
