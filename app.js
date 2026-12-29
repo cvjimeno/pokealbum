@@ -1,9 +1,9 @@
 import * as CFG from "./config.js";
 import { UI, setUI, tr, startI18n } from "./i18n.js?v=161";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
-import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=41";
+import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=42";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
-const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "", CLOUD_URL = CFG.CLOUD_URL || "", CLOUD_KEY = CFG.CLOUD_KEY || "", GOOGLE_CLIENT_ID = CFG.GOOGLE_CLIENT_ID || "";
+const { SUPABASE_URL, SUPABASE_KEY } = CFG, UMAMI = CFG.UMAMI || "", CLOUD_URL = CFG.CLOUD_URL || "", CLOUD_KEY = CFG.CLOUD_KEY || "", GOOGLE_CLIENT_ID = CFG.GOOGLE_CLIENT_ID || "";
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -199,28 +199,42 @@ const CLOUD = !SERVER && validServer(CL.url, CL.key) && CL.gid ? { ...CL, url: C
 const connectLink = () => `${location.origin}${location.pathname}#/conectar?u=${encodeURIComponent(SERVER.url)}&k=${encodeURIComponent(SERVER.key)}`;
 async function disconnect() { try { await sb?.auth.signOut({ scope: "local" }) } catch { } localStorage.removeItem("pa-server"); location.hash = "#/"; location.reload() }
 
-/* ---------- estadísticas anónimas (GoatCounter, sin cookies ni datos personales; no cuenta en localhost) ---------- */
+/* ---------- estadísticas anónimas (Umami, sin cookies ni datos personales; no cuenta en localhost ni en la dirección técnica de Cloudflare) ---------- */
 // «pa-nocount»: este navegador no cuenta. Se pone solo al conectar un servidor propio (los de casa) y sigue puesto
 // aunque se desconecte; se cambia a mano en Ajustes → «No contar mis visitas». Los navegadores automáticos tampoco cuentan.
 if (SERVER && !SERVER.fixed && LS.get("pa-nocount", null) === null) LS.set("pa-nocount", true);
 const noCount = () => LS.get("pa-nocount", false) === true || navigator.webdriver === true;
-if (/^[a-z0-9-]+$/.test(GOATCOUNTER) && !noCount()) {
+const STATS = /^[0-9a-f-]{36}$/.test(UMAMI) && !/^(localhost|127\.|\[)|\.pages\.dev$/.test(location.hostname);
+let statQ = []; // lo que pasa antes de que cargue el script
+if (STATS && !noCount()) {
   const s = document.createElement("script");
-  s.async = true; s.src = "https://gc.zgo.at/count.js";
-  s.dataset.goatcounter = `https://${GOATCOUNTER}.goatcounter.com/count`;
-  s.dataset.goatcounterSettings = JSON.stringify({ no_onload: true });
-  s.onload = () => trackView(); document.head.appendChild(s);
+  s.async = true; s.src = "https://cloud.umami.is/script.js";
+  s.dataset.websiteId = UMAMI; s.dataset.autoTrack = "false"; // sin esto mandaría la dirección entera, con lo que lleve detrás de la #
+  s.onload = () => { const q = statQ; statQ = null; q.forEach(statSend) }; s.onerror = () => { statQ = null }; document.head.appendChild(s);
 }
-// solo la sección (#/s/151, #/dex…): sin ids de usuarios ni de álbumes, sin parámetros
-function trackView() {
-  if (!window.goatcounter?.count || noCount()) return;
-  const h = onPub() ? "coleccion" : location.hash.replace(/^#\/?/, "").split("?")[0].split("@")[0].replace(/^(a|u|w|lista)\/.+$/, "$1/:id").replace(/^dex\/\d+$/, "dex/:n");
-  try { goatcounter.count({ path: "/" + h, title: "HoloAlbum" }) } catch { }
+// Solo salen secciones de esta lista (#/s/151, #/dex…); cualquier otra dirección cuenta como «otra». Así no se escapa un enlace de acceso, un id ni un nombre
+function statPath() {
+  if (onPub()) return "/coleccion";
+  const h = location.hash.replace(/^#\/?/, "").split(/[?@]/)[0];
+  if (/^(|sets|dex|buscar|cartas|repetidas|nuevas|escaneadas|ilustradores|novedades|logros|rarezas|compartir|historico|pedir)$/.test(h) || /^compartir\/(cuenta|instalar|copia|visible)$/.test(h)) return "/" + h;
+  const [k, a] = h.split("/"); if (k === "s") return sets.some(s => s.code === a) ? "/s/" + a : "/otra";
+  return /^(a|u|w|dex|il|rarezas|logros)$/.test(k) ? `/${k}/:n` : "/otra";
 }
+let statFrom = (() => { try { const u = new URL(document.referrer); return u.origin === location.origin ? "" : u.origin } catch { return "" } })(); // de qué web llega: solo el dominio, y una vez
+// cada dato se elige aquí a mano: no se reenvía nada de lo que Umami recoge por su cuenta
+const statSend = x => { try { umami.track(p => ({ website: UMAMI, hostname: location.hostname, screen: p.screen, language: p.language, title: "HoloAlbum", ...x })) } catch { } };
+const statPush = x => { if (!STATS || noCount() || !statQ && !window.umami) return; statQ ? statQ.push(x) : statSend(x) };
+function trackView() { statPush({ url: statPath(), referrer: statFrom }); statFrom = "" }
+// acciones: nombres fijos, sin datos. Con «luego», se cuenta al volver a cargar (entrar con Google recarga la página)
+function act(name, later) { if (!STATS || noCount()) return; if (later) return LS.set("pa-act", name); statPush({ url: statPath(), name }) }
+const actLate = () => { const n = LS.get("pa-act", ""); if (n) { localStorage.removeItem("pa-act"); act(n) } };
+setTimeout(actLate);
+// la primera carta de la colección propia, una vez por navegador. Se llama antes de guardarla
+const actFirst = () => { if (!STATS || LS.get("pa-act1", false) || owner !== (user ? user.id : "local")) return; if (!nMarks(counts[owner])) act("primera-carta"); LS.set("pa-act1", true) };
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.94.0", APP_BUILD = 161;
+const APP_VERSION = "1.95.0", APP_BUILD = 162;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -1537,7 +1551,7 @@ function storeNote(local, marks, first) {
 }
 let insAsk = null; // Chrome, Edge y Samsung Internet dejan instalar con un botón
 addEventListener("beforeinstallprompt", e => { insAsk = e; renderInstall() });
-addEventListener("appinstalled", () => { insAsk = null; $("#insCard").hidden = true });
+addEventListener("appinstalled", () => { insAsk = null; $("#insCard").hidden = true; act("instala") });
 function renderInstall() {
   $("#insCard").hidden = installed(); $("#insBtn").hidden = !insAsk; $("#insMove").hidden = !!sb || !WIPES;
   $("#insTxt").textContent = insAsk ? "Se abre como una app más, a pantalla completa y sin barra de direcciones."
@@ -1959,7 +1973,7 @@ async function showShare(open) {
   if (open === "instalar") $("#insCard").scrollIntoView({ block: "center" });
   if (newVer) $("#verCheck").textContent = `Actualizar a la versión ${newVer}`;
   $("#bkImport").hidden = !!sb && !CLOUD; $("#bkMsg").textContent = "";
-  $("#statCard").hidden = !GOATCOUNTER; $("#noCount").checked = LS.get("pa-nocount", false) === true;
+  $("#statCard").hidden = !STATS; $("#noCount").checked = LS.get("pa-nocount", false) === true;
   $("#outCard").hidden = !on; $("#accCard").hidden = !on || !!CLOUD; if (on) $("#passUser").value = user.email;
   if (!on || CLOUD) return;
   renderShares();
@@ -2170,7 +2184,7 @@ async function accBoot() {
   try {
     await accConnect();
     const { data, error } = await sb.auth.getSession(), u = data.session?.user;
-    if (u) { const f = await accEnter(u); if (f) { history.replaceState(null, "", location.pathname + "#/@" + f); back = false; const t = sessionStorage.getItem("pa-say"); sessionStorage.removeItem("pa-say"); setTimeout(() => toast(t, false), 600) } }
+    if (u) { const f = await accEnter(u); actLate(); if (f) { history.replaceState(null, "", location.pathname + "#/@" + f); back = false; const t = sessionStorage.getItem("pa-say"); sessionStorage.removeItem("pa-say"); setTimeout(() => toast(t, false), 600) } }
     else if (known && (error?.name === "AuthRetryableFetchError" || !navigator.onLine)) user = known; // sin conexión: se sigue con lo guardado aquí y se sube al volver
     else { sb = null; localStorage.removeItem("pa-acc"); setTimeout(() => toast(back ? "No se pudo entrar con Google. Prueba otra vez." : "Tu sesión ha caducado. Vuelve a entrar en «Ajustes».", false), 600) }
   } catch { sb = null; if (known) { user = known; accDown = locked = true; setTimeout(() => toast("No se pudo abrir tu cuenta: solo puedes mirar. Recarga la página con conexión.", false), 600) } }
@@ -2180,6 +2194,7 @@ async function accBoot() {
 async function accEnter(u) {
   const now = LS.get("pa-acc", null)?.id !== u.id; user = u;
   if (now || LS.get("pa-merge", "") === u.id) try { await accMerge() } catch { setTimeout(() => toast("Falta por subir algo de este navegador. Se reintentará al volver a abrir la app.", false), 900) }
+  if (now) act("entra-google", true);
   LS.set("pa-acc", { id: u.id, email: u.email });
   const f = sessionStorage.getItem("pa-follow"); sessionStorage.removeItem("pa-follow"); // venía de pulsar «Seguir»
   if (f) { const { data } = await sb.rpc("follow", { who: f }); accSay(data ? "Ya estás dentro y le sigues. Elige su colección en el menú." : "Ya estás dentro. Tus cartas se guardan en tu cuenta."); return f }
@@ -2265,7 +2280,7 @@ async function accToken(token, nonce) {
     const f = await accEnter(data.user); if (!f) accSay("Ya estás dentro. Tus cartas se guardan en tu cuenta."); history.replaceState(null, "", "#/" + (f ? "@" + f : "")); location.reload();
   } catch (e) { accBusy = false; locked = was; user = sb = null; accMsg(e?.code === "signup_disabled" ? "Ahora mismo no se pueden crear cuentas nuevas. Tus cartas siguen guardadas aquí." : "No se pudo entrar con Google. Prueba otra vez.", true) }
 }
-$("#asGuest").onclick = () => { LS.set("pa-guest", true); route(); scrollTo(0, 0) };
+$("#asGuest").onclick = () => { LS.set("pa-guest", true); act("invitado"); route(); scrollTo(0, 0) };
 for (const b of $$(".galt")) b.onclick = async () => {
   accMsg("Abriendo Google…"); accBusy = true;
   try { await accConnect(); const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } }); if (error) throw error }
@@ -2416,7 +2431,7 @@ $("#scan").addEventListener("click", e => {
 function saveScan() {
   if (!canEdit || locked) return; const add = scan.filter(scanOn), n = add.reduce((t, x) => t + x.n, 0); if (!n) return;
   if (ownerName && !confirm(tr(`¿Añadir ${n} carta${n === 1 ? "" : "s"} a la colección de ${ownerName}? No es la tuya.`))) return;
-  const before = scan.map(x => ({ ...x })), prev = {}, up = {};
+  actFirst(); const before = scan.map(x => ({ ...x })), prev = {}, up = {};
   for (const x of add) { const r = canon(x.k), [code, id] = r.split(":"), m = setCounts(code); prev[r] ??= m[id] || 0; m[id] = Math.min(99, (m[id] || 0) + x.n); (up[code] ??= {})[id] = m[id]; touched[owner + ":" + r] = Date.now() }
   logMarks(add.map(x => canon(x.k)));
   if (!sb && !persisted) { persisted = true; navigator.storage?.persist?.().catch(() => { }) }
@@ -2739,7 +2754,7 @@ function change(ref, n, label) {
   if (!canEdit) return toast(`Solo puedes ver la colección de ${ownerName}`, false);
   if (locked) return toast(LOCKMSG, false);
   const [code, id] = canon(ref).split(":"), m = setCounts(code), prev = m[id] || 0; n = Math.max(0, Math.min(99, n)); if (n === prev) return;
-  if (n) m[id] = n; else delete m[id];
+  if (n > prev) actFirst(); if (n) m[id] = n; else delete m[id];
   if (!sb && n > prev && !persisted) { persisted = true; navigator.storage?.persist?.().catch(() => { }) } // que el navegador no borre la colección por falta de espacio
   if (n > prev) logMarks([canon(ref)]); homeOld = true;
   last = { ref, owner, prev }; paintRef(ref, n > prev); stats(); const kept = saveCounts() || sb; push(code, id); $("#firstTip").hidden = true;
