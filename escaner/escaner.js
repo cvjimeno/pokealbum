@@ -3,7 +3,7 @@ import { CW, CH, GW, guide } from "./core.js?v=6";
 import { comparePhoto, fillPhotos, photoBtn, putPhoto, sharePhoto, tidyPhotos } from "./fotos.js?v=1";
 import { fillPrices, price, priceNow, priceTag } from "./precio.js?v=40";
 import { area, cells, fits, parseGrid, predict, sheet, shift, toCell, toPage } from "./rejilla.js?v=2";
-import { startI18n } from "../i18n.js?v=159";
+import { startI18n } from "../i18n.js?v=160";
 startI18n();
 const $ = s => document.querySelector(s), LS = "pa-escaner", FLAG = { ES: "🇪🇸 ES", EN: "🇬🇧 EN", JP: "🇯🇵 JP", KR: "🇰🇷 KR", CN: "🇨🇳 CN" };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -324,7 +324,7 @@ $("#start").onclick = start;
 $("#pause").onclick = () => { closePick(false); run ? pause() : start() };
 $("#close").onclick = () => { closePick(false); pause(); view("home") };
 addEventListener("pointerdown", () => beepUnlock(), { once: true }); // si la cámara se abrió sola, el pitido necesita un primer toque
-// Al salir (otra app, otra pestaña, bloquear el móvil, volver a PokéAlbum) la cámara se apaga y no se vuelve a encender sola
+// Al salir (otra app, otra pestaña, bloquear el móvil, volver a HoloAlbum) la cámara se apaga y no se vuelve a encender sola
 document.addEventListener("visibilitychange", () => { if (document.hidden && stream) pause(OFF) });
 addEventListener("pagehide", () => { if (stream) pause(OFF) });
 

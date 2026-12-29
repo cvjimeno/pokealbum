@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=159";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=160";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
 import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=40";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
@@ -180,7 +180,7 @@ const mailIn = /[#&]access_token=.+&refresh_token=|[#&]refresh_token=.+&access_t
 if (mailIn && !SERVER) {
   history.replaceState(null, "", location.pathname + "#/");
   const d = document.createElement("div"); d.className = "mailin"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Un paso más");
-  d.innerHTML = `<div class="logincard"><h2>Un paso más</h2><p class="muted">Copia el enlace, vuelve a la app PokeAlbum y pégalo en «Entrar con el enlace». No se lo pases a nadie: sirve para entrar en tu cuenta.</p><input type="text" readonly aria-label="Enlace del correo"><div class="formrow"><button class="btn main" type="button">Copiar</button><button class="btn" type="button">Usar PokeAlbum aquí</button></div><p class="muted" role="status"></p></div>`;
+  d.innerHTML = `<div class="logincard"><h2>Un paso más</h2><p class="muted">Copia el enlace, vuelve a la app HoloAlbum y pégalo en «Entrar con el enlace». No se lo pases a nadie: sirve para entrar en tu cuenta.</p><input type="text" readonly aria-label="Enlace del correo"><div class="formrow"><button class="btn main" type="button">Copiar</button><button class="btn" type="button">Usar HoloAlbum aquí</button></div><p class="muted" role="status"></p></div>`;
   const i = d.querySelector("input"), [copy, stay] = d.querySelectorAll("button"); i.value = mailIn;
   copy.onclick = async () => { i.select(); i.setSelectionRange(0, 9999); try { await navigator.clipboard.writeText(mailIn) } catch { document.execCommand("copy") } d.querySelector("[role=status]").textContent = "¡Copiado! Vuelve a la app y pégalo." };
   stay.onclick = () => d.remove(); document.body.append(d);
@@ -215,12 +215,12 @@ if (/^[a-z0-9-]+$/.test(GOATCOUNTER) && !noCount()) {
 function trackView() {
   if (!window.goatcounter?.count || noCount()) return;
   const h = location.hash.replace(/^#\/?/, "").split("?")[0].split("@")[0].replace(/^(a|u|w|lista)\/.+$/, "$1/:id").replace(/^dex\/\d+$/, "dex/:n");
-  try { goatcounter.count({ path: "/" + h, title: "PokeAlbum" }) } catch { }
+  try { goatcounter.count({ path: "/" + h, title: "HoloAlbum" }) } catch { }
 }
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.92.2", APP_BUILD = 159;
+const APP_VERSION = "1.93.0", APP_BUILD = 160;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -260,7 +260,7 @@ async function boot() {
   for (const l of Object.values(wlStore).flat()) l.items = nowRefs(l.items);
   await accBoot();
   window.addEventListener("hashchange", route);
-  start();
+  await start(); takeMove();
 }
 async function start() {
   $("#who").textContent = user?.email || "";
@@ -318,7 +318,7 @@ const HOME_TITLE = document.title; // el de index.html: es el que sale en Google
 function setHead(kicker, title, sub, short = title, tip = false) {
   $("#subtitle").classList.toggle("tip", tip); $("#head").classList.toggle("athome", !$("#home").hidden);
   $("#kicker").textContent = kicker || ""; $("#title").textContent = title; $("#subtitle").textContent = sub || "";
-  $("#mtitle").textContent = short; document.title = $("#home").hidden ? `${title} · PokeAlbum` : tr(HOME_TITLE);
+  $("#mtitle").textContent = short; document.title = $("#home").hidden ? `${title} · HoloAlbum` : tr(HOME_TITLE);
 }
 
 let headIO = null;
@@ -460,7 +460,7 @@ async function route() {
 
 /* ---------- login ---------- */
 function showLogin() {
-  show("login"); if (!$("#email").value) $("#email").value = LS.get("pa-email", ""); if (!$("#email").value) $("#email").value = LS.get("pa-email", ""); setHead("", "PokeAlbum", "Tus colecciones Pokémon, carta a carta."); setSync("Sin sesión");
+  show("login"); if (!$("#email").value) $("#email").value = LS.get("pa-email", ""); if (!$("#email").value) $("#email").value = LS.get("pa-email", ""); setHead("", "HoloAlbum", "Tus colecciones Pokémon, carta a carta."); setSync("Sin sesión");
   $("#navAlbums").innerHTML = $("#navWl").innerHTML = $("#navSpecial").innerHTML = "";
 }
 $("#loginForm").addEventListener("submit", async e => {
@@ -569,7 +569,7 @@ const setDirty = (ks, on) => { for (const k of ks) on ? dirty.add(k) : dirty.del
 const flush = o => { if (sb && user && (o === user.id || (o === owner && canEdit))) for (const k of [...dirty]) { const [w, code, id] = k.split(":"); if (w === o && !busy[k]) push(code, id, o) } };
 // el servidor pide una versión más nueva (07_version_minima.sql): no se da por perdido, sigue pendiente hasta que se actualice
 let oldAsked = false;
-const tooOld = error => { if (error?.code !== "PT426") return false; checkVersion(); if (!oldAsked) { oldAsked = true; toast("Actualiza PokéAlbum para guardar los cambios: recarga la página", false) } return true };
+const tooOld = error => { if (error?.code !== "PT426") return false; checkVersion(); if (!oldAsked) { oldAsked = true; toast("Actualiza HoloAlbum para guardar los cambios: recarga la página", false) } return true };
 async function upsertAll(o, m) { // m = { set_code: { card_id: n } }, solo n > 0
   const rows = []; for (const [code, ids] of Object.entries(m)) for (const [id, n] of Object.entries(ids)) if (n > 0) rows.push({ user_id: o, set_code: code, card_id: id, count: n });
   const key = r => o + ":" + r.set_code + ":" + r.card_id; setDirty(rows.map(key), true);
@@ -2101,7 +2101,7 @@ async function accOut() {
 const accMsg = (t, bad) => { $$(".gmsg").forEach(e => { e.textContent = t; e.classList.toggle("bad", !!bad) }); if (bad) $$(".galt").forEach(e => { e.hidden = false }) };
 async function accGoogle(box) { // el mismo botón sale en la bienvenida y en Ajustes
   if (!CLOUD || user || box.firstChild) return;
-  if (INAPP && !installed()) { $("#accTry").hidden = true; return accMsg("Google no deja entrar desde el navegador de otra app. Abre PokéAlbum en Safari o Chrome.") }
+  if (INAPP && !installed()) { $("#accTry").hidden = true; return accMsg("Google no deja entrar desde el navegador de otra app. Abre HoloAlbum en Safari o Chrome.") }
   try {
     await (accGis ||= accLoad());
     if (!box.firstChild) google.accounts.id.renderButton(box, { theme: "outline", size: "large", text: "continue_with", shape: "pill", locale: UI, width: Math.min(400, box.clientWidth || 280) });
@@ -2163,7 +2163,7 @@ $("#bkSave").onclick = async () => {
     acc = { account: { email: user.email, name: m.full_name || m.name, picture: m.avatar_url || m.picture, created: user.created_at, lastSignIn: user.last_sign_in_at }, requested: data || [] };
   }
   const body = JSON.stringify({ app: "pokealbum", v: 1, date: d, ...acc, counts: c, albums: myAlbums.map(({ id, name, cols, rows, slots }) => ({ id, name, cols, rows, slots })), wishlists: wlOf(myId()).map(({ id, name, items }) => ({ id, name, items })) });
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([body], { type: "application/json" })); a.download = `pokealbum-copia-${d}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([body], { type: "application/json" })); a.download = `holoalbum-copia-${d}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   LS.set("pa-backup", { d, n: nMarks(c) }); renderBackup(); toast(`Copia guardada: ${nCards(c)} cartas`, false);
 };
 // recuperar: suma lo del archivo a lo que ya hay (se queda la cantidad mayor) y no borra nada. El archivo puede venir de cualquiera: solo entra lo que tiene la forma esperada
@@ -2178,22 +2178,38 @@ function readBackup(txt) {
     .map(l => ({ id: l.id, o: "local", name: l.name.trim().slice(0, 60), items: nowRefs(l.items.slice(0, 20000).map(ref)) }));
   return { c, albums, wls };
 }
+function addBackup({ c, albums, wls }) {
+  const before = nCards(counts.local);
+  for (const [code, m] of Object.entries(c)) { const t = setCounts(code, "local"); for (const [id, n] of Object.entries(m)) t[id] = Math.max(t[id] || 0, n) }
+  foldAliases("local", false); const ok = saveCounts();
+  const have = localAlbums(), add = albums.filter(a => !have.some(x => x.id === a.id)); LS.set("pa-albums", [...have, ...add]); myAlbums = localAlbums();
+  const newWl = wls.filter(l => !wlFind(l.id)); if (newWl.length) { wlStore.local = [...wlOf("local"), ...newWl]; wlSave() }
+  renderNav(); if (!ok) return "No hay sitio en este navegador para guardar las cartas.";
+  return `Recuperado: ${nCards(counts.local) - before} cartas nuevas, ${add.length} álbumes y ${newWl.length} wishlists.`;
+}
+/* mudanza desde la dirección antigua (mudanza/index.html): #/mudanza?d=<copia comprimida>. El enlace puede venir de cualquiera: pasa por readBackup y siempre se pregunta */
+const moveIn = location.hash.match(/^#\/mudanza\?d=([\w-]+)$/)?.[1]; if (moveIn) history.replaceState(null, "", location.pathname + "#/");
+async function takeMove() {
+  if (!moveIn || sb && !CLOUD) return;
+  let d; try {
+    const a = Uint8Array.from(atob(moveIn.replace(/-/g, "+").replace(/_/g, "/")), x => x.charCodeAt(0)), r = new Blob([a]).stream().pipeThrough(new DecompressionStream("gzip")).getReader(), parts = [];
+    for (let n = 0, x; !(x = await r.read()).done; parts.push(x.value)) if ((n += x.value.length) > 5e6) throw new Error("tamaño");
+    d = readBackup(await new Blob(parts).text());
+  } catch { return toast("No se han podido traer tus cartas. Vuelve a la dirección antigua y guarda una copia.", false) }
+  if (!confirm(tr(`¿Añadir aquí las ${nCards(d.c)} cartas que tenías en la dirección antigua?`))) return;
+  if (user) { try { await accAdd({ counts: d.c, albums: d.albums, wls: d.wls }); toast("Cartas añadidas a tu cuenta", false) } catch { toast("No se pudo recuperar del todo. Comprueba la conexión y vuelve a intentarlo: no se duplica nada.", false) } }
+  else toast(addBackup(d), false);
+  route();
+}
 $("#bkFile").onchange = async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f || (sb && !CLOUD)) return;
   if (user) { // con cuenta, lo del archivo se suma a la cuenta
-    let d; try { d = readBackup(await f.text()) } catch { $("#bkMsg").textContent = "Ese archivo no es una copia de PokéAlbum."; return }
+    let d; try { d = readBackup(await f.text()) } catch { $("#bkMsg").textContent = "Ese archivo no es una copia de HoloAlbum."; return }
     const before = nCards(counts[user.id]);
     try { await accAdd({ counts: d.c, albums: d.albums, wls: d.wls }); $("#bkMsg").textContent = `Recuperado en tu cuenta: ${nCards(counts[user.id]) - before} cartas nuevas.` } catch { $("#bkMsg").textContent = "No se pudo recuperar del todo. Comprueba la conexión y vuelve a intentarlo: no se duplica nada." }
     renderNav(); return;
   }
-  try {
-    const { c, albums, wls } = readBackup(await f.text()), before = nCards(counts.local);
-    for (const [code, m] of Object.entries(c)) { const t = setCounts(code, "local"); for (const [id, n] of Object.entries(m)) t[id] = Math.max(t[id] || 0, n) }
-    foldAliases("local", false); saveCounts();
-    const have = localAlbums(), add = albums.filter(a => !have.some(x => x.id === a.id)); LS.set("pa-albums", [...have, ...add]); myAlbums = localAlbums();
-    const newWl = wls.filter(l => !wlFind(l.id)); if (newWl.length) { wlStore.local = [...wlOf("local"), ...newWl]; wlSave() }
-    renderNav(); $("#bkMsg").textContent = `Recuperado: ${nCards(counts.local) - before} cartas nuevas, ${add.length} álbumes y ${newWl.length} wishlists.`;
-  } catch { $("#bkMsg").textContent = "Ese archivo no es una copia de PokéAlbum." }
+  try { $("#bkMsg").textContent = addBackup(readBackup(await f.text())) } catch { $("#bkMsg").textContent = "Ese archivo no es una copia de HoloAlbum." }
 };
 
 /* ---------- buscador general ---------- */

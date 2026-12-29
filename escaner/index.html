@@ -4,40 +4,41 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Escanea tus cartas Pokémon con la cámara del móvil y añádelas a tu colección. Reconoce cartas en español, inglés, japonés y coreano. Gratis y sin cuenta.">
-<link rel="canonical" href="https://cvjimeno.github.io/pokealbum/escaner/">
+<link rel="canonical" href="https://holoalbum.carlosvj.com/escaner/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="PokéAlbum">
+<meta property="og:site_name" content="HoloAlbum">
 <meta property="og:locale" content="es_ES">
-<meta property="og:url" content="https://cvjimeno.github.io/pokealbum/escaner/">
-<meta property="og:title" content="Escáner de cartas Pokémon con la cámara, gratis · PokéAlbum">
+<meta property="og:url" content="https://holoalbum.carlosvj.com/escaner/">
+<meta property="og:title" content="Escáner de cartas Pokémon con la cámara, gratis · HoloAlbum">
 <meta property="og:description" content="Escanea tus cartas Pokémon con la cámara del móvil y añádelas a tu colección. Reconoce cartas en español, inglés, japonés y coreano. Gratis y sin cuenta.">
-<meta property="og:image" content="https://cvjimeno.github.io/pokealbum/icons/vista-previa.png?v=2">
+<meta property="og:image" content="https://holoalbum.carlosvj.com/icons/vista-previa.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="PokéAlbum: hoja de carpeta con cartas marcadas y huecos por llenar. Proyecto personal, no oficial.">
+<meta property="og:image:alt" content="HoloAlbum: hoja de carpeta con cartas marcadas y huecos por llenar. Proyecto personal, no oficial.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1d1c1a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Escáner de cartas Pokémon con la cámara, gratis · PokéAlbum</title>
-<link rel="icon" href="../icons/icon-192.png">
-<link rel="apple-touch-icon" href="../icons/icon-192.png">
+<title>Escáner de cartas Pokémon con la cámara, gratis · HoloAlbum</title>
+<link rel="icon" href="../icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../icons/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../style.css?v=159">
+<link rel="stylesheet" href="../style.css?v=160">
 <link rel="stylesheet" href="escaner.css?v=11">
 </head>
 <body data-s="home">
 <!-- La barra de arriba, la de abajo, los botones y las filas usan el estilo de la app (../style.css); escaner.css solo añade lo propio -->
 <header class="mbar">
   <a class="iconbtn" id="mback" href="../#/" aria-label="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-  <div class="mname"><a class="mbrand" href="../#/" aria-label="Inicio"><svg class="ball" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#fff"/><path d="M2 16a14 14 0 0 1 28 0z" fill="#f3c449"/><path d="M2 16h28" stroke="#1d1a1a" stroke-width="2.4"/><circle cx="16" cy="16" r="4.6" fill="#fff" stroke="#1d1a1a" stroke-width="2.4"/></svg><span>PokeAlbum</span></a></div>
+  <div class="mname"><a class="mbrand" href="../#/" aria-label="Inicio"><img class="ball" src="../icons/menu.svg" width="26" height="26" alt=""><span>HoloAlbum</span></a></div>
 </header>
 <main>
   <section id="intro">
     <svg id="art" viewBox="0 0 240 236" aria-hidden="true">
       <g transform="rotate(-5 120 118)"><rect class="c0" x="62" y="37" width="116" height="162" rx="9"/><rect class="c1" x="70" y="58" width="100" height="70" rx="5"/>
-        <g transform="translate(120 93)"><circle r="23" fill="#fff"/><path d="M-23 0a23 23 0 0 1 46 0z" fill="var(--red)"/><path d="M-23 0h46" stroke="#1d1a1a" stroke-width="4"/><circle r="23" fill="none" stroke="#1d1a1a" stroke-width="3"/><circle r="7.5" fill="#fff" stroke="#1d1a1a" stroke-width="4"/></g>
+        <clipPath id="win"><rect x="70" y="58" width="100" height="70" rx="5"/></clipPath><g clip-path="url(#win)"><path fill="#ffe6cf" d="M70 58h100v70H70z"/><circle cx="142" cy="81" r="12" fill="#ffc27d"/><ellipse cx="95" cy="138" rx="50" ry="41" fill="#f5a391"/><ellipse cx="155" cy="147" rx="50" ry="43" fill="#e58597"/></g>
         <path class="c2" d="M71 48h44M154 48h15M71 143h58M71 155h98M71 167h82M71 186h26"/></g>
       <path class="c3" d="M28 58V34a16 16 0 0 1 16-16h24M172 18h24a16 16 0 0 1 16 16v24M212 178v24a16 16 0 0 1-16 16h-24M68 218H44a16 16 0 0 1-16-16v-24"/><path class="c4" d="M20 118h200"/>
     </svg>

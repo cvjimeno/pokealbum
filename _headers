@@ -1,0 +1,5 @@
+# Cloudflare Pages: que los buscadores no guarden la dirección técnica (*.pages.dev), solo holoalbum.carlosvj.com
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex

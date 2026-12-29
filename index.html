@@ -3,29 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>App para coleccionar cartas Pokémon TCG, gratis · PokéAlbum</title>
+<title>App para coleccionar cartas Pokémon TCG, gratis · HoloAlbum</title>
 <meta name="description" content="Álbum online gratis para tu colección de cartas Pokémon: marca las que tienes, mira cuáles te faltan en cada set y escanéalas con la cámara. Sin cuenta.">
-<link rel="canonical" href="https://cvjimeno.github.io/pokealbum/">
+<link rel="canonical" href="https://holoalbum.carlosvj.com/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="PokéAlbum">
+<meta property="og:site_name" content="HoloAlbum">
 <meta property="og:locale" content="es_ES">
-<meta property="og:url" content="https://cvjimeno.github.io/pokealbum/">
-<meta property="og:title" content="App para coleccionar cartas Pokémon TCG, gratis · PokéAlbum">
+<meta property="og:url" content="https://holoalbum.carlosvj.com/">
+<meta property="og:title" content="App para coleccionar cartas Pokémon TCG, gratis · HoloAlbum">
 <meta property="og:description" content="Álbum online gratis para tu colección de cartas Pokémon: marca las que tienes, mira cuáles te faltan en cada set y escanéalas con la cámara. Sin cuenta.">
-<meta property="og:image" content="https://cvjimeno.github.io/pokealbum/icons/vista-previa.png?v=2">
+<meta property="og:image" content="https://holoalbum.carlosvj.com/icons/vista-previa.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="PokéAlbum: hoja de carpeta con cartas marcadas y huecos por llenar. Proyecto personal, no oficial.">
+<meta property="og:image:alt" content="HoloAlbum: hoja de carpeta con cartas marcadas y huecos por llenar. Proyecto personal, no oficial.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1d1c1a">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="icons/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=159">
+<link rel="stylesheet" href="style.css?v=160">
 <script>document.documentElement.classList.add("boot")</script>
 </head>
 <body>
@@ -34,8 +35,8 @@
   <aside class="side" id="side" aria-label="Navegación">
     <div class="sidetop">
       <a class="brand" href="#/">
-        <svg class="ball" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#fff"/><path d="M2 16a14 14 0 0 1 28 0z" fill="#f3c449"/><path d="M2 16h28" stroke="#1d1a1a" stroke-width="2.4"/><circle cx="16" cy="16" r="4.6" fill="#fff" stroke="#1d1a1a" stroke-width="2.4"/></svg>
-        <span>PokeAlbum</span>
+        <img class="ball" src="icons/menu.svg" width="26" height="26" alt="">
+        <span>HoloAlbum</span>
       </a>
       <button class="iconbtn peekbtn" type="button" aria-pressed="false" aria-label="Ver en color" title="Ver todas las cartas en color sin marcarlas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></button>
       <button class="iconbtn lockbtn" type="button" aria-pressed="false" aria-label="Bloquear" title="Bloquear para no marcar cartas sin querer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="shut" d="M8 11V7a4 4 0 0 1 8 0v4"/><path class="open" d="M8 11V7a4 4 0 0 1 7.7-1.5"/><rect x="5" y="11" width="14" height="10" rx="2.5" fill="currentColor"/></svg></button>
@@ -49,7 +50,7 @@
       <a href="#/buscar" data-nav="search" class="intab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>Buscar<kbd title="Pulsa / para buscar">/</kbd></a>
       <a href="escaner/" data-nav="scan" class="intab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5V5a2 2 0 0 1 2-2h2.5M16.5 3H19a2 2 0 0 1 2 2v2.5M21 16.5V19a2 2 0 0 1-2 2h-2.5M7.5 21H5a2 2 0 0 1-2-2v-2.5M7 12h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Escanear cartas</a>
       <a href="#/sets" data-nav="sets" class="intab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Sets</a>
-      <a href="#/dex" data-nav="dex"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm7 5a4 4 0 0 0-3.9 3H5v2h3.1a4 4 0 0 0 7.8 0H19v-2h-3.1A4 4 0 0 0 12 8zm0 2.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z"/></svg>Pokédex</a>
+      <a href="#/dex" data-nav="dex"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M7 2h10a2.5 2.5 0 0 1 2.5 2.5v15A2.5 2.5 0 0 1 17 22H7a2.5 2.5 0 0 1-2.5-2.5v-15A2.5 2.5 0 0 1 7 2zm2.3 2.3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM13.5 5.3v2h3v-2zM7.5 10.5v5.5h9v-5.5zM7.5 18v1.8h4V18z"/></svg>Pokédex</a>
 
       <details class="navg" data-g="albums" open>
         <summary class="navh"><span id="navAlbH">Mis álbumes</span><button class="navadd" id="newAlbumSide" aria-label="Nuevo álbum" title="Nuevo álbum">+</button></summary>
@@ -88,7 +89,7 @@
     <!-- Barra superior (móvil) -->
     <header class="mbar">
       <button class="iconbtn" id="mback" type="button" aria-label="Volver" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <div class="mname"><a class="mbrand" href="#/" aria-label="Inicio"><svg class="ball" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#fff"/><path d="M2 16a14 14 0 0 1 28 0z" fill="#f3c449"/><path d="M2 16h28" stroke="#1d1a1a" stroke-width="2.4"/><circle cx="16" cy="16" r="4.6" fill="#fff" stroke="#1d1a1a" stroke-width="2.4"/></svg><span>PokeAlbum</span></a><b id="mtitle" aria-hidden="true"></b></div>
+      <div class="mname"><a class="mbrand" href="#/" aria-label="Inicio"><img class="ball" src="icons/menu.svg" width="26" height="26" alt=""><span>HoloAlbum</span></a><b id="mtitle" aria-hidden="true"></b></div>
       <button class="iconbtn peekbtn" type="button" aria-pressed="false" aria-label="Ver en color" title="Ver todas las cartas en color sin marcarlas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></button>
       <button class="iconbtn lockbtn" type="button" aria-pressed="false" aria-label="Bloquear" title="Bloquear para no marcar cartas sin querer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="shut" d="M8 11V7a4 4 0 0 1 8 0v4"/><path class="open" d="M8 11V7a4 4 0 0 1 7.7-1.5"/><rect x="5" y="11" width="14" height="10" rx="2.5" fill="currentColor"/></svg></button>
     </header>
@@ -162,7 +163,7 @@
 
       <!-- Qué es: lo leen los buscadores y quien entra por primera vez. Va sin «hidden» para que se lea sin ejecutar la app; la clase boot lo tapa mientras arranca -->
       <section id="about" class="card about">
-        <h2>¿Qué es PokéAlbum?</h2>
+        <h2>¿Qué es HoloAlbum?</h2>
         <p>Una app web gratis para llevar tu colección de cartas Pokémon TCG. Es como una carpeta: cada carta tiene su hueco, tocas las que tienes y ves cuáles te faltan.</p>
         <h3>Qué puedes hacer</h3>
         <ul>
@@ -180,7 +181,7 @@
         <p>Sí, si borras los datos del navegador o cambias de móvil. Guarda de vez en cuando una copia de seguridad desde Ajustes: es un archivo que puedes recuperar en cualquier dispositivo. En iPhone, el navegador también puede borrarlas si pasas unos días sin entrar: instala la app para evitarlo.</p>
         <h3>¿Se puede instalar?</h3>
         <p>Sí, y la tendrás como una app más. En <a href="#/compartir/instalar">Ajustes</a> tienes los pasos para tu móvil u ordenador.</p>
-        <p class="muted small">PokéAlbum es un proyecto personal de <a href="https://carlosvj.com">Carlos VJ</a>. No es una web oficial ni tiene relación con The Pokémon Company, Nintendo, Creatures o GAME FREAK, dueños de los nombres y las imágenes de Pokémon.</p>
+        <p class="muted small">HoloAlbum es un proyecto personal de <a href="https://carlosvj.com">Carlos VJ</a>. No es una web oficial ni tiene relación con The Pokémon Company, Nintendo, Creatures o GAME FREAK, dueños de los nombres y las imágenes de Pokémon.</p>
       </section>
 
       <!-- Buscador general -->
@@ -237,7 +238,7 @@
       <section id="vlist" hidden>
         <p class="muted small vltip">Toca una carta para verla en grande.</p>
         <div class="grid flow" id="vlGrid"></div>
-        <div class="card vlpromo"><p>Lista hecha con PokéAlbum, un álbum gratis para tus cartas Pokémon.</p><a class="btn main" href="#/">Ver PokéAlbum</a></div>
+        <div class="card vlpromo"><p>Lista hecha con HoloAlbum, un álbum gratis para tus cartas Pokémon.</p><a class="btn main" href="#/">Ver HoloAlbum</a></div>
       </section>
 
       <!-- Revisar lo escaneado (la cámara está en escaner/) -->
@@ -646,6 +647,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=159"></script>
+<script type="module" src="app.js?v=160"></script>
 </body>
 </html>

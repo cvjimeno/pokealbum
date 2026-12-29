@@ -1,0 +1,54 @@
+<!doctype html>
+<!-- Lo único que se publica en la dirección antigua (scripts/publicar.py mudanza). Lo guardado en el navegador no cambia de dirección solo:
+     esta página lo lee, lo mete comprimido detrás de la # (no llega a ningún servidor) y la app pregunta antes de añadirlo. No borra nada de aquí. -->
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>PokéAlbum ahora es HoloAlbum</title>
+<style>
+:root{color-scheme:light dark}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;font:16px/1.5 system-ui,sans-serif;background:light-dark(#f3f2f0,#121110);color:light-dark(#1d1c1a,#f6f1e7)}
+main{max-width:440px;background:light-dark(#fff,#1d1c1a);border:1px solid light-dark(#d8d5cf,#3a3733);border-radius:18px;padding:24px}
+h1{font-size:24px;line-height:1.2;margin:0 0 10px}p{margin:0 0 14px}ol{padding-left:20px;margin:0 0 14px}
+.b{display:block;width:100%;padding:13px;border-radius:12px;border:1px solid light-dark(#c9c5bd,#4a4640);background:none;color:inherit;font:700 16px/1.2 system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer;margin-top:10px}
+.b.y{background:#edb431;border-color:#edb431;color:#1d1c1a}small{display:block;margin-top:14px;opacity:.75}[hidden]{display:none!important}
+</style></head>
+<body><main hidden>
+<h1 id="t"></h1><p id="p"></p><ol id="l" hidden></ol><a class="b y" id="go"></a><button class="b" id="save" type="button"></button><small id="s"></small>
+</main>
+<script>
+const NEW = "https://holoalbum.carlosvj.com/", get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
+const en = (get("pa-ui", "") || navigator.language || "es").slice(0, 2) !== "es", $ = i => document.getElementById(i), t = (es, e) => en ? e : es;
+const sub = /\/escaner\/?$/.test(location.pathname) ? "escaner/" : "", hash = /access_token|refresh_token|code=/.test(location.hash) ? "" : location.hash;
+const srv = get("pa-server", null), counts = get("pa-counts", {}).local || {}, wl = get("pa-wl", {}).local || [], albums = get("pa-albums", []);
+const cards = Object.entries(counts).filter(([k]) => k !== "dexalbum").reduce((n, [, m]) => n + Object.keys(m).length, 0);
+const any = Object.values(counts).some(m => Object.keys(m).length) || wl.length || albums.length;
+const pend = srv && (get("pa-dirty", []).length || Object.keys(get("pa-wlops", {})).length); // cambios sin subir al servidor
+const standalone = navigator.standalone || matchMedia("(display-mode:standalone)").matches;
+const body = () => JSON.stringify({ app: "pokealbum", v: 1, date: new Date().toISOString().slice(0, 10), counts, albums: albums.map(({ id, name, cols, rows, slots }) => ({ id, name, cols, rows, slots })), wishlists: wl.map(({ id, name, items }) => ({ id, name, items })) });
+async function pack(s) {
+  const r = new Response(new Blob([s]).stream().pipeThrough(new CompressionStream("gzip"))), a = new Uint8Array(await r.arrayBuffer());
+  let b = ""; for (let i = 0; i < a.length; i += 8192) b += String.fromCharCode(...a.subarray(i, i + 8192));
+  return btoa(b).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+(async () => {
+  // la app antigua deja de funcionar sin conexión desde aquí; lo guardado no se toca
+  try { for (const r of await navigator.serviceWorker.getRegistrations()) if (r.scope.startsWith(new URL("./", location.href).href.replace(/escaner\/$/, ""))) await r.unregister() } catch { }
+  document.documentElement.lang = en ? "en" : "es";
+  const to = srv ? `${NEW}#/conectar?u=${encodeURIComponent(srv.url)}&k=${encodeURIComponent(srv.key)}` : NEW + sub + hash;
+  if (!srv && !any && !standalone) return location.replace(to);
+  let link = to; if (!srv && any) try { link = `${NEW}#/mudanza?d=${await pack(body())}` } catch { link = "" } // navegador viejo: solo con el archivo
+  $("t").textContent = t("PokéAlbum ahora es HoloAlbum", "PokéAlbum is now HoloAlbum");
+  $("p").textContent = srv ? t("Tus cartas están en tu servidor. En la dirección nueva solo tienes que volver a entrar.", "Your cards are on your server. Just sign in again at the new address.") + (pend ? " " + t("Ojo: en este dispositivo hay cambios sin subir. Avisa a quien te lleva el servidor antes de seguir.", "Heads up: this device has changes that were never uploaded. Tell whoever runs your server before you continue.") : "")
+    : any ? t(`Se ha mudado a holoalbum.carlosvj.com. Aquí tienes ${cards} cartas distintas: llévatelas.`, `It has moved to holoalbum.carlosvj.com. You have ${cards} different cards here: take them with you.`)
+    : t("Se ha mudado a holoalbum.carlosvj.com. Instálala desde allí y borra este icono.", "It has moved to holoalbum.carlosvj.com. Install it from there and delete this icon.");
+  if (standalone && any && !srv) {
+    $("l").hidden = false;
+    for (const x of en ? ["Save your backup.", "Open holoalbum.carlosvj.com in your browser and install it.", "In the new app: Settings, «Restore backup»."] : ["Guarda tu copia.", "Abre holoalbum.carlosvj.com en tu navegador e instálala.", "En la app nueva: Ajustes, «Recuperar copia»."]) { const li = document.createElement("li"); li.textContent = x; $("l").append(li) }
+  }
+  const only = standalone && any && !srv; // app instalada: guarda sus cartas aparte del navegador, así que vale más el archivo que el enlace
+  $("go").textContent = !srv && any && link && !only ? t("Llevar mis cartas", "Take my cards") : t("Abrir HoloAlbum", "Open HoloAlbum"); $("go").href = only ? NEW : link || NEW;
+  $("save").textContent = t("Guardar copia en un archivo", "Save a backup file"); $("save").hidden = srv || !any; if (only || !link) { $("save").classList.add("y"); $("go").classList.remove("y"); $("go").before($("save")) }
+  $("save").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([body()], { type: "application/json" })); a.download = "holoalbum-copia.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000) };
+  $("s").textContent = srv || any ? t("Aquí no se borra nada: puedes volver si algo falla.", "Nothing is deleted here: you can come back if anything goes wrong.") : "";
+  document.querySelector("main").hidden = false;
+})();
+</script></body></html>

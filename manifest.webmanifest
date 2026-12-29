@@ -1,6 +1,6 @@
 {
-  "name": "PokeAlbum",
-  "short_name": "PokeAlbum",
+  "name": "HoloAlbum",
+  "short_name": "HoloAlbum",
   "description": "Álbum para tu colección de cartas Pokémon TCG: marca las que tienes y mira cuáles te faltan",
   "start_url": "./",
   "scope": "./",
