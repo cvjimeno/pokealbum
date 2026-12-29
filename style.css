@@ -1136,7 +1136,13 @@ button.setrow{border:0;background:none}#logout{color:light-dark(#b3261e,#ff8a80)
 .keepnote a,#insMove a,.about p a{color:inherit;font-weight:600}
 @media(max-width:599px){#firstTip span{flex-basis:100%}}
 /* cuenta opcional */
-#gBtn{min-height:44px}#accMsg:empty{display:none}#accIn p a{color:inherit}#accIn .linkbtn{min-height:44px;padding:0}#accOn>*+*{border-top:1px solid var(--line)}#accIn[hidden]+#accOn{border-top:0}
+/* color-scheme claro: el marco de Google es claro, y con la página en oscuro el navegador le pone un fondo blanco */
+#gBtn{color-scheme:light;height:40px}#gBtn iframe{border-radius:99px}
+#accIn{display:grid;gap:16px;padding:18px 16px 14px}#accIn p{margin:0;line-height:1.45}#accIn p a{color:inherit}.acctx b{display:block;margin-bottom:4px;font:700 18px/1.25 Rubik,sans-serif}.acctx p{color:var(--mute);font-size:15px}
+.accfoot{display:grid;gap:8px;justify-items:start}#accMsg:empty{display:none}#accMsg{font-size:15px}#accMsg.bad{color:light-dark(#b3261e,#ff8a80)}#accIn .linkbtn{min-height:44px;padding:0}#accAlt+p{font-size:13px}
+@media (min-width:700px){#accIn{grid-template-columns:minmax(0,1fr) 260px;gap:16px 32px;align-items:center;padding:20px 20px 16px}.accfoot{grid-column:1/-1}}
+#accOn p{margin:0;padding-block:12px}#accOn p b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis}.accav{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--gold);color:#1d1c1a;font:700 18px/1 Rubik,sans-serif;text-transform:uppercase}#accDel{color:light-dark(#b3261e,#ff8a80)}
+#accOn>*+*{border-top:1px solid var(--line)}#accIn[hidden]+#accOn{border-top:0}
 .setlist [hidden]{display:none}.dlg .check.keep{white-space:normal;min-height:44px;flex:initial}
 /* novedades sin leer: circulito en la esquina del engranaje (el punto de guardado va aparte, junto al texto) y en su fila de Ajustes */
 .gear{position:relative;display:grid;flex:none}
