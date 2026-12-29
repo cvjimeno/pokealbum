@@ -1230,3 +1230,6 @@ body:has(#pub:not([hidden])) .mbar :is(.peekbtn,.lockbtn){display:none}
 input:is([type=text],[type=search],[type=email],[type=password],:not([type])):focus-visible{outline-width:2px;outline-offset:-1px}
 .scanlist:has(>.empty)~.scanbar{justify-content:center}
 .pubhero:not(:has(.pubfan)){padding-top:18px}
+/* wishlist: en el móvil, copiar y ajustes van en el menú ⋮ para que la fila no se parta */
+.headact [data-menu=wl]{display:none}
+@media (max-width:899px){.headact:has([data-menu=wl]) :is(#wlCopy,#wlSettings){display:none}.headact [data-menu=wl]{display:grid}}
