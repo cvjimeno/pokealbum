@@ -1,6 +1,6 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=166";
-import { shine } from "./holo.js?v=166";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=167";
+import { shine } from "./holo.js?v=167";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
 import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=43";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
@@ -254,7 +254,7 @@ const actFirst = () => { if (!STATS || LS.get("pa-act1", false) || owner !== (us
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.96.0", APP_BUILD = 166;
+const APP_VERSION = "1.96.0", APP_BUILD = 167;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -2746,7 +2746,7 @@ function stats() {
   const refs = isDex ? all.filter(r => !cardOf(r)?.x) : all, tot = refs.length, own = refs.filter(r => countOf(r) > 0).length;
   if (isDex) { const fx = all.filter(r => cardOf(r)?.x), fo = fx.filter(r => countOf(r) > 0).length; $("#subtitle").textContent = (themeOf(view.th) ? themeName(view.th) + " · " : "") + `Pokédex ${own}/${tot}` + (fx.length ? ` · Formas ${fo}/${fx.length}` : "") }
   $("#pct").textContent = tot ? Math.round(own / tot * 100) + "%" : "–"; $("#frac").textContent = own + "/" + tot; $("#frac").classList.toggle("long", tot > 999);
-  $("#arc").style.strokeDashoffset = 314.2 * (1 - (tot ? own / tot : 0)); $("#ring").classList.toggle("full", !!tot && own >= tot); $("#ring").style.setProperty("--p", (tot ? own / tot * 100 : 0) + "%");
+  $("#arc").style.strokeDashoffset = 314.2 * (1 - (tot ? own / tot : 0)); $("#ring").classList.toggle("c", $("#pct").textContent === "100%"); $("#ring").style.setProperty("--p", (tot ? own / tot * 100 : 0) + "%");
   if (cur.kind === "set") for (const s of activeSecs(cur.set)) {
     const cs = cur.set.cards.filter(c => c.sec === s.k && cardOn(cur.set, c)), cn = c => countOf(slotRef(cur.code + ":" + c.id)), h = cs.filter(c => cn(c) > 0).length, reps = cs.reduce((a, c) => a + Math.max(0, cn(c) - 1), 0);
     const c = document.querySelector(`[data-c="${s.k}"]`); if (c) c.textContent = h + "/" + cs.length + (reps ? ` · ${reps} repes` : "");

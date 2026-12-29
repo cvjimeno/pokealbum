@@ -6,31 +6,31 @@
 :root{color-scheme:light dark;--shadow:0 0 0 1px var(--line);--r:12px;--sidew:268px}
 /* temas (Ajustes → Tema; pa-theme). El de serie es Arcoíris. Cada uno vale en claro y en oscuro, y también sobre un elemento suelto: así se pintan las muestras.
    --red: el color que marca; --onred: el texto que va encima; --gold/--ongold: avisos y botones; --btn/--onbtn: botón principal, si no es el dorado;
-   --dark: menú y barra de arriba; --foil: el papel holo de lo completo; --bar: relleno de las barras */
+   --dark: menú y barra de arriba; --foil: degradado del progreso, el mismo en barras y anillo y propio de cada tema; --f0: su primer color, para cerrar el anillo */
 :root,[data-theme=arco]{--dark:#1b1c21;--gold:#edb431;--ongold:#1d1a1a;--red:light-dark(#1d1e24,#fff);--onred:light-dark(#fff,#1b1c21);--btn:var(--red);--onbtn:var(--onred);
   --bg:light-dark(#f5f5f7,#121317);--page:light-dark(#fff,#1a1b20);--ink:light-dark(#1b1c21,#f4f4f6);--mute:light-dark(#61636c,#a5a7b1);
   --pocket:light-dark(#e6e7ea,#2a2c33);--line:light-dark(#d9dade,#3a3c45);--card:light-dark(#fff,#1f2026);
-  --foil:#f58fb4,#fac56a,#a3dc8a,#6fcdea,#a998f2,#f08fc8;--bar:linear-gradient(90deg,var(--foil)) 0 0/100cqw 100%}
+  --foil:#f58fb4,#fac56a,#a3dc8a,#6fcdea,#a998f2,#f08fc8;--f0:#f58fb4}
 [data-theme=esmeralda]{--dark:#0f2a22;--gold:#f2c230;--ongold:#1d1a1a;--red:light-dark(#0d5240,#f2c230);--onred:light-dark(#fff,#0f2a22);--btn:var(--gold);--onbtn:var(--ongold);
   --bg:light-dark(#f2f5f3,#0a1a15);--page:light-dark(#fff,#0f231c);--ink:light-dark(#12241e,#eff6f2);--mute:light-dark(#586a62,#9db4aa);
   --pocket:light-dark(#e1e9e4,#1c3a30);--line:light-dark(#d2dcd6,#2a4a3f);--card:light-dark(#fff,#132b23);
-  --foil:#12a877,#6fdc9c,#f2dc63,#efae34,#3cc7bb,#12a877;--bar:var(--gold)}
+  --foil:#0f8f68,#2fbf86,#8fd77f,#e3d052,#f2b92c;--f0:#0f8f68}
 [data-theme=plata]{--dark:#23282e;--gold:light-dark(#5f6b77,#dfe6ec);--ongold:light-dark(#fff,#1a1f24);--red:light-dark(#2f3943,#dfe6ec);--onred:light-dark(#fff,#1a1f24);--btn:var(--gold);--onbtn:var(--ongold);
   --bg:light-dark(#f3f5f6,#121518);--page:light-dark(#fff,#191d21);--ink:light-dark(#1a1f24,#f1f4f6);--mute:light-dark(#5d666f,#a2acb5);
   --pocket:light-dark(#e2e6e9,#2a3036);--line:light-dark(#d3d9dd,#3a424a);--card:light-dark(#fff,#1f2429);
-  --foil:#ff7fae,#ffcb62,#74dfa6,#62c8fb,#a98bff,#ff7fae;--bar:linear-gradient(light-dark(#94a1ad,#f4f7f9),light-dark(#66737f,#aab6c0))}
+  --foil:light-dark(#5f6c79,#8795a2),light-dark(#8c9baa,#c3ced8),light-dark(#6f9ec9,#93bde3),light-dark(#a3c8e6,#dcebf8),light-dark(#c3dcf0,#fff);--f0:light-dark(#5f6c79,#8795a2)}
 [data-theme=ambar]{--dark:#33180d;--gold:#ff9a2e;--ongold:#1d1a1a;--red:light-dark(#9a3b0a,#ff9a2e);--onred:light-dark(#fff,#2a130a);--btn:var(--gold);--onbtn:var(--ongold);
   --bg:light-dark(#f7f4f2,#1b0e08);--page:light-dark(#fff,#25130b);--ink:light-dark(#2b1710,#fbf2ec);--mute:light-dark(#75625a,#c0a698);
   --pocket:light-dark(#ece4df,#40241a);--line:light-dark(#e0d6cf,#543226);--card:light-dark(#fff,#2d180f);
-  --foil:#ff5a3c,#ff9a2e,#ffd84d,#ffb27a,#ff6f91,#ff5a3c;--bar:var(--gold)}
+  --foil:#d9480f,#f2761b,#ff9a2e,#ffbb3a,#ffd84d;--f0:#d9480f}
 [data-theme=violeta]{--dark:#1e192d;--gold:#edb431;--ongold:#1d1a1a;--red:light-dark(#2f2650,#edb431);--onred:light-dark(#fff,#1e192d);--btn:var(--gold);--onbtn:var(--ongold);
   --bg:light-dark(#f4f3f7,#13101c);--page:light-dark(#fff,#1a1626);--ink:light-dark(#1d1829,#f3f1f8);--mute:light-dark(#625d70,#a69fb8);
   --pocket:light-dark(#e7e5ed,#2b253c);--line:light-dark(#dad7e2,#393150);--card:light-dark(#fff,#201b30);
-  --foil:#ff7fae,#ffcb62,#74dfa6,#62c8fb,#a98bff,#ff7fae;--bar:var(--gold)}
+  --foil:#5b3fb0,#8258dc,#a874ee,#cf86e8,#ef9bd0;--f0:#5b3fb0}
 [data-theme=clasico]{--dark:#1d1c1a;--gold:#edb431;--ongold:#1d1a1a;--red:light-dark(#1d1c1a,#edb431);--onred:light-dark(#fff,#1d1c1a);--btn:var(--gold);--onbtn:var(--ongold);
   --bg:light-dark(#f3f2f0,#121110);--page:light-dark(#fff,#191817);--ink:light-dark(#1d1c1a,#f4f1ea);--mute:light-dark(#66625c,#a8a298);
   --pocket:light-dark(#e5e3df,#2a2825);--line:light-dark(#d9d6d0,#35322e);--card:light-dark(#fff,#1f1d1b);
-  --foil:#ff7fae,#ffcb62,#74dfa6,#62c8fb,#a98bff,#ff7fae;--bar:var(--gold)}
+  --foil:#b8780c,#dc9d1f,#edb431,#f3c653,#f8d878;--f0:#b8780c}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:140px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -108,13 +108,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .headside{display:flex;align-items:center;gap:14px;flex:none}
 .headact{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .ring{width:96px;height:96px;position:relative}
-.ring::before{content:none;position:absolute;z-index:1;inset:3.3%;border-radius:50%;background:conic-gradient(var(--foil));--w:radial-gradient(closest-side,transparent 78%,#000 79%);-webkit-mask:conic-gradient(#000 var(--p,0%),transparent 0),var(--w);-webkit-mask-composite:source-in;mask:conic-gradient(#000 var(--p,0%),transparent 0) intersect,var(--w)}
-.ring.full::before,html:is(:not([data-theme]),[data-theme=arco]) .ring::before{content:""}
-.ring.full #arc,html:is(:not([data-theme]),[data-theme=arco]) .ring #arc{stroke:transparent}
+.ring::before{content:"";position:absolute;z-index:1;inset:3.3%;border-radius:50%;background:conic-gradient(var(--foil),var(--f0));--w:radial-gradient(closest-side,transparent 78%,#000 79%);-webkit-mask:conic-gradient(#000 var(--p,0%),transparent 0),var(--w);-webkit-mask-composite:source-in;mask:conic-gradient(#000 var(--p,0%),transparent 0) intersect,var(--w)}
+.ring #arc{stroke:transparent}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring b{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font:800 24px/1 Rubik,sans-serif}
-.ring b small{font:600 12px Inter,sans-serif;color:var(--mute);margin-top:4px}
-@media (max-width:599px){.head{padding-top:16px;padding-bottom:12px;align-items:flex-start;gap:12px}.head h1{font-size:26px}.head p:not(.kicker){font-size:14px}.ring{width:64px;height:64px}.ring b{font-size:16px}.ring b small{font-size:10px;margin-top:2px}.headside{flex-direction:column;align-items:flex-end;gap:8px}.headact .btn{min-height:36px;padding:0 12px}}
+.ring.c b{font-size:19px}.ring b small{font:600 12px Inter,sans-serif;color:var(--mute);margin-top:4px}
+@media (max-width:599px){.head{padding-top:16px;padding-bottom:12px;align-items:flex-start;gap:12px}.head h1{font-size:26px}.head p:not(.kicker){font-size:14px}.ring{width:64px;height:64px}.ring b{font-size:16px}.ring.c b{font-size:13px}.ring b small{font-size:10px;margin-top:2px}.headside{flex-direction:column;align-items:flex-end;gap:8px}.headact .btn{min-height:36px;padding:0 12px}}
 
 .view{max-width:1400px;width:100%;margin:0 auto;padding:0 clamp(16px,4vw,44px) 80px}
 
@@ -164,10 +163,10 @@ input[type=email],input[type=url],input[type=password],input[type=text],input[ty
 .minisheet i img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(1);opacity:.45}
 .minisheet i.on img{filter:none;opacity:1}
 .meter{container-type:inline-size;height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:8px}
-.meter i{display:block;height:100%;background:var(--bar);border-radius:9px;transition:width .3s}
-/* lo completo brilla: la barra y el anillo pasan a papel holo. En Arcoíris, además, el progreso va destapando el degradado */
-.meter i[style*="100%"]{background:linear-gradient(90deg,var(--foil)) 0 0/200% 100%;animation:foilbar 6s ease-in-out infinite alternate}
-@keyframes foilbar{to{background-position:100% 0}}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--foil)) 0 0/100cqw 100%;border-radius:9px;transition:width .3s}
+/* el progreso va destapando el degradado del tema; lo completo, además, lleva un reflejo que lo cruza */
+.meter i[style*="100%"]{background:linear-gradient(100deg,transparent 42%,rgba(255,255,255,.6) 50%,transparent 58%) 0 0/300% 100%,linear-gradient(90deg,var(--foil));animation:foilbar 7s ease-in-out infinite alternate}
+@keyframes foilbar{from{background-position:100% 0,0 0}to{background-position:0 0,0 0}}
 
 /* ---------- barra de herramientas del álbum ---------- */
 .bar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);margin:0 calc(-1 * clamp(16px,4vw,44px));padding:10px clamp(16px,4vw,44px);border-bottom:1px solid var(--line);display:grid;gap:10px}
