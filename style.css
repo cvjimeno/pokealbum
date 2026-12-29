@@ -1138,3 +1138,6 @@ button.setrow{border:0;background:none}#logout{color:light-dark(#b3261e,#ff8a80)
 #mineNone{text-align:center;padding:48px 0 24px;color:var(--mute)}#mineNone p{margin:10px 0 0}#insCard .btn{margin-top:4px}
 .keepnote a,#insMove a,.about p a{color:inherit;font-weight:600}
 @media(max-width:599px){#firstTip span{flex-basis:100%}}
+/* cuenta opcional */
+#gBtn{min-height:44px}#accMsg:empty{display:none}#accIn p a{color:inherit}#accIn .linkbtn{min-height:44px;padding:0}#accOn>*+*{border-top:1px solid var(--line)}#accIn[hidden]+#accOn{border-top:0}
+.setlist [hidden]{display:none}.dlg .check.keep{white-space:normal;min-height:44px;flex:initial}
