@@ -5,13 +5,13 @@
 @supports (-webkit-touch-callout:none){@media (display-mode:standalone) and (max-width:899px) and (orientation:portrait){:root{--sat:calc(env(safe-area-inset-top) + min(26px,env(safe-area-inset-top)))}}}
 :root{color-scheme:light dark;--shadow:0 0 0 1px var(--line);--r:12px;--sidew:268px}
 /* temas (Ajustes → Tema; pa-theme). El de serie es Arcoíris. Cada uno vale en claro y en oscuro, y también sobre un elemento suelto: así se pintan las muestras.
-   --red: el color que marca; --onred: el texto que va encima; --gold/--ongold: el acento del tema (lo activado, avisos y botones; dorado solo en Clásico); --btn/--onbtn: botón principal, si es otro;
+   --red: el color que marca; --onred: el texto que va encima; --gold/--ongold: el acento del tema (lo activado, avisos y botones; mostaza solo en Clásico, también en --btn); --btn/--onbtn: botón principal, si es otro;
    --dark: menú y barra de arriba; --foil: degradado del progreso, el mismo en barras y anillo y propio de cada tema; --f0: su primer color, para cerrar el anillo; --want: corazones y marcas de wishlist */
 :root,[data-theme=arco]{--dark:#1b1c21;--gold:light-dark(#1b1c21,#fff);--ongold:light-dark(#fff,#1b1c21);--red:light-dark(#1d1e24,#fff);--onred:light-dark(#fff,#1b1c21);--btn:var(--red);--onbtn:var(--onred);
   --bg:light-dark(#f5f5f7,#121317);--page:light-dark(#fff,#1a1b20);--ink:light-dark(#1b1c21,#f4f4f6);--mute:light-dark(#61636c,#a5a7b1);
   --pocket:light-dark(#e6e7ea,#2a2c33);--line:light-dark(#d9dade,#3a3c45);--card:light-dark(#fff,#1f2026);
   --foil:#f58fb4,#fac56a,#a3dc8a,#6fcdea,#a998f2,#f08fc8;--f0:#f58fb4;--want:light-dark(#d6336c,#f0649a)}
-[data-theme=esmeralda]{--dark:#0f2a22;--gold:light-dark(#0f7a59,#4fd3a0);--ongold:light-dark(#fff,#0b2119);--red:light-dark(#0d5240,#4fd3a0);--onred:light-dark(#fff,#0b2119);--btn:#f2c230;--onbtn:#1d1a1a;
+[data-theme=esmeralda]{--dark:#0f2a22;--gold:light-dark(#0f7a59,#4fd3a0);--ongold:light-dark(#fff,#0b2119);--red:light-dark(#0d5240,#4fd3a0);--onred:light-dark(#fff,#0b2119);--btn:var(--gold);--onbtn:var(--ongold);
   --bg:light-dark(#f2f5f3,#0a1a15);--page:light-dark(#fff,#0f231c);--ink:light-dark(#12241e,#eff6f2);--mute:light-dark(#586a62,#9db4aa);
   --pocket:light-dark(#e1e9e4,#1c3a30);--line:light-dark(#d2dcd6,#2a4a3f);--card:light-dark(#fff,#132b23);
   --foil:#0f8f68,#2fbf86,#8fd77f,#e3d052,#f2b92c;--f0:#0f8f68;--want:light-dark(#a07008,#c9930f)}
@@ -226,9 +226,8 @@ input[type=email],input[type=url],input[type=password],input[type=text],input[ty
 @keyframes shine{to{background-position:-120% 0}}
 .own .no,.own .nm,.own .sub{color:var(--tx)}
 .own .rar{background:rgba(255,255,255,.85);color:#1d1a1a}
-.own.AR .pk{border-color:#f3c449}.own.SAR .pk{border:3px solid #f3c449}
-.own.FUR .pk,.own.RGB .pk{border:3px solid transparent;background:linear-gradient(155deg,var(--c1),var(--c2)) padding-box,linear-gradient(90deg,#ff4d6d,#ffd23f,#3ddc97,#4cc9f0,#9b5de5) border-box}
-.own.CL .pk{border-color:#e6e9ee}
+/* las cartas con imagen, sin borde añadido: se confunde con el de la carta de verdad (Carlos). La rareza se lee al abrirla */
+.own.pic:not(.mon) .pk{border:0}.own.pic:not(.mon) .art{border-radius:9px}
 .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:7px;filter:grayscale(1);opacity:.38;transition:opacity .2s,filter .2s}
 .pic .pk{padding:0;border-style:solid}
 .pic .pk>span:not(.no){display:none}

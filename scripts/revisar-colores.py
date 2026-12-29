@@ -4,10 +4,11 @@ Falla si, fuera de los temas (:root y [data-theme=…] de style.css), aparece:
  1. un mostaza o dorado escrito a mano (tiene que ser var(--gold) o var(--btn));
  2. un color de letra fijo en una regla que pinta con --gold, --btn o --red, o en un botón principal (.main);
  3. un tema al que le falta alguna variable.
-Lo que sí es dorado de verdad (rarezas, tipos, medallas) se marca en OK."""
+ 4. un tema que no sea el Clásico con un mostaza en --gold, --btn o --red.
+Lo que sí es dorado de verdad (tipos, medallas) se marca en OK."""
 import colorsys, pathlib, re, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-OK = (".own.AR", ".own.SAR", ".own.FUR", ".mtypes", ".tc-", "--type-", ".dlog", ".scandoubt", ".syncdot", "[data-foil")
+OK = (".mtypes", ".tc-", "--type-", ".dlog", ".scandoubt", ".syncdot", "[data-foil")
 NEED = "dark gold ongold red onred btn onbtn bg page ink mute pocket line card foil f0 want".split()
 bad = []
 def mustard(h):
@@ -21,6 +22,9 @@ for f in ("style.css", "escaner/escaner.css"):
         if re.fullmatch(r"(:root,)?\[data-theme=\w+\]", sel):
             miss = [v for v in NEED if not re.search(rf"--{v}:", body)]
             if miss: bad.append(f"{f}:{line} al tema {sel} le falta {', '.join(miss)}")
+            if "clasico" not in sel:
+                for v, h in re.findall(r"--(gold|btn|red):[^;]*?(#[0-9a-fA-F]{3,8})\b", body):
+                    if mustard(h) and "ambar" not in sel: bad.append(f"{f}:{line} mostaza en --{v} del tema {sel}")
             continue
         if any(k in sel or k in body for k in OK): continue
         for h in re.findall(r"#[0-9a-fA-F]{3,8}\b", body):
