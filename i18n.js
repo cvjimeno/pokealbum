@@ -55,6 +55,7 @@ const EN = {
   "Guárdalas en tu cuenta y las tendrás en cualquier móvil u ordenador. Es opcional, y lo que ya has marcado aquí se sube solo.": "Save them to your account to have them on any phone or computer. It's optional, and what you've already marked here is uploaded for you.",
   "¿No se abre? Entrar por otra vía": "Not opening? Sign in another way",
   "La política de privacidad se publicará al abrir las cuentas.": "The privacy policy will be published when accounts open.",
+  "Esta cuenta no se puede borrar desde la app.": "This account can't be deleted from the app.",
   "¿Cómo quieres empezar?": "How do you want to start?", "Entrar como invitado": "Continue as a guest", "Ahora no": "Not now", "Gratis": "Free",
   "Con Google, tus cartas se guardan en tu cuenta y las ves en cualquier móvil u ordenador. Como invitado, se guardan solo en este navegador.": "With Google, your cards are saved to your account and you can see them on any phone or computer. As a guest, they are saved only in this browser.",
   "Al entrar con Google confirmas que tienes 16 años o más y que has leído la": "By signing in with Google you confirm you are 16 or older and have read the",

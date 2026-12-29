@@ -1,7 +1,7 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=158";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=159";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
-import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=39";
+import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=40";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "", CLOUD_URL = CFG.CLOUD_URL || "", CLOUD_KEY = CFG.CLOUD_KEY || "", GOOGLE_CLIENT_ID = CFG.GOOGLE_CLIENT_ID || "";
 
@@ -220,7 +220,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.92.1", APP_BUILD = 158;
+const APP_VERSION = "1.92.2", APP_BUILD = 159;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -922,7 +922,7 @@ $("#wlPickForm").addEventListener("submit", e => {
 
 /* ---------- compartidos ---------- */
 async function loadShared() {
-  if (!sb || !user || CLOUD) { sharedOwners = []; return }
+  if (!user) { sharedOwners = []; return } if (!sb) return; // en las cuentas públicas también: el servidor solo enseña lo compartido entre miembros
   const { data: inc, error } = await selectAll(() => sb.from("shares").select("owner_id,can_edit").eq("viewer_email", user.email.toLowerCase()).order("owner_id"));
   if (error) return; // sin conexión: se quedan los que había
   const others = (inc || []).filter(r => r.owner_id !== user.id); if (!others.length) { sharedOwners = []; return }
@@ -2085,15 +2085,15 @@ async function accAdd({ counts: c, albums = [], wls = [], asks = [] }) {
 }
 // quita de este navegador lo de la cuenta. La librería no borra la sesión si no hay conexión, así que se quita a mano
 async function accWipe() {
-  const o = user.id; accBusy = true;
+  const own = k => k !== "local"; accBusy = true; // también lo que se ha visto de otros
   try { await sb?.auth.signOut({ scope: "local" }) } catch { }
-  delete counts[o]; delete wlStore[o]; for (const [id, p] of Object.entries(wlOps)) if (p.o === o) delete wlOps[id];
-  setDirty([...dirty].filter(k => k.startsWith(o + ":")), false); saveCounts(); wlSave();
-  const aw = LS.get("pa-logros", {}); delete aw[o]; LS.set("pa-logros", aw);
-  for (const k of ["pa-cache", "pa-acc", "pa-merge", "pa-sb", "pa-sb-code-verifier", "pa-sb-user", "pa-email"]) localStorage.removeItem(k);
+  for (const k of Object.keys(counts).filter(own)) delete counts[k]; for (const k of Object.keys(wlStore).filter(own)) delete wlStore[k]; for (const [id, p] of Object.entries(wlOps)) if (own(p.o)) delete wlOps[id];
+  setDirty([...dirty].filter(k => !k.startsWith("local:")), false); saveCounts(); wlSave();
+  const aw = LS.get("pa-logros", {}); for (const k of Object.keys(aw).filter(k => own(k) && k !== "v")) delete aw[k]; LS.set("pa-logros", aw);
+  for (const k of ["pa-cache", "pa-viewing", "pa-acc", "pa-merge", "pa-sb", "pa-sb-code-verifier", "pa-sb-user", "pa-email"]) localStorage.removeItem(k);
 }
 async function accOut() {
-  if (([...dirty].some(k => k.startsWith(user.id + ":")) || Object.values(wlOps).length) && !confirm(tr("Hay cambios que aún no se han subido a tu cuenta. Si cierras sesión ahora, se pierden. ¿Cerrar igualmente?"))) return;
+  if (([...dirty].some(k => !k.startsWith("local:")) || Object.values(wlOps).length) && !confirm(tr("Hay cambios que aún no se han subido a tu cuenta. Si cierras sesión ahora, se pierden. ¿Cerrar igualmente?"))) return;
   await accWipe(); accSay("Sesión cerrada. Tus cartas siguen en tu cuenta."); location.hash = "#/"; location.reload();
 }
 
@@ -2141,7 +2141,7 @@ $("#delSave").onclick = () => $("#bkSave").click();
 $("#delForm").addEventListener("submit", async e => {
   if (e.submitter?.value !== "del") return; e.preventDefault(); const b = e.submitter; b.disabled = true; $("#delMsg").textContent = "Borrando…";
   const { error } = sb ? await sb.rpc("delete_my_account") : { error: true };
-  b.disabled = false; if (error) return $("#delMsg").textContent = "No se pudo borrar. Comprueba la conexión y vuelve a intentarlo.";
+  b.disabled = false; if (error) return $("#delMsg").textContent = error.code === "P0001" ? "Esta cuenta no se puede borrar desde la app." : "No se pudo borrar. Comprueba la conexión y vuelve a intentarlo.";
   if ($("#delKeep").checked) { // las cartas se quedan en este navegador, sin cuenta
     for (const [code, m] of Object.entries(counts[user.id] || {})) { const t = setCounts(code, "local"); for (const [id, n] of Object.entries(m)) t[id] = Math.max(t[id] || 0, n) }
     const l = localAlbums(); LS.set("pa-albums", [...l, ...myAlbums.filter(a => !l.some(x => x.id === a.id)).map(a => ({ id: a.id, user_id: "local", local: true, name: a.name, cols: a.cols, rows: a.rows, slots: a.slots }))]);

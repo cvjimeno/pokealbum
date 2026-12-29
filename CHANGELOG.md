@@ -2,6 +2,9 @@
 
 Historial de versiones de HoloAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.92.2 · 29 dic 2026
+- Cuentas en pruebas: al entrar con Google también salen las colecciones que ya te comparten. Al cerrar sesión se quitan del navegador.
+
 ## 1.92.1 · 29 dic 2026
 - Cuentas en pruebas: el enlace a la política de privacidad ya no lleva a una página que no existe.
 
