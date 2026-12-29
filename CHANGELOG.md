@@ -2,6 +2,13 @@
 
 Historial de versiones de HoloAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.97.0 · 29 dic 2026
+- **Cada tema usa sus propios colores en toda la app.** El ojo, el candado, los botones y los avisos ya no son mostaza en casi todos: arcoíris, verde, plateado, ámbar o violeta, según el que elijas. El mostaza queda para el Clásico.
+- Se leen mejor los botones «Revisar y guardar» del escáner y «Seguir» de las colecciones compartidas, los tipos de Pokémon, las cabeceras de las tablas y «Borrar mi cuenta» en oscuro.
+- En la Pokédex, el número ya no queda pisado por el dibujo.
+- El botón de wishlist de la carta en grande sigue el tema, y los avisos de abajo se distinguen del fondo en oscuro.
+- Las fechas de Ilustradores y Rarezas se escriben como en el resto: «27 nov 2026».
+
 ## 1.96.1 · 29 dic 2026
 - El logo del menú, de la barra del móvil y del escáner es más sencillo: solo las tres cartas holo y el hueco, más grandes.
 
