@@ -2,6 +2,9 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.90.0 · 29 dic 2026
+- **Las novedades pasan a Ajustes.** Inicio queda libre: están en «Qué hay de nuevo», junto al número de versión. Si hay algo sin leer, sale un circulito rojo en el icono de Ajustes hasta que lo abras.
+
 ## 1.89.2 · 29 dic 2026
 - Cuentas en pruebas: la tarjeta de Ajustes es más clara, sin menú que abrir ni recuadro blanco en modo oscuro, y explica por qué no se ha podido entrar.
 
