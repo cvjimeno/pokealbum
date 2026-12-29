@@ -1,7 +1,7 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=160";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=161";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
-import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=40";
+import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=41";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "", CLOUD_URL = CFG.CLOUD_URL || "", CLOUD_KEY = CFG.CLOUD_KEY || "", GOOGLE_CLIENT_ID = CFG.GOOGLE_CLIENT_ID || "";
 
@@ -114,7 +114,7 @@ function foldAliases(o, sync = true) {
   if (moved) saveCounts();
   return moved;
 }
-const saveCounts = () => { try { localStorage.setItem("pa-counts", JSON.stringify(counts)); return true } catch { return false } }; // false: sin sitio, o el navegador no deja guardar
+const saveCounts = () => { try { localStorage.setItem("pa-counts", JSON.stringify(counts, (k, v) => k.startsWith("v:") ? undefined : v)); return true } catch { return false } }; // false: sin sitio, o el navegador no deja guardar
 const saveView = () => LS.set("pa-view", view);
 // estado del guardado: punto junto a «Ajustes» (verde, todo guardado; amarillo, en marcha o pendiente; rojo, fallo o sin conexión; gris, sin servidor). El texto entero, en Ajustes
 const setSync = t => {
@@ -214,13 +214,13 @@ if (/^[a-z0-9-]+$/.test(GOATCOUNTER) && !noCount()) {
 // solo la sección (#/s/151, #/dex…): sin ids de usuarios ni de álbumes, sin parámetros
 function trackView() {
   if (!window.goatcounter?.count || noCount()) return;
-  const h = location.hash.replace(/^#\/?/, "").split("?")[0].split("@")[0].replace(/^(a|u|w|lista)\/.+$/, "$1/:id").replace(/^dex\/\d+$/, "dex/:n");
+  const h = onPub() ? "coleccion" : location.hash.replace(/^#\/?/, "").split("?")[0].split("@")[0].replace(/^(a|u|w|lista)\/.+$/, "$1/:id").replace(/^dex\/\d+$/, "dex/:n");
   try { goatcounter.count({ path: "/" + h, title: "HoloAlbum" }) } catch { }
 }
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.93.0", APP_BUILD = 160;
+const APP_VERSION = "1.94.0", APP_BUILD = 161;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -264,7 +264,7 @@ async function boot() {
 }
 async function start() {
   $("#who").textContent = user?.email || "";
-  if (sb && !user) return onShared() ? showShared() : showLogin();
+  if (sb && !user) return onShared() || onPub() || visitIn() ? route() : showLogin();
   owner = myId();
   // si ya has entrado antes en este dispositivo, se pinta con lo guardado y se pone al día por detrás
   const c = user && LS.get("pa-cache", null), warm = !!(c?.uid === user?.id && c?.albums && counts[myId()]);
@@ -278,7 +278,7 @@ async function start() {
     }).catch(() => { });
   } else { await load(); saveCache() }
   // si nunca has elegido de quién ver la colección, casi no tienes cartas y te comparten una sola, se abre esa
-  if (!LS.get("pa-viewing", "") && sharedOwners.length === 1 && Object.values(counts[myId()] || {}).reduce((n, m) => n + Object.keys(m).length, 0) < 10) LS.set("pa-viewing", sharedOwners[0].id);
+  if (!LS.get("pa-viewing", "") && sharedOwners.length === 1 && !sharedOwners[0].follow && Object.values(counts[myId()] || {}).reduce((n, m) => n + Object.keys(m).length, 0) < 10) LS.set("pa-viewing", sharedOwners[0].id);
   renderNav(); route().then(() => { if (menuAsked() && matchMedia("(max-width:899px)").matches) openMenu() });
   // el resto de sets, por detrás y cuando el móvil está libre: Sets, Buscar, Rarezas e Ilustradores abren al momento. No con «ahorro de datos»
   if (!navigator.connection?.saveData) setTimeout(() => (window.requestIdleCallback || setTimeout)(() => loadAllSets().then(loadDex).catch(() => { })), 1500);
@@ -306,7 +306,8 @@ const slim = matchMedia("(max-width:599px)");
 function popClose() { $$(".langwrap.open,.viewwrap.open").forEach(w => { w.classList.remove("open"); w.querySelector("button").setAttribute("aria-expanded", "false") }) }
 function setFind(on) { $("#bar").classList.toggle("finding", on); $("#qBtn").setAttribute("aria-expanded", on) }
 function show(id) {
-  for (const s of ["login", "home", "sets", "artists", "artist", "rarity", "share", "album", "dex", "mon", "search", "scan", "wlist", "vlist", "mine", "awards", "award", "news"]) $("#" + s).hidden = s !== id;
+  for (const s of ["login", "home", "pub", "sets", "artists", "artist", "rarity", "share", "album", "dex", "mon", "search", "scan", "wlist", "vlist", "mine", "awards", "award", "news"]) $("#" + s).hidden = s !== id;
+  $("#head").hidden = id === "pub"; if (headPub !== (id === "pub")) { headPub = !headPub; watchTitle() }
   $("#about").hidden = true; document.documentElement.classList.remove("boot"); // «Qué es» solo sale en la primera visita (showHome)
   $("#ring").hidden = id !== "album"; $("#headact").innerHTML = ""; $("#langWrap").hidden = true; $("#head").classList.remove("slim"); popClose();
   closeMenu(); kebClose();
@@ -321,11 +322,11 @@ function setHead(kicker, title, sub, short = title, tip = false) {
   $("#mtitle").textContent = short; document.title = $("#home").hidden ? `${title} · HoloAlbum` : tr(HOME_TITLE);
 }
 
-let headIO = null;
+let headIO = null, headPub = false; // headPub: la colección visible lleva su propio título
 function watchTitle() {
   const bar = $(".mbar").offsetHeight; document.documentElement.style.setProperty("--mbar", bar + "px"); headIO?.disconnect(); headIO = null; if (!bar) return;
   headIO = new IntersectionObserver(es => { const e = es[es.length - 1]; document.body.classList.toggle("scrolled", !e.isIntersecting && e.boundingClientRect.top < bar) }, { rootMargin: `-${bar}px 0px 0px 0px` });
-  headIO.observe($("#title"));
+  headIO.observe(headPub && $("#pubT") || $("#title"));
 }
 watchTitle(); addEventListener("resize", watchTitle);
 // al tirar de la página más allá del borde, iOS enseña el fondo de <html>: arriba, oscuro como la cabecera (style.css); más abajo, el de la página
@@ -433,7 +434,9 @@ async function route() {
   if (linkNav) { linkNav = false; requestAnimationFrame(() => window.scrollTo(0, 0)) }
   $("#back").hidden = $("#mback").hidden = !/^#\/(dex\/|s\/|a\/|u\/|w\/|il\/|escaneadas|cartas|repetidas|nuevas|novedades|logros\/)/.test(location.hash);
   if (onShared()) return showShared();
-  if (sb && !user) return showLogin();
+  if (onPub()) return showPub();
+  const vis = visitIn(), at = location.hash; if (vis) { const v = await loadVisit(vis); if (location.hash !== at) return; if (!v) return location.replace("#/@" + vis) }
+  if (sb && !user && !vis) return showLogin();
   let h = location.hash.replace(/^#\/?/, "");
   if (h && !/^(s|a|u|w|sets|historico|compartir|pedir|dex|ilustradores|il|rarezas|buscar|escaneadas|novedades|logros|(cartas|repetidas|nuevas)(@.*)?)(\/|$)/.test(h)) { const [code, who] = h.split("@"); if (sets.some(s => s.code === code)) { location.replace(`#/s/${code}${who ? "@" + who : ""}`); return } h = "" }
   const [kind, arg = ""] = h.split("/");
@@ -546,7 +549,7 @@ function renderNav() {
   $$("[data-nav]").forEach(a => a.toggleAttribute("aria-current", (a.dataset.nav === "home" && (h === "#/" || h === "#" || h === "")) || (a.dataset.nav === "sets" && h === "#/sets") || (a.dataset.nav === "search" && h === "#/buscar") || (a.dataset.nav === "scan" && h === "#/escaneadas") || (a.dataset.nav === "artists" && /^#\/il/.test(h)) || (a.dataset.nav === "rarity" && h.startsWith("#/rarezas")) || (a.dataset.nav === "awards" && h.startsWith("#/logros")) || (a.dataset.nav === "share" && h.startsWith("#/compartir")) || (a.dataset.nav === "dex" && h.startsWith("#/dex")) || (a.dataset.nav === "dexalbum" && h.startsWith("#/s/dexalbum"))));
   $$(".navg").forEach(d => d.classList.toggle("here", !!d.querySelector("[aria-current]"))); // plegado, el título marca que estás dentro
   const code = h.startsWith("#/s/") ? h.slice(4).split("@")[0] : "";
-  const tab = /^#?\/?$/.test(h) || h.startsWith("#/u/") ? "home" : h === "#/escaneadas" ? "scan" : h === "#/sets" || (code && isRegular(code)) ? "sets" : h === "#/buscar" ? "search" : "menu";
+  const tab = h.startsWith("#/@") || h.includes("@v:") ? "" : /^#?\/?$/.test(h) || h.startsWith("#/u/") ? "home" : h === "#/escaneadas" ? "scan" : h === "#/sets" || (code && isRegular(code)) ? "sets" : h === "#/buscar" ? "search" : "menu";
   $$("#tabbar [data-tab]").forEach(a => a.dataset.tab === tab ? a.setAttribute("aria-current", a.tagName === "A" ? "page" : "true") : a.removeAttribute("aria-current"));
 }
 
@@ -585,6 +588,7 @@ let channel = null, channelOwner = null;
 const pulled = {}, pulling = {}, touched = {}; // por dueño: última descarga y la que está en marcha · por carta: última vez que cambió aquí
 const syncMsg = o => setSync(o === user.id || canEdit ? "Todo guardado" : "Solo lectura");
 async function fresh(o = owner) {
+  if (isVisit(o)) return;
   if (!sb || !user || !counts[o]) return pull(o);
   listen(o);
   if (Date.now() - (pulled[o] || 0) < 60e3) { syncMsg(o); return }
@@ -602,6 +606,7 @@ function repaint() { // la colección que se ve ha cambiado fuera: se repinta la
 }
 const pull = (o = owner) => pulling[o] ??= pullNow(o).finally(() => { delete pulling[o] });
 async function pullNow(o) { // → true si ha cambiado algo
+  if (isVisit(o)) return false;
   if (!sb || !user) { foldAliases(o, false); setSync("Guardado en este dispositivo"); return false }
   setSync("Sincronizando…"); const t0 = Date.now(), before = counts[o] && structuredClone(counts[o]);
   const { data, error } = await selectAll(() => sb.from("collection").select("set_code,card_id,count").eq("user_id", o).order("set_code").order("card_id"));
@@ -731,7 +736,7 @@ function wlQueue(l, op) { // apunta lo que hay que subir y lo sube cuando dejas 
 }
 let wlRun = Promise.resolve();
 const wlSync = o => wlRun = wlRun.then(() => wlSyncNow(o)).catch(() => { });
-function wlFresh(o) { if (sb && user && Date.now() - (wlPulled[o] || 0) > 60e3) { wlPulled[o] = Date.now(); return wlSync(o) } }
+function wlFresh(o) { if (sb && user && !isVisit(o) && Date.now() - (wlPulled[o] || 0) > 60e3) { wlPulled[o] = Date.now(); return wlSync(o) } }
 const noTable = e => e?.code === "PGRST205" || e?.code === "42P01";
 const cleanRefs = a => [...new Set((Array.isArray(a) ? a : []).filter(r => typeof r === "string" && /^[\w-]+:[\w-]+$/.test(r)))];
 // una carta guardada desde una colección especial cambia de id cuando su set entra en la app («v:swsh7-215» → «swsh7:215»): se lee siempre con el de ahora
@@ -925,12 +930,18 @@ async function loadShared() {
   if (!user) { sharedOwners = []; return } if (!sb) return; // en las cuentas públicas también: el servidor solo enseña lo compartido entre miembros
   const { data: inc, error } = await selectAll(() => sb.from("shares").select("owner_id,can_edit").eq("viewer_email", user.email.toLowerCase()).order("owner_id"));
   if (error) return; // sin conexión: se quedan los que había
-  const others = (inc || []).filter(r => r.owner_id !== user.id); if (!others.length) { sharedOwners = []; return }
-  const { data: profs } = await selectAll(() => sb.from("profiles").select("id,name,email").in("id", others.map(r => r.owner_id)).order("id"));
+  const others = (inc || []).filter(r => r.owner_id !== user.id), fol = await sb.rpc("following"); // a quién sigues, de los que siguen siendo visibles
+  if (fol.error && !fol.error.code) return; // sin conexión a medias
+  const { data: profs } = !others.length ? {} : await selectAll(() => sb.from("profiles").select("id,name,email").in("id", others.map(r => r.owner_id)).order("id"));
   sharedOwners = others.map(r => { const p = (profs || []).find(x => x.id === r.owner_id); return { id: r.owner_id, name: p?.name || p?.email?.split("@")[0] || "Alguien", canEdit: r.can_edit } });
+  for (const f of fol.data || []) if (!sharedOwners.some(x => x.id === f.id)) sharedOwners.push({ id: f.id, name: f.name, canEdit: false, follow: f.slug });
+  // lo que ya no se puede ver no se queda guardado aquí
+  const gone = Object.keys(counts).filter(k => k !== "local" && k !== user.id && !isVisit(k) && !sharedOwners.some(x => x.id === k) && ![...dirty].some(d => d.startsWith(k + ":")));
+  if (gone.length) { const aw = LS.get("pa-logros", {}); for (const k of gone) { delete counts[k]; delete albSeen[k]; delete wlStore[k]; delete aw[k]; if (LS.get("pa-viewing", "") === k) localStorage.removeItem("pa-viewing") } LS.set("pa-logros", aw); saveCounts(); wlSave() }
 }
 async function useOwner(o) {
   owner = o || myId(); ownerName = ""; canEdit = true;
+  if (isVisit(owner)) { const v = await loadVisit(owner.slice(2)); canEdit = false; ownerName = v?.name || "otra persona"; return paintToggles() }
   if (user && owner !== user.id) {
     let so = sharedOwners.find(x => x.id === owner);
     if (!so) { await loadShared(); so = sharedOwners.find(x => x.id === owner) }
@@ -1588,6 +1599,7 @@ const cardTitle = r => { const c = cardOf(r); return `${c.nm} · ${c.no} · ${se
 function logMarks(refs) { if (sb && user) return; const t = Date.now(), old = LS.get("pa-log", null) || LS.get("pa-recent", []).map(r => [r, 0]); LS.set("pa-log", [...refs.map(r => [r, t]), ...old.filter(([r]) => !refs.includes(r))].slice(0, 1500)) }
 // las últimas cartas marcadas, de más nueva a más antigua, sea cuando sea
 async function recentMarks(o) {
+  if (isVisit(o)) return dashRows[o] || [];
   let rows;
   if (sb && user) {
     const q = () => sb.from("collection").select("set_code,card_id,updated_at").eq("user_id", o).neq("set_code", "dexalbum").order("updated_at", { ascending: false }).order("set_code").order("card_id");
@@ -1616,8 +1628,8 @@ function goHTML(list, sfx) {
 }
 function tilesHTML(sfx) {
   const m = ownCounts(), n = nCards(m), rep = ownedRefs().reduce((t, r) => t + rawCount(r) - 1, 0), wl = wlOf(owner), want = new Set(wl.flatMap(l => l.items)).size;
-  const t = (n, l, a) => `<a class="stat" ${a}><b>${miles(n)}</b><span>${l}</span></a>`;
-  return `<div class="stats">${t(n, n === 1 ? "carta" : "cartas", `href="#/cartas${sfx}"`)}${t(rep, rep === 1 ? "repetida" : "repetidas", `href="#/repetidas${sfx}"`)}${t(want, "en wishlist", wl.length === 1 ? `href="#/w/${wl[0].id}"` : `href="#/" data-towl`)}${t([...ownedDex()].filter(n => n < 1e4).length, "Pokémon", `href="#/dex" data-dexgo="all"`)}</div>`;
+  const t = (n, l, a) => `<a class="stat" ${a}><b>${miles(n)}</b><span>${l}</span></a>`, fol = sharedOwners.find(x => x.id === owner)?.follow; // de quien sigues no se ven las wishlists
+  return `<div class="stats">${t(n, n === 1 ? "carta" : "cartas", `href="#/cartas${sfx}"`)}${t(rep, rep === 1 ? "repetida" : "repetidas", `href="#/repetidas${sfx}"`)}${fol ? t(sets.filter(s => !s.kind && haveOf(s)).length, "sets", `href="#/@${fol}"`) : t(want, "en wishlist", wl.length === 1 ? `href="#/w/${wl[0].id}"` : `href="#/" data-towl`)}${t([...ownedDex()].filter(n => n < 1e4).length, "Pokémon", `href="#/dex" data-dexgo="all"`)}</div>`;
 }
 function setsHTML(sfx) {
   const base = sets.filter(s => !s.kind), on = base.filter(underWay), full = base.filter(s => haveOf(s) >= s.count), open = on.filter(s => !full.includes(s)).sort((a, b) => haveOf(b) / b.count - haveOf(a) / a.count), few = base.filter(s => haveOf(s) && !on.includes(s) && !full.includes(s)).length;
@@ -1942,6 +1954,7 @@ async function showShare(open) {
   setHead("", "Ajustes", sb ? "" : "Modo local: tus cartas se guardan solo en este navegador.");
   const on = !!(sb && user); accPaint(); accGoogle($("#gBtn"));
   renderServer(); renderBackup(); renderInstall();
+  paintPubCard().then(() => { if (open === "visible" && !$("#pubCard").hidden) $("#pubCard").scrollIntoView({ block: "center" }) }).catch(() => { });
   if (open === "cuenta") $("#cloudCard").scrollIntoView({ block: "center" });
   if (open === "instalar") $("#insCard").scrollIntoView({ block: "center" });
   if (newVer) $("#verCheck").textContent = `Actualizar a la versión ${newVer}`;
@@ -2000,6 +2013,136 @@ $("#nameForm").addEventListener("submit", async e => {
   toast(error ? "No se pudo guardar" : "Nombre guardado", false); if (!error) $("#nameVal").textContent = $("#myName").value.trim();
 });
 
+/* ---------- colección visible con un enlace, y seguir la de otros ----------
+   #/@nombre es la página que ve cualquiera, con o sin cuenta (supabase/09_visible.sql). Las cartas llegan de una vez y solo están en memoria:
+   el dueño es «v:nombre», así que las páginas que admiten @dueño (sets, «Mis cartas») sirven tal cual, sin poder tocar nada.
+   Quien se sigue entra en sharedOwners con su id de verdad y sale en el selector del menú, como lo compartido por correo */
+const isVisit = o => typeof o === "string" && o.startsWith("v:");
+const visits = {}; // nombre → { name, slug, mine, following, at }
+const onPub = () => /^#\/@./.test(location.hash), visitIn = () => /@v:([a-z0-9-]+)$/.exec(location.hash)?.[1];
+const API = CLOUD || SERVER;
+const pubLink = slug => `${location.origin}${location.pathname}#/@${slug}`;
+const slugOf = n => n.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 24).replace(/-+$/, "");
+async function loadVisit(slug, force) { // → la visita; null si no existe o ya no se enseña; undefined si no se ha podido preguntar
+  const o = "v:" + slug, was = visits[slug]; if (was && !force && Date.now() - was.at < 60e3) return was;
+  let d;
+  try {
+    if (!API) return undefined;
+    if (sb) { const { data, error } = await sb.rpc("showcase", { who: slug }); if (error) throw error; d = data }
+    else { const r = await fetch(`${API.url}/rest/v1/rpc/showcase`, { method: "POST", headers: { apikey: API.key, "Content-Type": "application/json" }, body: JSON.stringify({ who: slug }) }); if (!r.ok) throw new Error(r.status); d = JSON.parse(await r.text() || "null") }
+  } catch { return was }
+  if (!d) { delete visits[slug]; delete counts[o]; delete dashRows[o]; return null }
+  counts[o] = d.cards || {}; foldAliases(o, false);
+  dashRows[o] = (d.last || []).map(r => ({ ref: canon(r), at: 0 })).filter(x => { const c = x.ref.split(":")[0]; return setBy(c) && !isMarks(c) && rawCount(x.ref, o) > 0 });
+  return visits[slug] = { name: d.name, slug: d.slug, mine: d.mine, following: d.following, at: Date.now() };
+}
+// cinco de sus cartas más raras, sin repetir Pokémon, para el abanico de arriba
+function pubBest(refs) {
+  const seen = new Set(), pos = new Map((dashRows[owner] || []).map((x, i) => [x.ref, i])), out = [];
+  for (const r of refs.filter(r => imgUrl(r.split(":")[0], cardOf(r))).sort((a, b) => !!cardOf(b).dex?.length - !!cardOf(a).dex?.length || rarVal(b) - rarVal(a) || (pos.get(a) ?? 1e3) - (pos.get(b) ?? 1e3))) {
+    const c = cardOf(r), k = c.dex?.[0] || c.nm; if (seen.has(k)) continue; seen.add(k); out.push(r); if (out.length === 5) break;
+  }
+  return out;
+}
+async function showPub() {
+  let slug = ""; try { slug = decodeURIComponent(location.hash.slice(3)).toLowerCase() } catch { }
+  const at = location.hash, b = $("#pub"), here = () => location.hash === at && !b.hidden, o = "v:" + slug;
+  cur = null; show("pub"); setHead("", "Colección", "");
+  if (b.dataset.o !== o || !visits[slug]) b.innerHTML = `<div class="pubhero"><div class="pubfan" aria-hidden="true">${`<i class="pubph"></i>`.repeat(5)}</div><div class="pubwho"><h1 id="pubT">Cargando…</h1></div></div>`; watchTitle();
+  b.dataset.o = o;
+  const v = /^[a-z0-9-]{2,24}$/.test(slug) ? await loadVisit(slug) : null; if (!here()) return;
+  if (!v) {
+    b.innerHTML = `<div class="pubhero none"><div class="pubfan" aria-hidden="true">${`<i class="pubph"></i>`.repeat(5)}</div><div class="pubwho"><h1 id="pubT">${v === null ? "Esta colección no está visible" : "No se pudo cargar"}</h1><p>${v === null ? "Puede que su dueño la haya ocultado o que el enlace esté mal escrito." : "Comprueba la conexión y recarga la página."}</p><div class="pubact"><a class="btn main" href="#/">Ir al inicio</a></div></div></div>`;
+    return watchTitle();
+  }
+  await useOwner(o); await Promise.all([loadOwned(o), loadDex().catch(() => { })]); if (!here()) return;
+  renderPub(v);
+}
+function renderPub(v) {
+  const sfx = "@" + owner, refs = ownedRefs().filter(cardOf), best = pubBest(refs), fan = [3, 1, 0, 2, 4].map(i => best[i]).filter(Boolean), rows = (dashRows[owner] || []).map(x => x.ref).filter(cardOf);
+  const rep = refs.reduce((t, r) => t + rawCount(r) - 1, 0), inSets = sets.filter(s => !s.kind && haveOf(s)), list = inSets.sort((a, b) => haveOf(b) / b.count - haveOf(a) / a.count || haveOf(b) - haveOf(a)), mons = [...ownedDex()].filter(n => n < 1e4).length;
+  const stat = (n, l, k) => `<${k ? `a href="#/${k}${sfx}"` : "div"} class="stat"><b>${miles(n)}</b><span>${l}</span></${k ? "a" : "div"}>`;
+  const thumb = r => { const u = imgUrl(r.split(":")[0], cardOf(r)), t = esc(cardTitle(r)); return `<button type="button" data-pub="${esc(r)}" title="${t}" aria-label="${t}"><img src="${esc(midUrl(u) || u)}" alt="" data-low="${esc(u)}"></button>` };
+  const isMine = v.mine, canFollow = !isMine && (CLOUD || user), fresh = !isMine && !nMarks(counts[myId()]);
+  document.title = `${tr(`La colección de ${v.name}`)} · HoloAlbum`; $("#mtitle").textContent = v.name;
+  $("#pub").innerHTML = `<div class="pubhero">${fan.length ? `<div class="pubfan" style="--n:${fan.length}">${fan.map((r, i) => thumb(r).replace("<button", `<button style="--i:${i - (fan.length - 1) / 2}"`)).join("")}</div>` : ""}
+    <div class="pubwho"><h1 id="pubT">La colección de ${esc(v.name)}</h1>${isMine ? `<p>Así la ve quien abre tu enlace.</p>` : ""}
+    <div class="pubact">${isMine ? `<a class="btn" href="#/compartir/visible">Ajustes</a>` : canFollow ? `<button class="btn${v.following ? "" : " main"}" type="button" id="pubFollow" aria-pressed="${!!v.following}" data-notr>${UI === "en" ? (v.following ? "✓ Following" : "Follow") : v.following ? "✓ Siguiendo" : "Seguir"}</button>` : ""}<button class="btn${isMine ? " main" : ""}" type="button" id="pubShare">Compartir</button></div></div></div>
+    <div class="stats">${stat(nCards(ownCounts()), "cartas", "cartas")}${stat(rep, "repetidas", "repetidas")}${stat(inSets.length, "sets")}${stat(mons, "Pokémon")}</div>
+    ${refs.length ? `<div class="pubcols"><section class="dsec dlast"><div class="dhead"><h2>Últimas añadidas</h2><a class="dmore" href="#/nuevas${sfx}">Ver más ›</a></div><div class="dcard dthumbs">${rows.slice(0, 12).map(r => thumbBtn(r, "recent")).join("")}</div></section>
+    ${list.length ? `<section class="dsec"><div class="dhead"><h2>Sus sets</h2>${list.length > 6 ? `<button class="dmore" type="button" id="pubAll">Ver todos ›</button>` : ""}</div><div class="dcard" id="pubSets">${pubRows(list.slice(0, 6), sfx)}</div></section>` : ""}</div>` : `<p class="dcard muted">Todavía no ha marcado ninguna carta.</p>`}
+    ${fresh ? `<div class="pubcta"><div><h2>¿Y la tuya?</h2><p>Marca las cartas que tienes y mira cuáles te faltan. Es gratis y no hace falta instalar nada.</p></div><a class="btn main" href="#/">Empezar mi colección</a></div>` : ""}`;
+  $$("#pub .pubfan img").forEach(i => { i.onerror = () => { i.onerror = null; i.src = i.dataset.low } });
+  $("#pubAll")?.addEventListener("click", e => { $("#pubSets").innerHTML = pubRows(list, sfx); e.target.remove() });
+  watchTitle();
+}
+const pubRows = (l, sfx) => l.map(s => { const h = haveOf(s); return `<a class="drow" href="#/s/${s.code}${sfx}"><span>${flag(s.lang)} ${esc(s.name)}</span><b>${Math.floor(h / s.count * 100)}%</b>${meter(h, s.count)}<small>${h}/${s.count}</small></a>` }).join("");
+$("#pub").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return; const v = visits[owner.slice(2)], d = b.dataset;
+  if (d.pub) return lbOpen(d.pub, $$("#pub [data-pub]").map(x => x.dataset.pub));
+  if (d.recent) return lbOpen(d.recent, $$("#pub [data-recent]").map(x => x.dataset.recent));
+  if (b.id === "pubShare") return sharePub(v);
+  if (b.id === "pubFollow") return v.following ? unfollow(v, b) : follow(v, b);
+});
+async function sharePub({ name, slug }) {
+  const url = pubLink(slug), title = `La colección de ${name}`;
+  if (touch.matches && navigator.share) try { return await navigator.share({ title: tr(title), url }) } catch (e) { if (e.name === "AbortError") return }
+  try { await navigator.clipboard.writeText(url); toast("Enlace copiado", false) } catch { prompt(tr("Copia el enlace:"), url) }
+}
+async function follow(v, b) {
+  if (!user) { // sin cuenta: se entra con Google y, al volver, se sigue solo (accBoot)
+    $("#folName").textContent = v.name; sessionStorage.setItem("pa-follow", v.slug); accMsg(""); $("#folDlg").showModal(); return accGoogle($("#folDlg .gbtn"));
+  }
+  b.disabled = true; const { data, error } = await sb.rpc("follow", { who: v.slug }); b.disabled = false;
+  if (error || !data) return toast(error?.code === "PT413" ? "Has llegado al máximo de personas que puedes seguir" : "No se pudo seguir. Prueba otra vez.", false);
+  v.following = true; await loadShared(); saveCache(); if (owner === "v:" + v.slug) renderPub(v); renderNav(); toast(`Sigues a ${v.name}. Elige su colección en el menú.`, false);
+}
+async function unfollow(v, b) {
+  const f = sharedOwners.find(x => x.follow === v.slug), id = v.id || f?.id; b.disabled = true;
+  const { error } = id ? await sb.from("follows").delete().match({ follower: user.id, owner: id }) : { error: true }; b.disabled = false;
+  if (error) return toast("No se pudo dejar de seguir. Prueba otra vez.", false);
+  if (visits[v.slug]) visits[v.slug].following = false;
+  await loadShared(); saveCache(); if (visits[v.slug] && owner === "v:" + v.slug && !$("#pub").hidden) renderPub(visits[v.slug]); renderNav(); toast(`Ya no sigues a ${v.name}`, false); return true;
+}
+$("#folDlg").addEventListener("close", () => { if (!accBusy) sessionStorage.removeItem("pa-follow") });
+
+/* en Ajustes: hacer visible la mía, y a quién sigo. Si el servidor no tiene 09_visible.sql, no sale nada */
+let pubMine = null;
+async function paintPubCard() {
+  const on = !!(sb && user); $("#pubCard").hidden = $("#folCard").hidden = true; if (!on) return;
+  const [{ data, error }, { data: n }] = await Promise.all([sb.from("showcases").select("name,slug,visible,blocked").eq("user_id", user.id).maybeSingle(), sb.rpc("followers")]);
+  if (error || !user) return; pubMine = data; const vis = !!data?.visible && !data.blocked;
+  $("#pubCard").hidden = false; $("#pubOff").hidden = vis; $("#pubOn").hidden = !vis; $("#pubBlocked").hidden = !data?.blocked;
+  $("#pubName").value = $("#pubName2").value = data?.name || ""; pubHint();
+  if (vis) {
+    $("#pubAv").textContent = data.name[0].toUpperCase(); $("#pubWho").textContent = data.name; $("#pubSee").href = "#/@" + data.slug;
+    $("#pubFols").textContent = n ? (n === 1 ? "Visible · te sigue 1 persona" : `Visible · te siguen ${n} personas`) : "Visible para quien tenga el enlace";
+  }
+  paintFollows();
+}
+function paintFollows() {
+  const l = sharedOwners.filter(x => x.follow); $("#folCard").hidden = !l.length;
+  $("#folList").innerHTML = l.map(x => `<div class="setrow folrow"><i class="accav" aria-hidden="true" data-notr>${esc(x.name[0].toUpperCase())}</i><a href="#/@${esc(x.follow)}" data-notr>${esc(x.name)}</a><button class="linkbtn" type="button" data-unfollow="${esc(x.id)}">Dejar de seguir</button></div>`).join("");
+}
+$("#folList").addEventListener("click", async e => { const b = e.target.closest("[data-unfollow]"), x = b && sharedOwners.find(y => y.id === b.dataset.unfollow); if (x && await unfollow({ id: x.id, name: x.name, slug: x.follow }, b)) paintFollows() });
+const pubHint = () => { $$("#pubCard .askerr").forEach(e => { e.textContent = "" }); for (const [i, h] of [["#pubName", "#pubUrl"], ["#pubName2", "#pubUrl2"]]) $(h).textContent = `${location.host}${location.pathname}#/@${slugOf($(i).value) || "…"}` };
+$("#pubName").oninput = $("#pubName2").oninput = pubHint;
+async function savePub(input, btn) {
+  const name = input.value.trim().replace(/\s+/g, " "), slug = slugOf(name), say = t => { $$("#pubCard .askerr").forEach(e => { e.textContent = t }) }; say("");
+  if (slug.length < 2 || name.length < 2) return say("Pon al menos dos letras o números.");
+  if (!/^[\p{L}\p{N}][\p{L}\p{N} ._'-]*$/u.test(name)) return say("Usa solo letras, números, espacios, puntos y guiones.");
+  btn.disabled = true; const was = pubMine?.slug, { error } = await sb.from("showcases").upsert({ slug, name, visible: true }, { onConflict: "user_id" }); btn.disabled = false;
+  if (error) return say(error.code === "23505" ? "Ese nombre ya está cogido. Prueba con otro." : error.code === "23514" ? "Ese nombre no se puede usar. Prueba con otro." : "No se pudo guardar. Comprueba la conexión.");
+  delete visits[was]; delete visits[slug]; $$("#pubCard details").forEach(d => { d.open = false }); await paintPubCard(); toast(was && was !== slug && pubMine?.visible ? "Nombre cambiado. El enlace de antes ya no funciona." : "Tu colección ya se puede ver con el enlace", false);
+}
+$("#pubForm").onsubmit = e => { e.preventDefault(); savePub($("#pubName"), e.submitter || $("#pubForm button")) };
+$("#pubForm2").onsubmit = e => { e.preventDefault(); savePub($("#pubName2"), e.submitter || $("#pubForm2 button")) };
+$("#pubShare2").onclick = () => sharePub(pubMine);
+$("#pubHide").onclick = async () => {
+  const { error } = await sb.from("showcases").update({ visible: false }).eq("user_id", user.id); if (error) return toast("No se pudo ocultar. Comprueba la conexión.", false);
+  delete visits[pubMine.slug]; await paintPubCard(); toast("Tu colección ya no se ve. Si la vuelves a enseñar, el enlace será el mismo.", false);
+};
+
 /* ---------- cuentas opcionales de la web pública (CLOUD) ----------
    Solo existen si config.js las trae y este navegador no usa otro servidor. Sin sesión, `sb` y `user` siguen vacíos y la app va en
    modo local, igual que siempre: así ninguna página tiene que saber si hay cuentas. La librería de Supabase y la de Google solo se
@@ -2022,12 +2165,12 @@ if (CLOUD) addEventListener("storage", e => { if (e.key === "pa-acc" && !accBusy
 async function accBoot() {
   const say = sessionStorage.getItem("pa-say"); if (say) { sessionStorage.removeItem("pa-say"); setTimeout(() => toast(say, false), 600) }
   if (!CLOUD) return;
-  const back = /[?&](code|error)=/.test(location.search), known = LS.get("pa-acc", null); if (!known && !back) return;
+  let back = /[?&](code|error)=/.test(location.search), known = LS.get("pa-acc", null); if (!known && !back) return;
   accBusy = true;
   try {
     await accConnect();
     const { data, error } = await sb.auth.getSession(), u = data.session?.user;
-    if (u) await accEnter(u);
+    if (u) { const f = await accEnter(u); if (f) { history.replaceState(null, "", location.pathname + "#/@" + f); back = false; const t = sessionStorage.getItem("pa-say"); sessionStorage.removeItem("pa-say"); setTimeout(() => toast(t, false), 600) } }
     else if (known && (error?.name === "AuthRetryableFetchError" || !navigator.onLine)) user = known; // sin conexión: se sigue con lo guardado aquí y se sube al volver
     else { sb = null; localStorage.removeItem("pa-acc"); setTimeout(() => toast(back ? "No se pudo entrar con Google. Prueba otra vez." : "Tu sesión ha caducado. Vuelve a entrar en «Ajustes».", false), 600) }
   } catch { sb = null; if (known) { user = known; accDown = locked = true; setTimeout(() => toast("No se pudo abrir tu cuenta: solo puedes mirar. Recarga la página con conexión.", false), 600) } }
@@ -2038,6 +2181,8 @@ async function accEnter(u) {
   const now = LS.get("pa-acc", null)?.id !== u.id; user = u;
   if (now || LS.get("pa-merge", "") === u.id) try { await accMerge() } catch { setTimeout(() => toast("Falta por subir algo de este navegador. Se reintentará al volver a abrir la app.", false), 900) }
   LS.set("pa-acc", { id: u.id, email: u.email });
+  const f = sessionStorage.getItem("pa-follow"); sessionStorage.removeItem("pa-follow"); // venía de pulsar «Seguir»
+  if (f) { const { data } = await sb.rpc("follow", { who: f }); accSay(data ? "Ya estás dentro y le sigues. Elige su colección en el menú." : "Ya estás dentro. Tus cartas se guardan en tu cuenta."); return f }
 }
 const accHere = () => ({ counts: counts.local || {}, albums: localAlbums(), wls: wlOf("local"), asks: LS.get("pa-wishes", []) });
 async function accPull() { const o = user.id; pulled[o] = 0; await pull(o); if (!pulled[o]) throw new Error("sin conexión") }
@@ -2117,7 +2262,7 @@ async function accToken(token, nonce) {
   accMsg("Entrando…"); accBusy = locked = true; const was = LS.get("pa-lockall", false); // mientras se suben las cartas no se marca nada: se perdería
   try {
     await accConnect(); const { data, error } = await sb.auth.signInWithIdToken({ provider: "google", token, nonce }); if (error) throw error;
-    await accEnter(data.user); accSay("Ya estás dentro. Tus cartas se guardan en tu cuenta."); location.hash = "#/"; location.reload();
+    const f = await accEnter(data.user); if (!f) accSay("Ya estás dentro. Tus cartas se guardan en tu cuenta."); history.replaceState(null, "", "#/" + (f ? "@" + f : "")); location.reload();
   } catch (e) { accBusy = false; locked = was; user = sb = null; accMsg(e?.code === "signup_disabled" ? "Ahora mismo no se pueden crear cuentas nuevas. Tus cartas siguen guardadas aquí." : "No se pudo entrar con Google. Prueba otra vez.", true) }
 }
 $("#asGuest").onclick = () => { LS.set("pa-guest", true); route(); scrollTo(0, 0) };
@@ -2161,6 +2306,8 @@ $("#bkSave").onclick = async () => {
     if (!Object.values(wlOps).length) await wlSync(user.id);
     const { data } = await selectAll(() => sb.from("wishes").select("set_id,created_at").eq("user_id", user.id).order("set_id")), m = user.user_metadata || {};
     acc = { account: { email: user.email, name: m.full_name || m.name, picture: m.avatar_url || m.picture, created: user.created_at, lastSignIn: user.last_sign_in_at }, requested: data || [] };
+    const { data: sc } = await sb.from("showcases").select("name,slug,visible,created_at").eq("user_id", user.id).maybeSingle(); if (sc) acc.visibleCollection = sc;
+    acc.following = sharedOwners.filter(x => x.follow).map(x => x.name);
   }
   const body = JSON.stringify({ app: "pokealbum", v: 1, date: d, ...acc, counts: c, albums: myAlbums.map(({ id, name, cols, rows, slots }) => ({ id, name, cols, rows, slots })), wishlists: wlOf(myId()).map(({ id, name, items }) => ({ id, name, items })) });
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([body], { type: "application/json" })); a.download = `holoalbum-copia-${d}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -2626,7 +2773,7 @@ function onPocketClick(e) {
   if (peek) return lbOpen(ref); // mirando en color no se marca nada
   const n = countOf(ref);
   if (performance.now() - lastScroll < 300) return; // un toque para frenar el scroll no marca ni desmarca
-  if (canEdit && locked) return lbOpen(ref);
+  if (!canEdit || locked) return lbOpen(ref);
   if (byCards(ref)) return lbOpen(ref); // lo marcan tus cartas: no hay nada que poner ni quitar a mano
   if (e.target.closest(".minus")) return change(ref, n - 1, `${c.nm}: quedan ${n - 1}`);
   if (n && !view.rep && isMarks(ref.split(":")[0])) return lbOpen(ref); // Pokémon ya marcado: enseña sus cartas; se desmarca desde ahí

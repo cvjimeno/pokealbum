@@ -2,6 +2,11 @@
 
 Historial de versiones de HoloAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.94.0 · 29 dic 2026
+- Cuentas en pruebas: enseña tu colección con un enlace. En Ajustes eliges un nombre, y quien abra el enlace ve tus cartas, sin cuenta y sin poder cambiarlas. No se ven tu correo, tus álbumes ni tus wishlists, y puedes ocultarla cuando quieras.
+- Cuentas en pruebas: puedes seguir la colección de otra persona y tenerla en tu menú.
+- Al tocar una carta en una colección que no es tuya, se abre en grande.
+
 ## 1.93.0 · 29 dic 2026
 - **PokéAlbum ahora se llama HoloAlbum.** Nombre e icono nuevos; tus cartas siguen igual. Si la tienes instalada, no la reinstales todavía: pronto tendrá dirección nueva y así lo haces una sola vez.
 
