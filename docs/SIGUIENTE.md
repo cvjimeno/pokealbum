@@ -27,6 +27,12 @@ La web pública puede ofrecer cuentas sin dejar de funcionar en modo local. Todo
 - **`vendor/supabase.js`**: supabase-js empaquetada con esbuild (`export { createClient } from "@supabase/supabase-js"`, `--bundle --minify --format=esm --target=es2020`). Al actualizarla, cambia la versión en `SBLIB` (`app.js`) y `LIB` (`sw.js`).
 - **`privacidad.html`**: si cambia lo que se guarda o quién interviene, cámbiala también (español e inglés).
 
+### Colección visible y seguir (1.94.0)
+Hace falta `supabase/09_visible.sql`; sin él, Ajustes no enseña nada de esto y el enlace dice que no se pudo cargar. `#/@nombre` (`showPub`) funciona con o sin cuenta: `showcase()` devuelve de una vez el nombre, las cartas y las últimas añadidas, y nunca el correo ni el id. En la app el dueño de una visita es `v:nombre` (`isVisit`): sus cartas solo están en memoria, `saveCounts` no las guarda y los enlaces `#/s/<set>@v:nombre` y `#/cartas@v:nombre` son las páginas de siempre en solo lectura.
+- **Seguir** (`follows`): quien sigue lee las cartas con su cuenta, por una política aparte (`view followed collection`) que no toca la de siempre. Entra en `sharedOwners` con `follow: <nombre>` y `canEdit: false`. Si el dueño la oculta, `loadShared` borra lo que hubiera guardado aquí.
+- Sin cuenta, `pa-follow` (de la pestaña) recuerda a quién seguir después de entrar con Google.
+- No hay buscador de gente ni mensajes, a propósito: obligan a moderar. Un nombre ofensivo se oculta desde el panel con `blocked`.
+
 ## Versión mínima en el servidor (1.44.0)
 La app envía `X-Client-Info: pokealbum/<versión>` y `supabase/07_version_minima.sql` rechaza (`PT426`) añadir o cambiar cartas desde una versión menor que la mínima. Si alguna vez un fallo de sincronización obliga a cortar versiones viejas: publicar, comprobar que los dispositivos se han actualizado, subir `minima` en ese archivo y ejecutarlo. Se usa esa cabecera porque supabase-js ya la envía siempre, así que no hay permisos CORS nuevos que puedan fallar.
 

@@ -26,7 +26,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=160">
+<link rel="stylesheet" href="style.css?v=161">
 <script>document.documentElement.classList.add("boot")</script>
 </head>
 <body>
@@ -160,6 +160,9 @@
         <!-- solo en la primera visita: con cartas, los sets están en su página -->
         <div id="homeNew" hidden><div class="blockh"><h2>¿En qué idioma son tus cartas?</h2><a class="dmore" id="homeAll" href="#/sets">Ver todos ›</a></div><div class="mflags" id="homeLangs" role="group" aria-label="Idioma de tus cartas"><button type="button" data-lang="ES" aria-pressed="false" title="Español"><i>🇪🇸</i><span>Español</span></button><button type="button" data-lang="EN" aria-pressed="false" title="Inglés"><i>🇬🇧</i><span>Inglés</span></button><button type="button" data-lang="JP" aria-pressed="false" title="Japonés"><i>🇯🇵</i><span>Japonés</span></button><button type="button" data-lang="KR" aria-pressed="false" title="Coreano"><i>🇰🇷</i><span>Coreano</span></button><button type="button" data-lang="CN" aria-pressed="false" title="Chino"><i>🇨🇳</i><span>Chino</span></button></div><div class="tiles sets" id="setTiles"></div><p class="muted small keepnote">Tus cartas se guardan solo en este navegador. <a href="#/compartir/copia">Recuperar una copia</a></p></div>
       </section>
+
+      <!-- colección visible de alguien: #/@nombre (showPub) -->
+      <section id="pub" hidden></section>
 
       <!-- Qué es: lo leen los buscadores y quien entra por primera vez. Va sin «hidden» para que se lea sin ejecutar la app; la clase boot lo tapa mientras arranca -->
       <section id="about" class="card about">
@@ -409,6 +412,24 @@
             </details>
           </div>
         </div>
+        <div class="setgrp" id="pubCard" role="group" aria-labelledby="pubH" hidden>
+          <p class="setgrph"><span id="pubH">Enseñar mi colección</span></p>
+          <div class="setlist">
+            <div id="pubOff" class="setpad">
+              <div class="acctx"><b>Comparte tus cartas con un enlace</b><p>Quien lo abra ve tus cartas, sin poder cambiarlas. No ve tu correo, tus álbumes ni tus wishlists.</p></div>
+              <form id="pubForm" class="form"><input id="pubName" type="text" required maxlength="24" autocomplete="off" placeholder="Tu nombre o apodo" aria-label="Nombre que verán los demás"><button class="btn main" type="submit">Hacerla visible</button></form>
+              <p class="muted small puburl" id="pubUrl" data-notr></p><p class="askerr" role="alert"></p><p class="muted small" id="pubBlocked" hidden>Esta colección está oculta por no cumplir las normas. Escríbenos si crees que es un error.</p>
+            </div>
+            <div id="pubOn" hidden>
+              <p class="setrow"><i class="accav" id="pubAv" aria-hidden="true" data-notr></i><span><b id="pubWho" data-notr></b><small id="pubFols"></small></span></p>
+              <button class="setrow" id="pubShare2" type="button">Compartir el enlace</button>
+              <a class="setrow go" id="pubSee" href="#/">Ver cómo queda</a>
+              <details><summary>Cambiar el nombre</summary><form id="pubForm2" class="form"><input id="pubName2" type="text" required maxlength="24" autocomplete="off" aria-label="Nombre que verán los demás"><button class="btn" type="submit">Guardar</button></form><p class="muted small puburl" id="pubUrl2" data-notr></p><p class="muted small">Si lo cambias, el enlace que ya has compartido deja de funcionar.</p><p class="askerr" role="alert"></p></details>
+              <button class="setrow" id="pubHide" type="button">Dejar de enseñarla</button>
+            </div>
+          </div>
+        </div>
+        <div class="setgrp" id="folCard" role="group" aria-labelledby="folH" hidden><p class="setgrph"><span id="folH">Sigues a</span></p><div class="setlist" id="folList"></div></div>
         <div class="setgrp" role="group" aria-labelledby="datT">
           <p class="setgrph"><span id="datT">Tus datos</span></p>
           <div class="setlist">
@@ -583,6 +604,16 @@
   </form>
 </dialog>
 
+<dialog id="folDlg" class="dlg" aria-labelledby="folT">
+  <form method="dialog">
+    <h2 id="folT">Seguir a <span id="folName" data-notr></span></h2>
+    <p>Entra con Google y tendrás su colección en tu menú. También guardará la tuya, si quieres empezar una.</p>
+    <div class="gbtn"></div>
+    <div class="accfoot"><p class="gmsg" role="status"></p><button class="linkbtn galt" type="button" hidden>¿No se abre? Entrar por otra vía</button><p class="muted small">Al entrar con Google confirmas que tienes 16 años o más y que has leído la <a href="privacidad.html">política de privacidad</a>.</p></div>
+    <div class="dlgact"><span></span><button class="btn" value="no">Ahora no</button></div>
+  </form>
+</dialog>
+
 <dialog id="delDlg" class="dlg" aria-labelledby="delT">
   <form method="dialog" id="delForm">
     <h2 id="delT">Borrar mi cuenta</h2>
@@ -647,6 +678,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=160"></script>
+<script type="module" src="app.js?v=161"></script>
 </body>
 </html>
