@@ -239,6 +239,13 @@ Listas de cartas que se quieren, `#/w/<id>`, separadas de `collection` y de `alb
 - **Compartir** (1.47.0): `#/lista/<nombre>/<set>.<id>.<id>~<set>.<id>` (`shareLink`, `readShared`, `showShared`). La lista va dentro del enlace, sin servidor ni cuenta: es una copia del momento. Los enlaces ya enviados tienen que seguir abriéndose: no cambies el formato ni los ids de las cartas. `trackView()` cuenta `/lista/:id`, sin nombre ni cartas.
 - **Modo elegir** (`wlMode`, `body.wanting`): tocar una carta en cualquier página llama a `wlToggle()` y nunca a `change()`. Respeta el candado; el ojo no actúa mientras dura. Fuera de ese modo, las cartas que están en alguna lista llevan un corazón (`.want`).
 
+## Temas y papel holo (1.96.0)
+- Temas: variables en `:root` y `[data-theme=…]` al principio de `style.css`; nombres en `THEMES` (app.js). Se guarda en `pa-theme` y se aplica en el `<head>`, antes de pintar, también en el escáner. Texto sobre `--gold`, siempre `--ongold`.
+- El progreso usa el degradado de cada tema (`--foil`), el mismo en barras y anillo: nada de arcoíris fuera del tema Arcoíris (Carlos). El de las cartas sí es siempre de colores, como el papel holo real.
+- Patrones: `foilOf()` (app.js) dice cuál y en qué parte de la carta (`FOIL_WIN`, ventana por era). Por época en las holo normales (Bulbapedia, «Holofoil»); por rareza en el resto, elegido por nosotros porque no hay dato por carta.
+- `holo.js` pinta la luz con WebGL en la vista grande y en la carta del día: cada pieza del patrón tiene su ángulo y solo se ve al coincidir con la inclinación. Nada de capas uniformes ni focos que sigan al ratón: Carlos lo vio falso. El Pokémon va sobre tinta opaca en las holo de ventana, por eso se baja el centro. Sin WebGL queda `.glare`.
+- La carpeta usa CSS: dos franjas de luz sobre las texturas de `icons/holo/`, sacadas de `holo.js` con todo encendido (`draw(…, 1)`). Si cambian, subir su `?v=` en style.css. El movimiento usa `animation-timeline:view()`; donde no existe, se queda quieto.
+
 ## Inicio (1.48.0)
 Todo sale de `renderDash()` → `paintDash()`, para la colección que se ve (`owner`), sea propia o compartida.
 - **En marcha** (`underWay`): 10 cartas o el 10 % del set; con menos son «cartas sueltas». Un set antiguo (`old`) solo cuenta si está fijado con ★ (`inPlay`).

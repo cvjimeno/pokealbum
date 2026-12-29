@@ -1,5 +1,6 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=161";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=168";
+import { shine } from "./holo.js?v=168";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
 import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=43";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
@@ -26,6 +27,25 @@ const rgKey = (rar, lang) => { const r = rar || "—"; return (lang === "JP" || 
 const rgShort = k => RINFO[k]?.s || k, rgName = k => RINFO[k] ? (RINFO[k].s === RINFO[k].n ? RINFO[k].n : `${RINFO[k].s} · ${RINFO[k].n}`) : k;
 const RGB30 = /^(me55|me55es|m6a|m6akr)$/;
 const RK = { AR: "AR", SAR: "SAR", FUR: "FUR", UR: "FUR", HR: "FUR", Classic: "CL", Secreta: "RGB" };
+/* papel holo de cada carta: qué patrón y qué parte de la carta lo lleva. No hay un dato completo por carta (TCGdex solo lo trae en unas pocas), así que la regla es fija:
+   - holo normales: el patrón de su época en inglés, según Bulbapedia, y solo en la ventana de la ilustración (en japonés, desde Negro y Blanco, también en el borde; en inglés, desde Escarlata y Púrpura)
+   - ex, V, GX…: el de su época, en toda la carta. Full art, arcoíris y doradas: relieve fino; las SAR, además, purpurina. McDonald's y Classic, confeti; promos, cosmos
+   - en el resto (AR, shiny, ACE, mega ataque…) no hay un patrón documentado: el reparto es nuestro */
+const FOIL_ERA = { "Negro y Blanco": "tinsel", XY: "diagonal", "Sol y Luna": "agua", "Espada y Escudo": "lineas", "Escarlata y Púrpura": "horizontal", "Megaevolución": "horizontal" };
+const FOIL_R = { AR: "diagonal", SR: "relieve", SAR: "purpurina", MA: "agua", PIKA: "estrellas", S: "hielo", SSR: "hielo", ACE: "confeti", UR: "oro", MUR: "oro", HR: "arco", FUR: "arco", Secreta: "arco" };
+const FOIL_WIN = { "Base y Gym": [.11, .118, .89, .516], Neo: [.11, .118, .89, .516], "e-Card, VS y web": [.1, .125, .93, .485], EX: [.075, .104, .925, .47], "Negro y Blanco": [.085, .105, .925, .495], XY: [.08, .105, .92, .495], "Sol y Luna": [.075, .095, .925, .475], "Espada y Escudo": [.075, .1, .925, .48], "Escarlata y Púrpura": [.075, .1, .925, .48], "Megaevolución": [.075, .1, .925, .48] }; // izquierda, arriba, derecha y abajo, de 0 a 1
+const isHolo = (c, s) => !!c?.img && !["C", "U", "BWR", "—", "Energía"].includes(c.rg) && (c.rg !== "R" || ["EN", "ES"].includes(s?.lang) && ["Escarlata y Púrpura", "Megaevolución"].includes(s.series)); // la R normal solo es holo en inglés y español desde Escarlata y Púrpura; Black White Rare no lo es
+function foilOf(ref) { // { k: patrón, win: ventana (sin ella, toda la carta), border, text }
+  const c = cardOf(ref); if (!c || c.art) return null;
+  const [code, id] = canon(ref).split(":"), i = id.indexOf("-"), from = i > 0 ? id.slice(0, i) : code; // en las especiales, el set del que viene la carta
+  const s = setBy(from) || setBy(code), era = s?.series, old = from === "xy12"; // Evolutions copia las cartas y las estrellas de 1999
+  if (!isHolo(c, s)) return null;
+  const k = /^mcd/.test(code) || c.rg === "Classic" ? "confeti" : FOIL_R[c.rg] || (c.rg === "Promo" ? "cosmos" : old || /^base[123]$/.test(from) ? "estrellas" : FOIL_ERA[era] || "cosmos");
+  if (!["R", "Holo", "Amazing", "Shining", "Star", "Prism", "ACE", "Secret"].includes(c.rg) && !(c.rg === "ex" && era === "EX")) return { k, text: true };
+  const jp = s?.lang === "JP" && !!FOIL_ERA[era];
+  return { k, win: old ? [.11, .142, .89, .53] : FOIL_WIN[era] || [.075, .122, .935, .505], border: jp || k === "horizontal" || c.rg === "ex" };
+}
+const foilIn = f => f?.win ? `--in:${[f.win[1], 1 - f.win[2], 1 - f.win[3], f.win[0]].map(n => (n * 100).toFixed(1) + "%").join(" ")}` : ""; // la misma ventana, para el CSS
 const LS = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { } } };
 const SIZES = ["2x2", "3x3", "4x3", "4x4"];
 const parseSize = s => { const [c, r] = String(s).split("x").map(Number); return c && r ? { cols: c, rows: r } : null };
@@ -234,7 +254,7 @@ const actFirst = () => { if (!STATS || LS.get("pa-act1", false) || owner !== (us
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.95.1", APP_BUILD = 163;
+const APP_VERSION = "1.96.0", APP_BUILD = 168;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -258,6 +278,16 @@ $("#ver").onclick = async () => {
 const SBLIB = "./vendor/supabase.js?v=2.121.0";
 async function boot() {
   startI18n(); if (CLOUD) accPaint();
+  const THEMES = { arco: "Arcoíris", esmeralda: "Verde y dorado", plata: "Plateado", ambar: "Ámbar", violeta: "Violeta", clasico: "Clásico" };
+  const themeBox = $("#themes"), paintTheme = () => {
+    const t = THEMES[LS.get("pa-theme", "")] ? LS.get("pa-theme", "") : "arco", h = document.documentElement; h.dataset.theme = t;
+    $("meta[name=theme-color]").content = getComputedStyle(h).getPropertyValue("--dark").trim();
+    themeBox.querySelectorAll("button").forEach(b => { const on = b.dataset.t === t; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1 });
+  };
+  themeBox.innerHTML = Object.entries(THEMES).map(([k, n]) => `<button type="button" role="radio" data-t="${k}"><i data-theme="${k}" aria-hidden="true"></i>${n}</button>`).join(""); paintTheme();
+  const pickTheme = b => { if (!b) return; LS.set("pa-theme", b.dataset.t); paintTheme(); b.focus() };
+  themeBox.onclick = e => pickTheme(e.target.closest("button"));
+  themeBox.onkeydown = e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key], l = [...themeBox.children]; if (d) { e.preventDefault(); pickTheme(l.at((l.indexOf(document.activeElement) + d) % l.length)) } };
   $("#uiLang").value = UI; $("#uiLang").onchange = e => setUI(e.target.value);
   $("#uiQuick").textContent = UI === "en" ? "🇪🇸 Español" : "🇬🇧 English"; $("#uiQuick").onclick = () => setUI(UI === "en" ? "es" : "en");
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => { });
@@ -543,6 +573,8 @@ $("#side").addEventListener("click", e => { const a = e.target.closest("a"); if 
     if (!manual && Math.abs(d) > 40 && box.scrollTop === top) manual = true; // red de seguridad para iPhone: si no se desplaza sola, se desplaza a mano
     if (manual) box.scrollTop = top + d }, { passive: false });
   side.addEventListener("touchend", e => { if (menuOpen && dir === "x" && e.changedTouches[0].clientX - x < -60) closeMenu() }) }
+// mismo trazo y mismo color que los demás iconos del menú, para que valgan con cualquier tema
+const NAV_ALB = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M6.5 2H17.5A2.5 2.5 0 0 1 20 4.5v15a2.5 2.5 0 0 1-2.5 2.5H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2zM7 4v16h1.6V4zM11.4 6.5v5h5.4v-5z"/></svg>', NAV_WL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.8 4.3 13.1a5.1 5.1 0 0 1 0-7.2 5.1 5.1 0 0 1 7.2 0l.5.5.5-.5a5.1 5.1 0 0 1 7.2 0 5.1 5.1 0 0 1 0 7.2z"/></svg>';
 const navAsked = new Set(); // álbumes ajenos ya pedidos para el menú
 function renderNav() {
   const h = location.hash || "#/", me = defOwner();
@@ -551,9 +583,9 @@ function renderNav() {
   const own = me === myId(), albs = own ? myAlbums : albSeen[me] || [];
   if (!own && !albSeen[me] && !navAsked.has(me)) { navAsked.add(me); albumsOf(me).then(renderNav).catch(() => navAsked.delete(me)) }
   $("#navAlbH").textContent = own ? "Mis álbumes" : "Álbumes"; $("#newAlbumSide").hidden = !own;
-  $("#navAlbums").innerHTML = albs.map(a => link(`#/a/${a.id}`, a.name, `<small>${a.slots.filter(Boolean).length}</small>`, `<i class="dot alb"></i>`)).join("") ;
+  $("#navAlbums").innerHTML = albs.map(a => link(`#/a/${a.id}`, a.name, `<small>${a.slots.filter(Boolean).length}</small>`, NAV_ALB)).join("") ;
   const wlEd = wlCan(me);
-  $("#navWl").innerHTML = wlOf(me).map(l => link(`#/w/${l.id}`, l.name, `<small>${l.items.length}</small>`, `<i class="dot wl">♥</i>`)).join("") || `<p class="navempty">Aún no hay wishlists</p>`;
+  $("#navWl").innerHTML = wlOf(me).map(l => link(`#/w/${l.id}`, l.name, `<small>${l.items.length}</small>`, NAV_WL)).join("") || `<p class="navempty">Aún no hay wishlists</p>`;
   $("#newWlSide").hidden = !wlEd;
   const navSet = eds => { const s = mainEd(eds, me), h2 = haveIn(s.code, me); return link(`#/s/${s.code}`, eds[0].name, `<small>${Math.round(h2 / s.count * 100)}%</small>`, `<img src="${esc(s.cover)}" alt="" loading="lazy">`) };
   $("#navSpecial").innerHTML = editions(s => s.kind === "special").map(navSet).join("");
@@ -1791,7 +1823,7 @@ function dayList(go) {
   let l = ownedRefs().filter(r => cardOf(r)?.img); if (!l.length && go) l = (setData[go.code]?.cards || []).filter(c => c.img).map(c => go.code + ":" + c.id);
   return l.map(r => [r, h(r), rarVal(r) >= 3]).sort((a, b) => b[2] - a[2] || a[1] - b[1]).map(x => x[0]);
 }
-const dayFace = r => { const c = cardOf(r), code = r.split(":")[0], th = imgUrl(code, c), k = RVAL[c.rg] ?? 3; return `<span class="lbimg${k >= 2 ? " holo" : ""}${k >= 9 ? " rainbow" : ""}"><img src="${esc(midUrl(th) || imgUrl(code, c, true))}" data-big="${esc(imgUrl(code, c, true))}" onerror="this.onerror=null;this.src=this.dataset.big" alt="" style="background-image:url('${esc(th)}')"><i class="shine"></i><i class="glare"></i></span>` };
+const dayFace = r => { const c = cardOf(r), code = r.split(":")[0], th = imgUrl(code, c), k = RVAL[c.rg] ?? 3; return `<span class="lbimg${k >= 2 ? " holo" : ""}${k >= 9 ? " rainbow" : ""}" data-shine="${esc(r)}"><img src="${esc(midUrl(th) || imgUrl(code, c, true))}" data-big="${esc(imgUrl(code, c, true))}" onerror="this.onerror=null;this.src=this.dataset.big" alt="" style="background-image:url('${esc(th)}')"><i class="glare"></i></span>` };
 // el dorso de verdad: el japonés en las japonesas y el internacional en el resto (también coreanas y chinas). Scrydex lo sirve para las cartas que no tiene
 const dayBack = r => `https://images.scrydex.com/pokemon/${langOf(r) === "JP" ? "m5_ja-9999" : "card-back"}/medium`;
 const decoded = i => i?.decode ? i.decode().catch(() => { }) : Promise.resolve();
@@ -1813,7 +1845,7 @@ function prepDay(go) {
 async function flipDay(go) {
   const inn = $("#dayFlip .dayin"); if (flipping || !inn) return; prepDay(go); const n = dayNext; if (!n) return;
   flipping = true; n.used = true; const wait = ms => new Promise(r => setTimeout(r, ms)), back = inn.querySelector(".dback img"), HALF = 350;
-  const swap = () => { dayRef = n.ref; inn.querySelector(".dfront").replaceChildren(n.el); $("#dayCap").innerHTML = dayCap(n.ref) };
+  const swap = () => { dayRef = n.ref; inn.querySelector(".dfront").replaceChildren(n.el); $("#dayCap").innerHTML = dayCap(n.ref); dayGlow() };
   try {
     // si hay que esperar a la red, se espera de cara. Una vez que gira no se para nunca: si falta la imagen buena, se ve la miniatura mientras llega
     await Promise.race([n.ready, wait(1500)]);
@@ -1832,6 +1864,7 @@ function lastHTML(rows, sfx) {
   return `<section class="dsec dlast"><div class="dhead"><h2>Últimas añadidas</h2>${refs.length ? `<a class="dmore" href="#/nuevas${sfx}">Ver más ›</a>` : ""}</div>
     ${refs.length ? `<div class="dcard dthumbs">${refs.slice(0, 12).map(r => thumbBtn(r, "recent")).join("")}</div>` : `<p class="dcard muted small">Todavía no has marcado ninguna carta.</p>`}</section>`;
 }
+const dayGlow = () => { const f = $("#dayFlip .dfront .lbimg"); if (f) shine(f, foilOf(f.dataset.shine)) };
 let dashGo = [], dashP = null; // dashP: lo pintado en Inicio, pieza a pieza
 // solo se cambia la pieza que es distinta, y aprovechando sus imágenes ya cargadas: repintarlo todo se veía como un parpadeo
 function paintDash(sfx) {
@@ -1850,6 +1883,7 @@ function paintDash(sfx) {
   clearTimeout(goT); goT = setTimeout(() => dashGo.forEach(s => missingOf(s).slice(0, 8).forEach(r => { const u = imgUrl(s.code, cardOf(r)); if (u) new Image().src = u })), 900); // las de los otros sets, para que cambiar sea inmediato
   // los logros viven en su página: aquí solo se avisa al subir de nivel, con la página ya pintada
   const o = owner; clearTimeout(awT); awT = setTimeout(() => awReady().then(() => { if (owner === o && !$("#home").hidden) awardsUp(awards()) }).catch(() => { }), 600);
+  dayGlow();
 }
 let goT;
 async function renderDash(sfx) {
@@ -2497,8 +2531,8 @@ function pocketHTML(ref, slot) {
   if (!ref) return `<div class="pocket empty" data-slot="${slot}"><button class="pk add" aria-label="Añadir carta en este hueco"><span>+</span></button></div>`;
   const [code] = ref.split(":"), c = cardOf(ref);
   if (!c) return `<div class="pocket gone" data-slot="${slot}" data-ref="${esc(ref)}"><button class="pk"><span class="nm">Carta no encontrada</span><span class="sub">${esc(ref)}</span></button><button class="rm" aria-label="Quitar del álbum">×</button></div>`;
-  const k = COL[c.t] || COL.C, u = imgUrl(code, c);
-  return `<div class="pocket ${RK[c.rg] || ""}${u ? " pic" : ""}${c.art ? " mon" : ""}" data-ref="${esc(ref)}" data-slot="${slot}" style="--c1:${k[0]};--c2:${k[1]};--tx:${k[2]};--len:${Math.max(11, [...c.nm].length)}"><button class="pk" aria-label="${esc(c.nm + " " + c.no + (c.sub ? " " + c.sub : ""))}">${u ? `<img class="art" data-src="${esc(u)}" alt="" decoding="async">` : ""}<span class="no">${esc(c.no)}</span><span><span class="nm">${esc(c.nm)}</span>${c.sub ? `<br><span class="sub">${esc(c.sub)}</span>` : ""}</span><span class="rar">${esc(c.rar)}</span></button><span class="ct hide"></span><button class="minus" aria-label="Quitar una">−</button><button class="zoom" aria-label="Ver ${esc(c.nm)} en grande"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button><button class="rm" aria-label="Quitar del álbum">×</button><span class="cap"><b>${esc(c.nm)}</b><small>${esc([rgShort(c.rg) !== "—" && c.rg ? rgShort(c.rg) : "", c.no].filter(Boolean).join(" · "))}</small></span></div>`;
+  const k = COL[c.t] || COL.C, u = imgUrl(code, c), foil = foilOf(ref);
+  return `<div class="pocket ${RK[c.rg] || ""}${u ? " pic" : ""}${c.art ? " mon" : ""}${FOIL_R[c.rg] ? " top" : ""}"${foil ? ` data-foil="${foil.k}"` : ""} data-ref="${esc(ref)}" data-slot="${slot}" style="--c1:${k[0]};--c2:${k[1]};--tx:${k[2]};--len:${Math.max(11, [...c.nm].length)}${foil?.win ? ";" + foilIn(foil) : ""}"><button class="pk" aria-label="${esc(c.nm + " " + c.no + (c.sub ? " " + c.sub : ""))}">${u ? `<img class="art" data-src="${esc(u)}" alt="" decoding="async">` : ""}<span class="no">${esc(c.no)}</span><span><span class="nm">${esc(c.nm)}</span>${c.sub ? `<br><span class="sub">${esc(c.sub)}</span>` : ""}</span><span class="rar">${esc(c.rar)}</span></button><span class="ct hide"></span><button class="minus" aria-label="Quitar una">−</button><button class="zoom" aria-label="Ver ${esc(c.nm)} en grande"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button><button class="rm" aria-label="Quitar del álbum">×</button><span class="cap"><b>${esc(c.nm)}</b><small>${esc([rgShort(c.rg) !== "—" && c.rg ? rgShort(c.rg) : "", c.no].filter(Boolean).join(" · "))}</small></span></div>`;
 }
 function sheetsHTML(slots, cols, rows, startSlot = 0, extraPage = false, pageNo = 1) {
   const per = cols * rows, n = Math.max(1, Math.ceil(slots.length / per) + (extraPage ? 1 : 0));
@@ -2714,7 +2748,7 @@ function stats() {
   const refs = isDex ? all.filter(r => !cardOf(r)?.x) : all, tot = refs.length, own = refs.filter(r => countOf(r) > 0).length;
   if (isDex) { const fx = all.filter(r => cardOf(r)?.x), fo = fx.filter(r => countOf(r) > 0).length; $("#subtitle").textContent = (themeOf(view.th) ? themeName(view.th) + " · " : "") + `Pokédex ${own}/${tot}` + (fx.length ? ` · Formas ${fo}/${fx.length}` : "") }
   $("#pct").textContent = tot ? Math.round(own / tot * 100) + "%" : "–"; $("#frac").textContent = own + "/" + tot; $("#frac").classList.toggle("long", tot > 999);
-  $("#arc").style.strokeDashoffset = 314.2 * (1 - (tot ? own / tot : 0));
+  $("#arc").style.strokeDashoffset = 314.2 * (1 - (tot ? own / tot : 0)); $("#ring").classList.toggle("c", $("#pct").textContent === "100%"); $("#ring").style.setProperty("--p", (tot ? own / tot * 100 : 0) + "%");
   if (cur.kind === "set") for (const s of activeSecs(cur.set)) {
     const cs = cur.set.cards.filter(c => c.sec === s.k && cardOn(cur.set, c)), cn = c => countOf(slotRef(cur.code + ":" + c.id)), h = cs.filter(c => cn(c) > 0).length, reps = cs.reduce((a, c) => a + Math.max(0, cn(c) - 1), 0);
     const c = document.querySelector(`[data-c="${s.k}"]`); if (c) c.textContent = h + "/" + cs.length + (reps ? ` · ${reps} repes` : "");
@@ -3178,11 +3212,12 @@ let lbEurT; function lbPrice(ref, prod, a) {
 function lbRender(fast) {
   const ref = lbRef, [code] = ref.split(":"), c = cardOf(ref), n = countOf(ref), k = COL[c.t] || COL.C, box = $("#lbimg");
   box.style.cssText = `--c1:${k[0]};--c2:${k[1]};--tx:${k[2]}`; box.classList.toggle("miss", !n && !peek && !wlNow() && $("#vlist").hidden); box.classList.toggle("art", !!c.art);
-  box.classList.toggle("holo", !!c.img && !["C", "U", "R", "BWR", "—"].includes(c.rg)); // R normal y Black White Rare no son holo
+  const foil = foilOf(ref); box.classList.toggle("holo", !!foil);
   box.classList.toggle("rainbow", ["SAR", "FUR", "UR", "HR", "Secreta"].includes(c.rg));
   const full = imgUrl(code, c, true), src = full && fast && seenUrl(code, c) || full; // pasando rápido, solo la miniatura
-  if (src) { if (box.dataset.src !== src) { const th = seenUrl(code, c); box.innerHTML = `<img src="${esc(src)}" alt=""${th && th !== src ? ` style="background-image:url('${esc(th)}')"` : ""}><i class="shine"></i><i class="glare"></i>`; box.dataset.src = src } }
+  if (src) { if (box.dataset.src !== src) { const th = seenUrl(code, c); box.innerHTML = `<img src="${esc(src)}" alt=""${th && th !== src ? ` style="background-image:url('${esc(th)}')"` : ""}><i class="glare"></i>`; box.dataset.src = src } }
   else { box.dataset.src = ""; box.innerHTML = `<div class="txt">${esc(c.nm)}<small>${esc(c.no + (c.sub ? " · " + c.sub : "") + " · " + c.rar)}</small><small>Sin ilustración todavía</small></div>` }
+  shine(box, src ? foil : null);
   // todo en una línea: set · número · rareza · ilustrador. El set solo enlaza si la carta es de otro (desde Buscar, la Pokédex, un álbum, los lados…)
   const here = cur?.kind === "set" && cur.code === code && !$("#album").hidden, sn = esc(setData[code]?.name || "");
   $("#lbcap").innerHTML = `${esc(c.nm)}<span class="lbinfo">${here ? `<span class="lbset" title="${sn}">${sn}</span>` : `<a class="lbset" title="${sn}" href="#/s/${code}${owner !== defOwner() ? "@" + owner : ""}">${sn}</a>`}<span>${esc("· " + c.no + (c.sub ? " · " + c.sub : "") + (c.art ? "" : " · " + c.rar))}${n > 1 ? " · ×" + n : ""}</span>${c.il ? `<span class="lbil">🖌 ${ilsOf(c).map(a => `<a href="#/il/${encodeURIComponent(ilKey(a))}">${esc(a)}</a>`).join(" + ")}</span>` : ""}</span>`;
@@ -3282,7 +3317,7 @@ $("#lbx").onclick = () => lbClose();
 $("#lbcopy").onclick = async () => { const c = cardOf(lbRef), t = `${c.nm} ${c.no}${setData[lbRef.split(":")[0]]?.name ? " " + setData[lbRef.split(":")[0]].name : ""}`; try { await navigator.clipboard.writeText(t); toast("Nombre copiado: " + t, false) } catch { prompt(tr("Copia el nombre:"), t) } };
 /* carta suelta (Pokédex → En cartas) */
 function cvOpen(img, big, cap, href, label) {
-  modalPush(); $("#cvimg").innerHTML = `<img src="${esc(big || img)}" alt=""><i class="shine"></i><i class="glare"></i>`; $("#cvcap").innerHTML = cap;
+  modalPush(); $("#cvimg").innerHTML = `<img src="${esc(big || img)}" alt=""><i class="glare"></i>`; $("#cvcap").innerHTML = cap;
   $("#cvgo").href = href; $("#cvgo").textContent = label; $("#cv").hidden = false; document.body.style.overflow = "hidden"; $("#cvx").focus(); watchBack(() => cvClose());
 }
 function cvClose(fromPop) { if (fromPop !== true) return modalBack(), cvClose(true); unwatch(); $("#cv").hidden = true; document.body.style.overflow = "" }

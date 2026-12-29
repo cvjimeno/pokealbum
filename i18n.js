@@ -286,7 +286,7 @@ const EN = {
   "Revisa la URL (https://…supabase.co) y la clave publicable (sb_publishable_…)": "Check the URL (https://…supabase.co) and the publishable key (sb_publishable_…)",
   "Enlace copiado. Ábrelo en el otro móvil o navegador y entra con tu cuenta.": "Link copied. Open it on the other phone or browser and sign in with your account.",
   "Contraseña guardada. Ya puedes entrar con ella en cualquier sitio.": "Password saved. You can now sign in with it anywhere.", "Nombre guardado": "Name saved",
-  "Idioma de la app": "App language",
+  "Idioma de la app": "App language", "Tema": "Theme", "Verde y dorado": "Green and gold", "Plateado": "Silver", "Ámbar": "Amber", "Violeta": "Violet", "Clásico": "Classic",
   // vista de set / álbum
   "Buscar carta o número…": "Search card or number…", "Buscar carta": "Search card", "Buscar": "Search", "Filtro": "Filter", "Tengo": "Have", "Me faltan": "Missing",
   "Cada toque suma una copia": "Each tap adds a copy", "Modo repes": "Duplicates mode", "Carpeta": "Binder", "Filtros": "Filters", "Buscar set…": "Search sets…", "Buscar set": "Search sets", "Vista de las cartas": "Card view", "Tamaño de las cartas": "Card size", "Hojas de carpeta con bolsillos": "Binder pages with pockets", "Cartas grandes con nombre y número": "Large cards with name and number", "Pequeñas": "Small", "Medianas": "Medium", "Grandes": "Large", "Tamaño de carpeta": "Binder size", "Sin páginas": "No pages",
