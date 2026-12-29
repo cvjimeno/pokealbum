@@ -19,14 +19,14 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1d1c1a">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
-<link rel="icon" href="icons/logo.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="icon" href="icons/favicon-96.png?v=2" sizes="96x96" type="image/png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=162">
+<link rel="stylesheet" href="style.css?v=163">
 <script>document.documentElement.classList.add("boot")</script>
 </head>
 <body>
@@ -35,7 +35,7 @@
   <aside class="side" id="side" aria-label="Navegación">
     <div class="sidetop">
       <a class="brand" href="#/">
-        <img class="ball" src="icons/menu.svg" width="26" height="26" alt="">
+        <img class="ball" src="icons/menu.webp" width="36" height="36" alt="">
         <span>HoloAlbum</span>
       </a>
       <button class="iconbtn peekbtn" type="button" aria-pressed="false" aria-label="Ver en color" title="Ver todas las cartas en color sin marcarlas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></button>
@@ -89,7 +89,7 @@
     <!-- Barra superior (móvil) -->
     <header class="mbar">
       <button class="iconbtn" id="mback" type="button" aria-label="Volver" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <div class="mname"><a class="mbrand" href="#/" aria-label="Inicio"><img class="ball" src="icons/menu.svg" width="26" height="26" alt=""><span>HoloAlbum</span></a><b id="mtitle" aria-hidden="true"></b></div>
+      <div class="mname"><a class="mbrand" href="#/" aria-label="Inicio"><img class="ball" src="icons/menu.webp" width="36" height="36" alt=""><span>HoloAlbum</span></a><b id="mtitle" aria-hidden="true"></b></div>
       <button class="iconbtn peekbtn" type="button" aria-pressed="false" aria-label="Ver en color" title="Ver todas las cartas en color sin marcarlas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></button>
       <button class="iconbtn lockbtn" type="button" aria-pressed="false" aria-label="Bloquear" title="Bloquear para no marcar cartas sin querer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="shut" d="M8 11V7a4 4 0 0 1 8 0v4"/><path class="open" d="M8 11V7a4 4 0 0 1 7.7-1.5"/><rect x="5" y="11" width="14" height="10" rx="2.5" fill="currentColor"/></svg></button>
     </header>
@@ -678,6 +678,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=162"></script>
+<script type="module" src="app.js?v=163"></script>
 </body>
 </html>

@@ -2,6 +2,9 @@
 
 Historial de versiones de HoloAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.95.1 · 29 dic 2026
+- El menú lleva el logo completo, con sus tres cartas holo, y la pestaña del navegador enseña sus reflejos.
+
 ## 1.95.0 · 29 dic 2026
 - Las estadísticas anónimas pasan de GoatCounter a Umami. Siguen sin cookies, sin tu correo y sin tus cartas, y se apagan igual, en Ajustes → «No contar mis visitas». Además de las secciones, cuentan cuatro acciones: añadir la primera carta, entrar con Google, seguir como invitado e instalar la app.
 
