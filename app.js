@@ -1,7 +1,7 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=153";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=154";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
-import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=35";
+import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=36";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "", CLOUD_URL = CFG.CLOUD_URL || "", CLOUD_KEY = CFG.CLOUD_KEY || "", GOOGLE_CLIENT_ID = CFG.GOOGLE_CLIENT_ID || "";
 
@@ -214,7 +214,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.89.1", APP_BUILD = 153;
+const APP_VERSION = "1.90.0", APP_BUILD = 154;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -227,8 +227,8 @@ async function checkVersion() {
 }
 $("#verCheck").onclick = async () => {
   if (newVer) return $("#ver").click();
-  $("#verNow").textContent = "Buscando…"; const ok = await checkVersion(); $("#verNow").textContent = "Versión " + APP_VERSION;
-  if (newVer) $("#verCheck").textContent = `Actualizar a la versión ${newVer}`; else toast(ok ? "Ya tienes la última versión" : "No se pudo comprobar. Inténtalo con conexión", false);
+  $("#verCheck").textContent = "Buscando…"; const ok = await checkVersion();
+  $("#verCheck").textContent = newVer ? `Actualizar a la versión ${newVer}` : "Buscar actualización"; if (!newVer) toast(ok ? "Ya tienes la última versión" : "No se pudo comprobar. Inténtalo con conexión", false);
 };
 $("#ver").onclick = async () => {
   $("#ver").textContent = "Actualizando…";
@@ -241,7 +241,7 @@ async function boot() {
   $("#uiLang").value = UI; $("#uiLang").onchange = e => setUI(e.target.value);
   $("#uiQuick").textContent = UI === "en" ? "🇪🇸 Español" : "🇬🇧 English"; $("#uiQuick").onclick = () => setUI(UI === "en" ? "es" : "en");
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => { });
-  $("#verNow").textContent = "Versión " + APP_VERSION; checkVersion(); setInterval(checkVersion, 5 * 60e3);
+  $("#verNow").textContent = "Versión " + APP_VERSION; paintNews(); checkVersion(); setInterval(checkVersion, 5 * 60e3);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) checkVersion() });
   [sets] = await Promise.all([getData("index"), loadLinks()]);
   if (SERVER) {
@@ -1479,7 +1479,7 @@ async function showHome(o) {
   else setHead("", mine ? "Tu colección" : `La colección de ${name}`, mine || canEdit ? "" : "Solo puedes verla.", mine ? "Inicio" : undefined);
   const sfx = mine ? "" : "@" + owner;
   storeNote(mine && !user && !sb, marks, first);
-  renderDash(sfx); newsNote(first);
+  renderDash(sfx);
   $("#albumTiles").innerHTML = albums.map(a => albumTile(a, `#/a/${a.id}`)).join("") || `<p class="muted">${mine ? "Todavía no tienes álbumes." : "Todavía no tiene álbumes."}</p>`;
   $("#newAlbum").hidden = !mine; $("#hAlb").parentElement.hidden = $("#albumTiles").hidden = !mine && !albums.length; $("#hAlb").textContent = mine ? "Mis álbumes" : "Álbumes";
   wlTiles();
@@ -1541,23 +1541,19 @@ async function loadNews() {
   }).filter(x => /^\d+\.\d+\.\d+$/.test(x.v) && x.items.length);
 }
 const newsSince = (list, v) => list.filter(x => newer(x.v, v) && !newer(x.v, APP_VERSION));
-// aviso en Inicio al volver tras una versión nueva; los arreglos sueltos (x.y.1) no avisan, pero salen en la página
-async function newsNote(first) {
-  const box = $("#newsNote"), seen = LS.get("pa-ver", null); box.hidden = true;
-  if (first && !seen) return LS.set("pa-ver", APP_VERSION);
-  if (seen && !newer(APP_VERSION, seen)) return;
-  const list = await loadNews().catch(() => null); if (!list || LS.get("pa-ver", null) !== seen) return;
-  const big = (seen ? newsSince(list, seen) : list).filter(x => x.v.endsWith(".0")); if (!big.length) return;
-  box.innerHTML = `<a href="#/novedades"><b>Novedades</b> <span data-notr lang="es">${esc(big[0].lead)}</span></a><button class="iconbtn" type="button" aria-label="Cerrar">×</button>`;
-  box.querySelector("button").onclick = () => { LS.set("pa-ver", APP_VERSION); box.hidden = true };
-  box.hidden = false;
+// circulito en el icono de Ajustes y en su fila mientras haya una versión nueva sin leer; los arreglos sueltos (x.y.1) no avisan
+function paintNews() {
+  let seen = LS.get("pa-ver", null);
+  if (!seen && !Object.values(counts).some(c => Object.keys(c).length)) LS.set("pa-ver", seen = APP_VERSION); // navegador sin cartas: no hay nada que contar
+  const minor = v => semver(v).slice(0, 2).join(".") + ".0", on = !seen || newer(minor(APP_VERSION), seen);
+  document.body.classList.toggle("hasnews", on); $("#newsNew").hidden = !on; $(".setlink").title = on ? "Hay novedades" : "";
 }
 async function showNews() {
   const seen = LS.get("pa-ver", null); if (seen && newer(APP_VERSION, seen)) newsSeen = seen; // se mantiene marcado hasta recargar
-  show("news"); setHead("", "Novedades", `Tienes la versión ${APP_VERSION}`);
+  show("news"); setHead("", "Qué hay de nuevo", `Tienes la versión ${APP_VERSION}`);
   const box = $("#newsBody"), list = await loadNews().catch(() => null);
   if (!list) { box.innerHTML = `<p class="empty">No se pudieron cargar las novedades. Comprueba la conexión y vuelve a entrar.</p>`; return }
-  LS.set("pa-ver", APP_VERSION);
+  LS.set("pa-ver", APP_VERSION); paintNews();
   const fresh = new Set(newsSeen ? newsSince(list, newsSeen).map(x => x.v) : []);
   const row = (x, i) => `<details class="hera nv"${fresh.has(x.v) || (!fresh.size && !i) ? " open" : ""}><summary><b data-notr lang="es">${esc(x.lead)}</b><span class="nvm">${fresh.has(x.v) ? `<i>Nuevo</i>` : ""}<span data-notr>${esc(x.v)} · ${esc(x.date)}</span></span></summary><ul data-notr lang="es">${x.items.map(t => `<li>${mdHtml(t)}</li>`).join("")}</ul></details>`;
   const n = Math.max(12, fresh.size), rest = list.slice(n);

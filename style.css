@@ -976,9 +976,6 @@ html[lang=es] #newsLang{display:none}
 .nv ul{margin:0 0 20px;padding-left:20px}.nv li{margin:0 0 8px}.nv li::marker{color:var(--mute)}
 .nv code{font-size:.9em;overflow-wrap:anywhere}
 #news .btn.more{display:flex;margin:28px auto 10px}
-.newsnote{display:flex;align-items:center;gap:4px;margin:0 0 12px;padding:0 4px 0 14px;border-left:4px solid var(--gold);border-radius:12px;font-size:14px}.newsnote[hidden]{display:none}
-.newsnote a{flex:1;min-width:0;line-height:44px;color:inherit;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.newsnote a b{color:var(--red);margin-right:6px}.newsnote .iconbtn{flex:none;width:44px;height:44px;border:0;background:none}
 /* «Qué es PokéAlbum» (1.55.0): solo en la primera visita. .boot: la app aún está arrancando */
 .boot #about{display:none}.boot #title{visibility:hidden}
 .about{margin:34px 0 10px;max-width:760px}
@@ -1141,3 +1138,9 @@ button.setrow{border:0;background:none}#logout{color:light-dark(#b3261e,#ff8a80)
 /* cuenta opcional */
 #gBtn{min-height:44px}#accMsg:empty{display:none}#accIn p a{color:inherit}#accIn .linkbtn{min-height:44px;padding:0}#accOn>*+*{border-top:1px solid var(--line)}#accIn[hidden]+#accOn{border-top:0}
 .setlist [hidden]{display:none}.dlg .check.keep{white-space:normal;min-height:44px;flex:initial}
+/* novedades sin leer: circulito en la esquina del engranaje (el punto de guardado va aparte, junto al texto) y en su fila de Ajustes */
+.gear{position:relative;display:grid;flex:none}
+.hasnews .gear::after,.newsdot{content:"";width:10px;height:10px;border-radius:50%;background:#e5484d}
+.hasnews .gear::after{position:absolute;top:-3px;right:-4px;box-shadow:0 0 0 2px var(--card)}
+.setrow.go>small{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:15px;font-weight:400;color:var(--mute)}.setrow.go:has(>small)::after{margin-left:0}
+.setlist>*+button.setrow{border-top:1px solid var(--line)}

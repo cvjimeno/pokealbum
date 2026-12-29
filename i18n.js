@@ -20,7 +20,7 @@ const EN = {
   "No se pudo cargar la lista de los que faltan": "The list of missing sets could not be loaded",
   "Negro y Blanco": "Black & White", "Platino": "Platinum", "Diamante y Perla": "Diamond & Pearl", "e-Card, VS y web": "e-Card, VS and web", "Base y Gym": "Base and Gym",
   "Ver la colección de": "Viewing the collection of",
-  "Colección que ves": "Collection you are viewing", "Cargando…": "Loading…", "Versión de la app": "App version", "Cerrar sesión": "Sign out", "Cuenta": "Account", "Versión": "Version", "Buscar actualización": "Check for updates", "Ver novedades": "What's new", "Buscando…": "Checking…", "Ya tienes la última versión": "You have the latest version", "No se pudo comprobar. Inténtalo con conexión": "Could not check. Try again when you are online", "solo ver": "view only",
+  "Colección que ves": "Collection you are viewing", "Cargando…": "Loading…", "Versión de la app": "App version", "Cerrar sesión": "Sign out", "Cuenta": "Account", "Versión": "Version", "Buscar actualización": "Check for updates", "Buscando…": "Checking…", "Ya tienes la última versión": "You have the latest version", "No se pudo comprobar. Inténtalo con conexión": "Could not check. Try again when you are online", "solo ver": "view only",
   "Abrir menú": "Open menu", "‹ Volver": "‹ Back", "Progreso": "Progress", "Aún no tienes álbumes": "You have no albums yet", "Mía": "Mine",
   "Tus colecciones Pokémon, carta a carta.": "Your Pokémon collections, card by card.", "Sin sesión": "Not signed in", "Modo local": "Local mode",
   "Actualizando…": "Updating…", "Cerrar": "Close", "Cancelar": "Cancel", "Crear": "Create", "Guardar": "Save", "Hecho": "Done", "Deshacer": "Undo",
@@ -87,7 +87,7 @@ const EN = {
   "Guardar en mi cuenta": "Save to my account",
   "No se pudo recuperar del todo. Comprueba la conexión y vuelve a intentarlo: no se duplica nada.": "Couldn't recover everything. Check your connection and try again: nothing gets duplicated.",
   // novedades
-  "Novedades": "What's new", "Nuevo": "New", "Ver todo ›": "See all ›", "Ver versiones anteriores": "See earlier versions", "Las novedades están en español.": "Release notes are in Spanish.",
+  "Qué hay de nuevo": "What's new", "Hay novedades": "There's news", "Sin leer": "Unread", "Nuevo": "New", "Ver versiones anteriores": "See earlier versions", "Las novedades están en español.": "Release notes are in Spanish.",
   "No se pudieron cargar las novedades. Comprueba la conexión y vuelve a entrar.": "The release notes could not be loaded. Check your connection and come back.",
   // sincronización
   "Todo guardado": "All saved", "Quedan cartas por subir": "Some cards still to upload", "Estado": "Status", "Sin conexión": "Offline", "Sincronizando…": "Syncing…", "Sin conexión: guardado aquí": "Offline: saved here", "Solo lectura": "Read only",
@@ -330,7 +330,7 @@ const RULES = [
   [/^Reúne (\d+) ilustraciones especiales \(SAR\)\.$/, "Collect $1 special illustration rares (SIR)."], [/^Reúne (\d+) cartas variocolor\.$/, "Collect $1 shiny cards."], [/^Reúne (\d+) cartas de Megaevoluciones\.$/, "Collect $1 Mega Evolution cards."], [/^Reúne (\d+) cartas de formas de Alola, Galar, Hisui o Paldea\.$/, "Collect $1 Alolan, Galarian, Hisuian or Paldean cards."], [/^Reúne (\d+) cartas (ex|TAG TEAM)\.$/, "Collect $1 $2 cards."], [/^Reúne (\d+) cartas V, VMAX o VSTAR\.$/, "Collect $1 V, VMAX or VSTAR cards."], [/^Reúne (\d+) cartas EX, GX, BREAK o LV\.X\.$/, "Collect $1 EX, GX, BREAK or LV.X cards."],
   [/^Ten (\d+) cartas distintas de Eevee y de cada una de sus ocho evoluciones\.$/, "Own $1 different cards of Eevee and each of its eight evolutions."], [/^Ten (\d) cartas distintas de cada uno de los 27 Pokémon iniciales\.$/, "Own $1 different cards of all 27 starter Pokémon."],
   [/^Reúne (\d+) cartas distintas de Charizard\.$/, "Collect $1 different Charizard cards."], [/^Reúne (\d+) ilustraciones raras \(AR y SAR\)\.$/, "Collect $1 illustration rares (IR and SIR)."], [/^Reúne (\d+) cartas doradas\.$/, "Collect $1 gold cards."], [/^Ten (\d+) cartas en cada uno de los cinco idiomas\.$/, "Own $1 cards in each of the five languages."], [/^Junta ([\d.]+) repetidas\.$/, (m, n) => `Gather ${n.replace(".", ",")} duplicates.`],
-  [/^Novedades desde la ([\d.]+)$/, "What's new since $1"], [/^Tienes la versión ([\d.]+)$/, "You have version $1"], [/^Ver todo \((\d+) más\) ›$/, "See all ($1 more) ›"],
+  [/^Tienes la versión ([\d.]+)$/, "You have version $1"],
   [/^Añadida · (.+)\. Pasa a la siguiente\.$/, "Added · $1. Next one."],
   [/^Ver las (\d+) que faltan$/, "See the $1 missing"], [/^Faltan (\d+)$/, "$1 missing"], [/^Ver las (\d+)$/, "See all $1"], [/^Tienes cartas sueltas de otros (\d+) sets\.$/, "You have a few cards from $1 other sets."],
   [/^cartas? en (\d+) sets?$/, (m, s) => `card${m.startsWith("cartas") ? "s" : ""} in ${s} set${s === "1" ? "" : "s"}`], [/^(\d+) de (\d+)$/, "$1 of $2"],
