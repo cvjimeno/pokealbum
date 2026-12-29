@@ -49,8 +49,10 @@ const EN = {
   "Email o contraseña incorrectos. Si aún no tienes contraseña, pide un enlace.": "Wrong email or password. If you don't have a password yet, ask for a link.",
   // cuenta opcional
   "¿Activar aquí las cuentas en pruebas?": "Turn on the test accounts here?",
-  "Guardar mis cartas en una cuenta": "Save my cards to an account",
-  "Es opcional. Sirve para no perder tus cartas y verlas en otro móvil u ordenador. Lo que ya has marcado aquí se sube solo.": "It's optional. It keeps your cards safe and lets you see them on another phone or computer. What you've already marked here is uploaded for you.",
+  "No pierdas tus cartas": "Keep your cards safe",
+  "Tus cartas se guardan en tu cuenta": "Your cards are saved to your account",
+  "Ahora mismo no se pueden crear cuentas nuevas. Tus cartas siguen guardadas aquí.": "New accounts are closed right now. Your cards are still saved here.",
+  "Guárdalas en tu cuenta y las tendrás en cualquier móvil u ordenador. Es opcional, y lo que ya has marcado aquí se sube solo.": "Save them to your account to have them on any phone or computer. It's optional, and what you've already marked here is uploaded for you.",
   "¿No se abre? Entrar por otra vía": "Not opening? Sign in another way",
   "Al entrar confirmas que tienes 16 años o más y que has leído la": "By signing in you confirm you are 16 or older and have read the",
   "política de privacidad": "privacy policy",
