@@ -1,6 +1,6 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=167";
-import { shine } from "./holo.js?v=167";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=168";
+import { shine } from "./holo.js?v=168";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
 import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=43";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
@@ -254,7 +254,7 @@ const actFirst = () => { if (!STATS || LS.get("pa-act1", false) || owner !== (us
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.96.0", APP_BUILD = 167;
+const APP_VERSION = "1.96.0", APP_BUILD = 168;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -573,6 +573,8 @@ $("#side").addEventListener("click", e => { const a = e.target.closest("a"); if 
     if (!manual && Math.abs(d) > 40 && box.scrollTop === top) manual = true; // red de seguridad para iPhone: si no se desplaza sola, se desplaza a mano
     if (manual) box.scrollTop = top + d }, { passive: false });
   side.addEventListener("touchend", e => { if (menuOpen && dir === "x" && e.changedTouches[0].clientX - x < -60) closeMenu() }) }
+// mismo trazo y mismo color que los demás iconos del menú, para que valgan con cualquier tema
+const NAV_ALB = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M6.5 2H17.5A2.5 2.5 0 0 1 20 4.5v15a2.5 2.5 0 0 1-2.5 2.5H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2zM7 4v16h1.6V4zM11.4 6.5v5h5.4v-5z"/></svg>', NAV_WL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.8 4.3 13.1a5.1 5.1 0 0 1 0-7.2 5.1 5.1 0 0 1 7.2 0l.5.5.5-.5a5.1 5.1 0 0 1 7.2 0 5.1 5.1 0 0 1 0 7.2z"/></svg>';
 const navAsked = new Set(); // álbumes ajenos ya pedidos para el menú
 function renderNav() {
   const h = location.hash || "#/", me = defOwner();
@@ -581,9 +583,9 @@ function renderNav() {
   const own = me === myId(), albs = own ? myAlbums : albSeen[me] || [];
   if (!own && !albSeen[me] && !navAsked.has(me)) { navAsked.add(me); albumsOf(me).then(renderNav).catch(() => navAsked.delete(me)) }
   $("#navAlbH").textContent = own ? "Mis álbumes" : "Álbumes"; $("#newAlbumSide").hidden = !own;
-  $("#navAlbums").innerHTML = albs.map(a => link(`#/a/${a.id}`, a.name, `<small>${a.slots.filter(Boolean).length}</small>`, `<i class="dot alb"></i>`)).join("") ;
+  $("#navAlbums").innerHTML = albs.map(a => link(`#/a/${a.id}`, a.name, `<small>${a.slots.filter(Boolean).length}</small>`, NAV_ALB)).join("") ;
   const wlEd = wlCan(me);
-  $("#navWl").innerHTML = wlOf(me).map(l => link(`#/w/${l.id}`, l.name, `<small>${l.items.length}</small>`, `<i class="dot wl">♥</i>`)).join("") || `<p class="navempty">Aún no hay wishlists</p>`;
+  $("#navWl").innerHTML = wlOf(me).map(l => link(`#/w/${l.id}`, l.name, `<small>${l.items.length}</small>`, NAV_WL)).join("") || `<p class="navempty">Aún no hay wishlists</p>`;
   $("#newWlSide").hidden = !wlEd;
   const navSet = eds => { const s = mainEd(eds, me), h2 = haveIn(s.code, me); return link(`#/s/${s.code}`, eds[0].name, `<small>${Math.round(h2 / s.count * 100)}%</small>`, `<img src="${esc(s.cover)}" alt="" loading="lazy">`) };
   $("#navSpecial").innerHTML = editions(s => s.kind === "special").map(navSet).join("");

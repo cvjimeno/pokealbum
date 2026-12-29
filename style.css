@@ -6,31 +6,31 @@
 :root{color-scheme:light dark;--shadow:0 0 0 1px var(--line);--r:12px;--sidew:268px}
 /* temas (Ajustes → Tema; pa-theme). El de serie es Arcoíris. Cada uno vale en claro y en oscuro, y también sobre un elemento suelto: así se pintan las muestras.
    --red: el color que marca; --onred: el texto que va encima; --gold/--ongold: avisos y botones; --btn/--onbtn: botón principal, si no es el dorado;
-   --dark: menú y barra de arriba; --foil: degradado del progreso, el mismo en barras y anillo y propio de cada tema; --f0: su primer color, para cerrar el anillo */
+   --dark: menú y barra de arriba; --foil: degradado del progreso, el mismo en barras y anillo y propio de cada tema; --f0: su primer color, para cerrar el anillo; --want: corazones y marcas de wishlist */
 :root,[data-theme=arco]{--dark:#1b1c21;--gold:#edb431;--ongold:#1d1a1a;--red:light-dark(#1d1e24,#fff);--onred:light-dark(#fff,#1b1c21);--btn:var(--red);--onbtn:var(--onred);
   --bg:light-dark(#f5f5f7,#121317);--page:light-dark(#fff,#1a1b20);--ink:light-dark(#1b1c21,#f4f4f6);--mute:light-dark(#61636c,#a5a7b1);
   --pocket:light-dark(#e6e7ea,#2a2c33);--line:light-dark(#d9dade,#3a3c45);--card:light-dark(#fff,#1f2026);
-  --foil:#f58fb4,#fac56a,#a3dc8a,#6fcdea,#a998f2,#f08fc8;--f0:#f58fb4}
+  --foil:#f58fb4,#fac56a,#a3dc8a,#6fcdea,#a998f2,#f08fc8;--f0:#f58fb4;--want:light-dark(#d6336c,#f0649a)}
 [data-theme=esmeralda]{--dark:#0f2a22;--gold:#f2c230;--ongold:#1d1a1a;--red:light-dark(#0d5240,#f2c230);--onred:light-dark(#fff,#0f2a22);--btn:var(--gold);--onbtn:var(--ongold);
   --bg:light-dark(#f2f5f3,#0a1a15);--page:light-dark(#fff,#0f231c);--ink:light-dark(#12241e,#eff6f2);--mute:light-dark(#586a62,#9db4aa);
   --pocket:light-dark(#e1e9e4,#1c3a30);--line:light-dark(#d2dcd6,#2a4a3f);--card:light-dark(#fff,#132b23);
-  --foil:#0f8f68,#2fbf86,#8fd77f,#e3d052,#f2b92c;--f0:#0f8f68}
+  --foil:#0f8f68,#2fbf86,#8fd77f,#e3d052,#f2b92c;--f0:#0f8f68;--want:light-dark(#a07008,#c9930f)}
 [data-theme=plata]{--dark:#23282e;--gold:light-dark(#5f6b77,#dfe6ec);--ongold:light-dark(#fff,#1a1f24);--red:light-dark(#2f3943,#dfe6ec);--onred:light-dark(#fff,#1a1f24);--btn:var(--gold);--onbtn:var(--ongold);
   --bg:light-dark(#f3f5f6,#121518);--page:light-dark(#fff,#191d21);--ink:light-dark(#1a1f24,#f1f4f6);--mute:light-dark(#5d666f,#a2acb5);
   --pocket:light-dark(#e2e6e9,#2a3036);--line:light-dark(#d3d9dd,#3a424a);--card:light-dark(#fff,#1f2429);
-  --foil:light-dark(#5f6c79,#8795a2),light-dark(#8c9baa,#c3ced8),light-dark(#6f9ec9,#93bde3),light-dark(#a3c8e6,#dcebf8),light-dark(#c3dcf0,#fff);--f0:light-dark(#5f6c79,#8795a2)}
+  --foil:light-dark(#5f6c79,#8795a2),light-dark(#8c9baa,#c3ced8),light-dark(#6f9ec9,#93bde3),light-dark(#a3c8e6,#dcebf8),light-dark(#c3dcf0,#fff);--f0:light-dark(#5f6c79,#8795a2);--want:light-dark(#4a7cab,#6299cb)}
 [data-theme=ambar]{--dark:#33180d;--gold:#ff9a2e;--ongold:#1d1a1a;--red:light-dark(#9a3b0a,#ff9a2e);--onred:light-dark(#fff,#2a130a);--btn:var(--gold);--onbtn:var(--ongold);
   --bg:light-dark(#f7f4f2,#1b0e08);--page:light-dark(#fff,#25130b);--ink:light-dark(#2b1710,#fbf2ec);--mute:light-dark(#75625a,#c0a698);
   --pocket:light-dark(#ece4df,#40241a);--line:light-dark(#e0d6cf,#543226);--card:light-dark(#fff,#2d180f);
-  --foil:#d9480f,#f2761b,#ff9a2e,#ffbb3a,#ffd84d;--f0:#d9480f}
+  --foil:#d9480f,#f2761b,#ff9a2e,#ffbb3a,#ffd84d;--f0:#d9480f;--want:light-dark(#d9480f,#f0642c)}
 [data-theme=violeta]{--dark:#1e192d;--gold:#edb431;--ongold:#1d1a1a;--red:light-dark(#2f2650,#edb431);--onred:light-dark(#fff,#1e192d);--btn:var(--gold);--onbtn:var(--ongold);
   --bg:light-dark(#f4f3f7,#13101c);--page:light-dark(#fff,#1a1626);--ink:light-dark(#1d1829,#f3f1f8);--mute:light-dark(#625d70,#a69fb8);
   --pocket:light-dark(#e7e5ed,#2b253c);--line:light-dark(#dad7e2,#393150);--card:light-dark(#fff,#201b30);
-  --foil:#5b3fb0,#8258dc,#a874ee,#cf86e8,#ef9bd0;--f0:#5b3fb0}
+  --foil:#5b3fb0,#8258dc,#a874ee,#cf86e8,#ef9bd0;--f0:#5b3fb0;--want:light-dark(#9a3fb3,#b968d0)}
 [data-theme=clasico]{--dark:#1d1c1a;--gold:#edb431;--ongold:#1d1a1a;--red:light-dark(#1d1c1a,#edb431);--onred:light-dark(#fff,#1d1c1a);--btn:var(--gold);--onbtn:var(--ongold);
   --bg:light-dark(#f3f2f0,#121110);--page:light-dark(#fff,#191817);--ink:light-dark(#1d1c1a,#f4f1ea);--mute:light-dark(#66625c,#a8a298);
   --pocket:light-dark(#e5e3df,#2a2825);--line:light-dark(#d9d6d0,#35322e);--card:light-dark(#fff,#1f1d1b);
-  --foil:#b8780c,#dc9d1f,#edb431,#f3c653,#f8d878;--f0:#b8780c}
+  --foil:#b8780c,#dc9d1f,#edb431,#f3c653,#f8d878;--f0:#b8780c;--want:light-dark(#a06a06,#c98a12)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:140px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -63,7 +63,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .navbottom{margin-top:auto}
 .nav .navbottom{margin-top:18px}
 .dot{width:22px;height:22px;flex:none;border-radius:7px;display:grid;place-items:center;font:700 12px/1 Rubik,sans-serif;font-style:normal}
-.dot.alb{background:var(--gold);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
 .dot.ava{border-radius:50%;background:#fff;color:var(--dark)}
 .dot.ava.big{width:48px;height:48px;font-size:20px;background:var(--red);color:var(--onred)}
 .me{border-top:1px solid rgba(255,255,255,.15);padding:12px 8px 0;display:grid;gap:8px}
@@ -781,8 +780,7 @@ body:has(#lb:not([hidden])) .toast.on{transform:translate(-50%,-100%);opacity:1;
 @media(max-width:899px){.scanbtn{display:none} .scanbar{bottom:calc(56px + env(safe-area-inset-bottom))}}
 @media(max-width:420px){.scanrow{gap:8px}.scanact{gap:12px}.scanrow label{gap:6px}.scanrow label img,.scanrow .foto img{width:46px}.scanqty button{width:34px}}
 /* ---------- 1.43: wishlists. Rosa con corazón = la quieres; el verde y el color siguen siendo «la tienes» ---------- */
-:root{--want:light-dark(#d6336c,#f0649a)}
-.dot.wl{background:var(--want);color:#fff}
+
 .nav [hidden]{display:none}
 .pocket.want::before{content:"♥";position:absolute;bottom:-7px;right:-7px;width:24px;height:24px;border-radius:50%;background:var(--want);color:#fff;border:2px solid var(--page);font:700 12px/20px Rubik,sans-serif;text-align:center;z-index:3;pointer-events:none}
 #wrap.gridv .pocket.want::before{bottom:auto;right:auto;top:-7px;left:-7px}
