@@ -545,8 +545,6 @@ body.peek :is(#wrap:not(.editing),.grid.flow) .pocket.own::after{content:"✓";p
 body.peek :is(#wrap:not(.editing),.grid.flow) .pocket.own .ct{right:20px}
 body.peek :is(#wrap:not(.editing),.grid.flow) .minus{display:none}
 body.peek #wrap.gridv:not(.editing) .pocket:not(.own) .cap{opacity:1}
-:is(.side,.mbrand) .ball circle:first-of-type{stroke:#1d1a1a;stroke-width:2.4}
-:is(.side,.mbrand) .ball path:first-of-type{fill:var(--red)}
 .mbar .ball{filter:none}
 #wrap.gridv .pic .no{display:none}
 @media (max-width:599px){
