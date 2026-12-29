@@ -2,6 +2,11 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.91.0 · 29 dic 2026
+- **El Álbum Pokédex se rellena solo.** Cada Pokémon del que tienes una carta sale ya marcado, y también sus formas regionales, mega y Gigamax. Toca uno para ver qué cartas tienes de él.
+- Los que tengas fuera de la app se siguen marcando a mano, y lo que ya habías marcado se queda igual.
+- En Inicio, «Pokémon» cuenta los mismos que verás al tocarlo en la Pokédex. Antes sumaba también las formas.
+
 ## 1.90.0 · 29 dic 2026
 - **Las novedades pasan a Ajustes.** Inicio queda libre: están en «Qué hay de nuevo», junto al número de versión. Si hay algo sin leer, sale un circulito rojo en el icono de Ajustes hasta que lo abras.
 

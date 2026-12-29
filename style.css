@@ -647,7 +647,7 @@ body:has(#login:not([hidden])) :is(.mname,.mbar .peekbtn,.mbar .lockbtn){visibil
 .lbcap .lbinfo{display:flex;justify-content:center;align-items:baseline;gap:5px;max-width:100%;opacity:1;white-space:nowrap;line-height:22px}
 .lbcap .lbinfo>*{display:block;flex:none;opacity:.8;line-height:inherit}.lbcap .lbinfo>.lbset{flex:0 99 auto;min-width:2.2em;overflow:hidden;text-overflow:ellipsis}
 .lbcap .lbinfo>.lbil{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;opacity:1}.lbcap .lbil a{font-size:inherit}
-.lbbar #lbtog{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:5px;white-space:nowrap}.lbbar #lbtog.lk{font-size:15px}.lbbar #lbtog i{font-style:normal;font-size:15px}.lbbar .main.lk:disabled{opacity:.6}
+.lbbar #lbtog{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:5px;white-space:nowrap}.lbbar #lbtog.lk{font-size:15px}.lbbar #lbtog i{font-style:normal;font-size:15px}.lbbar .main.lk:disabled{opacity:.6}.lbbar .main.auto:disabled{opacity:.8}
 .lbside{display:none}
 .lblangs{flex:none;display:flex;justify-content:safe center;gap:6px;height:36px;max-width:100%;overflow-x:auto;scrollbar-width:none}.lblangs button{flex:none}
 .lblangs button{display:inline-flex;align-items:center;gap:5px;min-width:44px;height:36px;justify-content:center;padding:0 10px;border:1px solid rgba(255,255,255,.22);border-radius:99px;background:rgba(255,255,255,.06);color:#fff;font:600 12px/1 Inter,sans-serif;cursor:pointer}
