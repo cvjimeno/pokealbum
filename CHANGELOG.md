@@ -2,6 +2,9 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.92.1 · 29 dic 2026
+- Cuentas en pruebas: el enlace a la política de privacidad ya no lleva a una página que no existe.
+
 ## 1.92.0 · 29 dic 2026
 - **Empezar con Google o como invitado.** Con las cuentas en pruebas, la primera pantalla deja elegir y explica dónde se guardan tus cartas. A quien entra como invitado se le recuerda una vez, con «Ahora no» para quitarlo.
 
