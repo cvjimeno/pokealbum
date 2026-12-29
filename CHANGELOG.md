@@ -2,6 +2,9 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.92.0 · 29 dic 2026
+- **Empezar con Google o como invitado.** Con las cuentas en pruebas, la primera pantalla deja elegir y explica dónde se guardan tus cartas. A quien entra como invitado se le recuerda una vez, con «Ahora no» para quitarlo.
+
 ## 1.91.0 · 29 dic 2026
 - **El Álbum Pokédex se rellena solo.** Cada Pokémon del que tienes una carta sale ya marcado, y también sus formas regionales, mega y Gigamax. Toca uno para ver qué cartas tienes de él.
 - Los que tengas fuera de la app se siguen marcando a mano, y lo que ya habías marcado se queda igual.

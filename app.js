@@ -1,7 +1,7 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=156";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=157";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
-import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=37";
+import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=38";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, GOATCOUNTER = CFG.GOATCOUNTER || "", CLOUD_URL = CFG.CLOUD_URL || "", CLOUD_KEY = CFG.CLOUD_KEY || "", GOOGLE_CLIENT_ID = CFG.GOOGLE_CLIENT_ID || "";
 
@@ -193,7 +193,7 @@ function takeTryLink(t) {
   const p = new URLSearchParams(m[1]), c = { u: p.get("u"), k: p.get("k"), g: p.get("g") };
   return validServer(c.u, c.k) && /^[\w.-]+\.apps\.googleusercontent\.com$/.test(c.g || "") && confirm(tr("¿Activar aquí las cuentas en pruebas?")) && !LS.set("pa-cloud", c);
 }
-if (takeTryLink(location.hash)) history.replaceState(null, "", location.pathname + "#/compartir/cuenta");
+if (takeTryLink(location.hash)) history.replaceState(null, "", location.pathname + "#/");
 const TRY = !CLOUD_URL && LS.get("pa-cloud", null), CL = TRY ? { url: TRY.u, key: TRY.k, gid: TRY.g } : { url: CLOUD_URL, key: CLOUD_KEY, gid: GOOGLE_CLIENT_ID };
 const CLOUD = !SERVER && validServer(CL.url, CL.key) && CL.gid ? { ...CL, url: CL.url.replace(/\/$/, "") } : null;
 const connectLink = () => `${location.origin}${location.pathname}#/conectar?u=${encodeURIComponent(SERVER.url)}&k=${encodeURIComponent(SERVER.key)}`;
@@ -220,7 +220,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.91.0", APP_BUILD = 156;
+const APP_VERSION = "1.92.0", APP_BUILD = 157;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -426,7 +426,7 @@ $("#back").onclick = () => { if (navDepth > 0) history.back(); else location.has
 let linkNav = false, mineKeep = false;
 document.addEventListener("click", e => { const a = e.target.closest('a[href^="#/"]'); if (a && !e.defaultPrevented) linkNav = true });
 async function route() {
-  if (/^#\/?probar\?/.test(location.hash)) { location.replace(takeTryLink(location.hash) ? "#/compartir/cuenta" : "#/"); return location.reload() }
+  if (/^#\/?probar\?/.test(location.hash)) { takeTryLink(location.hash); location.replace("#/"); return location.reload() }
   if (/^#\/?conectar\?/.test(location.hash)) { takeConnectLink(); return location.reload() }
   navDepth++; closeModals(); trackView();
   mineKeep = !linkNav; // al volver o cambiar de pestaña, «Mis cartas» conserva sus filtros; al entrar por un enlace, empieza sin ellos
@@ -1479,9 +1479,11 @@ async function showHome(o) {
   await Promise.all(albums.map(fixSlots));
   const name = user?.email ? (mine ? "" : ownerName) : "";
   const marks = nMarks(ownCounts());
-  const first = mine && !user && !marks && !albums.length && !wlOf(owner).length; // primera visita (y buscadores): bienvenida en vez de contadores a cero
-  $("#home").classList.toggle("fresh", first); $("#about").hidden = !first;
-  if (first) setHead("Gratis y sin cuenta", "Tu álbum de cartas Pokémon", "Marca las que tienes y mira cuáles te faltan.", "Inicio");
+  const first = mine && (!user || !!CLOUD) && !marks && !albums.length && !wlOf(owner).length; // primera visita (y buscadores): bienvenida en vez de contadores a cero
+  $("#home").classList.toggle("fresh", first); $("#about").hidden = !first || !!user;
+  const ask = first && !!CLOUD && !user && !LS.get("pa-guest", false) && (!INAPP || installed()); // en el navegador de otra app Google no deja entrar
+  $("#home").classList.toggle("ask", ask); $("#askAcc").hidden = !ask; if (ask) accGoogle($("#askAcc .gbtn"));
+  if (first) setHead(user ? "" : CLOUD ? "Gratis" : "Gratis y sin cuenta", "Tu álbum de cartas Pokémon", "Marca las que tienes y mira cuáles te faltan.", "Inicio");
   else setHead("", mine ? "Tu colección" : `La colección de ${name}`, mine || canEdit ? "" : "Solo puedes verla.", mine ? "Inicio" : undefined);
   const sfx = mine ? "" : "@" + owner;
   storeNote(mine && !user && !sb, marks, first);
@@ -1513,8 +1515,12 @@ function storeNote(local, marks, first) {
   el.hidden = true; if (!local) return;
   if (INAPP && !installed()) { put("Estás en el navegador de otra app: lo que marques aquí no lo verás luego en tu navegador de siempre. Ábrela allí.", "Copiar enlace", "#"); el.querySelector("a").onclick = async e => { e.preventDefault(); const u = location.origin + location.pathname; try { await navigator.clipboard.writeText(u); toast("Enlace copiado. Pégalo en Safari o Chrome.", false) } catch { prompt(tr("Copia el enlace:"), u) } }; return }
   if (first) { if (IOS) installed() ? put("¿Ya marcaste cartas en el navegador? Guarda allí una copia, en Ajustes, y ábrela aquí.", "Recuperar una copia", "#/compartir/copia") : put("En iPhone, mejor instálala antes de empezar: lo que marques aquí no pasa solo a la app instalada.", "Cómo instalarla", "#/compartir/instalar"); return }
-  if (CLOUD && marks >= 5) return put(marks >= 20 ? "Tu colección vive solo en este navegador: si borras sus datos, se pierde." : "Tus cartas se guardan solo en este navegador.", "Guardar en mi cuenta", "#/compartir/cuenta");
   if (saved) return;
+  if (CLOUD) { // al invitado se le recuerda una vez; si dice que no, solo se repite con 100 cartas donde el navegador puede borrarlas
+    const no = LS.get("pa-noacc", 0); if (marks < 10 || no && !(WIPES && !installed() && no < 100 && marks >= 100)) return;
+    put(no ? "Si pasas unos días sin entrar, este navegador puede borrar tus cartas." : "Tus cartas se guardan solo en este navegador.", "Guardar en mi cuenta", "#/compartir/cuenta");
+    const b = document.createElement("button"); b.type = "button"; b.className = "linkbtn"; b.textContent = "Ahora no"; b.onclick = () => { LS.set("pa-noacc", marks); el.hidden = true }; el.append(" ", b); return;
+  }
   if (WIPES && !installed()) { if (marks >= 5) put("Si pasas unos días sin entrar, este navegador puede borrar tus cartas.", "Cómo evitarlo", "#/compartir/instalar"); return }
   if (marks >= 20) put("Tu colección vive solo en este navegador: si borras sus datos, se pierde.", "Guarda una copia de seguridad", "#/compartir/copia");
 }
@@ -1934,7 +1940,7 @@ async function showShare(open) {
   if ($("#share").hidden || open) $$("#share details").forEach(d => d.open = d.id === { copia: "bkCard", instalar: "insCard" }[open]);
   await useOwner(myId()); cur = null; show("share");
   setHead("", "Ajustes", sb ? "" : "Modo local: tus cartas se guardan solo en este navegador.");
-  const on = !!(sb && user); accPaint(); accGoogle();
+  const on = !!(sb && user); accPaint(); accGoogle($("#gBtn"));
   renderServer(); renderBackup(); renderInstall();
   if (open === "cuenta") $("#cloudCard").scrollIntoView({ block: "center" });
   if (open === "instalar") $("#insCard").scrollIntoView({ block: "center" });
@@ -2092,18 +2098,20 @@ async function accOut() {
 }
 
 /* entrar con Google. Lo normal es su botón, que da un comprobante (id_token) sin salir de la página; si no carga o no se abre, por redirección */
-const accMsg = (t, bad) => { $("#accMsg").textContent = t; $("#accMsg").classList.toggle("bad", !!bad); if (bad) $("#accAlt").hidden = false };
-async function accGoogle() {
-  if (!CLOUD || user || accGis) return;
+const accMsg = (t, bad) => { $$(".gmsg").forEach(e => { e.textContent = t; e.classList.toggle("bad", !!bad) }); if (bad) $$(".galt").forEach(e => { e.hidden = false }) };
+async function accGoogle(box) { // el mismo botón sale en la bienvenida y en Ajustes
+  if (!CLOUD || user || box.firstChild) return;
   if (INAPP && !installed()) { $("#accTry").hidden = true; return accMsg("Google no deja entrar desde el navegador de otra app. Abre PokéAlbum en Safari o Chrome.") }
-  accGis = true;
   try {
-    await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.onload = ok; s.onerror = no; document.head.append(s) });
-    const raw = [...crypto.getRandomValues(new Uint8Array(24))].map(b => b.toString(16).padStart(2, "0")).join("");
-    const nonce = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw)))].map(b => b.toString(16).padStart(2, "0")).join("");
-    google.accounts.id.initialize({ client_id: CLOUD.gid, nonce, callback: r => accToken(r.credential, raw) });
-    google.accounts.id.renderButton($("#gBtn"), { theme: "outline", size: "large", text: "continue_with", shape: "pill", locale: UI, width: Math.min(400, $("#gBtn").clientWidth || 280) });
+    await (accGis ||= accLoad());
+    if (!box.firstChild) google.accounts.id.renderButton(box, { theme: "outline", size: "large", text: "continue_with", shape: "pill", locale: UI, width: Math.min(400, box.clientWidth || 280) });
   } catch { accGis = null; accMsg("No se pudo cargar el botón de Google. Prueba el enlace de abajo.", true) }
+}
+async function accLoad() {
+  await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.onload = ok; s.onerror = no; document.head.append(s) });
+  const raw = [...crypto.getRandomValues(new Uint8Array(24))].map(b => b.toString(16).padStart(2, "0")).join("");
+  const nonce = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw)))].map(b => b.toString(16).padStart(2, "0")).join("");
+  google.accounts.id.initialize({ client_id: CLOUD.gid, nonce, callback: r => accToken(r.credential, raw) });
 }
 async function accToken(token, nonce) {
   accMsg("Entrando…"); accBusy = locked = true; const was = LS.get("pa-lockall", false); // mientras se suben las cartas no se marca nada: se perdería
@@ -2112,7 +2120,8 @@ async function accToken(token, nonce) {
     await accEnter(data.user); accSay("Ya estás dentro. Tus cartas se guardan en tu cuenta."); location.hash = "#/"; location.reload();
   } catch (e) { accBusy = false; locked = was; user = sb = null; accMsg(e?.code === "signup_disabled" ? "Ahora mismo no se pueden crear cuentas nuevas. Tus cartas siguen guardadas aquí." : "No se pudo entrar con Google. Prueba otra vez.", true) }
 }
-$("#accAlt").onclick = async () => {
+$("#asGuest").onclick = () => { LS.set("pa-guest", true); route(); scrollTo(0, 0) };
+for (const b of $$(".galt")) b.onclick = async () => {
   accMsg("Abriendo Google…"); accBusy = true;
   try { await accConnect(); const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } }); if (error) throw error }
   catch { accBusy = false; sb = null; accMsg("No se pudo abrir Google. Comprueba la conexión.", true) }
@@ -2123,7 +2132,7 @@ function accPaint() {
   $("#accIn").hidden = !!user; $("#accOn").hidden = !user; $("#accWho").textContent = user?.email || ""; $("#accAv").textContent = (user?.email || "")[0] || "";
 }
 // el botón de Google va en un marco suyo: que la ventana pierda el foco hacia él es la única señal de que lo han pulsado
-addEventListener("blur", () => setTimeout(() => { if ($("#gBtn").contains(document.activeElement)) $("#accAlt").hidden = false }));
+addEventListener("blur", () => setTimeout(() => { if (document.activeElement?.closest(".gbtn")) $$(".galt").forEach(e => { e.hidden = false }) }));
 $("#accSave").onclick = () => $("#bkSave").click();
 $("#accDel").onclick = () => { $("#delMsg").textContent = ""; $("#delKeep").checked = true; $("#delDlg").showModal() };
 $("#delSave").onclick = () => $("#bkSave").click();
