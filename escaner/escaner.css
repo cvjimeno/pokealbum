@@ -21,7 +21,7 @@ h1{font:800 clamp(26px,4.2vw,40px)/1.08 Rubik,sans-serif;letter-spacing:-.015em;
 body:has(#some:not([hidden])) :is(#art,.lead,.fine){display:none}
 
 /* ---------- cámara ---------- */
-#cam{background:#171214;color:#fff}
+#cam{color-scheme:dark;background:#171214;color:#fff}
 #stage{position:relative;aspect-ratio:328/423;width:min(100%,60svh*328/423);margin:0 auto;overflow:hidden;background:#171214}
 #video,#still,#ov{position:absolute;inset:0;width:100%;height:100%}#video{opacity:0;pointer-events:none}
 .mask{fill:rgba(0,0,0,.38)}.gd{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round}
@@ -30,7 +30,7 @@ body:has(#some:not([hidden])) :is(#art,.lead,.fine){display:none}
 .grid #quad{display:none}.grid .gd{stroke-width:1.5;opacity:.75}.grid.hit .gd{opacity:0}
 #cells polygon{fill:none;stroke:var(--gold);stroke-width:2;stroke-linejoin:round}#cells .ok{stroke:#2fbf71;stroke-width:3;fill:#2fbf7126}#cells .lost{stroke:#fff;stroke-width:1.5;stroke-dasharray:5 5}
 #mode{display:flex;gap:6px;align-items:center;justify-content:center;padding:10px 12px 0}
-#mode button{min-width:92px;min-height:44px;padding:0 14px;border:1px solid #ffffff40;border-radius:99px;background:none;color:#fff;font:600 14px/1 Inter,sans-serif;cursor:pointer}#mode [aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1d1a1a}
+#mode button{min-width:92px;min-height:44px;padding:0 14px;border:1px solid #ffffff40;border-radius:99px;background:none;color:#fff;font:600 14px/1 Inter,sans-serif;cursor:pointer}#mode [aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--ongold)}
 #size{display:flex;align-items:center;justify-content:center;gap:8px}#size svg{width:18px;height:21px;fill:currentColor}#size b{font-weight:700}
 /* elegir el tamaño de la hoja: plantilla de 4 × 4 en la que se arrastra el dedo */
 #pick:not([hidden]){position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4%;background:#171214ed;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -48,7 +48,7 @@ body:has(#some:not([hidden])) :is(#art,.lead,.fine){display:none}
 /* ---------- lista ---------- */
 #res{padding:14px 16px 24px}
 h2{margin:0 0 10px;font:700 21px/1.2 Rubik,sans-serif;font-variant-numeric:tabular-nums}h2 small{font:500 15px Inter,sans-serif;color:var(--mute)}
-#review{width:100%;margin-bottom:12px;color:#1d1a1a}
+#review{width:100%;margin-bottom:12px;color:var(--onbtn)}
 #list{list-style:none;margin:0;padding:0}.scanrow.new{border-color:#2fbf71;box-shadow:inset 0 0 0 1px #2fbf71}
 .scanrow>img{width:62px;aspect-ratio:63/88;border-radius:4px;object-fit:cover;background:var(--pocket)}
 .fix{flex-basis:100%;display:flex;align-items:flex-start;gap:8px;overflow-x:auto;padding:4px 2px}.fix button{flex:none;min-height:40px;padding:4px 12px;border:1px solid var(--line);border-radius:10px;background:none;font-size:14px;font-weight:600}.fix button[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}

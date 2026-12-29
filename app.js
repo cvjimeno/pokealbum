@@ -1,6 +1,6 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=169";
-import { shine } from "./holo.js?v=169";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=170";
+import { shine } from "./holo.js?v=170";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
 import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=43";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
@@ -254,7 +254,7 @@ const actFirst = () => { if (!STATS || LS.get("pa-act1", false) || owner !== (us
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.96.1", APP_BUILD = 169;
+const APP_VERSION = "1.97.0", APP_BUILD = 170;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -1402,7 +1402,7 @@ function renderArtist() {
     const order = Object.keys(by).sort((x, y) => { const X = sets.find(s => s.code === x), Y = sets.find(s => s.code === y); return p.has(y) - p.has(x) || (!!X.kind - !!Y.kind) || (Y.released || "").localeCompare(X.released || "") || LORDER[X.lang || "EN"] - LORDER[Y.lang || "EN"] });
     $("#ilSets").innerHTML = order.map(code => {
       const st = sets.find(s => s.code === code), rs = by[code], h = rs.filter(r => countOf(r) > 0).length;
-      return `<section class="sec"><h2><a href="#/s/${code}">${st.kind ? "" : flag(st.lang) + " "}${esc(st.name)}</a><span>${h}/${rs.length}</span></h2><p class="note">${esc(st.kind === "special" ? "Colección especial" : [st.series, st.released].filter(Boolean).join(" · "))}</p><div class="grid flow">${rs.map(r => pocketHTML(r, -1)).join("")}</div></section>`;
+      return `<section class="sec"><h2><a href="#/s/${code}">${st.kind ? "" : flag(st.lang) + " "}${esc(st.name)}</a><span>${h}/${rs.length}</span></h2><p class="note">${esc(st.kind === "special" ? "Colección especial" : [st.series, fmtDay(st.released) || st.released].filter(Boolean).join(" · "))}</p><div class="grid flow">${rs.map(r => pocketHTML(r, -1)).join("")}</div></section>`;
     }).join("") || `<p class="muted">Ninguna carta con ese filtro.</p>`;
   }
   $$("#ilSets .pocket[data-ref]").forEach(el => paintEl(el)); lazyImgs($("#ilSets"));
@@ -1478,7 +1478,7 @@ function renderRarity() {
     const list = shown.filter((r, i) => show === "all" || (show === "have" ? (sl ? own(r) : has(vs[i])) : !(sl ? own(r) : has(vs[i]))));
     const st = setOf(fam + ":"), flags = langs.length > 1 ? `<span class="slangs" role="group" aria-label="Idioma de las cartas">${langs.map(l => `<button type="button" data-slang="${l}" data-fam="${fam}" aria-pressed="${sl === l}" title="${esc(LANGS[l][1])}">${flag(l)}</button>`).join("")}</span>` : "";
     const name = sl && sl !== st.lang ? (setOf(shown[0])?.name || st.name) : st.name;
-    return `<section class="sec"><h2><a href="#/s/${shown[0]?.split(":")[0] || fam}">${langs.length > 1 && !sl ? "" : flag(sl || langs[0]) + " "}${esc(name)}</a><span>${have}/${shown.length}</span></h2><p class="note">${esc([st.series && "Serie " + st.series, st.released].filter(Boolean).join(" · "))}${flags}</p><div class="grid flow">${list.map(r => pocketHTML(r, -1)).join("") || `<p class="muted small">Ninguna con ese filtro.</p>`}</div></section>`;
+    return `<section class="sec"><h2><a href="#/s/${shown[0]?.split(":")[0] || fam}">${langs.length > 1 && !sl ? "" : flag(sl || langs[0]) + " "}${esc(name)}</a><span>${have}/${shown.length}</span></h2><p class="note">${esc([st.series && "Serie " + st.series, fmtDay(st.released) || st.released].filter(Boolean).join(" · "))}${flags}</p><div class="grid flow">${list.map(r => pocketHTML(r, -1)).join("") || `<p class="muted small">Ninguna con ese filtro.</p>`}</div></section>`;
   }).join("");
   $$("#rarBody .pocket[data-ref]").forEach(el => paintEl(el)); lazyImgs($("#rarBody"));
 }
