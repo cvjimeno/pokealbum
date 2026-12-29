@@ -239,6 +239,12 @@ Listas de cartas que se quieren, `#/w/<id>`, separadas de `collection` y de `alb
 - **Compartir** (1.47.0): `#/lista/<nombre>/<set>.<id>.<id>~<set>.<id>` (`shareLink`, `readShared`, `showShared`). La lista va dentro del enlace, sin servidor ni cuenta: es una copia del momento. Los enlaces ya enviados tienen que seguir abriéndose: no cambies el formato ni los ids de las cartas. `trackView()` cuenta `/lista/:id`, sin nombre ni cartas.
 - **Modo elegir** (`wlMode`, `body.wanting`): tocar una carta en cualquier página llama a `wlToggle()` y nunca a `change()`. Respeta el candado; el ojo no actúa mientras dura. Fuera de ese modo, las cartas que están en alguna lista llevan un corazón (`.want`).
 
+## Temas y papel holo (1.96.0)
+- Temas: variables en `:root` y `[data-theme=…]` al principio de `style.css`; nombres en `THEMES` (app.js). Se guarda en `pa-theme` y se aplica en el `<head>`, antes de pintar, también en el escáner. Texto sobre `--gold`, siempre `--ongold`.
+- El degradado holo (`--foil`) solo va en lo conseguido: barras y anillo al 100 % y cartas que tienes. En Arcoíris, las barras lo destapan.
+- Patrones: `foilOf()` (app.js). Por época en las holo normales (Bulbapedia, «Holofoil»); por rareza en ilustraciones y secretas, elegido por nosotros porque no hay dato por carta. Texturas en `icons/holo/`; si cambian, subir su `?v=` en style.css.
+- El reflejo de la carpeta usa `animation-timeline:view()`; donde no existe, se queda quieto.
+
 ## Inicio (1.48.0)
 Todo sale de `renderDash()` → `paintDash()`, para la colección que se ve (`owner`), sea propia o compartida.
 - **En marcha** (`underWay`): 10 cartas o el 10 % del set; con menos son «cartas sueltas». Un set antiguo (`old`) solo cuenta si está fijado con ★ (`inPlay`).

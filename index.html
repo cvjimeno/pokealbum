@@ -12,21 +12,22 @@
 <meta property="og:url" content="https://holoalbum.carlosvj.com/">
 <meta property="og:title" content="App para coleccionar cartas Pokémon TCG, gratis · HoloAlbum">
 <meta property="og:description" content="Álbum online gratis para tu colección de cartas Pokémon: marca las que tienes, mira cuáles te faltan en cada set y escanéalas con la cámara. Sin cuenta.">
-<meta property="og:image" content="https://holoalbum.carlosvj.com/icons/vista-previa.png?v=3">
+<meta property="og:image" content="https://holoalbum.carlosvj.com/icons/vista-previa.png?v=4">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="HoloAlbum: hoja de carpeta con cartas marcadas y huecos por llenar. Proyecto personal, no oficial.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#1d1c1a">
+<meta name="theme-color" content="#1b1c21">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-32.png?v=2" sizes="32x32" type="image/png">
-<link rel="icon" href="icons/favicon-96.png?v=2" sizes="96x96" type="image/png">
+<link rel="icon" href="icons/favicon-32.png?v=3" sizes="32x32" type="image/png">
+<link rel="icon" href="icons/favicon-96.png?v=3" sizes="96x96" type="image/png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=163">
+<link rel="stylesheet" href="style.css?v=164">
+<script>try{const t=JSON.parse(localStorage.getItem("pa-theme"));if(t)document.documentElement.dataset.theme=t}catch{}</script>
 <script>document.documentElement.classList.add("boot")</script>
 </head>
 <body>
@@ -48,13 +49,13 @@
     <nav class="nav">
       <a href="#/" data-nav="home" class="intab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</a>
       <a href="#/buscar" data-nav="search" class="intab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>Buscar<kbd title="Pulsa / para buscar">/</kbd></a>
-      <a href="escaner/" data-nav="scan" class="intab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5V5a2 2 0 0 1 2-2h2.5M16.5 3H19a2 2 0 0 1 2 2v2.5M21 16.5V19a2 2 0 0 1-2 2h-2.5M7.5 21H5a2 2 0 0 1-2-2v-2.5M7 12h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Escanear cartas</a>
-      <a href="#/sets" data-nav="sets" class="intab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Sets</a>
-      <a href="#/dex" data-nav="dex"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M7 2h10a2.5 2.5 0 0 1 2.5 2.5v15A2.5 2.5 0 0 1 17 22H7a2.5 2.5 0 0 1-2.5-2.5v-15A2.5 2.5 0 0 1 7 2zm2.3 2.3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM13.5 5.3v2h3v-2zM7.5 10.5v5.5h9v-5.5zM7.5 18v1.8h4V18z"/></svg>Pokédex</a>
+      <a href="escaner/" data-nav="scan" class="intab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5V5a2 2 0 0 1 2-2h2.5M16.5 3H19a2 2 0 0 1 2 2v2.5M21 16.5V19a2 2 0 0 1-2 2h-2.5M7.5 21H5a2 2 0 0 1-2-2v-2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="6.6" width="8" height="10.8" rx="1.6"/></svg>Escanear cartas</a>
+      <a href="#/sets" data-nav="sets" class="intab"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M5 2.2l1.75 1.5L8.5 2.2l1.75 1.5L12 2.2l1.75 1.5 1.75-1.5 1.75 1.5L19 2.2V6H5zM5 7.6h14v14.2l-1.75-1.5-1.75 1.5-1.75-1.5L12 21.8l-1.75-1.5-1.75 1.5-1.75-1.5L5 21.8zM12 10.4a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/></svg>Sets</a>
+      <a href="#/dex" data-nav="dex"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M7 2h10a2.5 2.5 0 0 1 2.5 2.5v15A2.5 2.5 0 0 1 17 22H7a2.5 2.5 0 0 1-2.5-2.5v-15A2.5 2.5 0 0 1 7 2zM9.9 4a3.1 3.1 0 1 0 0 6.2 3.1 3.1 0 0 0 0-6.2zM15.6 4.2a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zM7.8 12.2a.8.8 0 0 0-.8.8v5.4a.8.8 0 0 0 .8.8h8.4a.8.8 0 0 0 .8-.8V13a.8.8 0 0 0-.8-.8z"/><circle cx="9.9" cy="7.1" r="1.5"/></svg>Pokédex</a>
 
       <details class="navg" data-g="albums" open>
         <summary class="navh"><span id="navAlbH">Mis álbumes</span><button class="navadd" id="newAlbumSide" aria-label="Nuevo álbum" title="Nuevo álbum">+</button></summary>
-        <a href="#/s/dexalbum" data-nav="dexalbum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h7v8H4zM13 3h7v8h-7zM4 13h7v8H4zM13 13h7v8h-7z" opacity=".9"/><path d="M15 17.2l-1.6-1.6-1 1 2.6 2.6 4.6-4.6-1-1z" fill="#fff"/></svg>Álbum Pokédex</a>
+        <a href="#/s/dexalbum" data-nav="dexalbum"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M7.5 2h11A2.5 2.5 0 0 1 21 4.5v15a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 5 19.5V17.5H3.5a1 1 0 0 1 0-2H5v-7H3.5a1 1 0 0 1 0-2H5v-2A2.5 2.5 0 0 1 7.5 2zM8.7 5v6h4v-6zM14.3 5v6h4v-6zM8.7 13v6h4v-6zM14.3 13v6h4v-6z"/></svg>Álbum Pokédex</a>
         <div id="navAlbums" class="navlist"></div>
       </details>
 
@@ -150,7 +151,7 @@
           <h2>Añade tu primera carta</h2>
           <p class="muted">Búscala por su nombre o abre su set y toca las que tienes.</p>
           <form id="homeQ" class="form"><input id="homeQi" type="search" enterkeyhint="search" placeholder="Gengar, Pikachu 151…" aria-label="Buscar cartas"><button class="btn main" type="submit">Buscar</button></form>
-          <a class="btn camwide" href="escaner/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5V5a2 2 0 0 1 2-2h2.5M16.5 3H19a2 2 0 0 1 2 2v2.5M21 16.5V19a2 2 0 0 1-2 2h-2.5M7.5 21H5a2 2 0 0 1-2-2v-2.5M7 12h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Escanear con la cámara</a>
+          <a class="btn camwide" href="escaner/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5V5a2 2 0 0 1 2-2h2.5M16.5 3H19a2 2 0 0 1 2 2v2.5M21 16.5V19a2 2 0 0 1-2 2h-2.5M7.5 21H5a2 2 0 0 1-2-2v-2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="6.6" width="8" height="10.8" rx="1.6"/></svg>Escanear con la cámara</a>
         </div>
         <div class="dash" id="dash"></div>
         <div class="blockh h-alb"><h2 id="hAlb">Mis álbumes</h2><button class="dmore" type="button" id="newAlbum">+ Nuevo álbum</button></div>
@@ -191,7 +192,7 @@
       <section id="search" hidden>
         <div class="bar"><div class="tools ctl" data-ctl="find">
           <input id="sQ" type="search" enterkeyhint="search" placeholder="Gengar, Pikachu 151, Jerky…" aria-label="Buscar cartas" autocomplete="off">
-          <a class="btn scanbtn" href="escaner/" aria-label="Escanear cartas con la cámara" title="Escanear cartas con la cámara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5V5a2 2 0 0 1 2-2h2.5M16.5 3H19a2 2 0 0 1 2 2v2.5M21 16.5V19a2 2 0 0 1-2 2h-2.5M7.5 21H5a2 2 0 0 1-2-2v-2.5M7 12h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="btn scanbtn" href="escaner/" aria-label="Escanear cartas con la cámara" title="Escanear cartas con la cámara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5V5a2 2 0 0 1 2-2h2.5M16.5 3H19a2 2 0 0 1 2 2v2.5M21 16.5V19a2 2 0 0 1-2 2h-2.5M7.5 21H5a2 2 0 0 1-2-2v-2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="6.6" width="8" height="10.8" rx="1.6"/></svg></a>
           <div class="viewpop"><div class="seg rowseg" data-size="flow" role="group" aria-label="Por fila"></div></div>
         </div></div>
         <div class="morepanel" data-panel="find" hidden>
@@ -464,6 +465,7 @@
         <div class="setgrp" role="group" aria-labelledby="appT">
           <p class="setgrph"><span id="appT">App</span></p>
           <div class="setlist">
+            <div class="setpad"><b id="themeT">Tema</b><div class="themes" id="themes" role="radiogroup" aria-labelledby="themeT"></div></div>
             <label class="setrow">Idioma de la app<select id="uiLang"><option value="es">🇪🇸 Español</option><option value="en">🇬🇧 English</option></select></label>
             <label class="setrow" id="statCard" hidden><span>No contar mis visitas<small>Estadísticas anónimas, sin cookies</small></span><input type="checkbox" role="switch" class="switch" id="noCount"></label>
             <details id="insCard"><summary>Instalar la app</summary><p class="muted small" id="insTxt"></p><p class="muted small" id="insMove" hidden>La app instalada empieza vacía. Si ya has marcado cartas aquí, guarda antes una <a href="#/compartir/copia">copia de seguridad</a> y recupérala en ella.</p><button class="btn main" id="insBtn" type="button" hidden>Instalar</button></details>
@@ -537,9 +539,9 @@
 <nav class="tabbar" id="tabbar" aria-label="Secciones">
   <button type="button" id="menu" data-tab="menu" aria-label="Abrir menú" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Menú</span></button>
   <a href="#/" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Inicio</span></a>
-  <a href="#/sets" data-tab="sets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Sets</span></a>
+  <a href="#/sets" data-tab="sets"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M5 2.2l1.75 1.5L8.5 2.2l1.75 1.5L12 2.2l1.75 1.5 1.75-1.5 1.75 1.5L19 2.2V6H5zM5 7.6h14v14.2l-1.75-1.5-1.75 1.5-1.75-1.5L12 21.8l-1.75-1.5-1.75 1.5-1.75-1.5L5 21.8zM12 10.4a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/></svg><span>Sets</span></a>
   <a href="#/buscar" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span>Buscar</span></a>
-  <a href="escaner/" data-tab="scan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5V5a2 2 0 0 1 2-2h2.5M16.5 3H19a2 2 0 0 1 2 2v2.5M21 16.5V19a2 2 0 0 1-2 2h-2.5M7.5 21H5a2 2 0 0 1-2-2v-2.5M7 12h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Escanear</span></a>
+  <a href="escaner/" data-tab="scan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5V5a2 2 0 0 1 2-2h2.5M16.5 3H19a2 2 0 0 1 2 2v2.5M21 16.5V19a2 2 0 0 1-2 2h-2.5M7.5 21H5a2 2 0 0 1-2-2v-2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="6.6" width="8" height="10.8" rx="1.6"/></svg><span>Escanear</span></a>
 </nav>
 
 <!-- Crear / editar álbum -->
@@ -678,6 +680,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=163"></script>
+<script type="module" src="app.js?v=164"></script>
 </body>
 </html>

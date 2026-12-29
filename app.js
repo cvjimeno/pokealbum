@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=161";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=164";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
 import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=43";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
@@ -26,6 +26,22 @@ const rgKey = (rar, lang) => { const r = rar || "—"; return (lang === "JP" || 
 const rgShort = k => RINFO[k]?.s || k, rgName = k => RINFO[k] ? (RINFO[k].s === RINFO[k].n ? RINFO[k].n : `${RINFO[k].s} · ${RINFO[k].n}`) : k;
 const RGB30 = /^(me55|me55es|m6a|m6akr)$/;
 const RK = { AR: "AR", SAR: "SAR", FUR: "FUR", UR: "FUR", HR: "FUR", Classic: "CL", Secreta: "RGB" };
+/* papel holo de cada carta. No hay un dato completo por carta (TCGdex solo lo trae en unas pocas), así que la regla es fija y una carta brilla siempre igual:
+   - holo normales, ex, V, GX…: el patrón de su época en inglés, según Bulbapedia. Base-Fossil, estrellas; hasta 2011, cosmos; Negro y Blanco, trazos; XY, brillo diagonal;
+     Sol y Luna, agua; Espada y Escudo, líneas; desde Escarlata y Púrpura, brillo horizontal. McDonald's y Classic Collection, confeti; las promos, cosmos
+   - ilustraciones, secretas y demás: no hay un patrón documentado; el reparto es nuestro, por rareza */
+const FOIL_ERA = { "Negro y Blanco": "tinsel", XY: "diagonal", "Sol y Luna": "agua", "Espada y Escudo": "lineas", "Escarlata y Púrpura": "horizontal", "Megaevolución": "horizontal" };
+const FOIL_R = { AR: "cosmos", SR: "lineas", SAR: "hielo", MA: "agua", PIKA: "estrellas", S: "estrellas", SSR: "estrellas", ACE: "confeti", UR: "oro", MUR: "oro", HR: "arco", FUR: "arco", Secreta: "arco" };
+const isHolo = c => !!c?.img && !["C", "U", "R", "BWR", "—", "Energía"].includes(c.rg); // R normal y Black White Rare no son holo
+function foilOf(ref) {
+  const c = cardOf(ref); if (!isHolo(c) || c.art) return "";
+  const [code, id] = canon(ref).split(":"), i = id.indexOf("-"), from = i > 0 ? id.slice(0, i) : code; // en las especiales, el set del que viene la carta
+  if (/^mcd/.test(code) || c.rg === "Classic") return "confeti";
+  if (FOIL_R[c.rg]) return FOIL_R[c.rg];
+  if (c.rg === "Promo") return "cosmos";
+  return /^base[123]$/.test(from) ? "estrellas" : FOIL_ERA[(setBy(from) || setBy(code))?.series] || "cosmos";
+}
+const setFoil = (el, ref) => { const f = foilOf(ref); f ? el.dataset.foil = f : delete el.dataset.foil };
 const LS = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { } } };
 const SIZES = ["2x2", "3x3", "4x3", "4x4"];
 const parseSize = s => { const [c, r] = String(s).split("x").map(Number); return c && r ? { cols: c, rows: r } : null };
@@ -234,7 +250,7 @@ const actFirst = () => { if (!STATS || LS.get("pa-act1", false) || owner !== (us
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.95.1", APP_BUILD = 163;
+const APP_VERSION = "1.96.0", APP_BUILD = 164;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -258,6 +274,16 @@ $("#ver").onclick = async () => {
 const SBLIB = "./vendor/supabase.js?v=2.121.0";
 async function boot() {
   startI18n(); if (CLOUD) accPaint();
+  const THEMES = { arco: "Arcoíris", esmeralda: "Verde y dorado", plata: "Plateado", ambar: "Ámbar", violeta: "Violeta", clasico: "Clásico" };
+  const themeBox = $("#themes"), paintTheme = () => {
+    const t = THEMES[LS.get("pa-theme", "")] ? LS.get("pa-theme", "") : "arco", h = document.documentElement; h.dataset.theme = t;
+    $("meta[name=theme-color]").content = getComputedStyle(h).getPropertyValue("--dark").trim();
+    themeBox.querySelectorAll("button").forEach(b => { const on = b.dataset.t === t; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1 });
+  };
+  themeBox.innerHTML = Object.entries(THEMES).map(([k, n]) => `<button type="button" role="radio" data-t="${k}"><i data-theme="${k}" aria-hidden="true"></i>${n}</button>`).join(""); paintTheme();
+  const pickTheme = b => { if (!b) return; LS.set("pa-theme", b.dataset.t); paintTheme(); b.focus() };
+  themeBox.onclick = e => pickTheme(e.target.closest("button"));
+  themeBox.onkeydown = e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key], l = [...themeBox.children]; if (d) { e.preventDefault(); pickTheme(l.at((l.indexOf(document.activeElement) + d) % l.length)) } };
   $("#uiLang").value = UI; $("#uiLang").onchange = e => setUI(e.target.value);
   $("#uiQuick").textContent = UI === "en" ? "🇪🇸 Español" : "🇬🇧 English"; $("#uiQuick").onclick = () => setUI(UI === "en" ? "es" : "en");
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => { });
@@ -1791,7 +1817,7 @@ function dayList(go) {
   let l = ownedRefs().filter(r => cardOf(r)?.img); if (!l.length && go) l = (setData[go.code]?.cards || []).filter(c => c.img).map(c => go.code + ":" + c.id);
   return l.map(r => [r, h(r), rarVal(r) >= 3]).sort((a, b) => b[2] - a[2] || a[1] - b[1]).map(x => x[0]);
 }
-const dayFace = r => { const c = cardOf(r), code = r.split(":")[0], th = imgUrl(code, c), k = RVAL[c.rg] ?? 3; return `<span class="lbimg${k >= 2 ? " holo" : ""}${k >= 9 ? " rainbow" : ""}"><img src="${esc(midUrl(th) || imgUrl(code, c, true))}" data-big="${esc(imgUrl(code, c, true))}" onerror="this.onerror=null;this.src=this.dataset.big" alt="" style="background-image:url('${esc(th)}')"><i class="shine"></i><i class="glare"></i></span>` };
+const dayFace = r => { const c = cardOf(r), code = r.split(":")[0], th = imgUrl(code, c), k = RVAL[c.rg] ?? 3; return `<span class="lbimg${k >= 2 ? " holo" : ""}${k >= 9 ? " rainbow" : ""}"${foilOf(r) ? ` data-foil="${foilOf(r)}"` : ""}><img src="${esc(midUrl(th) || imgUrl(code, c, true))}" data-big="${esc(imgUrl(code, c, true))}" onerror="this.onerror=null;this.src=this.dataset.big" alt="" style="background-image:url('${esc(th)}')"><i class="shine"></i><i class="glare"></i></span>` };
 // el dorso de verdad: el japonés en las japonesas y el internacional en el resto (también coreanas y chinas). Scrydex lo sirve para las cartas que no tiene
 const dayBack = r => `https://images.scrydex.com/pokemon/${langOf(r) === "JP" ? "m5_ja-9999" : "card-back"}/medium`;
 const decoded = i => i?.decode ? i.decode().catch(() => { }) : Promise.resolve();
@@ -2497,8 +2523,8 @@ function pocketHTML(ref, slot) {
   if (!ref) return `<div class="pocket empty" data-slot="${slot}"><button class="pk add" aria-label="Añadir carta en este hueco"><span>+</span></button></div>`;
   const [code] = ref.split(":"), c = cardOf(ref);
   if (!c) return `<div class="pocket gone" data-slot="${slot}" data-ref="${esc(ref)}"><button class="pk"><span class="nm">Carta no encontrada</span><span class="sub">${esc(ref)}</span></button><button class="rm" aria-label="Quitar del álbum">×</button></div>`;
-  const k = COL[c.t] || COL.C, u = imgUrl(code, c);
-  return `<div class="pocket ${RK[c.rg] || ""}${u ? " pic" : ""}${c.art ? " mon" : ""}" data-ref="${esc(ref)}" data-slot="${slot}" style="--c1:${k[0]};--c2:${k[1]};--tx:${k[2]};--len:${Math.max(11, [...c.nm].length)}"><button class="pk" aria-label="${esc(c.nm + " " + c.no + (c.sub ? " " + c.sub : ""))}">${u ? `<img class="art" data-src="${esc(u)}" alt="" decoding="async">` : ""}<span class="no">${esc(c.no)}</span><span><span class="nm">${esc(c.nm)}</span>${c.sub ? `<br><span class="sub">${esc(c.sub)}</span>` : ""}</span><span class="rar">${esc(c.rar)}</span></button><span class="ct hide"></span><button class="minus" aria-label="Quitar una">−</button><button class="zoom" aria-label="Ver ${esc(c.nm)} en grande"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button><button class="rm" aria-label="Quitar del álbum">×</button><span class="cap"><b>${esc(c.nm)}</b><small>${esc([rgShort(c.rg) !== "—" && c.rg ? rgShort(c.rg) : "", c.no].filter(Boolean).join(" · "))}</small></span></div>`;
+  const k = COL[c.t] || COL.C, u = imgUrl(code, c), foil = foilOf(ref);
+  return `<div class="pocket ${RK[c.rg] || ""}${u ? " pic" : ""}${c.art ? " mon" : ""}${FOIL_R[c.rg] ? " top" : ""}"${foil ? ` data-foil="${foil}"` : ""} data-ref="${esc(ref)}" data-slot="${slot}" style="--c1:${k[0]};--c2:${k[1]};--tx:${k[2]};--len:${Math.max(11, [...c.nm].length)}"><button class="pk" aria-label="${esc(c.nm + " " + c.no + (c.sub ? " " + c.sub : ""))}">${u ? `<img class="art" data-src="${esc(u)}" alt="" decoding="async">` : ""}<span class="no">${esc(c.no)}</span><span><span class="nm">${esc(c.nm)}</span>${c.sub ? `<br><span class="sub">${esc(c.sub)}</span>` : ""}</span><span class="rar">${esc(c.rar)}</span></button><span class="ct hide"></span><button class="minus" aria-label="Quitar una">−</button><button class="zoom" aria-label="Ver ${esc(c.nm)} en grande"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button><button class="rm" aria-label="Quitar del álbum">×</button><span class="cap"><b>${esc(c.nm)}</b><small>${esc([rgShort(c.rg) !== "—" && c.rg ? rgShort(c.rg) : "", c.no].filter(Boolean).join(" · "))}</small></span></div>`;
 }
 function sheetsHTML(slots, cols, rows, startSlot = 0, extraPage = false, pageNo = 1) {
   const per = cols * rows, n = Math.max(1, Math.ceil(slots.length / per) + (extraPage ? 1 : 0));
@@ -2714,7 +2740,7 @@ function stats() {
   const refs = isDex ? all.filter(r => !cardOf(r)?.x) : all, tot = refs.length, own = refs.filter(r => countOf(r) > 0).length;
   if (isDex) { const fx = all.filter(r => cardOf(r)?.x), fo = fx.filter(r => countOf(r) > 0).length; $("#subtitle").textContent = (themeOf(view.th) ? themeName(view.th) + " · " : "") + `Pokédex ${own}/${tot}` + (fx.length ? ` · Formas ${fo}/${fx.length}` : "") }
   $("#pct").textContent = tot ? Math.round(own / tot * 100) + "%" : "–"; $("#frac").textContent = own + "/" + tot; $("#frac").classList.toggle("long", tot > 999);
-  $("#arc").style.strokeDashoffset = 314.2 * (1 - (tot ? own / tot : 0));
+  $("#arc").style.strokeDashoffset = 314.2 * (1 - (tot ? own / tot : 0)); $("#ring").classList.toggle("full", !!tot && own >= tot); $("#ring").style.setProperty("--p", (tot ? own / tot * 100 : 0) + "%");
   if (cur.kind === "set") for (const s of activeSecs(cur.set)) {
     const cs = cur.set.cards.filter(c => c.sec === s.k && cardOn(cur.set, c)), cn = c => countOf(slotRef(cur.code + ":" + c.id)), h = cs.filter(c => cn(c) > 0).length, reps = cs.reduce((a, c) => a + Math.max(0, cn(c) - 1), 0);
     const c = document.querySelector(`[data-c="${s.k}"]`); if (c) c.textContent = h + "/" + cs.length + (reps ? ` · ${reps} repes` : "");
@@ -3178,7 +3204,7 @@ let lbEurT; function lbPrice(ref, prod, a) {
 function lbRender(fast) {
   const ref = lbRef, [code] = ref.split(":"), c = cardOf(ref), n = countOf(ref), k = COL[c.t] || COL.C, box = $("#lbimg");
   box.style.cssText = `--c1:${k[0]};--c2:${k[1]};--tx:${k[2]}`; box.classList.toggle("miss", !n && !peek && !wlNow() && $("#vlist").hidden); box.classList.toggle("art", !!c.art);
-  box.classList.toggle("holo", !!c.img && !["C", "U", "R", "BWR", "—"].includes(c.rg)); // R normal y Black White Rare no son holo
+  box.classList.toggle("holo", isHolo(c)); setFoil(box, ref);
   box.classList.toggle("rainbow", ["SAR", "FUR", "UR", "HR", "Secreta"].includes(c.rg));
   const full = imgUrl(code, c, true), src = full && fast && seenUrl(code, c) || full; // pasando rápido, solo la miniatura
   if (src) { if (box.dataset.src !== src) { const th = seenUrl(code, c); box.innerHTML = `<img src="${esc(src)}" alt=""${th && th !== src ? ` style="background-image:url('${esc(th)}')"` : ""}><i class="shine"></i><i class="glare"></i>`; box.dataset.src = src } }
