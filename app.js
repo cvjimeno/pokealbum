@@ -1,5 +1,5 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=153";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=154";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
 import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=35";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
@@ -214,7 +214,7 @@ function trackView() {
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.89.1", APP_BUILD = 153;
+const APP_VERSION = "1.89.2", APP_BUILD = 154;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -1929,10 +1929,10 @@ $("#newAlbumSide").onclick = () => openAlbumDlg();
 /* ---------- ajustes ---------- */
 // una fila por cosa, con lo que hay puesto a la derecha; lo que pide escribir o elegir se abre debajo. #/compartir/copia llega con la copia ya abierta
 async function showShare(open) {
-  if ($("#share").hidden || open) $$("#share details").forEach(d => d.open = d.id === { copia: "bkCard", instalar: "insCard", cuenta: "accIn" }[open]);
+  if ($("#share").hidden || open) $$("#share details").forEach(d => d.open = d.id === { copia: "bkCard", instalar: "insCard" }[open]);
   await useOwner(myId()); cur = null; show("share");
   setHead("", "Ajustes", sb ? "" : "Modo local: tus cartas se guardan solo en este navegador.");
-  const on = !!(sb && user); accPaint();
+  const on = !!(sb && user); accPaint(); accGoogle();
   renderServer(); renderBackup(); renderInstall();
   if (open === "cuenta") $("#cloudCard").scrollIntoView({ block: "center" });
   if (open === "instalar") $("#insCard").scrollIntoView({ block: "center" });
@@ -2090,7 +2090,7 @@ async function accOut() {
 }
 
 /* entrar con Google. Lo normal es su botón, que da un comprobante (id_token) sin salir de la página; si no carga o no se abre, por redirección */
-const accMsg = t => { $("#accMsg").textContent = t };
+const accMsg = (t, bad) => { $("#accMsg").textContent = t; $("#accMsg").classList.toggle("bad", !!bad); if (bad) $("#accAlt").hidden = false };
 async function accGoogle() {
   if (!CLOUD || user || accGis) return;
   if (INAPP && !installed()) { $("#accTry").hidden = true; return accMsg("Google no deja entrar desde el navegador de otra app. Abre PokéAlbum en Safari o Chrome.") }
@@ -2100,27 +2100,28 @@ async function accGoogle() {
     const raw = [...crypto.getRandomValues(new Uint8Array(24))].map(b => b.toString(16).padStart(2, "0")).join("");
     const nonce = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw)))].map(b => b.toString(16).padStart(2, "0")).join("");
     google.accounts.id.initialize({ client_id: CLOUD.gid, nonce, callback: r => accToken(r.credential, raw) });
-    google.accounts.id.renderButton($("#gBtn"), { theme: "outline", size: "large", text: "continue_with", shape: "pill", locale: UI, width: 280 });
-  } catch { accGis = null; accMsg("No se pudo cargar el botón de Google. Prueba el enlace de abajo.") }
+    google.accounts.id.renderButton($("#gBtn"), { theme: "outline", size: "large", text: "continue_with", shape: "pill", locale: UI, width: Math.min(400, $("#gBtn").clientWidth || 280) });
+  } catch { accGis = null; accMsg("No se pudo cargar el botón de Google. Prueba el enlace de abajo.", true) }
 }
 async function accToken(token, nonce) {
   accMsg("Entrando…"); accBusy = locked = true; const was = LS.get("pa-lockall", false); // mientras se suben las cartas no se marca nada: se perdería
   try {
     await accConnect(); const { data, error } = await sb.auth.signInWithIdToken({ provider: "google", token, nonce }); if (error) throw error;
     await accEnter(data.user); accSay("Ya estás dentro. Tus cartas se guardan en tu cuenta."); location.hash = "#/"; location.reload();
-  } catch { accBusy = false; locked = was; user = sb = null; accMsg("No se pudo entrar con Google. Prueba otra vez.") }
+  } catch (e) { accBusy = false; locked = was; user = sb = null; accMsg(e?.code === "signup_disabled" ? "Ahora mismo no se pueden crear cuentas nuevas. Tus cartas siguen guardadas aquí." : "No se pudo entrar con Google. Prueba otra vez.", true) }
 }
 $("#accAlt").onclick = async () => {
   accMsg("Abriendo Google…"); accBusy = true;
   try { await accConnect(); const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } }); if (error) throw error }
-  catch { accBusy = false; sb = null; accMsg("No se pudo abrir Google. Comprueba la conexión.") }
+  catch { accBusy = false; sb = null; accMsg("No se pudo abrir Google. Comprueba la conexión.", true) }
 };
 function accPaint() {
   if (CLOUD) $$("[data-cloud]").forEach(e => { e.hidden = false });
   $("#cloudCard").hidden = !CLOUD; if (!CLOUD) return;
-  $("#accIn").hidden = !!user; $("#accOn").hidden = !user; $("#accWho").textContent = user?.email || "";
+  $("#accIn").hidden = !!user; $("#accOn").hidden = !user; $("#accWho").textContent = user?.email || ""; $("#accAv").textContent = (user?.email || "")[0] || "";
 }
-$("#accIn").addEventListener("toggle", () => { if ($("#accIn").open) accGoogle() });
+// el botón de Google va en un marco suyo: que la ventana pierda el foco hacia él es la única señal de que lo han pulsado
+addEventListener("blur", () => setTimeout(() => { if ($("#gBtn").contains(document.activeElement)) $("#accAlt").hidden = false }));
 $("#accSave").onclick = () => $("#bkSave").click();
 $("#accDel").onclick = () => { $("#delMsg").textContent = ""; $("#delKeep").checked = true; $("#delDlg").showModal() };
 $("#delSave").onclick = () => $("#bkSave").click();

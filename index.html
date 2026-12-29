@@ -25,7 +25,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=153">
+<link rel="stylesheet" href="style.css?v=154">
 <script>document.documentElement.classList.add("boot")</script>
 </head>
 <body>
@@ -367,15 +367,14 @@
       <section id="share" class="panel" hidden>
         <!-- cuenta opcional de la web pública (CLOUD en app.js). No sale si config.js no la trae o si el navegador usa otro servidor -->
         <div class="setgrp" id="cloudCard" role="group" aria-labelledby="cloudT" hidden>
-          <p class="setgrph"><span id="cloudT">Cuenta</span><small id="accWho" data-notr></small></p>
+          <p class="setgrph"><span id="cloudT">Cuenta</span></p>
           <div class="setlist">
-            <details id="accIn"><summary>Guardar mis cartas en una cuenta</summary>
-              <p class="muted small">Es opcional. Sirve para no perder tus cartas y verlas en otro móvil u ordenador. Lo que ya has marcado aquí se sube solo.</p>
-              <div id="accTry"><div id="gBtn"></div><button class="linkbtn" id="accAlt" type="button">¿No se abre? Entrar por otra vía</button></div>
-              <p class="muted small" id="accMsg" role="status"></p>
-              <p class="muted small">Al entrar confirmas que tienes 16 años o más y que has leído la <a href="privacidad.html">política de privacidad</a>.</p>
-            </details>
-            <div id="accOn" hidden><button class="setrow" id="accSave" type="button">Descargar mis datos</button><button class="setrow" id="accDel" type="button">Borrar mi cuenta</button></div>
+            <div id="accIn">
+              <div class="acctx"><b>No pierdas tus cartas</b><p>Guárdalas en tu cuenta y las tendrás en cualquier móvil u ordenador. Es opcional, y lo que ya has marcado aquí se sube solo.</p></div>
+              <div id="accTry"><div id="gBtn"></div></div>
+              <div class="accfoot"><p id="accMsg" role="status"></p><button class="linkbtn" id="accAlt" type="button" hidden>¿No se abre? Entrar por otra vía</button><p class="muted small">Al entrar confirmas que tienes 16 años o más y que has leído la <a href="privacidad.html">política de privacidad</a>.</p></div>
+            </div>
+            <div id="accOn" hidden><p class="setrow"><i class="accav" id="accAv" aria-hidden="true" data-notr></i><span><b id="accWho" data-notr></b><small>Tus cartas se guardan en tu cuenta</small></span></p><button class="setrow" id="accSave" type="button">Descargar mis datos</button><button class="setrow" id="accDel" type="button">Borrar mi cuenta</button></div>
           </div>
         </div>
         <div class="setgrp" id="accCard" role="group" aria-labelledby="accT">
@@ -641,6 +640,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=153"></script>
+<script type="module" src="app.js?v=154"></script>
 </body>
 </html>

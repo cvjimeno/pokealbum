@@ -2,6 +2,9 @@
 
 Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.89.2 · 29 dic 2026
+- Cuentas en pruebas: la tarjeta de Ajustes es más clara, sin menú que abrir ni recuadro blanco en modo oscuro, y explica por qué no se ha podido entrar.
+
 ## 1.89.1 · 29 dic 2026
 - Si usas tu propio servidor, la app ya no descarga la librería de Supabase de una web ajena: va incluida en PokéAlbum.
 - Preparado por dentro para tener cuentas opcionales con Google. Están apagadas y no se ven.
