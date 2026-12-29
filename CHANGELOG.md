@@ -2,6 +2,10 @@
 
 Historial de versiones de HoloAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.97.2 · 29 dic 2026
+- **Las cartas ya no llevan borde añadido.** El dorado de las AR y SAR, el arcoíris de las más raras y el del color del tipo se podían confundir con el borde de la carta de verdad. La rareza se lee al abrirla en grande.
+- En el tema «Verde y dorado», los botones principales son verdes en toda la app, también «Abrir la cámara» del escáner. El dorado queda para el progreso y las wishlists.
+
 ## 1.97.1 · 29 dic 2026
 - **«Ver en color» cambia de icono:** en lugar del ojo, una carta a medio colorear. Hace lo mismo: enseña todas las cartas a color sin marcarlas.
 - En el móvil, los botones de una wishlist caben en una fila: copiar la lista y los ajustes están en el menú de tres puntos.

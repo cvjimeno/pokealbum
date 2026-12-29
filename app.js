@@ -1,6 +1,6 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=171";
-import { shine } from "./holo.js?v=171";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=172";
+import { shine } from "./holo.js?v=172";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=1";
 import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=43";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
@@ -26,7 +26,6 @@ const R_EN = { IR: "AR", UR: "SR", SIR: "SAR", HR: "UR", MAR: "MA", MHR: "MUR", 
 const rgKey = (rar, lang) => { const r = rar || "—"; return (lang === "JP" || lang === "KR" || lang === "CN" ? R_JP : R_EN)[r] || r };
 const rgShort = k => RINFO[k]?.s || k, rgName = k => RINFO[k] ? (RINFO[k].s === RINFO[k].n ? RINFO[k].n : `${RINFO[k].s} · ${RINFO[k].n}`) : k;
 const RGB30 = /^(me55|me55es|m6a|m6akr)$/;
-const RK = { AR: "AR", SAR: "SAR", FUR: "FUR", UR: "FUR", HR: "FUR", Classic: "CL", Secreta: "RGB" };
 /* papel holo de cada carta: qué patrón y qué parte de la carta lo lleva. No hay un dato completo por carta (TCGdex solo lo trae en unas pocas), así que la regla es fija:
    - holo normales: el patrón de su época en inglés, según Bulbapedia, y solo en la ventana de la ilustración (en japonés, desde Negro y Blanco, también en el borde; en inglés, desde Escarlata y Púrpura)
    - ex, V, GX…: el de su época, en toda la carta. Full art, arcoíris y doradas: relieve fino; las SAR, además, purpurina. McDonald's y Classic, confeti; promos, cosmos
@@ -254,7 +253,7 @@ const actFirst = () => { if (!STATS || LS.get("pa-act1", false) || owner !== (us
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.97.1", APP_BUILD = 171;
+const APP_VERSION = "1.97.2", APP_BUILD = 172;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -2538,7 +2537,7 @@ function pocketHTML(ref, slot) {
   const [code] = ref.split(":"), c = cardOf(ref);
   if (!c) return `<div class="pocket gone" data-slot="${slot}" data-ref="${esc(ref)}"><button class="pk"><span class="nm">Carta no encontrada</span><span class="sub">${esc(ref)}</span></button><button class="rm" aria-label="Quitar del álbum">×</button></div>`;
   const k = COL[c.t] || COL.C, u = imgUrl(code, c), foil = foilOf(ref);
-  return `<div class="pocket ${RK[c.rg] || ""}${u ? " pic" : ""}${c.art ? " mon" : ""}${FOIL_R[c.rg] ? " top" : ""}"${foil ? ` data-foil="${foil.k}"` : ""} data-ref="${esc(ref)}" data-slot="${slot}" style="--c1:${k[0]};--c2:${k[1]};--tx:${k[2]};--len:${Math.max(11, [...c.nm].length)}${foil?.win ? ";" + foilIn(foil) : ""}"><button class="pk" aria-label="${esc(c.nm + " " + c.no + (c.sub ? " " + c.sub : ""))}">${u ? `<img class="art" data-src="${esc(u)}" alt="" decoding="async">` : ""}<span class="no">${esc(c.no)}</span><span><span class="nm">${esc(c.nm)}</span>${c.sub ? `<br><span class="sub">${esc(c.sub)}</span>` : ""}</span><span class="rar">${esc(c.rar)}</span></button><span class="ct hide"></span><button class="minus" aria-label="Quitar una">−</button><button class="zoom" aria-label="Ver ${esc(c.nm)} en grande"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button><button class="rm" aria-label="Quitar del álbum">×</button><span class="cap"><b>${esc(c.nm)}</b><small>${esc([rgShort(c.rg) !== "—" && c.rg ? rgShort(c.rg) : "", c.no].filter(Boolean).join(" · "))}</small></span></div>`;
+  return `<div class="pocket${u ? " pic" : ""}${c.art ? " mon" : ""}${FOIL_R[c.rg] ? " top" : ""}"${foil ? ` data-foil="${foil.k}"` : ""} data-ref="${esc(ref)}" data-slot="${slot}" style="--c1:${k[0]};--c2:${k[1]};--tx:${k[2]};--len:${Math.max(11, [...c.nm].length)}${foil?.win ? ";" + foilIn(foil) : ""}"><button class="pk" aria-label="${esc(c.nm + " " + c.no + (c.sub ? " " + c.sub : ""))}">${u ? `<img class="art" data-src="${esc(u)}" alt="" decoding="async">` : ""}<span class="no">${esc(c.no)}</span><span><span class="nm">${esc(c.nm)}</span>${c.sub ? `<br><span class="sub">${esc(c.sub)}</span>` : ""}</span><span class="rar">${esc(c.rar)}</span></button><span class="ct hide"></span><button class="minus" aria-label="Quitar una">−</button><button class="zoom" aria-label="Ver ${esc(c.nm)} en grande"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button><button class="rm" aria-label="Quitar del álbum">×</button><span class="cap"><b>${esc(c.nm)}</b><small>${esc([rgShort(c.rg) !== "—" && c.rg ? rgShort(c.rg) : "", c.no].filter(Boolean).join(" · "))}</small></span></div>`;
 }
 function sheetsHTML(slots, cols, rows, startSlot = 0, extraPage = false, pageNo = 1) {
   const per = cols * rows, n = Math.max(1, Math.ceil(slots.length / per) + (extraPage ? 1 : 0));
