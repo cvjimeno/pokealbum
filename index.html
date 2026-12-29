@@ -25,7 +25,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=154">
+<link rel="stylesheet" href="style.css?v=155">
 <script>document.documentElement.classList.add("boot")</script>
 </head>
 <body>
@@ -138,6 +138,13 @@
         <a class="scanleft" id="scanLeft" href="#/escaneadas" hidden></a>
         <!-- dónde se guardan las cartas y cómo no perderlas, según el navegador (storeNote) -->
         <p class="bknote" id="bkNote" hidden></p>
+        <!-- primera visita con cuentas (CLOUD): entrar con Google o seguir como invitado. No bloquea nada: el menú y los enlaces funcionan igual -->
+        <div class="card" id="askAcc" hidden>
+          <h2>¿Cómo quieres empezar?</h2>
+          <p class="muted">Con Google, tus cartas se guardan en tu cuenta y las ves en cualquier móvil u ordenador. Como invitado, se guardan solo en este navegador.</p>
+          <div class="startrow"><div class="gbtn"></div><button class="btn" id="asGuest" type="button">Entrar como invitado</button></div>
+          <div class="accfoot"><p class="gmsg" role="status"></p><button class="linkbtn galt" type="button" hidden>¿No se abre? Entrar por otra vía</button><p class="muted small">Al entrar con Google confirmas que tienes 16 años o más y que has leído la <a href="privacidad.html">política de privacidad</a>.</p></div>
+        </div>
         <div class="card welcome" id="welcome">
           <h2>Añade tu primera carta</h2>
           <p class="muted">Búscala por su nombre o abre su set y toca las que tienes.</p>
@@ -371,8 +378,8 @@
           <div class="setlist">
             <div id="accIn">
               <div class="acctx"><b>No pierdas tus cartas</b><p>Guárdalas en tu cuenta y las tendrás en cualquier móvil u ordenador. Es opcional, y lo que ya has marcado aquí se sube solo.</p></div>
-              <div id="accTry"><div id="gBtn"></div></div>
-              <div class="accfoot"><p id="accMsg" role="status"></p><button class="linkbtn" id="accAlt" type="button" hidden>¿No se abre? Entrar por otra vía</button><p class="muted small">Al entrar confirmas que tienes 16 años o más y que has leído la <a href="privacidad.html">política de privacidad</a>.</p></div>
+              <div id="accTry"><div class="gbtn" id="gBtn"></div></div>
+              <div class="accfoot"><p class="gmsg" id="accMsg" role="status"></p><button class="linkbtn galt" id="accAlt" type="button" hidden>¿No se abre? Entrar por otra vía</button><p class="muted small">Al entrar con Google confirmas que tienes 16 años o más y que has leído la <a href="privacidad.html">política de privacidad</a>.</p></div>
             </div>
             <div id="accOn" hidden><p class="setrow"><i class="accav" id="accAv" aria-hidden="true" data-notr></i><span><b id="accWho" data-notr></b><small>Tus cartas se guardan en tu cuenta</small></span></p><button class="setrow" id="accSave" type="button">Descargar mis datos</button><button class="setrow" id="accDel" type="button">Borrar mi cuenta</button></div>
           </div>
@@ -640,6 +647,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=154"></script>
+<script type="module" src="app.js?v=155"></script>
 </body>
 </html>

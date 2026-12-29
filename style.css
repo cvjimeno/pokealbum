@@ -1140,9 +1140,12 @@ button.setrow{border:0;background:none}#logout{color:light-dark(#b3261e,#ff8a80)
 @media(max-width:599px){#firstTip span{flex-basis:100%}}
 /* cuenta opcional */
 /* color-scheme claro: el marco de Google es claro, y con la página en oscuro el navegador le pone un fondo blanco */
-#gBtn{color-scheme:light;height:40px}#gBtn iframe{border-radius:99px}
+.gbtn{color-scheme:light;height:40px}.gbtn iframe{border-radius:99px}
+#askAcc{max-width:760px}#askAcc h2{margin:0 0 6px}#askAcc p{margin:0;line-height:1.45}#askAcc p a{color:inherit}#home.ask :is(.welcome,#homeNew,.bknote){display:none}.startrow{display:grid;gap:12px;margin:18px 0 14px}.startrow .btn{min-height:44px;color:var(--ink);border-radius:99px;justify-content:center}
+@media (min-width:600px){.startrow{grid-template-columns:280px auto;justify-content:start;align-items:center}.startrow .btn{min-height:40px;padding-inline:24px}}
+.bknote .linkbtn{min-height:44px;margin-left:12px;padding:0;color:var(--mute);font-size:14px}
 #accIn{display:grid;gap:16px;padding:18px 16px 14px}#accIn p{margin:0;line-height:1.45}#accIn p a{color:inherit}.acctx b{display:block;margin-bottom:4px;font:700 18px/1.25 Rubik,sans-serif}.acctx p{color:var(--mute);font-size:15px}
-.accfoot{display:grid;gap:8px;justify-items:start}#accMsg:empty{display:none}#accMsg{font-size:15px}#accMsg.bad{color:light-dark(#b3261e,#ff8a80)}#accIn .linkbtn{min-height:44px;padding:0}#accAlt+p{font-size:13px}
+.accfoot{display:grid;gap:8px;justify-items:start}.gmsg:empty{display:none}.gmsg{font-size:15px}.gmsg.bad{color:light-dark(#b3261e,#ff8a80)}.accfoot .linkbtn{min-height:44px;padding:0}.galt+p{font-size:13px}
 @media (min-width:700px){#accIn{grid-template-columns:minmax(0,1fr) 260px;gap:16px 32px;align-items:center;padding:20px 20px 16px}.accfoot{grid-column:1/-1}}
 #accOn p{margin:0;padding-block:12px}#accOn p b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis}.accav{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--gold);color:#1d1c1a;font:700 18px/1 Rubik,sans-serif;text-transform:uppercase}#accDel{color:light-dark(#b3261e,#ff8a80)}
 #accOn>*+*{border-top:1px solid var(--line)}#accIn[hidden]+#accOn{border-top:0}
