@@ -209,7 +209,7 @@ Supabase (PostgREST) devuelve como mucho 1000 filas por consulta. En `app.js`:
 - Toda lectura de una lista va por `selectAll(() => sb.from(...).select(...).order(...))`, que pide páginas de 1000. Ordena siempre por una clave única para que las páginas no se solapen.
 - Toda escritura masiva va por `upsertAll(owner, {set: {id: n}})`, que manda lotes de 500.
 - Nunca se sube la colección entera al volver la conexión: lo pendiente va en `dirty` (LS `pa-dirty`) y lo manda `flush()`.
-- El Álbum Pokédex (`dexalbum`) son marcas, no cartas: no suma en los totales (`isMarks`, `nCards`).
+- El Álbum Pokédex (`dexalbum`) son marcas, no cartas: no suma en los totales (`isMarks`, `nCards`). Desde la 1.90.0 enseña además, sin guardarlos, los Pokémon y formas de los que hay carta (`byCards`, dentro de `countOf`): en `collection` siguen solo las marcas a mano. Una carta de una forma cuenta para la forma y para su especie, como en la Pokédex. `rawCount` da solo la marca.
 - Solo las lecturas de una fila (`.single()` / `.maybeSingle()`) pueden ir sin paginar.
 
 ## Wishlists (1.43.0)
