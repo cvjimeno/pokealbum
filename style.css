@@ -1,4 +1,4 @@
-/* PokeAlbum · barra lateral negra de carpeta, páginas claras u oscuras, hojas de bolsillos; acento mostaza. */
+/* HoloAlbum · barra lateral negra de carpeta, páginas claras u oscuras, hojas de bolsillos; acento mostaza. */
 /* --sat: lo que hay que dejar libre arriba. iOS 26 y posteriores difuminan una franja que baja unos 97 px desde el borde en las apps instaladas a pantalla completa,
    por encima de la web: ahí nuestros iconos se verían borrosos, así que empiezan justo debajo. Sin zona segura (icono puesto desde la 1.70.0) no hay franja y no se añade nada */
 :root{--sat:env(safe-area-inset-top)}
@@ -976,7 +976,7 @@ html[lang=es] #newsLang{display:none}
 .nv ul{margin:0 0 20px;padding-left:20px}.nv li{margin:0 0 8px}.nv li::marker{color:var(--mute)}
 .nv code{font-size:.9em;overflow-wrap:anywhere}
 #news .btn.more{display:flex;margin:28px auto 10px}
-/* «Qué es PokéAlbum» (1.55.0): solo en la primera visita. .boot: la app aún está arrancando */
+/* «Qué es HoloAlbum» (1.55.0): solo en la primera visita. .boot: la app aún está arrancando */
 .boot #about{display:none}.boot #title{visibility:hidden}
 .about{margin:34px 0 10px;max-width:760px}
 .about h2{margin-top:0}.about h3{margin:20px 0 4px;font-size:17px}.about p{margin:0 0 8px}.about ul{margin:0;padding-left:20px}.about li{margin:4px 0}

@@ -1,6 +1,6 @@
 **Español** · [English](README.en.md)
 
-# PokéAlbum
+# HoloAlbum
 
 Álbum de colecciones de cartas Pokémon TCG: cada carta es un hueco de la carpeta, se toca para marcarla y se cuentan las repes. Incluye una Pokédex nacional (1025 Pokémon y sus formas) y un «Álbum Pokédex» para marcar qué Pokémon tienes en alguna carta. Funciona en el móvil como app (PWA) y sin conexión.
 
@@ -81,4 +81,4 @@ Con tu propio proyecto gratuito de [Supabase](https://supabase.com) tienes cuent
 
 El código se puede mirar, no reutilizar: no es de código abierto. Puedes montar una copia para tu uso personal como se explica arriba, pero no publicarla como tuya, venderla ni usarla en otro producto sin permiso. El aviso completo está en [LICENSE](LICENSE).
 
-Los nombres, las cartas y las ilustraciones de Pokémon son propiedad de The Pokémon Company / Nintendo / Creatures / GAME FREAK y este aviso no los cubre. PokéAlbum es un proyecto personal sin ánimo de lucro, sin relación con esas empresas.
+Los nombres, las cartas y las ilustraciones de Pokémon son propiedad de The Pokémon Company / Nintendo / Creatures / GAME FREAK y este aviso no los cubre. HoloAlbum es un proyecto personal sin ánimo de lucro, sin relación con esas empresas.

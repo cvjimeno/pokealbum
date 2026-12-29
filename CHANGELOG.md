@@ -1,6 +1,6 @@
 # Cambios
 
-Historial de versiones de PokéAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
+Historial de versiones de HoloAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
 ## 1.92.1 · 29 dic 2026
 - Cuentas en pruebas: el enlace a la política de privacidad ya no lleva a una página que no existe.

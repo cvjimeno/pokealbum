@@ -1,6 +1,6 @@
 [Español](README.md) · **English**
 
-# PokéAlbum
+# HoloAlbum
 
 An album for your Pokémon TCG collection: every card is a pocket in the binder, you tap it to mark it as yours, and duplicates are counted. It includes a national Pokédex (1025 Pokémon and their forms) and a "Pokédex Album" to track which Pokémon you own on at least one card. It works on your phone as an app (PWA), even offline.
 
@@ -78,4 +78,4 @@ For development notes, see the [Spanish README](README.md#para-desarrollar).
 
 You may read the code, but not reuse it: this is not open source. You can set up a copy for your personal use as explained above, but you may not publish it as your own, sell it or use it in another product without permission. The full notice is in [LICENSE](LICENSE).
 
-Pokémon names, cards and artwork belong to The Pokémon Company / Nintendo / Creatures / GAME FREAK and are not covered by this notice. PokéAlbum is a personal, non-profit project with no connection to those companies.
+Pokémon names, cards and artwork belong to The Pokémon Company / Nintendo / Creatures / GAME FREAK and are not covered by this notice. HoloAlbum is a personal, non-profit project with no connection to those companies.

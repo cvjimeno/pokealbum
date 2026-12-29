@@ -26,7 +26,7 @@ La app envía `X-Client-Info: pokealbum/<versión>` y `supabase/07_version_minim
 ## Buscadores y vista previa (1.55.0)
 - Solo hay dos direcciones que Google pueda guardar: `/` y `escaner/`. Lo que va detrás de `#` no cuenta como página. Las dos están en `sitemap.xml`; `robots.txt` no sirve aquí, porque solo se lee en la raíz del dominio.
 - Título, descripción y etiquetas `og:` están escritos en `index.html` y `escaner/index.html`. `setHead()` conserva ese título en Inicio. Si cambias uno, cambia también su traducción en `i18n.js`.
-- `#about` («¿Qué es PokéAlbum?») va en el HTML sin `hidden`, para que se lea sin ejecutar la app. La clase `boot` lo tapa al arrancar y `showHome()` solo lo enseña en la primera visita.
+- `#about` («¿Qué es HoloAlbum?») va en el HTML sin `hidden`, para que se lea sin ejecutar la app. La clase `boot` lo tapa al arrancar y `showHome()` solo lo enseña en la primera visita.
 - Google entra con el navegador en inglés: `BOT`, en `i18n.js`, deja la página en español para los buscadores.
 - `googlec1dc7014fd79257b.html` es la verificación de Google Search Console: no lo borres, o se pierde el acceso.
 - Si cambia la dirección de la web: `canonical`, `og:url`, `og:image` y `sitemap.xml`.

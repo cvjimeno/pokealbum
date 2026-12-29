@@ -324,7 +324,7 @@ $("#start").onclick = start;
 $("#pause").onclick = () => { closePick(false); run ? pause() : start() };
 $("#close").onclick = () => { closePick(false); pause(); view("home") };
 addEventListener("pointerdown", () => beepUnlock(), { once: true }); // si la cámara se abrió sola, el pitido necesita un primer toque
-// Al salir (otra app, otra pestaña, bloquear el móvil, volver a PokéAlbum) la cámara se apaga y no se vuelve a encender sola
+// Al salir (otra app, otra pestaña, bloquear el móvil, volver a HoloAlbum) la cámara se apaga y no se vuelve a encender sola
 document.addEventListener("visibilitychange", () => { if (document.hidden && stream) pause(OFF) });
 addEventListener("pagehide", () => { if (stream) pause(OFF) });
 
