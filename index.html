@@ -26,7 +26,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=183">
+<link rel="stylesheet" href="style.css?v=184">
 <script>try{const t=JSON.parse(localStorage.getItem("pa-theme"));if(t)document.documentElement.dataset.theme=t}catch{}</script>
 <script>document.documentElement.classList.add("boot")</script>
 </head>
@@ -216,17 +216,17 @@
       <!-- Wishlist -->
       <section id="wlist" hidden>
         <div class="wlempty" id="wlEmpty" hidden></div>
-        <div class="grid flow" id="wlGrid"></div>
+        <div id="wlCards"></div>
         <p class="src" id="wlNote"></p>
       </section>
 
       <!-- Wishlist compartida con un enlace: solo ver, sin cuenta -->
-      <!-- Mis cartas, ilustradores y rarezas: el contenido lo pone app.js («páginas de cartas»), para que los controles sean los mismos -->
+      <!-- Mis cartas, ilustradores, rarezas y las cajas #wlCards, #vlCards y #monCards: el contenido lo pone app.js («páginas de cartas»), para que los controles sean los mismos -->
       <!-- Mis cartas: todas, repetidas o las últimas -->
       <section id="mine" hidden></section>
       <section id="vlist" hidden>
         <p class="muted small vltip">Toca una carta para verla en grande.</p>
-        <div class="grid flow" id="vlGrid"></div>
+        <div id="vlCards"></div>
         <div class="card vlpromo"><p>Lista hecha con HoloAlbum, un álbum gratis para tus cartas Pokémon.</p><a class="btn main" href="#/">Ver HoloAlbum</a></div>
       </section>
 
@@ -266,7 +266,7 @@
         <div id="monForms"></div>
         <div id="monMech"></div>
         <div class="blockh"><h2 id="monCardsH">Cartas</h2></div>
-        <div class="grid flow" id="dexCards"></div>
+        <div id="monCards"></div>
         <p class="muted" id="monNoCards" hidden>Todavía no hay cartas de este Pokémon en los sets de la app.</p>
       </section>
 
@@ -477,8 +477,8 @@
           <div id="fTBox"><p class="mtlab" aria-hidden="true"><span>Tipo</span><b id="fTNow"></b></p>
             <div class="mtypes" id="fT" role="group" aria-label="Tipo"></div></div>
           <div class="minesel" id="cardf">
+            <label>Orden <select id="fOrd" aria-label="Orden"><option value="no">Número</option><option value="nm">Nombre</option><option value="rard">Más raras primero</option><option value="rar">Más comunes primero</option><option value="eur">Más caras primero</option></select></label>
             <label>Rareza <select id="fRar" aria-label="Rareza"></select></label>
-            <label>Orden <select id="fOrd" aria-label="Orden"><option value="no">Número</option><option value="nm">Nombre</option><option value="rar">Rareza (comunes primero)</option><option value="rard">Rareza (raras primero)</option><option value="eur">Precio (caras primero)</option></select></label>
             <label>Ilustrador <select id="fIl" aria-label="Ilustrador"></select></label>
           </div>
         </div>
@@ -642,6 +642,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=183"></script>
+<script type="module" src="app.js?v=184"></script>
 </body>
 </html>

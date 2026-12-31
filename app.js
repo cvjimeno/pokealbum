@@ -1,6 +1,6 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=183";
-import { shine } from "./holo.js?v=183";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=184";
+import { shine } from "./holo.js?v=184";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=2";
 import { cash, drift, fillPrices, hasPrice, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank, retry, worth } from "./escaner/precio.js?v=62";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
@@ -253,7 +253,7 @@ const actFirst = () => { if (!STATS || LS.get("pa-act1", false) || owner !== (us
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.103.0", APP_BUILD = 183;
+const APP_VERSION = "1.104.0", APP_BUILD = 184;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -401,20 +401,20 @@ document.addEventListener("keydown", e => {
   if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || typing() || document.activeElement?.matches("select") || !$("#lb").hidden || !$("#cv").hidden || document.querySelector("dialog[open]") || (sb && !user)) return;
   e.preventDefault(); if (location.hash === "#/buscar") { window.scrollTo(0, 0); $("#sQ").focus({ preventScroll: true }); $("#sQ").select() } else { linkNav = true; location.hash = "#/buscar" }
 });
-/* ---------- páginas de cartas (un ilustrador, una rareza, Mis cartas) y sus listas: los mismos controles en todas ---------- */
+/* ---------- páginas de cartas (un ilustrador, una rareza, Mis cartas, una wishlist, un Pokémon) y sus listas: los mismos controles en todas ---------- */
 const LUPA = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>';
-const CARDS = { art: ["#artist", "ilSets"], rar: ["#rarity", "rarBody"], mine: ["#mine", "mineGrid"] }; // página: [sección, dónde van las cartas]
+const CARDS = { art: ["#artist", "ilSets"], rar: ["#rarity", "rarBody"], mine: ["#mine", "mineGrid"], wl: ["#wlCards", "wlGrid"], vl: ["#vlCards", "vlGrid"], mon: ["#monCards", "dexCards"] }; // página: [caja, dónde van las cartas]
 for (const [k, [root, body]] of Object.entries(CARDS)) $(root).innerHTML = `
   <div class="bar cbar"><div class="tools ctl" data-ctl="${k}">
     <input type="search" class="cq" enterkeyhint="search" autocomplete="off" placeholder="Buscar carta o número…" aria-label="Buscar carta">
-    ${k === "mine" ? '<nav class="seg cseg" id="mineTabs" aria-label="Qué cartas"></nav>' : '<div class="seg cseg" data-cshow role="group" aria-label="Filtro"><button type="button" data-v="all">Todas</button><button type="button" data-v="have">Tengo</button><button type="button" data-v="miss">Me faltan</button></div>'}
+    ${k === "mine" ? '<nav class="seg cseg" id="mineTabs" aria-label="Qué cartas"></nav>' : k === "vl" ? "" : '<div class="seg cseg" data-cshow role="group" aria-label="Filtro"><button type="button" data-v="all">Todas</button><button type="button" data-v="have">Tengo</button><button type="button" data-v="miss">Me faltan</button></div>'}
     <button class="icobtn cfind" type="button" aria-expanded="false" aria-label="Buscar" title="Buscar">${LUPA}</button>
     <div class="viewpop"><div class="seg" data-cgroup role="group" aria-label="Vista"><button type="button" data-v="flat">Todo seguido</button><button type="button" data-v="set">Por set</button></div><div class="seg rowseg" data-size="flow" role="group" aria-label="Por fila"></div></div>
   </div></div>
   <div class="morepanel" data-panel="${k}" hidden>
     <div class="ctypes"><p class="mtlab" aria-hidden="true"><span>Tipo</span><b></b></p><div class="mtypes" role="group" aria-label="Tipo"></div></div>
     <div class="minesel">
-      <label>Orden <select data-cord><option value="set">Más nuevas primero</option><option value="old">Más antiguas primero</option><option value="rar">Más raras primero</option><option value="eur">Más caras primero</option><option value="dex">Número de Pokédex</option><option value="nm">Nombre</option></select></label>
+      <label>Orden <select data-cord></select></label>
       <label>Era <select data-cf="era"></select></label>
       <label>Set <select data-cf="set"></select></label>
       <label>Rareza <select ${k === "rar" ? 'id="rSel"' : 'data-cf="rar"'}></select></label>
@@ -503,7 +503,7 @@ document.addEventListener("click", e => {
 const FILX = {
   sets: () => { $("#fSerie").value = ""; $("#fSort").value = "date:desc"; $("#fHidden").checked = histWant = false; renderSets() },
   dex: () => { $("#dexCatSel").value = dexCat = "all"; $("#dexThemeSel").value = dexType = dexTheme = ""; $("#dexMine").checked = false; dexShown = 200; renderDex() },
-  il: () => listReset("il"), rars: () => listReset("rars"), art: () => cardsReset("art"), rar: () => cardsReset("rar"), mine: () => cardsReset("mine"),
+  il: () => listReset("il"), rars: () => listReset("rars"), art: () => cardsReset("art"), rar: () => cardsReset("rar"), mine: () => cardsReset("mine"), wl: () => cardsReset("wl"), vl: () => cardsReset("vl"), mon: () => cardsReset("mon"),
   find: () => { $("#sLang").value = $("#sHave").value = $("#sOrd").value = ""; $("#sOrd").onchange({ target: $("#sOrd") }) },
   set: () => { Object.assign(cf, { rar: "", t: "", il: "" }); if (cur.kind === "set") { cf.o = "no"; LS.set("pa-cardord", "no"); view.sec = "all"; view.th = "" } saveView(); renderAlbum() },
 };
@@ -916,12 +916,14 @@ function wlTiles() {
 const loadRefs = refs => Promise.all([...new Set(refs.map(r => r.split(":")[0]))].filter(setBy).map(loadSet));
 // página de una lista
 async function showWl(id) {
+  const keep = mineKeep;
   let l = wlFind(id);
   if (!l && sb && user) { for (const o of [myId(), ...sharedOwners.map(x => x.id)]) await wlSync(o); l = wlFind(id) }
   if (!l) { toast("Esa wishlist no existe o no tienes acceso", false); return showHome(defOwner()) }
   await useOwner(l.o); await fresh(owner); await loadRefs(l.items).catch(() => { });
   if (location.hash !== `#/w/${id}`) return;
-  cur = null; wlPage = id; show("wlist"); renderWl();
+  cur = null; wlPage = id; show("wlist"); cardsWait("wl", id, keep); renderWl();
+  loadDex().then(() => cst.wl.f.q && !$("#wlist").hidden && renderWl()).catch(() => { }); // para encontrar por nombre también las japonesas y coreanas
 }
 function wlNote() { $("#wlNote").textContent = wlOff ? "Esta wishlist se guarda solo en este dispositivo hasta que se active la tabla de wishlists en Supabase." : "" }
 async function renderWl() {
@@ -934,17 +936,16 @@ async function renderWl() {
   const add = to => { wlStart(l.id); linkNav = true; location.hash = to };
   $("#wlAdd")?.addEventListener("click", () => add("#/buscar"));
   $("#wlShare")?.addEventListener("click", () => wlShare(l));
-  $("#wlCopy")?.addEventListener("click", () => wlCopy(l));
+  $("#wlCopy")?.addEventListener("click", () => wlCopy({ name: l.name, items: cst.wl.list })); // lo que se ve, con sus filtros
   $("#wlSettings")?.addEventListener("click", () => openWlDlg(l));
   $("#wlEmpty").hidden = !!l.items.length;
   $("#wlEmpty").innerHTML = `<p>Esta wishlist está vacía.</p>` + (ed ? `<p class="muted">Busca o abre un set y toca las cartas que quieres. No se marcan como que las tienes.</p><div class="formrow"><button class="btn main" data-to="#/buscar">Buscar cartas</button><button class="btn" data-to="#/sets">Ver todos los sets</button><button class="btn" data-to="#/dex">Explorar la Pokédex</button></div>` : "");
   $$("#wlEmpty [data-to]").forEach(b => b.onclick = () => add(b.dataset.to));
-  $("#wlGrid").innerHTML = [...l.items].reverse().map(r => withFrom(r)).join(""); // primero la última añadida
-  $$("#wlGrid [data-ref]").forEach(el => paintEl(el)); lazyImgs($("#wlGrid")); wlNote();
+  $("#wlCards").hidden = !l.items.length; if (l.items.length) renderCards("wl"); wlNote();
 }
 const withFrom = ref => { const s = setOf(ref); return pocketHTML(ref, -1).replace('<span class="ct', `<span class="from">${!s || s.kind ? "" : flag(s.lang) + " "}${esc(s?.name || "")}</span><span class="ct`) };
 async function wlCopy(l) {
-  const txt = `${l.name} (${l.items.length}):\n` + [...l.items].reverse().map(r => [r, cardOf(r)]).filter(x => x[1]).map(([r, c]) => `${c.nm} ${c.no} · ${setOf(r).name}${setOf(r).kind ? "" : ` (${setOf(r).lang})`}`).join("\n");
+  const txt = `${l.name} (${l.items.length}):\n` + l.items.map(r => [r, cardOf(r)]).filter(x => x[1]).map(([r, c]) => `${c.nm} ${c.no} · ${setOf(r).name}${setOf(r).kind ? "" : ` (${setOf(r).lang})`}`).join("\n");
   try { await navigator.clipboard.writeText(txt); toast("Lista copiada", false) } catch { prompt(tr("Copia la lista:"), txt) }
 }
 // compartir: el enlace lleva dentro el nombre y las cartas (#/lista/<nombre>/<set>.<id>.<id>~<set>.<id>). No pasa por el servidor, así que se abre
@@ -964,17 +965,18 @@ async function wlShare(l) {
   if (touch.matches && navigator.share) try { return await navigator.share({ title, text: title, url }) } catch (e) { if (e.name === "AbortError") return } // cerrar el menú de compartir no es un error
   try { await navigator.clipboard.writeText(url); toast("Enlace copiado: quien lo abra verá las cartas, sin cuenta", false) } catch { prompt(tr("Copia el enlace:"), url) }
 }
+let vlItems = []; // cartas del enlace abierto
 async function showShared() {
   const at = location.hash, l = readShared(); cur = null; show("vlist");
-  setHead("Wishlist compartida", l.name, "Cargando cartas…"); $("#vlGrid").innerHTML = "";
+  setHead("Wishlist compartida", l.name, "Cargando cartas…"); cardsWait("vl", at, mineKeep);
   let ok = true; await loadRefs(l.items).catch(() => { ok = false });
   if (location.hash !== at || $("#vlist").hidden) return;
   const items = l.items.filter(cardOf);
   $("#subtitle").textContent = items.length ? nCartas(items.length) : ok ? "Este enlace no tiene cartas. Pide que te lo manden otra vez." : "No se pudieron cargar las cartas. Comprueba la conexión y recarga.";
   $("#headact").innerHTML = items.length ? `<button class="btn" id="vlCopy">Copiar lista</button>` : "";
-  $("#vlCopy")?.addEventListener("click", () => wlCopy({ name: l.name, items: [...items].reverse() }));
-  $("#vlGrid").innerHTML = items.map(withFrom).join(""); $("#vlGrid").hidden = !items.length;
-  $$("#vlGrid [data-ref]").forEach(el => paintEl(el)); lazyImgs($("#vlGrid"));
+  $("#vlCopy")?.addEventListener("click", () => wlCopy({ name: l.name, items: cst.vl.list }));
+  vlItems = items; $("#vlCards").hidden = !items.length; if (!items.length) return;
+  renderCards("vl"); loadDex().then(() => cst.vl.f.q && location.hash === at && renderCards("vl")).catch(() => { });
 }
 // crear, cambiar el nombre o borrar
 let wlDlgOf = null, wlDlgOwner = "";
@@ -1479,35 +1481,40 @@ for (const k in LISTS) {
 /* ---------- páginas de cartas: un ilustrador, una rareza y Mis cartas ---------- */
 // Una ficha (x) es { g: la misma carta en cada idioma, vs: las versiones que cuentan, r: la que se enseña }. Con un idioma elegido, cada versión en ese idioma es una ficha;
 // sin él, una por carta, y se enseña la que tienes o, si no, la del primer idioma. En Mis cartas no se juntan idiomas: cada una es la que tienes
+const SOLO = ["mine", "wl", "vl"], KEPT = ["art", "rar"]; // SOLO: cada carta va por su cuenta, sin juntar idiomas; KEPT: recuerdan entre visitas «Tengo / Me faltan» y el orden
+const ORDS = [["set", "Más nuevas primero"], ["old", "Más antiguas primero"], ["rar", "Más raras primero"], ["eur", "Más caras primero"], ["dex", "Número de Pokédex"], ["nm", "Nombre"]];
+const recent = k => k === "wl" || k === "vl" || k === "mine" && mineK === "nuevas"; // listas con orden propio: la última añadida, primero
+const POCAS = 6; // con pocas cartas en una wishlist o en un Pokémon, los controles sobran
 const CF0 = { l: "", t: "", era: "", set: "", rar: "", il: "", q: "" }, CPAGE = 240;
-const cst = Object.fromEntries(Object.keys(CARDS).map(k => [k, { f: { ...CF0 }, shown: CPAGE, key: "", pick: {}, items: [] }]));
+const cst = Object.fromEntries(Object.keys(CARDS).map(k => [k, { f: { ...CF0 }, shown: CPAGE, key: "", pick: {}, items: [], list: [], show: "all", ord: "set" }]));
 const cpref = { group: "flat", show: "all", ord: "set", ...LS.get("pa-cards", {}) }; // lo mismo en todas las páginas de cartas; el orden de Mis cartas va aparte
-const cordOf = k => k === "mine" ? LS.get("pa-mineord", "set") : cpref.ord;
+const cordOf = k => k === "mine" ? LS.get("pa-mineord", "set") : KEPT.includes(k) ? cpref.ord : cst[k].ord;
+const setCord = (k, v) => { if (k === "mine") LS.set("pa-mineord", v); else if (KEPT.includes(k)) { cpref.ord = v; LS.set("pa-cards", cpref) } else cst[k].ord = v };
 const cEl = (k, q) => $(`${CARDS[k][0]} ${q}`);
 function cardsWait(k, key, keep) { // entrar en otra página, o por un enlace, empieza sin filtros; al volver se conservan
-  const s = cst[k]; if (!keep || (s.key !== key && k !== "rar")) { s.f = { ...CF0 }; s.pick = {} } s.key = key; s.shown = CPAGE; s.items = [];
+  const s = cst[k]; if (!keep || (s.key !== key && k !== "rar")) { s.f = { ...CF0 }; s.pick = {}; s.show = "all"; s.ord = "set" } s.key = key; s.shown = CPAGE; s.items = [];
   cEl(k, ".cq").value = s.f.q; cFind(k, !!s.f.q); $("#" + CARDS[k][1]).innerHTML = `<p class="muted">Cargando cartas…</p>`; cEl(k, ".more").hidden = cEl(k, ".cnone").hidden = cEl(k, ".ceur").hidden = true; cEl(k, ".mflags").innerHTML = "";
 }
-function cardsReset(k) { const s = cst[k]; s.f = { ...CF0 }; s.shown = CPAGE; cEl(k, ".cq").value = ""; cFind(k, false); k === "mine" ? LS.set("pa-mineord", "set") : (cpref.ord = "set", LS.set("pa-cards", cpref)); renderCards(k) }
+function cardsReset(k) { const s = cst[k]; s.f = { ...CF0 }; s.shown = CPAGE; cEl(k, ".cq").value = ""; cFind(k, false); setCord(k, "set"); renderCards(k) }
 function cFind(k, on) { cEl(k, ".cbar").classList.toggle("finding", on); cEl(k, ".cfind").setAttribute("aria-expanded", on) }
 const cTxt = new Map(), cText = r => { let t = cTxt.get(r); if (t === undefined) { const c = cardOf(r); t = norm(`${c.nm} ${c.no} ${c.sub || ""} ${setOf(r)?.name || ""} ${(c.dex || []).map(n => dex?.byN?.[n]).map(s => s ? `${s.es} ${s.en}` : "").join(" ")}`); if (dex) cTxt.set(r, t) } return t };
-const cSet = (k, x) => k === "mine" ? x.vs[0].split(":")[0] : famOf(x.vs[0]);
+const cSet = (k, x) => SOLO.includes(k) ? x.vs[0].split(":")[0] : famOf(x.vs[0]);
 const CFOK = {
   t: (x, v) => cardOf(x.vs[0]).t === v, era: (x, v) => eraOf(x.vs[0]) === v, set: (x, v, k) => cSet(k, x) === v, rar: (x, v) => cardOf(x.vs[0]).rg === v,
   il: (x, v) => x.vs.some(r => ilsOf(cardOf(r)).some(a => ilKey(a) === v)), q: (x, v) => x.vs.some(r => cText(r).includes(v)),
 };
 function renderCards(k) {
-  const s = cst[k], f = s.f, mine = k === "mine", body = $("#" + CARDS[k][1]), rep = mine && mineK === "repetidas";
-  const groups = k === "art" ? artists[s.key].groups : k === "rar" ? rarBy[s.key] || [] : mineRefs().map(r => [r]);
+  const s = cst[k], f = s.f, mine = k === "mine", solo = SOLO.includes(k), body = $("#" + CARDS[k][1]), rep = mine && mineK === "repetidas";
+  const groups = k === "art" ? artists[s.key].groups : k === "rar" ? rarBy[s.key] || [] : k === "mon" ? monGroups : (mine ? mineRefs() : k === "wl" ? [...(wlFind(s.key)?.items || [])].reverse().filter(cardOf) : vlItems).map(r => [r]);
   const itemsIn = l => l ? groups.flatMap(g => g.filter(r => langOf(r) === l).map(r => ({ g, vs: [r] }))) : groups.map(g => ({ g, vs: g }));
   const val = { ...f, q: norm(f.q.trim()) }, ks = Object.keys(CFOK).filter(x => val[x]), pass = (l, but) => { const on = ks.filter(x => x !== but); return on.length ? l.filter(x => on.every(y => CFOK[y](x, val[y], k))) : l };
-  const own = x => x.vs.some(isOwn), sh = mine ? "all" : cpref.show, shOk = x => sh === "all" || own(x) === (sh === "have");
+  const own = x => x.vs.some(isOwn), sh = mine || k === "vl" ? "all" : KEPT.includes(k) ? cpref.show : s.show, shOk = x => sh === "all" || own(x) === (sh === "have");
   const all = itemsIn(f.l), base = pass(all), list = base.filter(shOk);
   for (const x of list) x.r = x.vs.find(r => r === s.pick[x.g[0]]) || x.vs.find(isOwn) || x.vs[0];
 
   /* orden */
-  let ord = cordOf(k); const eurMax = mine || groups.length <= 800; if (ord === "eur" && !eurMax) ord = "set"; // pedir el precio de miles de cartas sería abusar de TCGdex
-  const at = new Map(); if (mineK !== "nuevas" || !mine || ord !== "set") {
+  let ord = cordOf(k); const eurMax = mine || groups.length <= 800; if (ord === "eur" && !eurMax || ord === "new" && !recent(k)) ord = "set"; // pedir el precio de miles de cartas sería abusar de TCGdex
+  const at = new Map(); if (!recent(k) || ord !== "set") {
     const pos = x => at.get(x) ?? (at.set(x, setData[x.vs[0].split(":")[0]].cards.indexOf(cardOf(x.vs[0]))), at.get(x)), rel = x => relOf(x.vs[0]);
     const bySet = (a, b) => !rel(a) - !rel(b) || (ord === "old" ? rel(a).localeCompare(rel(b)) : rel(b).localeCompare(rel(a))) || cSet(k, a).localeCompare(cSet(k, b)) || a.vs[0].split(":")[0].localeCompare(b.vs[0].split(":")[0]) || pos(a) - pos(b);
     const dx = x => x.g.map(r => cardOf(r).dex?.[0]).find(Boolean) || 1e5, by = { nm: (a, b) => col.compare(cardOf(a.vs[0]).nm, cardOf(b.vs[0]).nm), rar: (a, b) => rarVal(b.vs[0]) - rarVal(a.vs[0]), dex: (a, b) => dx(a) - dx(b) }[ord];
@@ -1519,23 +1526,23 @@ function renderCards(k) {
   const bySets = cpref.group === "set"; let show = list, secs = null;
   if (bySets) { // los sets gemelos de varios idiomas van juntos; al filtrar se siguen contando todas las del set
     const m = new Map(); for (const x of list) { const c = cSet(k, x); m.has(c) ? m.get(c).push(x) : m.set(c, [x]) }
-    secs = [...m]; if (!(mine && mineK === "nuevas" && ord === "set")) { const rel = ([c, l]) => setBy(c)?.released || relOf(l[0].vs[0]); secs.sort((a, b) => !rel(a) - !rel(b) || (ord === "old" ? 1 : -1) * rel(a).localeCompare(rel(b))) }
+    secs = [...m]; if (!(recent(k) && ord === "set")) { const rel = ([c, l]) => setBy(c)?.released || relOf(l[0].vs[0]); secs.sort((a, b) => !rel(a) - !rel(b) || (ord === "old" ? 1 : -1) * rel(a).localeCompare(rel(b))) }
     show = secs.flatMap(x => x[1]);
   }
-  s.items = show = show.slice(0, s.shown); const idx = new Map(show.map((x, i) => [x, i])), sfx = owner === defOwner() ? "" : "@" + owner;
+  s.list = show.map(x => x.r); s.items = show = show.slice(0, s.shown); const idx = new Map(show.map((x, i) => [x, i])), sfx = owner === defOwner() ? "" : "@" + owner;
   if (!secs) body.innerHTML = show.length ? `<div class="grid flow ilflat">${show.map((x, i) => cardTile(k, x, i)).join("")}</div>` : "";
   else {
     const tot = {}; for (const x of base) { const t = tot[cSet(k, x)] ??= [0, 0]; t[0] += own(x); t[1]++ }
     body.innerHTML = secs.map(([c, l]) => {
       const here = l.filter(x => idx.has(x)); if (!here.length) return "";
       const codes = new Set(l.map(x => x.r.split(":")[0])), st = codes.size === 1 ? setOf(l[0].r) : setBy(c) || setOf(l[0].r), one = new Set(l.flatMap(x => x.vs.map(langOf))).size === 1;
-      return `<section class="sec"><h2><a href="#/s/${st.code}${sfx}">${one && !st.kind ? flag(st.lang) + " " : ""}${esc(st.name)}</a><span>${mine ? tot[c][1] : tot[c].join("/")}</span></h2><p class="note">${esc(st.kind === "special" ? "Colección especial" : [st.series, fmtDay(st.released) || st.released].filter(Boolean).join(" · "))}</p><div class="grid flow">${here.map(x => cardTile(k, x, idx.get(x), st.name)).join("")}</div></section>`;
+      return `<section class="sec"><h2><a href="#/s/${st.code}${sfx}">${one && !st.kind ? flag(st.lang) + " " : ""}${esc(st.name)}</a><span>${solo ? tot[c][1] : tot[c].join("/")}</span></h2><p class="note">${esc(st.kind === "special" ? "Colección especial" : [st.series, fmtDay(st.released) || st.released].filter(Boolean).join(" · "))}</p><div class="grid flow">${here.map(x => cardTile(k, x, idx.get(x), st.name)).join("")}</div></section>`;
     }).join("");
   }
   $$(`#${body.id} [data-ref]`).forEach(el => paintEl(el)); lazyImgs(body);
   const more = cEl(k, ".more"), none = cEl(k, ".cnone"); more.hidden = list.length <= s.shown; more.textContent = `Ver más (${list.length - s.shown})`;
   none.hidden = !!list.length; none.textContent = "Ninguna carta con ese filtro.";
-  if (mine) mineHead(list.map(x => x.r), all); else $("#subtitle").textContent = base.length ? `${base.filter(own).length}/${base.length}` : "";
+  if (mine) mineHead(list.map(x => x.r), all); else if (solo) $("#subtitle").textContent = nCartas(list.length); else $(k === "mon" ? "#monCardsH" : "#subtitle").textContent = k === "mon" ? `Cartas · ${base.filter(own).length}/${base.length}` : base.length ? `${base.filter(own).length}/${base.length}` : "";
 
   /* controles: cada opción dice cuántas saldrían al elegirla; en Repetidas se cuentan las copias de sobra */
   const units = x => rep ? rawCount(x.r ?? x.vs[0]) - 1 : 1, tally = (l, of) => { const n = {}; for (const x of l) if (shOk(x)) for (const y of new Set(of(x))) n[y] = (n[y] || 0) + units(x); return n };
@@ -1548,25 +1555,24 @@ function renderCards(k) {
   const sel = (key, of, any, label, sort) => { const el = cEl(k, `[data-cf="${key}"]`); if (!el) return; const n = tally(pass(all, key), of); if (f[key]) n[f[key]] ??= 0; const os = Object.keys(n).filter(x => x && x !== "—").sort(sort(n)); el.innerHTML = `<option value="">${any}</option>` + os.map(x => `<option value="${esc(x)}">${esc(label(x))} (${n[x]})</option>`).join(""); el.value = f[key]; el.disabled = !os.length };
   const eras = eraNames(sets), names = {};
   sel("era", x => [eraOf(x.vs[0])], "Todas", x => x, () => (a, b) => eras.indexOf(a) - eras.indexOf(b));
-  sel("set", x => [cSet(k, x)], "Todos", c => { const t = setBy(c); return `${mine && t && !t.kind ? flag(t.lang) + " " : ""}${t?.name || c}` }, () => (a, b) => (setBy(b)?.released || "").localeCompare(setBy(a)?.released || "") || a.localeCompare(b));
+  sel("set", x => [cSet(k, x)], "Todos", c => { const t = setBy(c); return `${solo && t && !t.kind ? flag(t.lang) + " " : ""}${t?.name || c}` }, () => (a, b) => (setBy(b)?.released || "").localeCompare(setBy(a)?.released || "") || a.localeCompare(b));
   sel("rar", x => [cardOf(x.vs[0]).rg], "Todas", rgName, () => (a, b) => (RINFO[a]?.i ?? 99) - (RINFO[b]?.i ?? 99));
   if (cEl(k, '[data-cf="il"]')) for (const x of all) for (const a of ilsOf(cardOf(x.vs[0]))) names[ilKey(a)] ??= a;
   sel("il", x => ilsOf(cardOf(x.vs[0])).map(ilKey), "Todos", a => names[a] || a, n => (a, b) => n[b] - n[a] || a.localeCompare(b));
   if (k === "rar") { $("#rSel").innerHTML = Object.keys(rarBy).map(x => `<option value="${esc(x)}">${esc(rgName(x))}</option>`).join(""); $("#rSel").value = s.key }
-  const os = cEl(k, "[data-cord]"); os.options[0].textContent = mine && mineK === "nuevas" ? "Últimas primero" : "Más nuevas primero"; os.querySelector("[value=eur]").disabled = !eurMax; os.value = ord;
-  $$(`${CARDS[k][0]} [data-cshow] button`).forEach(b => b.setAttribute("aria-pressed", b.dataset.v === cpref.show)); $$(`${CARDS[k][0]} [data-cgroup] button`).forEach(b => b.setAttribute("aria-pressed", b.dataset.v === cpref.group));
-  const act = Object.keys(CF0).filter(x => f[x].trim()).length; $(`[data-fil="${k}"]`).parentElement.hidden = !groups.length; paintFil(k); filCount(k, [...Array(act).fill(1), ord !== "set"]);
+  const os = cEl(k, "[data-cord]"); os.innerHTML = (recent(k) ? [["set", k === "vl" ? "Orden de la lista" : "Últimas primero"], ["new", "Más nuevas primero"], ...ORDS.slice(1)] : ORDS).map(([v, n]) => `<option value="${v}">${n}</option>`).join(""); os.querySelector("[value=eur]").disabled = !eurMax; os.value = ord;
+  $$(`${CARDS[k][0]} [data-cshow] button`).forEach(b => b.setAttribute("aria-pressed", b.dataset.v === sh)); $$(`${CARDS[k][0]} [data-cgroup] button`).forEach(b => b.setAttribute("aria-pressed", b.dataset.v === cpref.group));
+  const act = Object.keys(CF0).filter(x => f[x].trim()).length; $(`[data-fil="${k}"]`).parentElement.hidden = !groups.length;
+  const few = (k === "wl" || k === "vl" || k === "mon") && groups.length <= POCAS; $(CARDS[k][0]).classList.toggle("few", few); if (few && (act || s.show !== "all" || s.ord !== "set")) { s.f = { ...CF0 }; s.show = "all"; s.ord = "set"; return renderCards(k) }
+  paintFil(k); filCount(k, [...Array(act).fill(1), ord !== "set"]);
 
   const eurOn = ord === "eur"; eurNote(cEl(k, ".ceur"), eurOn && !!list.length);
-  if (eurOn) { const key = s.key, o = owner, m = mineK; eurTags(body); eurAsk([k, key, o, m, cpref.show, cpref.group, JSON.stringify(f)].join("|"), list.map(x => x.r), () => !$(CARDS[k][0]).hidden && s.key === key && owner === o && mineK === m && cordOf(k) === "eur", () => renderCards(k)) }
+  if (eurOn) { const key = s.key, o = owner, m = mineK; eurTags(body); eurAsk([k, key, o, m, sh, cpref.group, JSON.stringify(f)].join("|"), list.map(x => x.r), () => !$(CARDS[k][0]).closest("section").hidden && s.key === key && owner === o && mineK === m && cordOf(k) === "eur", () => renderCards(k)) }
 }
 function cardTile(k, x, i, sec) { // la carta, su set y, si está en varios idiomas, una bandera por cada uno
-  const { g, r } = x, st = setOf(r), many = g.length > 1, from = sec === st.name ? "" : `${many || st.kind || k !== "mine" && sec ? "" : flag(st.lang) + " "}${esc(st.name)}`;
+  const { g, r } = x, st = setOf(r), many = g.length > 1, from = sec === st.name ? "" : `${many || st.kind || !SOLO.includes(k) && sec ? "" : flag(st.lang) + " "}${esc(st.name)}`;
   const btns = many ? `<div class="ilvers" role="group" aria-label="Idioma de la carta">${g.map(v => `<button type="button" data-pick="${i}" data-alt="${esc(v)}" aria-pressed="${v === r}" class="${isOwn(v) ? "own" : ""}" title="${esc(setOf(v).name)}">${flag(langOf(v))}</button>`).join("")}</div>` : "";
   return `<div class="ilart${from ? "" : " nofrom"}" data-sec="${esc(sec || "")}">${from ? pocketHTML(r, -1).replace('<span class="ct', `<span class="from">${from}</span><span class="ct`) : pocketHTML(r, -1)}${btns}</div>`;
-}
-function verTile(g, r, i) { // lo mismo en la ficha de un Pokémon
-  return cardTile("dex", { g, r }, i);
 }
 for (const k in CARDS) {
   const root = $(CARDS[k][0]), s = cst[k], set = (key, v) => { s.f[key] = v; s.shown = CPAGE; renderCards(k) };
@@ -1580,13 +1586,13 @@ for (const k in CARDS) {
     if (d.cl || d.ct) { const key = d.cl ? "l" : "t", v = d.cl || d.ct; set(key, s.f[key] === v ? "" : v); return cEl(k, `[data-c${key}="${v}"]`)?.focus({ preventScroll: true }) } // se ha vuelto a pintar: el teclado sigue donde estaba
     if (b.matches(".cfind")) { const on = !cEl(k, ".cbar").classList.contains("finding"); cFind(k, on); if (on) cEl(k, ".cq").focus({ preventScroll: true }); else if (s.f.q) { cEl(k, ".cq").value = ""; set("q", "") } return }
     if (b.matches(".more")) { s.shown += 480; return renderCards(k) }
-    cpref[b.closest("[data-cshow]") ? "show" : "group"] = d.v; LS.set("pa-cards", cpref); s.shown = CPAGE; renderCards(k);
+    if (b.closest("[data-cshow]") && !KEPT.includes(k)) s.show = d.v; else { cpref[b.closest("[data-cshow]") ? "show" : "group"] = d.v; LS.set("pa-cards", cpref) } s.shown = CPAGE; renderCards(k);
   }, true);
   root.addEventListener("input", e => { if (e.target.matches(".cq")) { clearTimeout(s.t); s.t = setTimeout(() => set("q", e.target.value), 120) } });
   root.addEventListener("change", e => {
     const t = e.target; if (t.dataset.cf) return set(t.dataset.cf, t.value);
     if (t.id === "rSel") { navDepth--; return location.replace("#/rarezas/" + encodeURIComponent(t.value)) } // «Volver» lleva siempre a la lista
-    if (t.matches("[data-cord]")) { if (k === "mine") LS.set("pa-mineord", t.value); else { cpref.ord = t.value; LS.set("pa-cards", cpref) } s.shown = CPAGE; renderCards(k) }
+    if (t.matches("[data-cord]")) { setCord(k, t.value); s.shown = CPAGE; renderCards(k) }
   });
 }
 
@@ -2774,7 +2780,8 @@ function renderAlbum() {
     const ils = {}; for (const c of s.cards) for (const a of ilsOf(c)) { const k = ilKey(a); (ils[k] ??= { n: a, c: 0 }).c++ }
     const ilk = Object.keys(ils).sort((a, b) => ils[b].c - ils[a].c || a.localeCompare(b)); if (!ils[cf.il]) cf.il = "";
     $("#fIl").innerHTML = `<option value="">Todos</option>` + ilk.map(k => `<option value="${esc(k)}">${esc(ils[k].n)} (${ils[k].c})</option>`).join(""); $("#fIl").value = cf.il; $("#fIl").parentElement.hidden = ilk.length < 2;
-    const ordFn = { nm: (a, b) => a.nm.localeCompare(b.nm, "es"), rar: (a, b) => freq[b.rg] - freq[a.rg], rard: (a, b) => freq[a.rg] - freq[b.rg] }[cf.o];
+    const rv = c => (RVAL[c.rg] ?? 3) * 100 + (RINFO[c.rg]?.i ?? 0); // el mismo orden de rareza que en las demás páginas; a igualdad (común y poco común), el de la lista
+    const ordFn = { nm: (a, b) => a.nm.localeCompare(b.nm, "es"), rar: (a, b) => rv(a) - rv(b), rard: (a, b) => rv(b) - rv(a) }[cf.o];
     const run = isDex || eur && view.sec === "all" ? [{ k: "all", n: "", note: "", all: true }] : activeSecs(s);
     for (const x of run) {
       const on = new Set(activeSecs(s).map(y => y.k)), xk = view.sec.startsWith("x:") ? view.sec.slice(2) : null;
@@ -3228,12 +3235,8 @@ function formStages(f, s) {
   return st;
 }
 let monGroups = []; // cartas de la ficha abierta: [[la misma en cada idioma], …]
-$("#dexCards").addEventListener("click", e => {
-  const b = e.target.closest("[data-pick]"); if (!b) return; e.preventDefault(); e.stopPropagation();
-  const i = +b.dataset.pick, box = b.closest(".ilart"); box.outerHTML = verTile(monGroups[i], b.dataset.alt, i);
-  const now = $("#dexCards").children[i]; now.querySelectorAll(".pocket[data-ref]").forEach(el => paintEl(el)); lazyImgs(now); now.querySelector("[aria-pressed=true]")?.focus({ preventScroll: true });
-}, true);
 async function showMon(id) {
+  const keep = mineKeep;
   const at = location.hash;
   await useOwner(defOwner()); await fresh(owner); cur = null; await loadDex();
   const f = id > 10000 ? formById(id) : null, n = f ? f.n : id, s = dex.byN[n]; if (!s || id > 10000 && !f) return showDex();
@@ -3260,19 +3263,14 @@ async function showMon(id) {
   const ms = f ? [] : dex.mechs.filter(m => dex.mech[m.k][n]);
   $("#monMech").innerHTML = ms.length ? `<div class="blockh"><h2>En cartas especiales</h2></div><div class="mechs">${ms.map(m => { const e = dex.mech[m.k][n]; return `<a class="mechcard" href="${esc(e[2])}" data-col="${MECHCOL[m.k] || ""}" data-colname="${esc(m.n)}" data-big="${esc(e[2])}" data-img="${esc(e[1])}" data-cap="${esc(e[3] + " · " + e[4])}"><img src="${esc(e[1])}" alt="${esc(e[3])}" loading="lazy"><b>${esc(m.n)}</b><small>${e[0]} ${e[0] === 1 ? "carta" : "cartas"} · ${esc(e[4])}</small></a>` }).join("")}</div>` : "";
   // cartas de este Pokémon en todos los sets
-  $("#dexCards").innerHTML = ""; $("#monCardsH").textContent = "Cartas"; $("#monNoCards").hidden = true;
+  monGroups = []; cardsWait("mon", String(id), keep); $("#monCards").hidden = false; $("#monCardsH").textContent = "Cartas"; $("#monNoCards").hidden = true;
   await loadAllSets(); await loadTwins(); if (location.hash !== at) return; // ya estás en otra ficha
   const refs = [];
   for (const st of sets) if (!isMarks(st.code)) for (const c of setData[st.code].cards) if (f ? isForm(c, f) : (c.dex || []).includes(n)) { const r = st.code + ":" + c.id; if (canon(r) === r) refs.push(r) }
   // la misma carta en varios idiomas cuenta y sale una vez, con sus banderas; se enseña la que tienes o, si no, la inglesa
   const by = new Map(); for (const r of refs) { const k = twins(r); by.has(k) ? by.get(k).push(r) : by.set(k, [r]) }
-  monGroups = [...by.values()].map(g => g.sort((a, b) => LORDER[langOf(a)] - LORDER[langOf(b)])).sort((a, b) => gHave(b) - gHave(a));
-  const have = monGroups.filter(gHave).length;
-  $("#monCardsH").textContent = refs.length ? `Cartas · ${have}/${monGroups.length}` : "Cartas";
-  $("#monNoCards").hidden = !!refs.length;
-  $("#dexCards").innerHTML = monGroups.map((g, i) => verTile(g, g.find(r => countOf(r) > 0) || g[0], i)).join("");
-  $$("#dexCards [data-ref]").forEach(el => paintEl(el));
-  lazyImgs($("#dexCards"));
+  monGroups = [...by.values()].map(g => g.sort((a, b) => LORDER[langOf(a)] - LORDER[langOf(b)]));
+  $("#monNoCards").hidden = !!refs.length; $("#monCards").hidden = !refs.length; if (refs.length) renderCards("mon");
 }
 
 $("#monMech").addEventListener("click", e => { const a = e.target.closest(".mechcard"); if (!a) return; e.preventDefault(); const col = a.dataset.col; cvOpen(a.dataset.img, a.dataset.big, esc(a.dataset.cap), col ? `#/s/${col}` : location.hash, col ? `Ver colección ${a.dataset.colname} ›` : "Cerrar") });
