@@ -993,7 +993,7 @@ async function loadShared() {
   for (const f of fol.data || []) if (!sharedOwners.some(x => x.id === f.id)) sharedOwners.push({ id: f.id, name: f.name, canEdit: false, follow: f.slug });
   // lo que ya no se puede ver no se queda guardado aquí
   const gone = Object.keys(counts).filter(k => k !== "local" && k !== user.id && !isVisit(k) && !sharedOwners.some(x => x.id === k) && ![...dirty].some(d => d.startsWith(k + ":")));
-  if (gone.length) { const aw = LS.get("pa-logros", {}); for (const k of gone) { delete counts[k]; delete albSeen[k]; delete wlStore[k]; delete aw[k]; if (LS.get("pa-viewing", "") === k) localStorage.removeItem("pa-viewing") } LS.set("pa-logros", aw); saveCounts(); wlSave() }
+  if (gone.length) { const aw = LS.get("pa-logros", {}); const vd = LS.get("pa-valordia", {}); for (const k of gone) { delete vd[k]; delete counts[k]; delete albSeen[k]; delete wlStore[k]; delete aw[k]; if (LS.get("pa-viewing", "") === k) localStorage.removeItem("pa-viewing") } LS.set("pa-logros", aw); LS.set("pa-valordia", vd); saveCounts(); wlSave() }
 }
 async function useOwner(o) {
   owner = o || myId(); ownerName = ""; canEdit = true;
@@ -2308,7 +2308,7 @@ async function accWipe() {
   try { await sb?.auth.signOut({ scope: "local" }) } catch { }
   for (const k of Object.keys(counts).filter(own)) delete counts[k]; for (const k of Object.keys(wlStore).filter(own)) delete wlStore[k]; for (const [id, p] of Object.entries(wlOps)) if (own(p.o)) delete wlOps[id];
   setDirty([...dirty].filter(k => !k.startsWith("local:")), false); saveCounts(); wlSave();
-  const aw = LS.get("pa-logros", {}); for (const k of Object.keys(aw).filter(k => own(k) && k !== "v")) delete aw[k]; LS.set("pa-logros", aw);
+  const aw = LS.get("pa-logros", {}); for (const k of Object.keys(aw).filter(k => own(k) && k !== "v")) delete aw[k]; LS.set("pa-logros", aw); const vd = LS.get("pa-valordia", {}); for (const k of Object.keys(vd).filter(own)) delete vd[k]; LS.set("pa-valordia", vd);
   for (const k of ["pa-cache", "pa-viewing", "pa-acc", "pa-merge", "pa-sb", "pa-sb-code-verifier", "pa-sb-user", "pa-email"]) localStorage.removeItem(k);
 }
 async function accOut() {
@@ -3262,8 +3262,26 @@ async function valueNow() {
   const draw = async () => { while (!$("#lb").hidden && on()) await new Promise(ok => setTimeout(ok, 400)); if (on()) renderValue(refs, can, albums) }; // no se mueve nada con una carta abierta
   valBusy = refs.length ? "Buscando precios…" : ""; await draw();
   await rank([...can].map(r => ({ k: priceKey(r), prod: cmProduct(r) })), on, () => { valBusy = "Afinando los de las más caras…"; return draw() }, { age: VAL_AGE, top: VAL_TOP, usd: VAL_TOP, prog: x => { const m = $("#value .vbar i"); if (m && on()) m.style.width = x * 100 + "%" } });
-  if (on()) { valBusy = ""; await draw() }
+  if (on()) { valBusy = ""; logValue(o, refs, can); await draw() }
 }
+// El total de cada día, para poder enseñar más adelante cómo cambia. Solo en este dispositivo: pa-valordia = { dueño: [[día, euros, dólares, cartas, copias, sin precio]] }.
+// Euros y dólares van sin convertir. Solo se apunta si se ha podido mirar todo; en el mismo día vale lo último
+const dayKeyOf = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function logValue(o, refs, can) {
+  if (isVisit(o) || !refs.length) return;
+  let eur = 0, usd = 0, copies = 0, none = 0; const cent = n => Math.round(n * 100) / 100;
+  for (const r of refs) { const n = rawCount(r, o), w = can.has(r) ? worth(priceKey(r)) : 0; if (w === null) return; copies += n; if (!w) none++; else { eur += (w.eur || 0) * n; usd += (w.usd || 0) * n } }
+  if (none === refs.length) return;
+  const all = LS.get("pa-valordia", {}), d = dayKeyOf(); all[o] = [...(all[o] || []).filter(x => x[0] !== d), [d, cent(eur), cent(usd), refs.length, copies, none]].slice(-1500); LS.set("pa-valordia", all);
+}
+// Quien ya ha entrado alguna vez en Valor tiene el total de cada día que abra la app, aunque no vuelva a entrar. Una vez al día, por detrás
+async function valueDaily() {
+  const o = owner, log = LS.get("pa-valordia", {})[o]; if (!log || log.at(-1)?.[0] === dayKeyOf() || navigator.connection?.saveData) return;
+  const on = () => owner === o && $("#value").hidden && !document.hidden; await loadOwned(o); cmIds ||= await getData("cm").catch(() => null);
+  const refs = ownedRefs(o).filter(cardOf), can = new Set(); for (const r of refs) if (await hasPrice(priceKey(r))) can.add(r);
+  await rank([...can].map(r => ({ k: priceKey(r), prod: cmProduct(r) })), on, () => { }, { age: VAL_AGE, top: VAL_TOP, usd: VAL_TOP }); if (on()) logValue(o, refs, can);
+}
+setTimeout(() => valueDaily().catch(() => { }), 20e3);
 // Cambio del BCE, por frankfurter.dev. Se pide una vez al día; sin él, euros y dólares se quedan cada uno en su moneda
 let fx = LS.get("pa-cambio", null); // { r: dólares por euro, d: fecha del cambio, at: cuándo se pidió }
 async function loadFx() {
