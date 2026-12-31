@@ -63,35 +63,48 @@ export function priceMark(k) { // para la etiqueta de la carta: precio exacto, t
   const lo = STEP[b], hi = STEP[b + 1]; if (!hi) return "> " + money(lo, 0); if (!b) return "< " + money(hi, 2);
   const d = hi > 1 ? 0 : 2, a = money(lo, d); return (UI === "es" ? a.replace(/\s*€/, "") : a) + "–" + money(hi, d);
 }
+// Valor de la colección: { eur } o { usd }, sin mezclarlos; 0 si se sabe que no tiene precio y null si aún no se ha mirado
+export const worth = k => { const { g, b } = best(k); if (g?.[3]) return g[1] > 0 ? { usd: g[1] } : 0; return g || b !== null ? (g ? g[1] > 0 : b >= 0) ? { eur: priceVal(k) } : 0 : null };
+export const retry = () => { rest = 0 }; // lo pide una persona: no se espera al descanso tras un fallo
+export const hasPrice = async k => !!await where(k); // si TCGdex puede tener su precio
+export const cash = (n, cur) => money(n, n < 10 ? 2 : 0, cur); // sumas: sin céntimos, que son aproximadas
 // Las que tienen precio y pasan de min, de una lista de cartas. notnull va primero: sin él, una carta sin precio de Cardmarket deja colgada la petición
 async function over(lang, list, min) {
   const r = await fetch(`${API}${lang}/cards?id=eq:${encodeURIComponent(list.join("|"))}&pricing.cardmarket=notnull:&pricing.cardmarket.avg30=gte:${min}`, { signal: AbortSignal.timeout(WAIT * 2), referrerPolicy: "no-referrer" });
   if (!r.ok) throw 0; return new Set((await r.json()).map(c => c.id));
 }
 // items: [{ k, prod }]. alive(): si se sigue mirando. step(): hay algo nuevo que enseñar. Nunca falla: lo que no se sepa se queda sin precio
-export async function rank(items, alive, step) {
-  const all = [...new Map(items.map(x => [x.k, x])).values()], keys = new Map(), jobs = new Map(); let fails = 0, news = false; const usa = [];
+// age: hasta cuándo vale lo guardado. top y usd: cuántas exactas se piden, en euros y en dólares. prog(0-1): cuánto va de los tramos
+export async function rank(items, alive, step, { age = DAY, top: TOPN = TOP, usd: USDN = 60, prog = () => { } } = {}) {
+  const all = [...new Map(items.map(x => [x.k, x])).values()], keys = new Map(), jobs = new Map(); let fails = 0, news = false, seen = 0; const usa = [];
   const put = (lang, lo, hi, id) => { const j = lang + " " + lo + " " + hi; if (!jobs.has(j)) jobs.set(j, []); jobs.get(j).push(id) };
   const ok = () => alive() && fails < 2 && Date.now() > rest && navigator.onLine !== false;
   if (!ok()) return;
   for (const { k } of all) {
-    if (known(k, DAY) || bandOf(k, DAY) !== null) continue;
+    if (known(k, age) || bandOf(k, age) !== null) continue;
     const w = await where(k); if (!w) continue; if (w[2]) { usa.push({ k }); continue }
     const j = w[0] + " " + w[1]; if (keys.has(j)) keys.get(j).push(k); else { keys.set(j, [k]); put(w[0], -1, STEP.length, w[1]) }
   }
-  while (jobs.size && ok()) {
-    const [j, list] = jobs.entries().next().value, [lang, a, b] = j.split(" "), lo = +a, hi = +b; jobs.delete(j);
-    if (hi - lo < 2) { for (const id of list) for (const k of keys.get(lang + " " + id)) band[k] = [Date.now(), lo]; news = true; continue }
-    const mid = (lo + hi) >> 1;
-    for (let i = 0; i < list.length && ok(); i += EACH) {
-      const part = list.slice(i, i + EACH);
-      try { const yes = await over(lang, part, STEP[mid]); fails = 0; for (const id of part) yes.has(id) ? put(lang, mid, hi, id) : put(lang, lo, mid, id) } catch { fails++ }
+  const steps = keys.size * Math.log2(STEP.length + 1);
+  while (jobs.size && ok()) { // por niveles, con tres peticiones a la vez
+    const todo = [];
+    for (const [j, list] of jobs) {
+      const [lang, a, b] = j.split(" "), lo = +a, hi = +b;
+      if (hi - lo < 2) { for (const id of list) for (const k of keys.get(lang + " " + id)) band[k] = [Date.now(), lo]; news = true; continue }
+      for (let i = 0; i < list.length; i += EACH) todo.push({ lang, lo, hi, mid: (lo + hi) >> 1, part: list.slice(i, i + EACH) });
     }
+    jobs.clear();
+    await Promise.all([1, 2, 3].map(async () => {
+      for (let x; ok() && (x = todo.shift());) {
+        const { lang, lo, hi, mid, part } = x;
+        try { const yes = await over(lang, part, STEP[mid]); fails = 0; prog(Math.min(1, (seen += part.length) / steps)); for (const id of part) yes.has(id) ? put(lang, mid, hi, id) : put(lang, lo, mid, id) } catch { fails++ }
+      }
+    }));
   }
   if (fails > 1) rest = Date.now() + REST;
-  if (news) { try { localStorage.setItem(LB, JSON.stringify(Object.fromEntries(Object.entries(band).sort((a, b) => b[1][0] - a[1][0]).slice(0, 4000)))) } catch { } await step(); news = false }
+  if (news) { try { localStorage.setItem(LB, JSON.stringify(Object.fromEntries(Object.entries(band).sort((a, b) => b[1][0] - a[1][0]).slice(0, 8000)))) } catch { } await step(); news = false }
   // exactas: las más caras y unas pocas que la lista da sin precio, por si lo tiene otra versión de la carta
-  const top = all.filter(x => priceVal(x.k) >= STEP[FROM]).sort((a, b) => priceVal(b.k) - priceVal(a.k)).slice(0, TOP), none = all.filter(x => x.prod && bandOf(x.k, DAY) === -1).slice(0, 10);
-  for (const x of [...usa.slice(0, 60), ...top, ...none]) { if (!ok()) break; if (!known(x.k, DAY)) { await price(x.k, false, x.prod); news ||= !!known(x.k, DAY) } }
+  const top = all.filter(x => priceVal(x.k) >= STEP[FROM]).sort((a, b) => priceVal(b.k) - priceVal(a.k)).slice(0, TOPN), none = all.filter(x => x.prod && bandOf(x.k, age) === -1 && !known(x.k, age)).slice(0, 10);
+  for (const x of [...usa.slice(0, USDN), ...top, ...none]) { if (!ok()) break; if (!known(x.k, age)) { await price(x.k, false, x.prod); news ||= !!known(x.k, DAY) } }
   if (news) await step();
 }
