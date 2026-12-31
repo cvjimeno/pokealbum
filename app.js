@@ -1,6 +1,6 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=178";
-import { shine } from "./holo.js?v=178";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=179";
+import { shine } from "./holo.js?v=179";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=2";
 import { cash, fillPrices, hasPrice, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank, retry, worth } from "./escaner/precio.js?v=61";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
@@ -254,7 +254,7 @@ const actFirst = () => { if (!STATS || LS.get("pa-act1", false) || owner !== (us
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.100.1", APP_BUILD = 178;
+const APP_VERSION = "1.100.2", APP_BUILD = 179;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -2345,11 +2345,6 @@ for (const b of $$(".galt")) b.onclick = async () => {
   try { await accConnect(); const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } }); if (error) throw error }
   catch { accBusy = false; sb = null; accMsg("No se pudo abrir Google. Comprueba la conexión.", true) }
 };
-// avisar de un fallo: un correo ya empezado, con la versión y el navegador a la vista para que se puedan borrar
-if (/^[^\s@]+@[^\s@]+$/.test(CFG.CONTACT || "")) {
-  $("#fbCard").hidden = false; $("#fbTo").textContent = CFG.CONTACT;
-  $("#fbGo").href = `mailto:${CFG.CONTACT}?subject=${encodeURIComponent("HoloAlbum " + APP_VERSION)}&body=${encodeURIComponent(`\n\n\n---\n${tr("Esto me ayuda a encontrarlo; puedes borrarlo:")}\nHoloAlbum ${APP_VERSION} · ${navigator.userAgent}`)}`;
-}
 // en pruebas la política aún no está publicada: se dice, en vez de llevar a una página que no existe
 if (TRY) document.addEventListener("click", e => { if (e.target.closest?.('a[href="privacidad.html"]')) { e.preventDefault(); toast("La política de privacidad se publicará al abrir las cuentas.", false) } });
 function accPaint() {
