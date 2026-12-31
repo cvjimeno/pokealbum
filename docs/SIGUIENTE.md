@@ -37,6 +37,8 @@ La web pública puede ofrecer cuentas sin dejar de funcionar en modo local. Todo
 Hace falta `supabase/09_visible.sql`; sin él, Ajustes no enseña nada de esto y el enlace dice que no se pudo cargar. `#/@nombre` (`showPub`) funciona con o sin cuenta: `showcase()` devuelve de una vez el nombre, las cartas y las últimas añadidas, y nunca el correo ni el id. En la app el dueño de una visita es `v:nombre` (`isVisit`): sus cartas solo están en memoria, `saveCounts` no las guarda y los enlaces `#/s/<set>@v:nombre` y `#/cartas@v:nombre` son las páginas de siempre en solo lectura.
 - **Seguir** (`follows`): quien sigue lee las cartas con su cuenta, por una política aparte (`view followed collection`) que no toca la de siempre. Entra en `sharedOwners` con `follow: <nombre>` y `canEdit: false`. Si el dueño la oculta, `loadShared` borra lo que hubiera guardado aquí.
 - Sin cuenta, `pa-follow` (de la pestaña) recuerda a quién seguir después de entrar con Google.
+- **Enlace corto** (1.99.0): en la web publicada se comparte `/@nombre`, y `_redirects` (Cloudflare) lo lleva a `#/@nombre`; si fallara, lo hace `404.html`. Los `#/@nombre` ya compartidos siguen valiendo. En otra dirección (`SHORT` en `app.js`) se comparte el largo.
+- Con pocas cartas (`pubBest` ya las enseña todas) no sale «Últimas añadidas». En Inicio, `#homePub` lleva a tu página o a elegir nombre.
 - No hay buscador de gente ni mensajes, a propósito: obligan a moderar. Un nombre ofensivo se oculta desde el panel con `blocked`.
 
 ## Versión mínima en el servidor (1.44.0)
