@@ -469,33 +469,26 @@ a.btn{text-decoration:none;color:var(--ink)}
 /* 1.11: ilustradores */
 .ilgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .iltile{align-items:center}
-.ilold{display:block;color:var(--mute);font-size:12px}
 .ilthumbs{display:flex;flex:none;width:92px;height:72px;position:relative}
 .ilthumbs img{position:absolute;width:48px;aspect-ratio:63/88;object-fit:cover;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.25);background:var(--pocket)}
 .ilthumbs img:nth-child(1){left:0;top:4px;transform:rotate(-8deg)}
 .ilthumbs img:nth-child(2){left:22px;top:0;z-index:1}
 .ilthumbs img:nth-child(3){left:44px;top:4px;transform:rotate(8deg);z-index:2}
-#ilSets .sec h2 a{color:inherit;text-decoration:none}#ilSets .sec h2 a:hover{text-decoration:underline}
-#ilSets .sec{margin-bottom:22px}
+:is(#ilSets,#rarBody,#mineGrid) .sec h2 a{color:inherit;text-decoration:none}:is(#ilSets,#rarBody,#mineGrid) .sec h2 a:hover{text-decoration:underline}
+:is(#ilSets,#rarBody,#mineGrid) .sec{margin-bottom:22px}:is(#ilSets,#rarBody,#mineGrid)>.sec:first-child h2{margin-top:6px}
 .lbcap .lbil{color:var(--gold);font-weight:600}.lbil a{color:var(--gold)!important;opacity:1!important;text-decoration:none}
 .ilflat .pocket{margin-bottom:22px}
 /* 1.14: una miniatura por ilustración, con un botón por idioma */
 .ilart{display:flex;flex-direction:column;gap:4px;min-width:0}
-.ilart .pocket{margin-bottom:22px}
+.ilart .pocket{margin-bottom:22px}.ilart.nofrom .pocket{margin-bottom:0}.ilart.nofrom .ilvers{margin-top:0}
 .ilvers{display:flex;gap:4px;justify-content:center;margin-top:-2px}
 .ilvers button{min-width:34px;height:26px;padding:0 6px;border:0;border-radius:0;background:none;font-size:14px;line-height:1;opacity:.5;position:relative}
 .ilvers button[aria-pressed="true"]{opacity:1;box-shadow:inset 0 -2px var(--ink)}
 .ilvers button.own::after{content:"";position:absolute;right:-2px;top:-2px;width:8px;height:8px;border-radius:50%;background:#2f9e57;border:1.5px solid var(--card)}
-.ilmini img{width:28px;aspect-ratio:63/88;object-fit:cover;border-radius:3px;display:block;background:var(--pocket)}
+.iltile .tinfo small{display:block}.ilmini img{position:static;width:28px;aspect-ratio:63/88;object-fit:cover;border-radius:3px;display:block;background:var(--pocket)}
 /* 1.17: página Rarezas */
-#rarBody .sec h2 a{color:inherit;text-decoration:none}#rarBody .sec h2 a:hover{text-decoration:underline}
-#rarBody .sec{margin-bottom:22px}
-.settable.rartable th:nth-child(4),.settable.rartable td:nth-child(4){display:table-cell}
-.rartable small{font-size:12px}
-.slangs{display:inline-flex;gap:6px;margin-left:10px;vertical-align:middle}
-.slangs button{min-width:40px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:18px;line-height:1;padding:0 6px;opacity:.55;cursor:pointer;transition:opacity .15s,transform .15s}
-.slangs button[aria-pressed="true"]{opacity:1;border-color:var(--red);box-shadow:0 0 0 2px color-mix(in srgb,var(--red) 25%,transparent);transform:scale(1.05)}
-.slangs button:hover{opacity:1}
+.settable.idx :is(th,td):is(:nth-child(4),:nth-child(5)){display:table-cell}.settable.idx td:nth-child(2){white-space:normal;width:99%}.idx .ilmini{width:44px}.settable.idx .pg{min-width:84px}.idx .pg .meter{margin-left:auto}
+.idx small{font-size:12px}
 
 /* ---------- 1.18: estilo más limpio (ideas de Collectr) ---------- */
 /* barras negras en los dos modos: con color-scheme:dark, los light-dark() de dentro cogen el valor oscuro; el ámbar solo marca la sección activa */
@@ -795,7 +788,7 @@ body:has(#lb:not([hidden])) .toast.on{transform:translate(-50%,-100%);opacity:1;
 :is(body.wanting,#wlist,#vlist) :is(#wrap:not(.editing),.grid.flow) .pocket :is(.ct,.minus){display:none}
 body.wanting #wrap.gridv:not(.editing) .pocket .cap{opacity:1}
 body.wanting :is(#wrap:not(.editing),.grid.flow) .pocket.want .pk{outline:1.5px solid var(--want);outline-offset:0}
-:is(#wlGrid,#vlGrid,#mineGrid) .pocket{margin-bottom:22px}
+:is(#wlGrid,#vlGrid) .pocket{margin-bottom:22px}
 .wlempty{padding:36px 10px;text-align:center}.wlempty p{margin:0 auto 10px;max-width:46ch}.wlempty>p:first-child{font:700 18px/1.3 Rubik,sans-serif}.wlempty .formrow{justify-content:center;margin-top:16px}
 .wlbar{position:fixed;z-index:25;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));translate:-50% 0;display:flex;align-items:center;gap:12px;width:min(480px,calc(100vw - 24px));padding:8px 8px 8px 14px;border-radius:16px;background:var(--card);border:2px solid var(--want);box-shadow:0 8px 28px rgba(0,0,0,.28)}
 .wlbar i{font-style:normal;font-size:22px;line-height:1;color:var(--want)}
@@ -917,7 +910,7 @@ body.wanting:not(:has(.lb:not([hidden]))) .toast{bottom:calc(92px + env(safe-are
 .mflags button{display:inline-flex;align-items:center;justify-content:center;min-width:86px;gap:7px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);font:600 13.5px/1 Inter,sans-serif;white-space:nowrap}
 .mflags span{color:var(--mute);font-variant-numeric:tabular-nums}.mflags i{font-style:normal;font-size:18px}
 .mflags [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--page)}.mflags [aria-pressed=true] span{color:inherit;opacity:.75}
-.mflags .zero:not([aria-pressed=true]){opacity:.45}#mineGrid[hidden]{display:none}
+.mflags .zero:not([aria-pressed=true]){opacity:.45}
 /* tipos: solo puntos de color, con una zona de toque de 44 px o más */
 .mtlab{margin:0 0 2px;font-size:13px;font-weight:600;color:var(--mute);display:flex;gap:8px}.mtlab b{color:var(--ink)}
 .mtypes{display:flex;flex-wrap:wrap;gap:2px 6px;margin-left:-6px}.mtypes button{width:46px;height:46px;padding:0;border:0;background:none;display:grid;place-items:center}.mtypes button span{display:none}
@@ -1018,7 +1011,8 @@ html[lang=es] #newsLang{display:none}
 /* ordenar por precio: el precio sobre la carta */
 .pk .peur{display:block;position:absolute;left:5px;bottom:27px;z-index:2;max-width:calc(100% - 10px);padding:0 7px;border-radius:5px;background:var(--dark);color:#fff;font:700 11.5px/20px Rubik,sans-serif;white-space:nowrap;pointer-events:none}
 #wrap.gridv .pk .peur{left:7px;bottom:7px;font-size:13px;line-height:24px}
-#eurNote,#mineEur{margin:0 0 10px}
+@media (min-width:900px){.minesel:has(>label:nth-child(5)){grid-template-columns:repeat(5,minmax(0,1fr))}}
+#eurNote,.ceur{margin:0 0 10px}
 /* modo oscuro: las cartas que faltan, más claras para que se reconozcan */
 @media (prefers-color-scheme:dark){.pocket:not(.own):not(.mon) .art{opacity:.68}.pocket.mon:not(.own) .art{opacity:.26}.dmiss img{opacity:.68}.minisheet i:not(.on) img{opacity:.6}}
 
@@ -1029,7 +1023,7 @@ html[lang=es] #newsLang{display:none}
 /* controles: una sola pieza para todas las páginas (app.js, [data-ctl]); los filtros se abren debajo, en .morepanel */
 .fbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px}.fbtn[aria-expanded=true]{background:var(--ink);color:var(--page);border-color:var(--ink)}
 .fbtn b{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:99px;background:var(--red);color:var(--onred);font:700 12px/1 Rubik,sans-serif;padding:0 5px}.fbtn b[hidden],.viewpop [hidden]{display:none}
-.ctl>.sfield{flex:1 1 200px}.ctl input[type=search]{padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px}
+.ctl>.sfield{flex:1 1 200px}.cbar .cseg{margin-right:auto}.cbar .sfield{max-width:360px}.ctl input[type=search]{padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px}
 .ctl>select{flex:0 1 320px;min-width:0;min-height:40px;font-size:15px}.ctl>.seg:first-child{margin-right:auto}
 .rowseg button{min-width:34px;padding:0 8px}.morepanel{gap:12px}.morepanel .chip[aria-pressed=true]{background:var(--gold);color:var(--ongold);border-color:var(--gold)}
 .morepanel+*{margin-top:12px}
@@ -1058,10 +1052,10 @@ html[lang=es] #newsLang{display:none}
   .fbtn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .bar .filx{top:-13px;right:-13px}
   .fbtn b{order:-1;min-width:0;height:auto;padding:0;background:none;color:inherit;font-size:14px}.fbtn:has(b:not([hidden])) svg{width:17px;height:17px}
-  .bar{position:relative;top:0;z-index:11;padding-top:8px;padding-bottom:8px}.bar .tools{gap:6px;flex-wrap:nowrap}#bar .tools{flex-wrap:wrap}
+  .bar{position:relative;top:0;z-index:11;padding-top:8px;padding-bottom:8px}.bar .tools{gap:6px;flex-wrap:nowrap}:is(#bar,.cbar) .tools{flex-wrap:wrap}
   .ctl>.sfield{flex:1 1 0}.ctl input[type=search]{min-height:42px}.ctl>select{flex:1 1 0;min-height:42px}.ctl>.seg:first-child{flex:1 1 0;min-width:0}.ctl>.seg:first-child button{flex:1 1 auto;padding:0 4px;white-space:nowrap}
-  .viewpop .rowseg button{min-width:40px;padding:0}#fSeg{flex:1 1 180px}#fSeg button{flex:1 1 auto;padding:0 4px;white-space:nowrap}
-  #bar .sfield{order:9;flex:1 0 100%}#bar:not(.finding) .sfield{display:none}
+  .viewpop .rowseg button{min-width:40px;padding:0}:is(#fSeg,.cseg){flex:1 1 180px;min-width:0}:is(#fSeg,.cseg) button{flex:1 1 auto;padding:0 4px;white-space:nowrap}
+  :is(#bar,.cbar) .sfield{order:9;flex:1 0 100%;max-width:none}:is(#bar,.cbar):not(.finding) .sfield{display:none}
   #wrap{padding-top:0}#pages>.sec:first-child h2{margin-top:14px}#pages>.sec:first-child>:is(.sheets,.grid):first-child{margin-top:12px}
 }
 /* el resto de páginas en el móvil: de quién es la colección va junto al título, sin frases que explican la página y con las listas en una fila */
@@ -1071,8 +1065,8 @@ html[lang=es] #newsLang{display:none}
   .head:not(.athome) .kicker{order:1;margin:0;color:var(--mute);font:500 13px/1.4 Inter,sans-serif;letter-spacing:0;text-transform:none}
   .head:not(.athome) :is(#subtitle,.langwrap){order:2}.head:not(.athome) p#subtitle{margin-top:4px}
   .ring b small.long{font-size:8.5px}
-  #setsInfo,#ilInfo{font-size:13px}#setsInfo{white-space:nowrap}
-  :is(#rarBody,#ilSets){margin-top:10px}.settable.rartable .pg{min-width:64px}.rartable td:first-child{white-space:normal}
+  #setsInfo,.linfo{font-size:13px}#setsInfo{white-space:nowrap}
+  .settable.idx .pg{min-width:52px}
   .mon:where(:not(.pocket)){padding:16px;gap:14px}.monart{aspect-ratio:auto;height:200px}.monart img{width:auto;height:180px}.moninfo dl{margin:12px 0}
 }
 @media (max-width:379px){.tile.set .shead{gap:4px}.tile.set :is(.sdate,.scode){font-size:10px}}
@@ -1166,7 +1160,7 @@ button.setrow{border:0;background:none}#logout{color:light-dark(#b3261e,#ff8a80)
 .keepnote{margin:20px 0 0}
 #homeLangs{margin:0 0 14px}
 @media(max-width:599px){#homeLangs{gap:6px;flex-wrap:nowrap}#homeLangs button{flex:1 1 0;min-width:0;min-height:44px;padding:0}#homeLangs span{display:none}}
-#mineNone{text-align:center;padding:48px 0 24px;color:var(--mute)}#mineNone p{margin:10px 0 0}#insCard .btn{margin-top:4px}
+.cnone{text-align:center;padding:48px 0 24px;color:var(--mute)}.cnone p{margin:10px 0 0}#insCard .btn{margin-top:4px}
 .keepnote a,#insMove a,.about p a{color:inherit;font-weight:600}
 /* cuenta opcional */
 /* color-scheme claro: el marco de Google es claro, y con la página en oscuro el navegador le pone un fondo blanco */
