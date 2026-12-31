@@ -1180,10 +1180,8 @@ button.setrow{border:0;background:none}#logout{color:light-dark(#b3261e,#ff8a80)
 #accOn p{margin:0;padding-block:12px}#accOn p b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis}.accav{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--gold);color:var(--ongold);font:700 18px/1 Rubik,sans-serif;text-transform:uppercase}#accDel{color:light-dark(#b3261e,#ff8a80)}
 #accOn>*+*{border-top:1px solid var(--line)}#accIn[hidden]+#accOn{border-top:0}
 .setlist [hidden]{display:none}.dlg .check.keep{white-space:normal;min-height:44px;flex:initial}
-/* novedades sin leer: circulito en la esquina del engranaje (el punto de guardado va aparte, junto al texto) y en su fila de Ajustes */
 .gear{position:relative;display:grid;flex:none}
-.hasnews .gear::after,.newsdot{content:"";width:10px;height:10px;border-radius:50%;background:#e5484d}
-.hasnews .gear::after{position:absolute;top:-3px;right:-4px;box-shadow:0 0 0 2px var(--card)}
+.newstag{font-style:normal;color:var(--ink)}.newstag[hidden]{display:none}
 .setrow.go>small{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:15px;font-weight:400;color:var(--mute)}.setrow.go:has(>small)::after{margin-left:0}
 .setlist>*+button.setrow{border-top:1px solid var(--line)}
 
