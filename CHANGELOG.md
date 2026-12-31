@@ -2,6 +2,12 @@
 
 Historial de versiones de HoloAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.103.0 · 31 dic 2026
+- **Los mismos controles en Ilustradores, Rarezas y Mis cartas**: buscar dentro, filtrar por tipo, era, set o rareza, seis formas de ordenar y elegir si las cartas van seguidas o por set.
+- Cada ilustrador tiene un solo total, sin separar las cartas antiguas. La era es un filtro más.
+- Rarezas enseña todas las cartas de la app desde 1999, también en cuadrícula, y tiene su buscador.
+- El idioma se elige siempre con las banderas de arriba, y cada carta lleva las suyas para cambiar de versión.
+
 ## 1.102.0 · 31 dic 2026
 - **Empezar es más sencillo.** La primera pantalla enseña con tres cartas de qué va la app y da a elegir entre Google y probar sin cuenta, con una línea para cada opción.
 - **Indicaciones como escritas a mano** para los primeros pasos: abre tu set, toca las que tienes y mantén pulsada para ampliar. Se pueden saltar y solo salen con la colección vacía.
