@@ -34,7 +34,7 @@ async function scanData(e) {
   return res;
 }
 const V = "pa-v179";
-const SHELL = ["./", "style.css?v=179", "app.js?v=179", "i18n.js?v=179", "holo.js?v=179", "buscador.js?v=2", "escaner/fotos.js?v=1", "escaner/precio.js?v=49", "config.js", "manifest.webmanifest", "sets/index.json?v=179", "sets/links.json?v=179", "icons/icon-192.png", "icons/menu.webp"];
+const SHELL = ["./", "style.css?v=179", "app.js?v=179", "i18n.js?v=179", "holo.js?v=179", "buscador.js?v=2", "escaner/fotos.js?v=1", "escaner/precio.js?v=50", "config.js", "manifest.webmanifest", "sets/index.json?v=179", "sets/links.json?v=179", "icons/icon-192.png", "icons/menu.webp"];
 // la librería de las cuentas solo la tiene quien ha entrado: pasa de la caché de la versión anterior a la nueva para que también abra sin conexión
 const LIB = "vendor/supabase.js?v=2.121.0", keepLib = async () => { const r = await caches.match(LIB); if (r) await (await caches.open(V)).put(LIB, r) };
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "no-cache" })))).then(keepLib)); self.skipWaiting() });
