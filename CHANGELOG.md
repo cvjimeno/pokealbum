@@ -2,6 +2,11 @@
 
 Historial de versiones de HoloAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.102.0 · 31 dic 2026
+- **Empezar es más sencillo.** La primera pantalla enseña con tres cartas de qué va la app y da a elegir entre Google y probar sin cuenta, con una línea para cada opción.
+- **Indicaciones como escritas a mano** para los primeros pasos: abre tu set, toca las que tienes y mantén pulsada para ampliar. Se pueden saltar y solo salen con la colección vacía.
+- «¿Qué es HoloAlbum?» queda plegado, y la tarjeta de Cuenta de Ajustes tiene menos texto.
+
 ## 1.101.0 · 31 dic 2026
 - Preparativos para avisar de fallos y dar ideas desde Ajustes. Se activará más adelante.
 
