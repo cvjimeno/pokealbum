@@ -1,8 +1,8 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=174";
-import { shine } from "./holo.js?v=174";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=175";
+import { shine } from "./holo.js?v=175";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=2";
-import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=45";
+import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=46";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, UMAMI = CFG.UMAMI || "", CLOUD_URL = CFG.CLOUD_URL || "", CLOUD_KEY = CFG.CLOUD_KEY || "", GOOGLE_CLIENT_ID = CFG.GOOGLE_CLIENT_ID || "";
 
@@ -254,7 +254,7 @@ const actFirst = () => { if (!STATS || LS.get("pa-act1", false) || owner !== (us
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.98.1", APP_BUILD = 174;
+const APP_VERSION = "1.98.2", APP_BUILD = 175;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -3253,7 +3253,7 @@ function lbRender(fast) {
   shine(box, src ? foil : null);
   // arriba, nombre, número y rareza; debajo, set e ilustrador. El set solo enlaza si la carta es de otro (desde Buscar, la Pokédex, un álbum, los lados…)
   const here = cur?.kind === "set" && cur.code === code && !$("#album").hidden, sn = esc(setData[code]?.name || "");
-  $("#lbcap").innerHTML = `<span class="lbname"><b>${esc(c.nm)}</b><small>${esc(c.no + (c.art || !c.rar || c.rar === "—" ? "" : " · " + c.rar))}</small></span><span class="lbinfo">${here ? `<span class="lbset" title="${sn}">${sn}</span>` : `<a class="lbset" title="${sn}" href="#/s/${code}${owner !== defOwner() ? "@" + owner : ""}">${sn}</a>`}${c.sub ? `<span>· ${esc(c.sub)}</span>` : ""}${c.il ? `<span class="lbil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 3.3a1.6 1.6 0 0 0-2.3 0L9.6 12.1l2.3 2.3 8.8-8.8a1.6 1.6 0 0 0 0-2.3zM8.4 13.4c-1.9 0-3.4 1.5-3.4 3.4 0 1.2-.8 2.2-2 2.6 1 1 2.5 1.6 4 1.6 2.6 0 4.6-2 4.6-4.6z"/></svg>${ilsOf(c).map(a => `<a href="#/il/${encodeURIComponent(ilKey(a))}">${esc(a)}</a>`).join(" + ")}</span>` : ""}</span>`;
+  $("#lbcap").innerHTML = `<span class="lbname"><b>${esc(c.nm)}</b><small>${esc(c.no + (c.art || !c.rar || c.rar === "—" ? "" : " · " + c.rar))}</small></span><span class="lbinfo">${here ? `<span class="lbset" title="${sn}">${sn}</span>` : `<a class="lbset" title="${sn}" href="#/s/${code}${owner !== defOwner() ? "@" + owner : ""}">${sn}</a>`}${c.sub ? `<span>· ${esc(c.sub)}</span>` : ""}${c.il ? `<span class="lbil"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2.2C6.3 2.2 1.8 6.6 1.8 12s4.5 9.8 10.2 9.8c1.4 0 2.4-1 2.4-2.3 0-.6-.2-1.1-.6-1.6-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3c2.6 0 4.6-2 4.6-4.6C22.2 5.6 17.6 2.2 12 2.2zM4.9 12.2a1.7 1.7 0 1 0 3.4 0 1.7 1.7 0 1 0-3.4 0zM6.9 7.6a1.7 1.7 0 1 0 3.4 0 1.7 1.7 0 1 0-3.4 0zM11.7 6.2a1.7 1.7 0 1 0 3.4 0 1.7 1.7 0 1 0-3.4 0zM15.9 9a1.7 1.7 0 1 0 3.4 0 1.7 1.7 0 1 0-3.4 0z"/></svg>${ilsOf(c).map(a => `<a href="#/il/${encodeURIComponent(ilKey(a))}">${esc(a)}</a>`).join(" + ")}</span>` : ""}</span>`;
   const auto = byCards(ref), ro = !canEdit || locked || auto, lk = canEdit && locked && !auto, t = $("#lbtog"); // con el candado puesto, su icono va en el propio botón, que está apagado
   t.innerHTML = `${lk ? '<i aria-hidden="true">🔒</i> ' : ""}<span>${auto ? "✓ Por tus cartas" : n ? "✓ La tengo" : "¡La tengo!"}</span>${n > 1 && !auto ? ` <span>×${n}</span>` : ""}`; t.title = lk ? tr("Bloqueado") : auto ? tr("Se marca solo porque hay cartas suyas") : ""; t.classList.toggle("on", n > 0); t.classList.toggle("lk", lk); t.classList.toggle("auto", auto);
   $("#lbminus").disabled = !n || ro; $("#lbplus").disabled = $("#lbtog").disabled = ro;
