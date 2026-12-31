@@ -1,8 +1,8 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=174";
-import { shine } from "./holo.js?v=174";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=175";
+import { shine } from "./holo.js?v=175";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=2";
-import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=45";
+import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=46";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, UMAMI = CFG.UMAMI || "", CLOUD_URL = CFG.CLOUD_URL || "", CLOUD_KEY = CFG.CLOUD_KEY || "", GOOGLE_CLIENT_ID = CFG.GOOGLE_CLIENT_ID || "";
 
@@ -254,7 +254,7 @@ const actFirst = () => { if (!STATS || LS.get("pa-act1", false) || owner !== (us
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.98.1", APP_BUILD = 174;
+const APP_VERSION = "1.99.0", APP_BUILD = 175;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -1556,6 +1556,7 @@ async function showHome(o) {
   $("#home").classList.toggle("ask", ask); $("#askAcc").hidden = !ask; if (ask) accGoogle($("#askAcc .gbtn"));
   if (first) setHead(user ? "" : CLOUD ? "Gratis" : "Gratis y sin cuenta", "Tu álbum de cartas Pokémon", "Marca las que tienes y mira cuáles te faltan.", "Inicio");
   else setHead("", mine ? "Tu colección" : `La colección de ${name}`, mine || canEdit ? "" : "Solo puedes verla.", mine ? "Inicio" : undefined);
+  if (mine && sb && user && marks) { $("#headact").innerHTML = `<button class="kbtn" type="button" id="homePub" aria-label="Enseñar mi colección" title="Enseñar mi colección"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 7.5 12 3l4.5 4.5M7 11H5.5A1.5 1.5 0 0 0 4 12.5v7A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5H17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`; $("#homePub").onclick = goPub }
   const sfx = mine ? "" : "@" + owner;
   storeNote(mine && !user && !sb, marks, first);
   renderDash(sfx);
@@ -2083,7 +2084,9 @@ const isVisit = o => typeof o === "string" && o.startsWith("v:");
 const visits = {}; // nombre → { name, slug, mine, following, at }
 const onPub = () => /^#\/@./.test(location.hash), visitIn = () => /@v:([a-z0-9-]+)$/.exec(location.hash)?.[1];
 const API = CLOUD || SERVER;
-const pubLink = slug => `${location.origin}${location.pathname}#/@${slug}`;
+// en la web publicada, el enlace corto: _redirects (y, si fallara, 404.html) lleva /@nombre a #/@nombre
+const SHORT = /(^|\.)holoalbum\.(carlosvj\.com|pages\.dev)$/.test(location.hostname);
+const pubLink = slug => SHORT ? `${location.origin}/@${slug}` : `${location.origin}${location.pathname}#/@${slug}`, pubShow = slug => pubLink(slug).replace(/^https?:\/\//, "");
 const slugOf = n => n.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 24).replace(/-+$/, "");
 async function loadVisit(slug, force) { // → la visita; null si no existe o ya no se enseña; undefined si no se ha podido preguntar
   const o = "v:" + slug, was = visits[slug]; if (was && !force && Date.now() - was.at < 60e3) return was;
@@ -2123,22 +2126,22 @@ async function showPub() {
 function renderPub(v) {
   const sfx = "@" + owner, refs = ownedRefs().filter(cardOf), best = pubBest(refs), fan = [3, 1, 0, 2, 4].map(i => best[i]).filter(Boolean), rows = (dashRows[owner] || []).map(x => x.ref).filter(cardOf);
   const rep = refs.reduce((t, r) => t + rawCount(r) - 1, 0), inSets = sets.filter(s => !s.kind && haveOf(s)), list = inSets.sort((a, b) => haveOf(b) / b.count - haveOf(a) / a.count || haveOf(b) - haveOf(a)), mons = [...ownedDex()].filter(n => n < 1e4).length;
-  const stat = (n, l, k) => `<${k ? `a href="#/${k}${sfx}"` : "div"} class="stat"><b>${miles(n)}</b><span>${l}</span></${k ? "a" : "div"}>`;
+  const stat = (n, l, k) => `<${k && n ? `a href="#/${k}${sfx}"` : "div"} class="stat"><b>${miles(n)}</b><span>${l}</span></${k && n ? "a" : "div"}>`, nC = nCards(ownCounts());
   const thumb = r => { const u = imgUrl(r.split(":")[0], cardOf(r)), t = esc(cardTitle(r)); return `<button type="button" data-pub="${esc(r)}" title="${t}" aria-label="${t}"><img src="${esc(midUrl(u) || u)}" alt="" data-low="${esc(u)}"></button>` };
   const isMine = v.mine, canFollow = !isMine && (CLOUD || user), fresh = !isMine && !nMarks(counts[myId()]);
   document.title = `${tr(`La colección de ${v.name}`)} · HoloAlbum`; $("#mtitle").textContent = v.name;
-  $("#pub").innerHTML = `<div class="pubhero">${fan.length ? `<div class="pubfan" style="--n:${fan.length}">${fan.map((r, i) => thumb(r).replace("<button", `<button style="--i:${i - (fan.length - 1) / 2}"`)).join("")}</div>` : ""}
-    <div class="pubwho"><h1 id="pubT">La colección de ${esc(v.name)}</h1>${isMine ? `<p>Así la ve quien abre tu enlace.</p>` : ""}
+  $("#pub").innerHTML = `<div class="pubhero${refs.length ? "" : " none"}">${!refs.length ? `<div class="pubfan" aria-hidden="true">${`<i class="pubph"></i>`.repeat(5)}</div>` : fan.length ? `<div class="pubfan" style="--n:${fan.length}">${fan.map((r, i) => thumb(r).replace("<button", `<button style="--i:${i - (fan.length - 1) / 2}"`)).join("")}</div>` : ""}
+    <div class="pubwho"><h1 id="pubT">La colección de ${esc(v.name)}</h1>${isMine ? `<p>Así la ve quien abre tu enlace.</p>` : ""}${refs.length ? "" : `<p>${isMine ? "Las cartas que marques saldrán aquí." : "Todavía no ha marcado ninguna carta."}</p>`}
     <div class="pubact">${isMine ? `<a class="btn" href="#/compartir/visible">Ajustes</a>` : canFollow ? `<button class="btn${v.following ? "" : " main"}" type="button" id="pubFollow" aria-pressed="${!!v.following}" data-notr>${UI === "en" ? (v.following ? "✓ Following" : "Follow") : v.following ? "✓ Siguiendo" : "Seguir"}</button>` : ""}<button class="btn${isMine ? " main" : ""}" type="button" id="pubShare">Compartir</button></div></div></div>
-    <div class="stats">${stat(nCards(ownCounts()), "cartas", "cartas")}${stat(rep, "repetidas", "repetidas")}${stat(inSets.length, "sets")}${stat(mons, "Pokémon")}</div>
-    ${refs.length ? `<div class="pubcols"><section class="dsec dlast"><div class="dhead"><h2>Últimas añadidas</h2><a class="dmore" href="#/nuevas${sfx}">Ver más ›</a></div><div class="dcard dthumbs">${rows.slice(0, 12).map(r => thumbBtn(r, "recent")).join("")}</div></section>
-    ${list.length ? `<section class="dsec"><div class="dhead"><h2>Sus sets</h2>${list.length > 6 ? `<button class="dmore" type="button" id="pubAll">Ver todos ›</button>` : ""}</div><div class="dcard" id="pubSets">${pubRows(list.slice(0, 6), sfx)}</div></section>` : ""}</div>` : `<p class="dcard muted">Todavía no ha marcado ninguna carta.</p>`}
+    ${refs.length ? `<div class="stats">${stat(nC, nC === 1 ? "carta" : "cartas", "cartas")}${stat(rep, rep === 1 ? "repetida" : "repetidas", "repetidas")}${stat(inSets.length, inSets.length === 1 ? "set" : "sets")}${stat(mons, "Pokémon")}</div>
+    <div class="pubcols">${refs.length <= fan.length ? "" /* pocas cartas: ya salen todas en el abanico */ : `<section class="dsec dlast"><div class="dhead"><h2>Últimas añadidas</h2><a class="dmore" href="#/nuevas${sfx}">Ver más ›</a></div><div class="dcard dthumbs">${rows.slice(0, 12).map(r => thumbBtn(r, "recent")).join("")}</div></section>`}
+    ${list.length ? `<section class="dsec"><div class="dhead"><h2>Sus sets</h2>${list.length > 6 ? `<button class="dmore" type="button" id="pubAll">Ver todos ›</button>` : ""}</div><div class="dcard" id="pubSets">${pubRows(list.slice(0, 6), sfx)}</div></section>` : ""}</div>` : ""}
     ${fresh ? `<div class="pubcta"><div><h2>¿Y la tuya?</h2><p>Marca las cartas que tienes y mira cuáles te faltan. Es gratis y no hace falta instalar nada.</p></div><a class="btn main" href="#/">Empezar mi colección</a></div>` : ""}`;
   $$("#pub .pubfan img").forEach(i => { i.onerror = () => { i.onerror = null; i.src = i.dataset.low } });
   $("#pubAll")?.addEventListener("click", e => { $("#pubSets").innerHTML = pubRows(list, sfx); e.target.remove() });
   watchTitle();
 }
-const pubRows = (l, sfx) => l.map(s => { const h = haveOf(s); return `<a class="drow" href="#/s/${s.code}${sfx}"><span>${flag(s.lang)} ${esc(s.name)}</span><b>${Math.floor(h / s.count * 100)}%</b>${meter(h, s.count)}<small>${h}/${s.count}</small></a>` }).join("");
+const pubRows = (l, sfx) => l.map(s => { const h = haveOf(s); return `<a class="drow" href="#/s/${s.code}${sfx}"><span>${flag(s.lang)} ${esc(s.name)}</span><b>${h * 100 < s.count ? "&lt;1" : Math.floor(h / s.count * 100)}%</b>${meter(h, s.count)}<small>${h}/${s.count}</small></a>` }).join("");
 $("#pub").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return; const v = visits[owner.slice(2)], d = b.dataset;
   if (d.pub) return lbOpen(d.pub, $$("#pub [data-pub]").map(x => x.dataset.pub));
@@ -2177,7 +2180,7 @@ async function paintPubCard() {
   $("#pubCard").hidden = false; $("#pubOff").hidden = vis; $("#pubOn").hidden = !vis; $("#pubBlocked").hidden = !data?.blocked;
   $("#pubName").value = $("#pubName2").value = data?.name || ""; pubHint();
   if (vis) {
-    $("#pubAv").textContent = data.name[0].toUpperCase(); $("#pubWho").textContent = data.name; $("#pubSee").href = "#/@" + data.slug;
+    $("#pubAv").textContent = data.name[0].toUpperCase(); $("#pubWho").textContent = data.name; $("#pubSee").href = "#/@" + data.slug; $("#pubLink").textContent = pubShow(data.slug); $("#pubCopy").textContent = touch.matches && navigator.share ? "Compartir" : "Copiar";
     $("#pubFols").textContent = n ? (n === 1 ? "Visible · te sigue 1 persona" : `Visible · te siguen ${n} personas`) : "Visible para quien tenga el enlace";
   }
   paintFollows();
@@ -2187,7 +2190,7 @@ function paintFollows() {
   $("#folList").innerHTML = l.map(x => `<div class="setrow folrow"><i class="accav" aria-hidden="true" data-notr>${esc(x.name[0].toUpperCase())}</i><a href="#/@${esc(x.follow)}" data-notr>${esc(x.name)}</a><button class="linkbtn" type="button" data-unfollow="${esc(x.id)}">Dejar de seguir</button></div>`).join("");
 }
 $("#folList").addEventListener("click", async e => { const b = e.target.closest("[data-unfollow]"), x = b && sharedOwners.find(y => y.id === b.dataset.unfollow); if (x && await unfollow({ id: x.id, name: x.name, slug: x.follow }, b)) paintFollows() });
-const pubHint = () => { $$("#pubCard .askerr").forEach(e => { e.textContent = "" }); for (const [i, h] of [["#pubName", "#pubUrl"], ["#pubName2", "#pubUrl2"]]) $(h).textContent = `${location.host}${location.pathname}#/@${slugOf($(i).value) || "…"}` };
+const pubHint = () => { $$("#pubCard .askerr").forEach(e => { e.textContent = "" }); for (const [i, h] of [["#pubName", "#pubUrl"], ["#pubName2", "#pubUrl2"]]) { const s = slugOf($(i).value); $(h).hidden = s.length < 2; $(h).textContent = pubShow(s) } };
 $("#pubName").oninput = $("#pubName2").oninput = pubHint;
 async function savePub(input, btn) {
   const name = input.value.trim().replace(/\s+/g, " "), slug = slugOf(name), say = t => { $$("#pubCard .askerr").forEach(e => { e.textContent = t }) }; say("");
@@ -2199,7 +2202,13 @@ async function savePub(input, btn) {
 }
 $("#pubForm").onsubmit = e => { e.preventDefault(); savePub($("#pubName"), e.submitter || $("#pubForm button")) };
 $("#pubForm2").onsubmit = e => { e.preventDefault(); savePub($("#pubName2"), e.submitter || $("#pubForm2 button")) };
-$("#pubShare2").onclick = () => sharePub(pubMine);
+$("#pubCopy").onclick = () => sharePub(pubMine);
+// desde Inicio: a tu página si ya se ve, o a elegir nombre
+async function goPub() {
+  const { data, error } = await sb.from("showcases").select("slug,visible,blocked").eq("user_id", user.id).maybeSingle();
+  if (error) return toast("No se pudo cargar. Comprueba la conexión.", false);
+  location.hash = data?.visible && !data.blocked ? "#/@" + data.slug : "#/compartir/visible";
+}
 $("#pubHide").onclick = async () => {
   const { error } = await sb.from("showcases").update({ visible: false }).eq("user_id", user.id); if (error) return toast("No se pudo ocultar. Comprueba la conexión.", false);
   delete visits[pubMine.slug]; await paintPubCard(); toast("Tu colección ya no se ve. Si la vuelves a enseñar, el enlace será el mismo.", false);
@@ -2591,7 +2600,7 @@ async function openSet(code, who) {
   if (s.kind === "special") await Promise.all([...new Set([...s.cards.map(c => slotRef(code + ":" + c.id)), ...looseOf(code)].map(r => r.split(":")[0]))].map(loadSet)); // datos de tus cartas en otros idiomas
   const plain = s.note && s.kind !== "dex"; // lo que explica el set va al pie: arriba ya están el nombre, el idioma y el total
   setHead(ownerName ? (s.kind ? `Colección de ${ownerName}` : `Set · de ${ownerName}`) : s.kind === "dex" ? "Tu lista de Pokémon" : s.kind === "special" ? "Colección especial" : `Set · ${flag(s.lang)} ${s.lang} · ${abbr(sets.find(x => x.code === s.code) || s)}${s.released ? " · " + s.released.slice(0, 4) : ""}`, s.name, plain ? "" : s.note || "");
-  if (!s.kind) { $("#head").classList.add("slim"); $("#ofWho").textContent = !ownerName ? "" : UI === "es" ? `de ${ownerName}` : `${ownerName}'s` }
+  if (!s.kind) { $("#head").classList.add("slim"); { const w = isVisit(owner) ? owner.slice(2) : sharedOwners.find(x => x.id === owner)?.follow; w ? $("#ofWho").href = "#/@" + w : $("#ofWho").removeAttribute("href") } $("#ofWho").textContent = !ownerName ? "" : UI === "es" ? `de ${ownerName}` : `${ownerName}'s` }
   if (!view.q) setFind(false);
   $("#src").textContent = plain ? s.note : ""; // de dónde salen los datos está en Ajustes
   if (!activeSecs(s).some(x => x.k === view.sec)) view.sec = "all";

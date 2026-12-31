@@ -26,7 +26,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=174">
+<link rel="stylesheet" href="style.css?v=175">
 <script>try{const t=JSON.parse(localStorage.getItem("pa-theme"));if(t)document.documentElement.dataset.theme=t}catch{}</script>
 <script>document.documentElement.classList.add("boot")</script>
 </head>
@@ -103,7 +103,7 @@
         <p class="kicker" id="kicker"></p>
         <h1 id="title">Tu álbum de cartas Pokémon</h1>
         <p id="subtitle"></p>
-        <div class="langwrap" id="langWrap" hidden><button class="langbtn" id="langBtn" type="button" aria-expanded="false" aria-controls="setLangs"></button><nav class="setlangs" id="setLangs" aria-label="Este set en otros idiomas"></nav><span class="ofwho" id="ofWho" data-notr></span></div>
+        <div class="langwrap" id="langWrap" hidden><button class="langbtn" id="langBtn" type="button" aria-expanded="false" aria-controls="setLangs"></button><nav class="setlangs" id="setLangs" aria-label="Este set en otros idiomas"></nav><a class="ofwho" id="ofWho" data-notr></a></div>
       </div>
       <div class="headside">
         <div class="ring" id="ring" hidden aria-label="Progreso"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="12"/><circle id="arc" cx="60" cy="60" r="50" fill="none" stroke="var(--gold)" stroke-width="12" stroke-linecap="round" stroke-dasharray="314.2" stroke-dashoffset="314.2"/></svg><b><span id="pct">0</span><small id="frac"></small></b></div>
@@ -420,11 +420,11 @@
             <div id="pubOff" class="setpad">
               <div class="acctx"><b>Comparte tus cartas con un enlace</b><p>Quien lo abra ve tus cartas, sin poder cambiarlas. No ve tu correo, tus álbumes ni tus wishlists.</p></div>
               <form id="pubForm" class="form"><input id="pubName" type="text" required maxlength="24" autocomplete="off" placeholder="Tu nombre o apodo" aria-label="Nombre que verán los demás"><button class="btn main" type="submit">Hacerla visible</button></form>
-              <p class="muted small puburl" id="pubUrl" data-notr></p><p class="askerr" role="alert"></p><p class="muted small" id="pubBlocked" hidden>Esta colección está oculta por no cumplir las normas. Escríbenos si crees que es un error.</p>
+              <p class="muted small puburl" id="pubUrl" data-notr hidden></p><p class="askerr" role="alert"></p><p class="muted small" id="pubBlocked" hidden>Esta colección está oculta por no cumplir las normas. Escríbenos si crees que es un error.</p>
             </div>
             <div id="pubOn" hidden>
               <p class="setrow"><i class="accav" id="pubAv" aria-hidden="true" data-notr></i><span><b id="pubWho" data-notr></b><small id="pubFols"></small></span></p>
-              <button class="setrow" id="pubShare2" type="button">Compartir el enlace</button>
+              <p class="setrow publ"><span id="pubLink" data-notr></span><button class="btn main" id="pubCopy" type="button">Copiar</button></p>
               <a class="setrow go" id="pubSee" href="#/">Ver cómo queda</a>
               <details><summary>Cambiar el nombre</summary><form id="pubForm2" class="form"><input id="pubName2" type="text" required maxlength="24" autocomplete="off" aria-label="Nombre que verán los demás"><button class="btn" type="submit">Guardar</button></form><p class="muted small puburl" id="pubUrl2" data-notr></p><p class="muted small">Si lo cambias, el enlace que ya has compartido deja de funcionar.</p><p class="askerr" role="alert"></p></details>
               <button class="setrow" id="pubHide" type="button">Dejar de enseñarla</button>
@@ -682,6 +682,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=174"></script>
+<script type="module" src="app.js?v=175"></script>
 </body>
 </html>
