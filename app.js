@@ -1,8 +1,8 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=177";
-import { shine } from "./holo.js?v=177";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=178";
+import { shine } from "./holo.js?v=178";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=2";
-import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=48";
+import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=49";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, UMAMI = CFG.UMAMI || "", CLOUD_URL = CFG.CLOUD_URL || "", CLOUD_KEY = CFG.CLOUD_KEY || "", GOOGLE_CLIENT_ID = CFG.GOOGLE_CLIENT_ID || "";
 
@@ -254,7 +254,7 @@ const actFirst = () => { if (!STATS || LS.get("pa-act1", false) || owner !== (us
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.100.0", APP_BUILD = 177;
+const APP_VERSION = "1.100.1", APP_BUILD = 178;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -1625,12 +1625,12 @@ async function loadNews() {
   }).filter(x => /^\d+\.\d+\.\d+$/.test(x.v) && x.items.length);
 }
 const newsSince = (list, v) => list.filter(x => newer(x.v, v) && !newer(x.v, APP_VERSION));
-// circulito en el icono de Ajustes y en su fila mientras haya una versión nueva sin leer; los arreglos sueltos (x.y.1) no avisan
+// «Nuevo» en la fila de Ajustes (sin punto en el menú: Carlos no los quiere) mientras haya una versión nueva sin leer; los arreglos sueltos (x.y.1) no avisan
 function paintNews() {
   let seen = LS.get("pa-ver", null);
   if (!seen && !Object.values(counts).some(c => Object.keys(c).length)) LS.set("pa-ver", seen = APP_VERSION); // navegador sin cartas: no hay nada que contar
   const minor = v => semver(v).slice(0, 2).join(".") + ".0", on = !seen || newer(minor(APP_VERSION), seen);
-  document.body.classList.toggle("hasnews", on); $("#newsNew").hidden = !on; $(".gear").title = on ? "Ajustes · Hay novedades" : "Ajustes";
+  $("#newsNew").hidden = !on;
 }
 async function showNews() {
   const seen = LS.get("pa-ver", null); if (seen && newer(APP_VERSION, seen)) newsSeen = seen; // se mantiene marcado hasta recargar

@@ -11,7 +11,7 @@ export const UI = saved === "en" || saved === "es" ? saved : (BOT || /^es\b/i.te
 export const setUI = l => { localStorage.setItem(KEY, JSON.stringify(l)); location.reload() };
 
 const EN = {
-  "Borrar": "Clear", "Ajustes · Hay novedades": "Settings · What's new", "En tus wishlists": "In your wishlists", "Añadir a wishlist": "Add to wishlist", "Si falta alguno, toca «Pedir».": "If one is missing, tap «Request».", "En todos los sets e idiomas.": "In all sets and languages.",
+  "Borrar": "Clear", "En tus wishlists": "In your wishlists", "Añadir a wishlist": "Add to wishlist", "Si falta alguno, toca «Pedir».": "If one is missing, tap «Request».", "En todos los sets e idiomas.": "In all sets and languages.",
   // navegación y general
   "Volver": "Back", "Secciones": "Sections", "Menú": "Menu", "Pulsa / para buscar": "Press / to search", "Este set en otros idiomas": "This set in other languages", "Más cartas": "More cards",
   "Navegación": "Navigation", "Inicio": "Home", "Álbum Pokédex": "Pokédex Album", "Ilustradores": "Illustrators", "Mis álbumes": "My albums",
