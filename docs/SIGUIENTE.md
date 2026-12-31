@@ -31,6 +31,7 @@ La web pública puede ofrecer cuentas sin dejar de funcionar en modo local. Todo
 - **Entrar**: botón de Google (`signInWithIdToken`) y, si no va, redirección (`signInWithOAuth`, PKCE).
 - **Probar sin publicarlas**: con las variables vacías, `#/probar?u=<url>&k=<clave publicable>&g=<id de Google>` las enciende solo en ese navegador (`pa-cloud`). En la app instalada, pega el enlace en «Ajustes → Servidor».
 - **`vendor/supabase.js`**: supabase-js empaquetada con esbuild (`export { createClient } from "@supabase/supabase-js"`, `--bundle --minify --format=esm --target=es2020`). Al actualizarla, cambia la versión en `SBLIB` (`app.js`) y `LIB` (`sw.js`).
+- **Avisos** (1.101.0): `#fbCard` en Ajustes manda a `send_feedback()` (`supabase/10_avisos.sql`), siempre con la clave publicable, también con cuenta: no se unen a nadie. Desde la app no se pueden leer; se miran en el panel. La fila sale solo si el servidor tiene la función (se pregunta con un mensaje vacío, que no guarda). No enseñar ahí ningún correo: decisión de Carlos.
 - **`privacidad.html`**: si cambia lo que se guarda o quién interviene, cámbiala también (español e inglés).
 
 ### Colección visible y seguir (1.94.0)

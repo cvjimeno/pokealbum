@@ -26,7 +26,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=179">
+<link rel="stylesheet" href="style.css?v=180">
 <script>try{const t=JSON.parse(localStorage.getItem("pa-theme"));if(t)document.documentElement.dataset.theme=t}catch{}</script>
 <script>document.documentElement.classList.add("boot")</script>
 </head>
@@ -497,6 +497,7 @@
               </dl>
               <p class="muted small">Las cartas sin ilustración se ven con el color de su tipo. En los sets sin añadir se cuentan las del número impreso, sin las secretas, y no están los mazos ni las promos japonesas.</p>
             </details>
+            <details id="fbCard" hidden><summary>Avisar de un fallo o dar una idea</summary><form id="fbForm"><textarea id="fbMsg" required minlength="3" maxlength="2000" rows="4" placeholder="Qué ha pasado y en qué pantalla, o qué echas en falta" aria-label="Tu mensaje"></textarea><input id="fbWho" type="text" maxlength="120" autocomplete="off" placeholder="Tu correo, si quieres respuesta" aria-label="Cómo responderte, opcional"><button class="btn main" type="submit">Enviar</button></form><p class="muted small">Con el mensaje llegan la versión de la app y tu navegador.</p><p class="small" id="fbSay" role="status"></p></details>
             <a class="setrow go" href="#/novedades">Qué hay de nuevo<small><i class="newstag" id="newsNew" hidden>Nuevo</i><span id="verNow"></span></small></a>
             <button class="setrow" id="verCheck" type="button">Buscar actualización</button>
           </div>
@@ -696,6 +697,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=179"></script>
+<script type="module" src="app.js?v=180"></script>
 </body>
 </html>

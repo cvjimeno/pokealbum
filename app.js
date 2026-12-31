@@ -1,6 +1,6 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=179";
-import { shine } from "./holo.js?v=179";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=180";
+import { shine } from "./holo.js?v=180";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=2";
 import { cash, fillPrices, hasPrice, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank, retry, worth } from "./escaner/precio.js?v=61";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
@@ -254,7 +254,7 @@ const actFirst = () => { if (!STATS || LS.get("pa-act1", false) || owner !== (us
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.100.2", APP_BUILD = 179;
+const APP_VERSION = "1.101.0", APP_BUILD = 180;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -2013,12 +2013,13 @@ $("#newAlbumSide").onclick = () => openAlbumDlg();
 /* ---------- ajustes ---------- */
 // una fila por cosa, con lo que hay puesto a la derecha; lo que pide escribir o elegir se abre debajo. #/compartir/copia llega con la copia ya abierta
 async function showShare(open) {
-  if ($("#share").hidden || open) $$("#share details").forEach(d => d.open = d.id === { copia: "bkCard", instalar: "insCard", valor: "valCard" }[open]);
+  if ($("#share").hidden || open) $$("#share details").forEach(d => d.open = d.id === { copia: "bkCard", instalar: "insCard", aviso: "fbCard", valor: "valCard" }[open]);
   await useOwner(myId()); cur = null; show("share");
   setHead("", "Ajustes", sb ? "" : "Modo local: tus cartas se guardan solo en este navegador.");
   const on = !!(sb && user); accPaint(); accGoogle($("#gBtn"));
   renderServer(); renderBackup(); renderInstall();
   paintPubCard().then(() => { if (open === "visible" && !$("#pubCard").hidden) $("#pubCard").scrollIntoView({ block: "center" }) }).catch(() => { });
+  fbReady().then(on => { if (on && open === "aviso") $("#fbCard").scrollIntoView({ block: "center" }) });
   if (open === "cuenta") $("#cloudCard").scrollIntoView({ block: "center" });
   if (open === "instalar") $("#insCard").scrollIntoView({ block: "center" });
   if (open === "valor") setTimeout(() => $("#valCard").scrollIntoView({ block: "center" }), 60); // se llega por un enlace, que sube la página después
@@ -2031,6 +2032,22 @@ async function showShare(open) {
   const { data: me } = await sb.from("profiles").select("name").eq("id", user.id).maybeSingle();
   $("#myName").value = $("#nameVal").textContent = me?.name || "";
 }
+/* avisar de un fallo (supabase/10_avisos.sql): solo se envía, no se puede leer desde la app. La fila sale si el servidor lo tiene */
+const fbSend = body => fetch(`${API.url}/rest/v1/rpc/send_feedback`, { method: "POST", headers: { apikey: API.key, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+let fbOn = false;
+async function fbReady() {
+  if (!fbOn && API) fbOn = await fbSend({ msg: "" }).then(r => r.ok, () => false);
+  $("#fbCard").hidden = !fbOn; return fbOn;
+}
+$("#fbForm").onsubmit = async e => {
+  e.preventDefault(); const b = $("#fbForm button"), say = t => { $("#fbSay").textContent = t }; if (b.disabled) return;
+  if ($("#fbMsg").value.trim().length < 3) return say("Escribe algo más, por favor.");
+  b.disabled = true; say("Enviando…");
+  const r = await fbSend({ msg: $("#fbMsg").value, contact: $("#fbWho").value, version: APP_VERSION, browser: navigator.userAgent }).catch(() => null);
+  b.disabled = false;
+  if (r?.ok) { $("#fbForm").reset(); say("Enviado. ¡Gracias!") }
+  else say(r?.status === 429 ? "Hoy ya han llegado muchos avisos. Prueba mañana." : "No se pudo enviar. Comprueba la conexión y prueba otra vez.");
+};
 function renderServer() {
   const on = !!(sb && SERVER), host = on ? new URL(SERVER.url).host : ""; $("#srvCard").hidden = !!(CLOUD && user);
   $("#srvLocal").hidden = on; $("#srvOn").hidden = !on; $("#srvVal").textContent = on ? "Conectado" : "Sin conectar";
