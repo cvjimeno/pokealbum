@@ -5,8 +5,8 @@ Historial de versiones de HoloAlbum. La versión sigue [semver](https://semver.o
 ## 1.100.1 · 31 dic 2026
 - Sin punto rojo junto a Ajustes: si hay novedades sin leer, pone «Nuevo» dentro, en «Qué hay de nuevo».
 
-## 1.100.0 · 31 dic 2026
-- **Avisar de un fallo o dar una idea**: en Ajustes, abre un correo ya empezado con la versión que usas.
+## 1.100.1 · 31 dic 2026
+- «Avisar de un fallo» se retira un momento: volverá como un formulario dentro de la app.
 
 ## 1.99.0 · 31 dic 2026
 - **Enseñar tu colección es más fácil**: hay un botón en Inicio, y en Ajustes ves tu enlace y lo copias con un toque.

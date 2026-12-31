@@ -35,7 +35,7 @@ if all(cloud.values()) and env("PRIVACY_EMAIL"):
 else:  # sin las cuatro variables: sin cuentas y sin política de privacidad
     cloud = dict.fromkeys(cloud, "")
     privacy.unlink()
-conf = {k: env(k) for k in ("SUPABASE_URL", "SUPABASE_KEY", "UMAMI")} | cloud | {"CONTACT": env("PRIVACY_EMAIL") if cloud["CLOUD_URL"] else ""}
+conf = {k: env(k) for k in ("SUPABASE_URL", "SUPABASE_KEY", "UMAMI")} | cloud
 (OUT / "config.js").write_text("".join(f"export const {k} = {json.dumps(v)};\n" for k, v in conf.items()), encoding="utf-8")
 print((OUT / "config.js").read_text(encoding="utf-8"))
 
