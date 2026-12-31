@@ -2,6 +2,11 @@
 
 Historial de versiones de HoloAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.98.1 · 31 dic 2026
+- **Una sola insignia en la esquina de cada carta**, con los colores de tu tema: un tic centrado si tienes una y ×2, ×5… si tienes varias. Antes eran dos y tapaban más dibujo.
+- El ilustrador lleva el mismo pincel que en el menú.
+- Corregido: en Buscar, las banderas de los idiomas que te faltan salían en gris y pisaban el nombre del set.
+
 ## 1.98.0 · 31 dic 2026
 - **Buscar enseña cada ilustración una sola vez**, con su set y las banderas de los idiomas en los que existe. Al tocarla se abre en grande y ahí eliges el idioma. Si ya la tienes en alguno, sale esa.
 - **Una × para borrar** lo escrito en todos los buscadores.

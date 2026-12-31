@@ -234,7 +234,10 @@ input[type=email],input[type=url],input[type=password],input[type=text],input[ty
 .pic .no{position:absolute;left:5px;bottom:5px;background:rgba(0,0,0,.6);color:#fff;padding:3px 6px;border-radius:5px;font-size:11px;z-index:2}
 .pic:not(.own) .no{background:var(--page);color:var(--ink)}
 .own .art{filter:none;opacity:1}
-.ct{position:absolute;top:5px;right:5px;min-width:26px;height:22px;border-radius:99px;background:var(--dark);color:#fff;font:700 12px/22px Rubik,sans-serif;text-align:center;padding:0 6px;pointer-events:none;z-index:2}
+/* insignia de la esquina: ×N si hay varias y, en «Ver en color», un tic si hay una. Mismos colores que los botones encendidos de la barra */
+.ct{position:absolute;top:-5px;right:-5px;box-sizing:border-box;display:grid;place-items:center;min-width:19px;height:19px;padding:0 4px;border:1.5px solid var(--page);border-radius:99px;background:var(--gold);color:var(--ongold);font:700 10.5px/1 Rubik,sans-serif;pointer-events:none;z-index:3}
+:root:is(:not([data-theme]),[data-theme=arco]) .ct{background:linear-gradient(135deg,var(--foil)) padding-box,var(--page);color:#1b1c21}
+.ct.one{display:none;padding:0}.ct.one::before{content:"";width:12px;height:12px;background:currentColor;--t:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 12.5 5 5 10-11'/%3E%3C/svg%3E") center/contain no-repeat;-webkit-mask:var(--t);mask:var(--t)}
 .minus{position:absolute;bottom:-6px;right:-6px;width:32px;height:32px;border-radius:50%;border:2px solid var(--page);background:var(--dark);color:#fff;font:700 18px/1 Rubik,sans-serif;display:none;z-index:3}
 .repmode .own .minus{display:block}
 .zoom{position:absolute;top:-7px;left:-7px;width:32px;height:32px;border-radius:50%;background:var(--page);border:1px solid var(--line);color:var(--ink);display:grid;place-items:center;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.25);z-index:3;opacity:0;transition:opacity .15s}
@@ -572,13 +575,12 @@ body[data-nset="s"] #wrap.gridv .cap b{font-size:12.5px}body[data-nset="s"] #wra
 #wrap.gridv .pocket.own .cap b{color:var(--ink)}
 #wrap.gridv .pocket:not(.own) .cap{opacity:.75}
 #wrap.gridv .pocket.hide{display:none}
-/* «Ver en color»: todo a color sin marcar; las que tienes llevan borde verde y ✓ */
+/* «Ver en color»: todo a color sin marcar; las que tienes llevan un borde fino y la insignia, con los colores del tema */
 body.peek :is(#wrap:not(.editing),.grid.flow) .pocket .art{filter:none;opacity:1}
 body.peek :is(#wrap:not(.editing),.grid.flow) .pocket:not(.own):not(.pic) .pk{border:2px solid transparent;background:linear-gradient(155deg,var(--c1),var(--c2))}
 body.peek :is(#wrap:not(.editing),.grid.flow) .pocket:not(.own):not(.pic) :is(.no,.nm,.sub){color:var(--tx)}
-body.peek :is(#wrap:not(.editing),.grid.flow) .pocket.own .pk{outline:1.5px solid #1fae5b;outline-offset:0}
-body.peek :is(#wrap:not(.editing),.grid.flow) .pocket.own::after{content:"✓";position:absolute;top:-5px;right:-5px;width:17px;height:17px;border-radius:50%;background:#1fae5b;color:#fff;border:1.5px solid var(--page);font:700 9.5px/14px Rubik,sans-serif;text-align:center;z-index:3;pointer-events:none}
-body.peek :is(#wrap:not(.editing),.grid.flow) .pocket.own .ct{right:14px}
+body.peek :is(#wrap:not(.editing),.grid.flow) .pocket.own.pic:not(.mon) .pk{border:1.5px solid transparent;background:linear-gradient(var(--c1),var(--c2)) padding-box,linear-gradient(135deg,var(--foil)) border-box}
+body.peek :is(#wrap:not(.editing),.grid.flow) .pocket.own .ct:not(.hide){display:grid!important}
 body.peek :is(#wrap:not(.editing),.grid.flow) .minus{display:none}
 body.peek #wrap.gridv:not(.editing) .pocket:not(.own) .cap{opacity:1}
 .mbar .ball{filter:none}
@@ -711,7 +713,7 @@ body:has(#login:not([hidden])) :is(.mname,.mbar .peekbtn,.mbar .lockbtn){visibil
   .lbside em{display:grid;place-items:center;background:rgba(255,255,255,.14);font:600 12px/1.2 Inter,sans-serif;text-align:center;padding:4px}
   .lbside .own :is(img,em),body.peek .lbside :is(img,em),.lbside button:hover :is(img,em){filter:none}
   .lbside button:hover :is(img,em){transform:translateY(-2px)}
-  .lbside .own :is(img,em){outline:1.5px solid #1fae5b;outline-offset:0}
+  .lbside .own :is(img,em){outline:1.5px solid var(--gold);outline-offset:0}
   .lbside [aria-current] :is(img,em){outline:3px solid var(--gold);outline-offset:1px}
   .lbside small{font:500 11.5px/1.25 Inter,sans-serif;opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
@@ -1234,4 +1236,5 @@ input:is([type=text],[type=search],[type=email],[type=password],:not([type])):fo
 input[type=search]::-webkit-search-cancel-button{display:none}
 .sx{position:absolute;top:0;bottom:0;right:0;width:42px;padding:0;border:0;background:none;color:var(--mute);display:grid;place-items:center}.sx svg{width:20px;height:20px;padding:3px;box-sizing:border-box;border-radius:50%;background:var(--pocket);fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
 .sfield>input:placeholder-shown+.sx{display:none}.sx:hover{color:var(--ink)}
-.from.two{bottom:auto;top:calc(100% + 5px);line-height:1.3}.from.two>span{display:block;overflow:hidden;text-overflow:ellipsis}.from .fl{display:flex!important;justify-content:center;gap:4px;font-size:13px;line-height:17px}.from i{font-style:normal}.from i.no{opacity:.35}
+.from.two{bottom:auto;top:calc(100% + 5px);line-height:1.3}.from.two>span{display:block;overflow:hidden;text-overflow:ellipsis}.from .fl{display:flex!important;justify-content:center;gap:4px;font-size:13px;line-height:17px}.from i{font-style:normal}.from i.off{opacity:.35}
+.lbil svg{width:14px;height:14px;margin-right:4px;fill:currentColor;vertical-align:-2px}
