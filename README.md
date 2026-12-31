@@ -12,7 +12,7 @@ Hecho por [Carlos VJ](https://carlosvj.com).
 
 👉 **https://holoalbum.carlosvj.com/**
 
-La web pública funciona en **modo local**: no hay cuentas ni servidor, lo que marques se guarda en tu navegador y nadie más lo ve. En el móvil, «Añadir a pantalla de inicio» para tenerla como app.
+La web pública se puede usar **sin cuenta**: lo que marques se guarda en tu navegador y nadie más lo ve. Si quieres tener tus cartas en varios dispositivos, puedes entrar con Google. En el móvil, «Añadir a pantalla de inicio» para tenerla como app.
 
 Capturas con una colección de ejemplo (no son datos de nadie real):
 
@@ -43,7 +43,7 @@ Capturas con una colección de ejemplo (no son datos de nadie real):
 - **Wishlists**: listas de cartas que quieres, aparte de las que tienes.
 - **Pokédex** con filtros por generación, tipo y **tema**: iniciales, legendarios, singulares (míticos), pseudolegendarios, ultraentes, paradoja, fósiles, bebés y Eevee con sus evoluciones. Tema y generación se combinan (p. ej. legendarios de la Gen 4).
 
-> La web cuenta visitas de forma anónima con [Umami](https://umami.is) (sin cookies ni datos personales: qué secciones se abren, unas pocas acciones, como añadir la primera carta, y desde qué país, idioma y tipo de dispositivo). Los navegadores conectados a un servidor propio no cuentan, y en «Compartir y ajustes → Estadísticas» puedes desactivarlo en cualquiera. Tus cartas nunca salen de tu navegador.
+> La web cuenta visitas de forma anónima con [Umami](https://umami.is) (sin cookies ni datos personales: qué secciones se abren, unas pocas acciones, como añadir la primera carta, y desde qué país, idioma y tipo de dispositivo). Los navegadores conectados a un servidor propio no cuentan, y en «Compartir y ajustes → Estadísticas» puedes desactivarlo en cualquiera. Sin cuenta, tus cartas nunca salen de tu navegador.
 >
 > Al ser modo local, si borras los datos del navegador se borra tu colección. Guarda de vez en cuando una **copia de seguridad** en «Ajustes»; también sirve para llevarla a otro dispositivo. Para que se sincronice sola, monta tu propio servidor 👇
 

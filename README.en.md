@@ -14,7 +14,7 @@ Made by [Carlos VJ](https://carlosvj.com).
 
 The app is available in English and Spanish, and follows your device's language and its light or dark mode.
 
-The public site runs in **local mode**: there are no accounts and no server. What you mark is saved in your browser and nobody else can see it. On your phone, use "Add to Home Screen" to keep it as an app.
+You can use the public site **without an account**: what you mark is saved in your browser and nobody else can see it. To have your cards on several devices, you can sign in with Google. On your phone, use "Add to Home Screen" to keep it as an app.
 
 Screenshots use a sample collection (not anyone's real data):
 
@@ -45,7 +45,7 @@ Screenshots use a sample collection (not anyone's real data):
 - **Wishlists**: lists of cards you want, separate from the ones you have.
 - **Pokédex** with filters by generation, type and **theme**: starters, legendary, mythical, pseudo-legendary, Ultra Beasts, Paradox, fossils, babies, and Eevee with its evolutions. Theme and generation can be combined (for example, Gen 4 legendaries).
 
-> The site counts visits anonymously with [Umami](https://umami.is) (no cookies or personal data: which sections are opened, a few actions such as adding the first card, and the country, language and type of device). Browsers connected to their own server are not counted, and you can turn it off in any browser from Settings. Your cards never leave your browser.
+> The site counts visits anonymously with [Umami](https://umami.is) (no cookies or personal data: which sections are opened, a few actions such as adding the first card, and the country, language and type of device). Browsers connected to their own server are not counted, and you can turn it off in any browser from Settings. Without an account, your cards never leave your browser.
 >
 > Because it runs in local mode, clearing your browser data deletes your collection. Save a **backup** from Settings now and then; you can also use it to move to another device. To sync automatically, set up your own server 👇
 
