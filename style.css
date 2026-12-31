@@ -929,7 +929,7 @@ body.wanting:not(:has(.lb:not([hidden]))) .toast{bottom:calc(92px + env(safe-are
 @media (max-width:379px){.dpick button:nth-child(3):not([aria-pressed=true]){display:none}.mflags button{font-size:12px!important;gap:3px!important}.mflags i{font-size:15px!important}}
 .minesel{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:10px;align-items:end}.minesel label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mute)}.minesel label[hidden]{display:none}@media (min-width:600px){#cardf{grid-template-columns:repeat(3,minmax(0,1fr))}}.minesel :is(select,input){width:100%}.morepanel select,.minesel input{-webkit-appearance:none;appearance:none;min-width:0;height:44px;margin:0;padding:0 12px;border-radius:12px;font:500 16px/1.2 Inter,sans-serif;color:var(--ink)}
 /* sin el aspecto del sistema: en iPhone, los desplegables salían más bajos que la caja de texto */
-.morepanel select,.ctl>select{-webkit-appearance:none;appearance:none;padding-right:30px;text-overflow:ellipsis;background:linear-gradient(45deg,transparent 50%,var(--mute) 50%) calc(100% - 18px) 19px/6px 6px no-repeat,linear-gradient(135deg,var(--mute) 50%,transparent 50%) calc(100% - 12px) 19px/6px 6px no-repeat,var(--card)}
+.morepanel select,.ctl>select,.ctl #binder{-webkit-appearance:none;appearance:none;padding-right:30px;text-overflow:ellipsis;background:linear-gradient(45deg,transparent 50%,var(--mute) 50%) calc(100% - 18px) 19px/6px 6px no-repeat,linear-gradient(135deg,var(--mute) 50%,transparent 50%) calc(100% - 12px) 19px/6px 6px no-repeat,var(--card)}
 @media (max-width:1199px){.dash{grid-template-columns:minmax(0,1fr) 290px}}
 @media (min-width:600px) and (max-width:1039px){.dthumbs{grid-template-columns:repeat(12,minmax(0,1fr))}}
 @media (max-width:1039px){
@@ -974,6 +974,8 @@ body.wanting:not(:has(.lb:not([hidden]))) .toast{bottom:calc(92px + env(safe-are
 .viewing>span{align-self:end;margin-top:7px}
 .viewing select{grid-column:2;align-self:start;min-height:0;height:24px;margin:0 0 5px;padding:0 18px 0 0;border:0;border-radius:4px;background:none;color:var(--ink);font:600 15px/1.2 Inter,sans-serif;appearance:none;-webkit-appearance:none;text-overflow:ellipsis;cursor:pointer}
 .viewing:hover{border-color:var(--mute)}
+/* el foco rodea el recuadro entero, no solo el nombre. Con ratón o dedo no sale en ningún desplegable (Safari lo pinta también al tocar; data-ptr, en app.js) */
+:root:not([data-ptr]) .viewing:has(select:focus-visible){outline:3px solid var(--gold);outline-offset:-1px}select:focus-visible{outline-width:2px;outline-offset:-1px}.ctl #binder{background-position:calc(100% - 18px) 17px,calc(100% - 12px) 17px,0 0}.viewing select:focus-visible,[data-ptr] select:focus-visible{outline:0}
 .viewing::after{content:"";position:absolute;right:16px;top:50%;width:7px;height:7px;margin-top:-6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
 .navg{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
 .navg>summary.navh{gap:4px;min-height:40px;margin:0;padding:0 10px;border-radius:10px;font:600 14px/1.2 Inter,sans-serif;letter-spacing:0;text-transform:none;color:var(--mute)}

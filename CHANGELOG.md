@@ -2,6 +2,10 @@
 
 Historial de versiones de HoloAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.101.1 · 31 dic 2026
+- Al elegir la colección de otra persona, el menú ya no deja un borde blanco grueso dentro del recuadro. Tampoco sale en los demás desplegables al usar el ratón o el dedo; con el teclado sigue marcado, y más fino.
+- Los nombres largos caben mejor en ese selector.
+
 ## 1.101.0 · 31 dic 2026
 - Preparativos para avisar de fallos y dar ideas desde Ajustes. Se activará más adelante.
 
