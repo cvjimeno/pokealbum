@@ -1,8 +1,8 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=181";
-import { shine } from "./holo.js?v=181";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=182";
+import { shine } from "./holo.js?v=182";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=2";
-import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=51";
+import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=53";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, UMAMI = CFG.UMAMI || "", CLOUD_URL = CFG.CLOUD_URL || "", CLOUD_KEY = CFG.CLOUD_KEY || "", GOOGLE_CLIENT_ID = CFG.GOOGLE_CLIENT_ID || "";
 
@@ -254,7 +254,7 @@ const actFirst = () => { if (!STATS || LS.get("pa-act1", false) || owner !== (us
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.102.0", APP_BUILD = 181;
+const APP_VERSION = "1.102.0", APP_BUILD = 182;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -555,6 +555,9 @@ $("#goLocal").addEventListener("click", e => { e.preventDefault(); disconnect() 
 /* ---------- menú lateral ---------- */
 { const g = LS.get("pa-navg", {}); $$(".navg").forEach(d => { if (g[d.dataset.g] === false) d.open = false; if (g[d.dataset.g] === true) d.open = true; /* «Colecciones especiales» empieza plegado */ d.addEventListener("toggle", () => { const x = LS.get("pa-navg", {}); x[d.dataset.g] = d.open; LS.set("pa-navg", x) }) }) }
 for (const b of ["#newAlbumSide", "#newWlSide"]) $(b).addEventListener("click", e => e.preventDefault(), true);
+// data-ptr: lo último que se ha usado es el ratón o el dedo, no el teclado
+addEventListener("pointerdown", () => document.documentElement.toggleAttribute("data-ptr", true), true);
+addEventListener("keydown", e => { if (!e.metaKey && !e.ctrlKey && !e.altKey) document.documentElement.removeAttribute("data-ptr") }, true);
 $("#viewing").onchange = e => { LS.set("pa-viewing", e.target.value === myId() ? "me" : e.target.value);
   // si la dirección fija de quién es (…@id o #/u/id), se quita para que mande lo elegido
   const h = location.hash, h2 = h.startsWith("#/u/") ? "#/" : h.split("@")[0]; if (h2 !== h) location.hash = h2; else route() };
@@ -598,7 +601,7 @@ function renderNav() {
   const navSet = eds => { const s = mainEd(eds, me), h2 = haveIn(s.code, me); return link(`#/s/${s.code}`, eds[0].name, `<small>${Math.round(h2 / s.count * 100)}%</small>`, `<img src="${esc(s.cover)}" alt="" loading="lazy">`) };
   $("#navSpecial").innerHTML = editions(s => s.kind === "special").map(navSet).join("");
   $("#viewingBox").hidden = !sharedOwners.length;
-  const v = defOwner(); $("#viewing").innerHTML = `<option value="${esc(myId())}">Mía</option>` + sharedOwners.map(o => `<option value="${esc(o.id)}">${esc(o.name)}${o.canEdit ? "" : " · " + tr("solo ver")}</option>`).join(""); $("#viewing").value = v;
+  const v = defOwner(); $("#viewing").innerHTML = `<option value="${esc(myId())}">Mía</option>` + sharedOwners.map(o => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join(""); $("#viewing").value = v;
   $("#viewingAva").textContent = (sharedOwners.find(o => o.id === v)?.name || user?.email || "?")[0].toUpperCase();
   $$("[data-nav]").forEach(a => a.toggleAttribute("aria-current", (a.dataset.nav === "home" && (h === "#/" || h === "#" || h === "")) || (a.dataset.nav === "sets" && h === "#/sets") || (a.dataset.nav === "search" && h === "#/buscar") || (a.dataset.nav === "scan" && h === "#/escaneadas") || (a.dataset.nav === "artists" && /^#\/il/.test(h)) || (a.dataset.nav === "rarity" && h.startsWith("#/rarezas")) || (a.dataset.nav === "awards" && h.startsWith("#/logros")) || (a.dataset.nav === "share" && h.startsWith("#/compartir")) || (a.dataset.nav === "dex" && h.startsWith("#/dex")) || (a.dataset.nav === "dexalbum" && h.startsWith("#/s/dexalbum"))));
   $$(".navg").forEach(d => d.classList.toggle("here", !!d.querySelector("[aria-current]"))); // plegado, el título marca que estás dentro
