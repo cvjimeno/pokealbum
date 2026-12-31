@@ -191,7 +191,7 @@ const EN = {
   "Escarlata y Púrpura": "Scarlet & Violet", "Megaevolución": "Mega Evolution", "Espada y Escudo": "Sword & Shield", "Sol y Luna": "Sun & Moon",
   // ilustradores
   "Busca un ilustrador (p. ej. Jerky, Shinji Kanda)…": "Search an illustrator (e.g. Jerky, Shinji Kanda)…", "Buscar ilustrador": "Search illustrator", "Más cartas": "Most cards",
-  "Todo seguido": "All together", "Más nuevas primero": "Newest first", "Más antiguas primero": "Oldest first", "Número de Pokédex": "Pokédex number", "Buscar rareza…": "Search rarities…", "Buscar rareza": "Search rarity", "De común a rara": "Common to rare", "Ninguna rareza con ese nombre.": "No rarity with that name.",
+  "Todo seguido": "All together", "Más comunes primero": "Common first", "Orden de la lista": "List order", "Más nuevas primero": "Newest first", "Más antiguas primero": "Oldest first", "Número de Pokédex": "Pokédex number", "Buscar rareza…": "Search rarities…", "Buscar rareza": "Search rarity", "De común a rara": "Common to rare", "Ninguna rareza con ese nombre.": "No rarity with that name.",
   "Nombre (A-Z)": "Name (A-Z)", "Las que más tengo": "Most owned", "Todas juntas": "All together", "Por set": "By set", "Mostrar": "Show", "Las que tengo": "The ones I have",
   "Las que me faltan": "The ones I'm missing", "Elige un ilustrador para ver todas sus cartas, set por set.": "Pick an illustrator to see all their cards, set by set.",
   "Cargando cartas…": "Loading cards…", "Ningún ilustrador con ese nombre.": "No illustrator with that name.", "No hay cartas de este ilustrador en la app.": "There are no cards by this illustrator in the app.",

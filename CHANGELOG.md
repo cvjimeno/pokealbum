@@ -2,6 +2,12 @@
 
 Historial de versiones de HoloAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.104.0 · 31 dic 2026
+- **Los mismos controles en las wishlists y en la ficha de cada Pokémon**: buscar, filtrar por idioma, tipo, era, set, rareza o ilustrador, ordenar y elegir si las cartas van seguidas o por set. También en una wishlist compartida con un enlace.
+- «Copiar lista» copia lo que se ve, con sus filtros; «Compartir» comparte la wishlist entera.
+- Con seis cartas o menos, los controles no salen.
+- Dentro de un set, el orden por rareza es el mismo que en el resto de la app: antes dependía de cuántas cartas había de cada una.
+
 ## 1.103.0 · 31 dic 2026
 - **Los mismos controles en Ilustradores, Rarezas y Mis cartas**: buscar dentro, filtrar por tipo, era, set o rareza, seis formas de ordenar y elegir si las cartas van seguidas o por set.
 - Cada ilustrador tiene un solo total, sin separar las cartas antiguas. La era es un filtro más.

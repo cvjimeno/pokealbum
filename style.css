@@ -353,7 +353,6 @@ a.btn{text-decoration:none;color:var(--ink)}
 .evomon b{font:700 14px Rubik,sans-serif;text-align:center}.evomon small{color:var(--mute);font-size:12px}
 .evomon.cur{box-shadow:0 0 0 2px var(--ink)}
 .forms .evomon{min-width:150px}
-#dexCards .pocket{margin-bottom:22px}
 .from{position:absolute;left:0;right:0;bottom:-20px;font-size:11.5px;color:var(--mute);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rowlbl{flex:none;align-self:center;font-size:13px;font-weight:600;color:var(--mute);padding-right:2px}
 .dexgrid.cards{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
@@ -474,8 +473,8 @@ a.btn{text-decoration:none;color:var(--ink)}
 .ilthumbs img:nth-child(1){left:0;top:4px;transform:rotate(-8deg)}
 .ilthumbs img:nth-child(2){left:22px;top:0;z-index:1}
 .ilthumbs img:nth-child(3){left:44px;top:4px;transform:rotate(8deg);z-index:2}
-:is(#ilSets,#rarBody,#mineGrid) .sec h2 a{color:inherit;text-decoration:none}:is(#ilSets,#rarBody,#mineGrid) .sec h2 a:hover{text-decoration:underline}
-:is(#ilSets,#rarBody,#mineGrid) .sec{margin-bottom:22px}:is(#ilSets,#rarBody,#mineGrid)>.sec:first-child h2{margin-top:6px}
+:is(#ilSets,#rarBody,#mineGrid,#wlGrid,#vlGrid,#dexCards) .sec h2 a{color:inherit;text-decoration:none}:is(#ilSets,#rarBody,#mineGrid,#wlGrid,#vlGrid,#dexCards) .sec h2 a:hover{text-decoration:underline}
+:is(#ilSets,#rarBody,#mineGrid,#wlGrid,#vlGrid,#dexCards) .sec{margin-bottom:22px}:is(#ilSets,#rarBody,#mineGrid,#wlGrid,#vlGrid,#dexCards)>.sec:first-child h2{margin-top:6px}
 .lbcap .lbil{color:var(--gold);font-weight:600}.lbil a{color:var(--gold)!important;opacity:1!important;text-decoration:none}
 .ilflat .pocket{margin-bottom:22px}
 /* 1.14: una miniatura por ilustración, con un botón por idioma */
@@ -788,7 +787,6 @@ body:has(#lb:not([hidden])) .toast.on{transform:translate(-50%,-100%);opacity:1;
 :is(body.wanting,#wlist,#vlist) :is(#wrap:not(.editing),.grid.flow) .pocket :is(.ct,.minus){display:none}
 body.wanting #wrap.gridv:not(.editing) .pocket .cap{opacity:1}
 body.wanting :is(#wrap:not(.editing),.grid.flow) .pocket.want .pk{outline:1.5px solid var(--want);outline-offset:0}
-:is(#wlGrid,#vlGrid) .pocket{margin-bottom:22px}
 .wlempty{padding:36px 10px;text-align:center}.wlempty p{margin:0 auto 10px;max-width:46ch}.wlempty>p:first-child{font:700 18px/1.3 Rubik,sans-serif}.wlempty .formrow{justify-content:center;margin-top:16px}
 .wlbar{position:fixed;z-index:25;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));translate:-50% 0;display:flex;align-items:center;gap:12px;width:min(480px,calc(100vw - 24px));padding:8px 8px 8px 14px;border-radius:16px;background:var(--card);border:2px solid var(--want);box-shadow:0 8px 28px rgba(0,0,0,.28)}
 .wlbar i{font-style:normal;font-size:22px;line-height:1;color:var(--want)}
@@ -810,7 +808,6 @@ body.wanting:not(:has(.lb:not([hidden]))) .toast{bottom:calc(92px + env(safe-are
 .wlpick{display:grid;gap:2px;max-height:40vh;overflow-y:auto;margin:0 0 12px}
 .wlpick label{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 4px;border-bottom:1px solid var(--line);font-size:16px}.wlpick span{flex:1;overflow-wrap:anywhere}.wlpick input{width:22px;height:22px;accent-color:var(--want)}
 #wlPickCard{margin:-8px 0 8px}#wlPickForm .form input{font-size:16px}#wlPickForm .dlgact{margin-top:14px}
-#wlEmpty:not([hidden])~#wlGrid{display:none}
 @media (max-width:599px){body:has(:is(#wlist,#vlist):not([hidden])) .head{flex-direction:column;align-items:stretch;gap:10px}body:has(:is(#wlist,#vlist):not([hidden])) .headside{align-items:flex-start}body:has(:is(#wlist,#vlist):not([hidden])) .headact{justify-content:flex-start}}
 /* 1.47: wishlist compartida, solo ver */
 .vltip{margin:0 0 10px}.vlpromo{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:22px}.vlpromo p{flex:1 1 240px;margin:0}.vlpromo .btn{display:inline-flex;align-items:center;text-decoration:none}
@@ -1023,7 +1020,7 @@ html[lang=es] #newsLang{display:none}
 /* controles: una sola pieza para todas las páginas (app.js, [data-ctl]); los filtros se abren debajo, en .morepanel */
 .fbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px}.fbtn[aria-expanded=true]{background:var(--ink);color:var(--page);border-color:var(--ink)}
 .fbtn b{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:99px;background:var(--red);color:var(--onred);font:700 12px/1 Rubik,sans-serif;padding:0 5px}.fbtn b[hidden],.viewpop [hidden]{display:none}
-.ctl>.sfield{flex:1 1 200px}.cbar .cseg{margin-right:auto}.cbar .sfield{max-width:360px}.ctl input[type=search]{padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px}
+.ctl>.sfield{flex:1 1 200px}.few>:is(.bar,.morepanel,.mflags){display:none}.cbar .cseg{margin-right:auto}.cbar .sfield{max-width:360px}.ctl input[type=search]{padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px}
 .ctl>select{flex:0 1 320px;min-width:0;min-height:40px;font-size:15px}.ctl>.seg:first-child{margin-right:auto}
 .rowseg button{min-width:34px;padding:0 8px}.morepanel{gap:12px}.morepanel .chip[aria-pressed=true]{background:var(--gold);color:var(--ongold);border-color:var(--gold)}
 .morepanel+*{margin-top:12px}
