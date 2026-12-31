@@ -1,8 +1,8 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=176";
-import { shine } from "./holo.js?v=176";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=177";
+import { shine } from "./holo.js?v=177";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=2";
-import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=47";
+import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=48";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, UMAMI = CFG.UMAMI || "", CLOUD_URL = CFG.CLOUD_URL || "", CLOUD_KEY = CFG.CLOUD_KEY || "", GOOGLE_CLIENT_ID = CFG.GOOGLE_CLIENT_ID || "";
 
@@ -254,7 +254,7 @@ const actFirst = () => { if (!STATS || LS.get("pa-act1", false) || owner !== (us
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.99.0", APP_BUILD = 176;
+const APP_VERSION = "1.100.0", APP_BUILD = 177;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -2343,6 +2343,11 @@ for (const b of $$(".galt")) b.onclick = async () => {
   try { await accConnect(); const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } }); if (error) throw error }
   catch { accBusy = false; sb = null; accMsg("No se pudo abrir Google. Comprueba la conexión.", true) }
 };
+// avisar de un fallo: un correo ya empezado, con la versión y el navegador a la vista para que se puedan borrar
+if (/^[^\s@]+@[^\s@]+$/.test(CFG.CONTACT || "")) {
+  $("#fbCard").hidden = false; $("#fbTo").textContent = CFG.CONTACT;
+  $("#fbGo").href = `mailto:${CFG.CONTACT}?subject=${encodeURIComponent("HoloAlbum " + APP_VERSION)}&body=${encodeURIComponent(`\n\n\n---\n${tr("Esto me ayuda a encontrarlo; puedes borrarlo:")}\nHoloAlbum ${APP_VERSION} · ${navigator.userAgent}`)}`;
+}
 // en pruebas la política aún no está publicada: se dice, en vez de llevar a una página que no existe
 if (TRY) document.addEventListener("click", e => { if (e.target.closest?.('a[href="privacidad.html"]')) { e.preventDefault(); toast("La política de privacidad se publicará al abrir las cuentas.", false) } });
 function accPaint() {
