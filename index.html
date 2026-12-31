@@ -26,7 +26,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=176">
+<link rel="stylesheet" href="style.css?v=177">
 <script>try{const t=JSON.parse(localStorage.getItem("pa-theme"));if(t)document.documentElement.dataset.theme=t}catch{}</script>
 <script>document.documentElement.classList.add("boot")</script>
 </head>
@@ -483,6 +483,7 @@
               </dl>
               <p class="muted small">Las cartas sin ilustración se ven con el color de su tipo. En los sets sin añadir se cuentan las del número impreso, sin las secretas, y no están los mazos ni las promos japonesas.</p>
             </details>
+            <details id="fbCard" hidden><summary>Avisar de un fallo o dar una idea</summary><p class="muted small">Cuéntame qué ha pasado y en qué pantalla. Si es algo que se ve mal, una captura ayuda mucho.</p><a class="btn main" id="fbGo">Escribir un correo</a><p class="muted small">Si no se abre nada, escribe a <b id="fbTo" data-notr></b></p></details>
             <a class="setrow go" href="#/novedades">Qué hay de nuevo<small><i class="newsdot" id="newsNew" role="img" aria-label="Sin leer" hidden></i><span id="verNow"></span></small></a>
             <button class="setrow" id="verCheck" type="button">Buscar actualización</button>
           </div>
@@ -682,6 +683,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=176"></script>
+<script type="module" src="app.js?v=177"></script>
 </body>
 </html>

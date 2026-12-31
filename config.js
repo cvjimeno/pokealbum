@@ -13,3 +13,5 @@ export const UMAMI = "";
 export const CLOUD_URL = "";
 export const CLOUD_KEY = "";
 export const GOOGLE_CLIENT_ID = "";
+// Correo para avisar de fallos (Ajustes → «Avisar de un fallo o dar una idea»). Vacío = no sale. En la web pública es PRIVACY_EMAIL, el de la política de privacidad.
+export const CONTACT = "";

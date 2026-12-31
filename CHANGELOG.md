@@ -2,6 +2,9 @@
 
 Historial de versiones de HoloAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.100.0 · 31 dic 2026
+- **Avisar de un fallo o dar una idea**: en Ajustes, abre un correo ya empezado con la versión que usas.
+
 ## 1.99.0 · 31 dic 2026
 - **Enseñar tu colección es más fácil**: hay un botón en Inicio, y en Ajustes ves tu enlace y lo copias con un toque.
 - **Enlace más corto**: holoalbum.carlosvj.com/@tunombre. Los que ya tenías siguen funcionando.
