@@ -26,7 +26,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=182">
+<link rel="stylesheet" href="style.css?v=183">
 <script>try{const t=JSON.parse(localStorage.getItem("pa-theme"));if(t)document.documentElement.dataset.theme=t}catch{}</script>
 <script>document.documentElement.classList.add("boot")</script>
 </head>
@@ -221,27 +221,9 @@
       </section>
 
       <!-- Wishlist compartida con un enlace: solo ver, sin cuenta -->
+      <!-- Mis cartas, ilustradores y rarezas: el contenido lo pone app.js («páginas de cartas»), para que los controles sean los mismos -->
       <!-- Mis cartas: todas, repetidas o las últimas -->
-      <section id="mine" hidden>
-        <div class="bar"><div class="tools ctl" data-ctl="mine"><nav class="seg" id="mineTabs" aria-label="Qué cartas"></nav>
-          <div class="viewpop"><div class="seg rowseg" data-size="flow" role="group" aria-label="Por fila"></div></div></div></div>
-        <div class="morepanel" data-panel="mine" hidden>
-          <div id="mineTypeBox"><p class="mtlab" aria-hidden="true"><span>Tipo</span><b id="mineTypeNow"></b></p>
-            <div class="mtypes" id="mineTypes" role="group" aria-label="Tipo"></div></div>
-          <div class="minesel">
-            <label>Nombre o número <input id="mineQ" type="search" placeholder=" " aria-label="Nombre o número" enterkeyhint="search" autocomplete="off"></label>
-            <label>Orden <select id="mineOrd"><option value="set">Por set</option><option value="rar">Más raras primero</option><option value="eur">Más caras primero</option><option value="nm">Nombre</option></select></label>
-            <label>Set <select id="mineSet"></select></label>
-            <label>Rareza <select id="mineRar"></select></label>
-            <label>Ilustrador <select id="mineIl"></select></label>
-          </div>
-        </div>
-        <div class="mflags" id="mineLangs" role="group" aria-label="Idioma de las cartas"></div>
-        <div class="empty" id="mineNone" hidden></div>
-        <p class="muted small" id="mineEur" hidden></p>
-        <div class="grid flow" id="mineGrid"></div>
-        <button class="btn more" id="mineMore" type="button" hidden></button>
-      </section>
+      <section id="mine" hidden></section>
       <section id="vlist" hidden>
         <p class="muted small vltip">Toca una carta para verla en grande.</p>
         <div class="grid flow" id="vlGrid"></div>
@@ -319,53 +301,14 @@
       </section>
 
       <!-- Ilustradores -->
-      <section id="artists" hidden>
-        <div class="bar"><div class="tools ctl" data-ctl="il">
-          <input id="ilQ" type="search" enterkeyhint="search" placeholder="Buscar ilustrador…" aria-label="Buscar ilustrador">
-          <div class="viewpop"><div class="seg selseg" data-sel="ilView" role="group" aria-label="Vista"><button type="button" data-v="grid">Cuadrícula</button><button type="button" data-v="table">Tabla</button></div></div>
-        </div></div>
-        <div class="morepanel" data-panel="il" hidden>
-          <div class="minesel">
-            <label>Idioma <select id="ilLang"><option value="">🌐 Cualquier idioma</option><option value="EN">🇬🇧 Inglés</option><option value="ES">🇪🇸 Español</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option></select></label>
-            <label>Orden <select id="ilSort"><option value="n">Más ilustraciones</option><option value="az">Nombre (A-Z)</option><option value="have">Las que más tengo</option><option value="prog">% que tengo</option></select></label>
-          </div>
-          <div class="tools"><label class="check"><input type="checkbox" id="ilOld" data-old> Con sets antiguos</label></div>
-          <select id="ilView" hidden aria-hidden="true"><option value="grid"></option><option value="table"></option></select>
-        </div>
-        <p class="muted" id="ilInfo"></p>
-        <div class="ilgrid" id="ilGrid"></div>
-        <div class="settable" id="ilTable" hidden></div>
-      </section>
+      <section id="artists" hidden></section>
 
       <!-- Un ilustrador -->
-      <section id="artist" hidden>
-        <div class="bar"><div class="tools ctl" data-ctl="art">
-          <div class="seg selseg" data-sel="aShow" role="group" aria-label="Filtro"><button type="button" data-v="all">Todas</button><button type="button" data-v="have">Tengo</button><button type="button" data-v="miss">Me faltan</button></div>
-          <div class="viewpop"><div class="seg selseg" data-sel="aGroup" role="group" aria-label="Vista"><button type="button" data-v="art">Por ilustración</button><button type="button" data-v="set">Por set</button></div><div class="seg rowseg" data-size="flow" role="group" aria-label="Por fila"></div></div>
-        </div></div>
-        <div class="morepanel" data-panel="art" hidden>
-          <div class="minesel"><label>Idioma <select id="aLang"><option value="">🌐 Todos (inglés primero)</option><option value="EN">🇬🇧 Inglés</option><option value="ES">🇪🇸 Español</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option></select></label></div>
-          <select id="aShow" hidden aria-hidden="true"><option value="all"></option><option value="have"></option><option value="miss"></option></select>
-          <select id="aGroup" hidden aria-hidden="true"><option value="art"></option><option value="set"></option></select>
-        </div>
-        <div id="ilSets"></div>
-      </section>
+      <section id="artist" hidden></section>
 
       <!-- Rarezas -->
-      <section id="rarity" hidden>
-        <div class="bar"><div class="tools ctl" data-ctl="rar">
-          <select id="rSel" aria-label="Rareza"></select>
-          <div class="viewpop"><div class="seg rowseg" data-size="flow" role="group" aria-label="Por fila"></div></div>
-        </div></div>
-        <div class="morepanel" data-panel="rar" hidden>
-          <div class="minesel">
-            <label>Idioma <select id="rLang"><option value="">🌐 Todos</option><option value="EN">🇬🇧 Inglés</option><option value="ES">🇪🇸 Español</option><option value="JP">🇯🇵 Japonés</option><option value="KR">🇰🇷 Coreano</option><option value="CN">🇨🇳 Chino</option></select></label>
-            <label>Mostrar <select id="rShow"><option value="all">Todas</option><option value="have">Las que tengo</option><option value="miss">Las que me faltan</option></select></label>
-          </div>
-          <div class="tools"><label class="check"><input type="checkbox" id="rOld" data-old> Con sets antiguos</label></div>
-        </div>
-        <div id="rarBody"></div>
-      </section>
+      <section id="rarities" hidden></section>
+      <section id="rarity" hidden></section>
 
       <!-- Logros: la lista y la página de cada uno -->
       <section id="awards" class="dlog" hidden></section>
@@ -699,6 +642,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=182"></script>
+<script type="module" src="app.js?v=183"></script>
 </body>
 </html>
