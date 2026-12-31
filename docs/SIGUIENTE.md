@@ -16,8 +16,15 @@
 ## Estado (13 dic 2026, 1.7.0)
 La web pública (ver «Publicación y dirección») va **sin servidor**: modo local para todos. `config.js` está vacío en el repo y no debe llevar la URL ni la clave de ningún Supabase. Quien tenga servidor propio lo conecta desde «Ajustes → Servidor» (se guarda en su navegador). Para que un servidor sea privado: `supabase/05_privado.sql` (lista `members` + registros cerrados).
 
+## Primeros pasos a mano (1.102.0)
+- Tres indicaciones, una por pantalla: `#homeTip` (abre tu set) y `#firstTip` (toca las que tienes; tras la primera, mantén pulsada). `paintTip()` y `ringIt()` en `app.js`; el óvalo va dentro de lo que señala.
+- Van dentro de la página, no encima, para no tapar nada. La fila se queda hasta salir del set: si desapareciera al marcar, las cartas se moverían bajo el dedo.
+- `pa-tour`: 1 = ya abrió un set, 9 = ya marcó o las saltó. Con cartas en la colección no salen. Con cuenta, se espera a haber traído las cartas (`pulled`).
+- Letra: Caveat Brush, que solo se descarga si hace falta (`handFont`). Color fijo `--pen`, igual en todos los temas.
+- `#askAcc` sustituye a la bienvenida: ejemplo con cartas del 151, Google y sin cuenta. `#welcome` ya no existe.
+
 ## Primera visita y dónde viven las cartas (1.89.0)
-- `#home.fresh`: bienvenida (`#welcome`) y sets nuevos en el idioma elegido (`newTiles`). El idioma se guarda en `pa-setsview.lang`, el mismo filtro de Sets, solo si se toca una bandera o «Ver todos».
+- `#home.fresh`: sets nuevos en el idioma elegido (`newTiles`). El idioma se guarda en `pa-setsview.lang`, el mismo filtro de Sets, solo si se toca una bandera o «Ver todos».
 - `storeNote()` decide el único aviso de Inicio sobre el guardado, solo sin servidor. Motivo: Safari y los navegadores del iPhone borran lo que guarda una web tras 7 días de uso del navegador sin entrar en ella; la app instalada cuenta aparte, pero **no comparte almacén con Safari** (bugs.webkit.org 181849), así que empieza vacía.
 - `INAPP` reconoce por el agente de usuario los navegadores de dentro de otras apps. No reconoce las que abren un Safari integrado (SFSafariViewController), que se presenta igual que Safari.
 - `#/compartir/instalar` abre «Instalar la app» en Ajustes. Si algún día hay cuentas para todos, revisa estos avisos.

@@ -1,6 +1,6 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=181";
-import { shine } from "./holo.js?v=181";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=182";
+import { shine } from "./holo.js?v=182";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=2";
 import { cash, drift, fillPrices, hasPrice, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank, retry, worth } from "./escaner/precio.js?v=62";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
@@ -254,7 +254,7 @@ const actFirst = () => { if (!STATS || LS.get("pa-act1", false) || owner !== (us
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.101.1", APP_BUILD = 181;
+const APP_VERSION = "1.102.0", APP_BUILD = 182;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -481,7 +481,7 @@ document.addEventListener("click", e => { const a = e.target.closest('a[href^="#
 async function route() {
   if (/^#\/?probar\?/.test(location.hash)) { takeTryLink(location.hash); location.replace("#/"); return location.reload() }
   if (/^#\/?conectar\?/.test(location.hash)) { takeConnectLink(); return location.reload() }
-  navDepth++; closeModals(); trackView();
+  navDepth++; closeModals(); trackView(); tipSet = "";
   mineKeep = !linkNav; // al volver o cambiar de pestaña, «Mis cartas» conserva sus filtros; al entrar por un enlace, empieza sin ellos
   if (linkNav) { linkNav = false; requestAnimationFrame(() => window.scrollTo(0, 0)) }
   $("#back").hidden = $("#mback").hidden = !/^#\/(dex\/|s\/|a\/|u\/|w\/|il\/|escaneadas|cartas|repetidas|nuevas|novedades|valor|logros\/)/.test(location.hash);
@@ -1557,8 +1557,9 @@ async function showHome(o) {
   const first = mine && (!user || !!CLOUD) && !marks && !albums.length && !wlOf(owner).length; // primera visita (y buscadores): bienvenida en vez de contadores a cero
   $("#home").classList.toggle("fresh", first); $("#about").hidden = !first || !!user;
   const ask = first && !!CLOUD && !user && !LS.get("pa-guest", false) && (!INAPP || installed()); // en el navegador de otra app Google no deja entrar
-  $("#home").classList.toggle("ask", ask); $("#askAcc").hidden = !ask; if (ask) accGoogle($("#askAcc .gbtn"));
-  if (first) setHead(user ? "" : CLOUD ? "Gratis" : "Gratis y sin cuenta", "Tu álbum de cartas Pokémon", "Marca las que tienes y mira cuáles te faltan.", "Inicio");
+  $("#home").classList.toggle("ask", ask); $("#askAcc").hidden = !ask; if (ask) { accGoogle($("#askAcc .gbtn")); demoCards() }
+  if (first && CLOUD && !ask) setHead("", "Elige tu primer set", "", "Inicio");
+  else if (first) setHead(CLOUD ? "Gratis" : "Gratis y sin cuenta", "Tu álbum de cartas Pokémon", "Marca las que tienes y mira cuáles te faltan.", "Inicio");
   else setHead("", mine ? "Tu colección" : `La colección de ${name}`, mine || canEdit ? "" : "Solo puedes verla.", mine ? "Inicio" : undefined);
   if (mine && sb && user && marks) { $("#headact").innerHTML = `<button class="kbtn" type="button" id="homePub" aria-label="Enseñar mi colección" title="Enseñar mi colección"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 7.5 12 3l4.5 4.5M7 11H5.5A1.5 1.5 0 0 0 4 12.5v7A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5H17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`; $("#homePub").onclick = goPub }
   const sfx = mine ? "" : "@" + owner;
@@ -1568,8 +1569,34 @@ async function showHome(o) {
   $("#newAlbum").hidden = !mine; $("#hAlb").parentElement.hidden = $("#albumTiles").hidden = !mine && !albums.length; $("#hAlb").textContent = mine ? "Mis álbumes" : "Álbumes";
   wlTiles();
   $("#homeNew").hidden = !first; if (first) newTiles();
+  $("#homeTip").hidden = !first || ask || LS.get("pa-tour", 0) > 0; if (!$("#homeTip").hidden) { handFont(); ringIt($("#setTiles > a")) } $("#keepNote").hidden = !!CLOUD;
   { const q = scanRead().reduce((t, x) => t + x.n, 0), l = $("#scanLeft"); l.hidden = !q; l.textContent = `Tienes ${q} carta${q === 1 ? "" : "s"} escaneada${q === 1 ? "" : "s"} sin revisar ›` }
 }
+/* Primeros pasos: indicaciones escritas a mano, una por pantalla y dentro de la página, sin tapar nada ni pedir que se cierren.
+   pa-tour = 0: ninguna · 1: ya abrió un set · 9: ya marcó una carta o las saltó. Con cartas en la colección no salen nunca */
+function handFont() { if ($("#handFont")) return; const l = document.createElement("link"); l.id = "handFont"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Caveat+Brush&display=swap"; document.head.append(l) }
+function demoCards() { // tres cartas del 151 en tu idioma: dos que tienes y una que te falta
+  handFont(); const u = n => `https://assets.tcgdex.net/${UI === "es" ? "es" : "en"}/sv/sv03.5/${n}/low.webp`;
+  if (!$("#demo img")) $$("#demo i").forEach((e, i) => { const m = new Image(); m.alt = ""; m.src = u(["001", "004", "007"][i]); m.onerror = () => m.remove(); e.append(m) });
+}
+// un óvalo a mano alrededor de lo que hay que tocar; en un set, solo alrededor del logo
+function ringIt(el) {
+  $$(".hring").forEach(e => e.remove()); if (!el) return;
+  if (el.matches(".tile")) el.style.setProperty("--rh", el.firstElementChild.offsetHeight + "px");
+  el.insertAdjacentHTML("beforeend", '<svg class="hand hring" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M62 3C34-3 3 10 2 48c-1 40 25 51 52 50 30-1 46-18 45-51C98 14 72 0 40 5"/></svg>');
+}
+let tipSet = ""; // el set donde se está enseñando: ahí se queda hasta salir, para que las cartas no se muevan bajo el dedo
+function paintTip() {
+  const el = $("#firstTip"), t = LS.get("pa-tour", 0), n = nMarks(counts[owner]);
+  el.hidden = !(cur?.kind === "set" && !cur.set?.kind && owner === myId() && canEdit && !locked && !peek && !wlMode && !view.rep && (tipSet === cur.code || t < 9 && !n && (!user || pulled[owner])));
+  if (el.hidden) return ringIt();
+  handFont(); tipSet = cur.code; LS.set("pa-tour", n ? 9 : Math.max(t, 1));
+  $("#firstTxt").textContent = !n ? "2. Toca las que tienes" : touch.matches ? "3. Mantén pulsada para ampliar" : "3. Con la lupa las ves en grande";
+  ringIt(n > 1 ? null : n ? $$("#pages .pocket[data-ref]").find(e => e.dataset.ref === last?.ref) : $$("#pages .pocket[data-ref]")[1]); // la segunda: encima de la primera está el título
+  el.classList.toggle("done", !!n); el.querySelector(".tourx").textContent = n ? "Vale" : "Saltar"; if (n) LS.set("pa-hint-lp", true);
+}
+$$(".tourx").forEach(b => b.onclick = () => { LS.set("pa-tour", 9); tipSet = ""; b.parentElement.hidden = true; ringIt() });
+
 // primera visita: los sets más nuevos en el idioma de tus cartas. Al elegirlo, Sets sale ya con ese filtro
 const homeLang = () => LS.get("pa-setsview", {}).lang || (UI === "es" ? "ES" : "EN");
 function newTiles() {
@@ -1577,7 +1604,7 @@ function newTiles() {
   $("#setTiles").innerHTML = sets.filter(s => !s.kind && s.lang === l).sort((a, b) => (b.released || "").localeCompare(a.released || "")).slice(0, 6).map(s => setTile(s, `#/s/${s.code}`)).join("");
 }
 const keepLang = l => LS.set("pa-setsview", { ...LS.get("pa-setsview", {}), lang: l });
-$("#homeLangs").onclick = e => { const b = e.target.closest("[data-lang]"); if (b) { keepLang(b.dataset.lang); newTiles() } };
+$("#homeLangs").onclick = e => { const b = e.target.closest("[data-lang]"); if (b) { keepLang(b.dataset.lang); newTiles(); if (!$("#homeTip").hidden) ringIt($("#setTiles > a")) } };
 $("#homeAll").onclick = () => keepLang(homeLang());
 
 /* Dónde viven las cartas sin servidor. Safari y todos los navegadores del iPhone borran lo que guarda una web tras 7 días de uso sin entrar en ella;
@@ -1589,8 +1616,8 @@ const installed = () => navigator.standalone === true || matchMedia("(display-mo
 function storeNote(local, marks, first) {
   const el = $("#bkNote"), bk = LS.get("pa-backup", null), saved = bk && marks - bk.n < 30, put = (txt, a, href) => { el.innerHTML = `<span>${txt}</span> <a href="${href}">${a}</a>`; el.hidden = false };
   el.hidden = true; if (!local) return;
-  if (INAPP && !installed()) { put("Estás en el navegador de otra app: lo que marques aquí no lo verás luego en tu navegador de siempre. Ábrela allí.", "Copiar enlace", "#"); el.querySelector("a").onclick = async e => { e.preventDefault(); const u = location.origin + location.pathname; try { await navigator.clipboard.writeText(u); toast("Enlace copiado. Pégalo en Safari o Chrome.", false) } catch { prompt(tr("Copia el enlace:"), u) } }; return }
-  if (first) { if (IOS) installed() ? put("¿Ya marcaste cartas en el navegador? Guarda allí una copia, en Ajustes, y ábrela aquí.", "Recuperar una copia", "#/compartir/copia") : put("En iPhone, mejor instálala antes de empezar: lo que marques aquí no pasa solo a la app instalada.", "Cómo instalarla", "#/compartir/instalar"); return }
+  if (INAPP && !installed()) { put("Para no perder tus cartas, ábrela en Safari o Chrome.", "Copiar enlace", "#"); el.querySelector("a").onclick = async e => { e.preventDefault(); const u = location.origin + location.pathname; try { await navigator.clipboard.writeText(u); toast("Enlace copiado. Pégalo en Safari o Chrome.", false) } catch { prompt(tr("Copia el enlace:"), u) } }; return }
+  if (first) { if (IOS && !CLOUD) installed() ? put("¿Ya marcaste cartas en el navegador? Guarda allí una copia, en Ajustes, y ábrela aquí.", "Recuperar una copia", "#/compartir/copia") : put("En iPhone, mejor instálala antes de empezar: lo que marques aquí no pasa solo a la app instalada.", "Cómo instalarla", "#/compartir/instalar"); return }
   if (saved) return;
   if (CLOUD) { // al invitado se le recuerda una vez; si dice que no, solo se repite con 100 cartas donde el navegador puede borrarlas
     const no = LS.get("pa-noacc", 0); if (marks < 10 || no && !(WIPES && !installed() && no < 100 && marks >= 100)) return;
@@ -2018,7 +2045,7 @@ $("#newAlbumSide").onclick = () => openAlbumDlg();
 async function showShare(open) {
   if ($("#share").hidden || open) $$("#share details").forEach(d => d.open = d.id === { copia: "bkCard", instalar: "insCard", aviso: "fbCard", valor: "valCard" }[open]);
   await useOwner(myId()); cur = null; show("share");
-  setHead("", "Ajustes", sb ? "" : "Modo local: tus cartas se guardan solo en este navegador.");
+  setHead("", "Ajustes", sb || CLOUD ? "" : "Modo local: tus cartas se guardan solo en este navegador.");
   const on = !!(sb && user); accPaint(); accGoogle($("#gBtn"));
   renderServer(); renderBackup(); renderInstall();
   paintPubCard().then(() => { if (open === "visible" && !$("#pubCard").hidden) $("#pubCard").scrollIntoView({ block: "center" }) }).catch(() => { });
@@ -2588,7 +2615,6 @@ $("#sOrd").onchange = e => { // elegir un orden manda sobre el que se escribió 
 $("#sQ").oninput = e => { sq = e.target.value; clearTimeout(sT); sT = setTimeout(() => { sShown = 60; renderSearch() }, 180) };
 $("#sLang").onchange = $("#sHave").onchange = () => { sShown = 60; renderSearch() };
 $("#sMore").onclick = () => { sShown += 120; renderSearch() };
-$("#homeQ").addEventListener("submit", e => { e.preventDefault(); sq = $("#homeQi").value; sShown = 60; location.hash = "#/buscar" });
 
 /* ---------- vista de álbum (set o personalizado) ---------- */
 function pocketHTML(ref, slot) {
@@ -2840,7 +2866,7 @@ function filter() {
   fitNames();
   $$("[data-sec]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sec === view.sec));
   $$("[data-f]").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === view.f));
-  $("#firstTip").hidden = !(cur.kind === "set" && !cur.set?.kind && canEdit && !locked && !peek && !wlMode && !view.rep && !nMarks(counts[owner])); // la primera carta de la colección
+  paintTip();
   $("#repTip").hidden = !view.rep || !canEdit || locked || editing; $("#wrap").classList.toggle("repmode", view.rep && !editing);
   // número de filtros activos en el botón «Filtros»
   const nf = cur.kind === "set" ? [cf.rar, cf.t, cf.il, view.sec !== "all", $("#fOrd").value !== "no", cur.set?.kind === "dex" && view.th].filter(Boolean).length : 0;
@@ -2855,7 +2881,7 @@ function change(ref, n, label) {
   if (n > prev) actFirst(); if (n) m[id] = n; else delete m[id];
   if (!sb && n > prev && !persisted) { persisted = true; navigator.storage?.persist?.().catch(() => { }) } // que el navegador no borre la colección por falta de espacio
   if (n > prev) logMarks([canon(ref)]); homeOld = true;
-  last = { ref, owner, prev }; paintRef(ref, n > prev); stats(); const kept = saveCounts() || sb; push(code, id); $("#firstTip").hidden = true;
+  last = { ref, owner, prev }; paintRef(ref, n > prev); stats(); const kept = saveCounts() || sb; push(code, id); paintTip();
   if (view.f !== "all") filter();
   kept ? toast(label) : toast("Este navegador no deja guardar tus cartas. Prueba fuera del modo privado o en otro navegador.", false);
 }
@@ -2865,7 +2891,7 @@ let lastScroll = 0; addEventListener("scroll", () => { lastScroll = performance.
 function onPocketClick(e) {
   if (lpFired) { lpFired = false; e.preventDefault(); e.stopPropagation(); return }
   const el = e.target.closest(".pocket"); if (!el || el.classList.contains("blank")) return;
-  if (!LS.get("pa-hint-lp", false) && $("#search").hidden && el.dataset.ref && !e.target.closest(".zoom")) { LS.set("pa-hint-lp", true); setTimeout(() => toast("Consejo: mantén pulsada una carta para verla en grande", false), 3600) }
+  if (!LS.get("pa-hint-lp", false) && $("#firstTip").hidden && $("#search").hidden && el.dataset.ref && !e.target.closest(".zoom")) { LS.set("pa-hint-lp", true); setTimeout(() => toast("Consejo: mantén pulsada una carta para verla en grande", false), 3600) }
   const ref = el.dataset.ref, slot = +el.dataset.slot;
   if (e.target.closest(".zoom")) return lbOpen(ref);
   if (editing && cur.kind === "album") {

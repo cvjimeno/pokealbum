@@ -610,9 +610,7 @@ body.peek #wrap.gridv:not(.editing) .pocket:not(.own) .cap{opacity:1}
 .stips li{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);align-items:center;gap:12px}.stips li{padding:4px 0}.stips li+li{border-top:1px solid var(--line)}.stips .chip{min-height:44px;padding:0;border:0;background:none;border-radius:0;text-align:left;justify-content:flex-start;white-space:normal}.stips li span{color:var(--mute);line-height:1.35}
 #search .btn.more,#home .btn.more{display:flex;margin:34px auto 10px}
 #home .btn.more{margin-top:18px}
-#home:not(.fresh) .welcome{display:none}
 #home.fresh :is(#dash,.h-alb,#albumTiles,#wlTiles){display:none}
-.welcome h2{margin-top:0}.welcome .formrow{margin-top:12px;flex-wrap:wrap}
 .bknote{margin:0 0 14px;padding:12px 14px;border:1px solid var(--gold);border-radius:var(--r);background:var(--card);font-size:14px;line-height:1.45}.bknote[hidden]{display:none}.bknote a{color:inherit;font-weight:600;white-space:nowrap}
 #bkImport{position:relative;overflow:hidden;cursor:pointer}#bkImport input{position:absolute;inset:0;opacity:0;cursor:pointer}
 #bkImport:focus-within{outline:3px solid var(--gold);outline-offset:2px}
@@ -1017,7 +1015,7 @@ html[lang=es] #newsLang{display:none}
 .about{margin:34px 0 10px;max-width:760px}
 .about h2{margin-top:0}.about h3{margin:20px 0 4px;font-size:17px}.about p{margin:0 0 8px}.about ul{margin:0;padding-left:20px}.about li{margin:4px 0}
 .about .muted{margin-top:20px}
-.about a,.welcome p a{color:var(--red)}.welcome p:last-child{margin-bottom:0}
+.about a{color:var(--red)}
 /* ordenar por precio: el precio sobre la carta */
 .pk .peur{display:block;position:absolute;left:5px;bottom:27px;z-index:2;max-width:calc(100% - 10px);padding:0 7px;border-radius:5px;background:var(--dark);color:#fff;font:700 11.5px/20px Rubik,sans-serif;white-space:nowrap;pointer-events:none}
 #wrap.gridv .pk .peur{left:7px;bottom:7px;font-size:13px;line-height:24px}
@@ -1166,17 +1164,16 @@ button.setrow{border:0;background:none}#logout{color:light-dark(#b3261e,#ff8a80)
 /* 1.90: primera visita. La cámara, a la vista en el móvil; en ordenador ya está en el menú */
 .camwide{display:none}.camwide svg{width:20px;height:20px}
 @media(max-width:899px){.camwide{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px}#home.fresh #homeNew .blockh{margin-top:22px}}
-.welcome>p{margin:0 0 12px}.keepnote{margin:20px 0 0}
+.keepnote{margin:20px 0 0}
 #homeLangs{margin:0 0 14px}
 @media(max-width:599px){#homeLangs{gap:6px;flex-wrap:nowrap}#homeLangs button{flex:1 1 0;min-width:0;min-height:44px;padding:0}#homeLangs span{display:none}}
 #mineNone{text-align:center;padding:48px 0 24px;color:var(--mute)}#mineNone p{margin:10px 0 0}#insCard .btn{margin-top:4px}
 .keepnote a,#insMove a,.about p a{color:inherit;font-weight:600}
-@media(max-width:599px){#firstTip span{flex-basis:100%}}
 /* cuenta opcional */
 /* color-scheme claro: el marco de Google es claro, y con la página en oscuro el navegador le pone un fondo blanco */
 .gbtn{color-scheme:light;height:40px}.gbtn iframe{border-radius:99px}
-#askAcc{max-width:760px}#askAcc h2{margin:0 0 6px}#askAcc p{margin:0;line-height:1.45}#askAcc p a{color:inherit}#home.ask :is(.welcome,#homeNew,.bknote){display:none}.startrow{display:grid;gap:12px;margin:18px 0 14px}.startrow .btn{min-height:44px;color:var(--ink);border-radius:99px;justify-content:center}
-@media (min-width:600px){.startrow{grid-template-columns:280px auto;justify-content:start;align-items:center}.startrow .btn{min-height:40px;padding-inline:24px}}
+#askAcc{max-width:760px}#askAcc h2{margin:0 0 6px}#askAcc p{margin:0;line-height:1.45}#askAcc p a{color:inherit}#home.ask :is(#homeNew,.bknote){display:none}
+@media (min-width:600px){}
 .bknote .linkbtn{min-height:44px;margin-left:12px;padding:0;color:var(--mute);font-size:14px}
 #accIn{display:grid;gap:16px;padding:18px 16px 14px}#accIn p{margin:0;line-height:1.45}#accIn p a{color:inherit}.acctx b{display:block;margin-bottom:4px;font:700 18px/1.25 Rubik,sans-serif}.acctx p{color:var(--mute);font-size:15px}
 .accfoot{display:grid;gap:8px;justify-items:start}.gmsg:empty{display:none}.gmsg{font-size:15px}.gmsg.bad{color:light-dark(#b3261e,#ff8a80)}.accfoot .linkbtn{min-height:44px;padding:0}.galt+p{font-size:13px}
@@ -1273,3 +1270,27 @@ input[type=search]::-webkit-search-cancel-button{display:none}
   .vtabs{margin-top:12px;flex-wrap:wrap}.vtabs .seg{width:100%}.vtabs .seg button{flex:1;min-height:36px}
   .valtab .vu,.valtab .vp,.valtab .vw,.valtab .vd{display:none}.valtab th.vv{position:relative}.valtab th.vv .vm.vm{display:block;position:absolute;right:calc(100% + 2px);color:var(--mute);font-weight:500}.valtab th.vv .vm.vm::after{content:none}.valtab th.vv .vm:is(.asc,.desc).vm{color:var(--ink);font-weight:600}.valtab th.vv .vm.asc.vm::after{content:" ↑"}.valtab th.vv .vm.desc.vm::after{content:" ↓"}.valtab td{padding-left:12px;height:54px}.vv b,.vv small{display:block;line-height:1.3}.vv small{font-size:12.5px;color:var(--mute)}
 }
+/* 1.102: primeros pasos, con indicaciones como escritas a mano */
+.hw,.hand{--pen:light-dark(#c8481a,#ff9560);color:var(--pen)}.hw{font:400 24px/1 "Caveat Brush","Bradley Hand","Segoe Print",cursive}
+.hand{flex:none;overflow:visible;fill:none;stroke:var(--pen);stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}
+.hand path{stroke-dasharray:1;animation:hand .5s .25s ease-out backwards}.hand .tip{animation-duration:.25s;animation-delay:.75s}
+@keyframes hand{from{stroke-dashoffset:1;opacity:0}1%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.hand path{animation:none}}
+.handtip{position:relative;z-index:3;display:flex;align-items:center;gap:6px;min-height:44px;margin:10px 0 0;padding-left:6px;pointer-events:none}.handtip[hidden]{display:none}
+.handtip .hw{transform:rotate(-2deg);white-space:nowrap}#homeTip{margin-bottom:16px}.handtip .hleft{width:40px;height:40px;margin:8px 0 -26px 18px}
+.hring{position:absolute;z-index:3;inset:-7px -6px;width:calc(100% + 12px);height:calc(100% + 14px);stroke-width:3;pointer-events:none}.hring path{vector-effect:non-scaling-stroke;stroke-dasharray:none;animation:none}
+#setTiles>a{position:relative}#setTiles .hring{inset:-9px -6px auto;height:calc(var(--rh,80px) + 18px)}
+.handtip .tourx{margin-left:auto;min-height:44px;padding:0 4px 0 12px;white-space:nowrap;pointer-events:auto}
+#firstTip .hdown{width:64px;height:86px;align-self:flex-start;margin:14px 0 -78px}#firstTip.done .hdown{display:none}
+#askAcc{display:grid;gap:22px;padding-block:22px}
+.demo{display:grid;grid-template-columns:repeat(6,1fr);align-items:end;max-width:300px;margin:0 auto;width:100%}
+.demorow{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px;border-radius:14px;background:var(--line)}
+.demorow i{aspect-ratio:63/88;border-radius:6px;background:var(--card);overflow:hidden}.demorow img{display:block;width:100%;height:100%;object-fit:cover}.demorow .no img{filter:grayscale(1);opacity:.38}
+.demo .ha,.demo .hb{width:36px;height:30px}.demo .ha{margin:0 0 4px 34px}.demo .hb{grid-column:4;margin:4px 0 0 -8px}.demo .ha+.hw{grid-column:2/5;margin:0 0 14px 24px}.demo .hb+.hw{grid-column:5/-1;margin:16px 0 0 -14px}
+.startcol{display:grid;gap:14px;justify-items:center;text-align:center}.startcol>div{width:100%;max-width:320px}.startcol .btn{width:100%;min-height:42px;border-radius:99px;justify-content:center;color:var(--ink)}
+#askAcc .startcol p{margin:6px 0 0;font-size:14px;color:var(--mute)}#askAcc .accfoot p{font-size:12.5px}.startcol .accfoot{justify-items:center;gap:0}.startcol .gbtn{display:flex;justify-content:center}
+@media(min-width:700px){#askAcc{grid-template-columns:minmax(0,320px) minmax(0,320px);justify-content:space-evenly;align-items:center;padding:32px 24px}.demo{max-width:320px}}
+.about summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:-10px 0;cursor:pointer;list-style:none}.about summary::-webkit-details-marker{display:none}
+.about summary h2{margin:0;font-size:17px}.about summary::after{content:"";flex:none;width:8px;height:8px;margin:0 4px;border:solid var(--mute);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}.about [open] summary{margin-bottom:8px}.about [open] summary::after{transform:translateY(2px) rotate(-135deg)}
+@media(max-width:599px){#setTiles>:nth-child(n+5){display:none}}
+#homeNew .camwide{margin-top:20px}#home.fresh #homeNew .blockh{margin-top:12px}
