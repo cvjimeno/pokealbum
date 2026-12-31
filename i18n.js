@@ -305,7 +305,7 @@ const EN = {
   "Copias": "Copies",
   "Precio": "Price",
   "Media": "Average",
-  "Peso": "Share",
+  "Peso": "Share", "Semana": "Week", "Semana: media de 7 días frente a la de 30": "Week: 7-day average against the 30-day one", "Compara la media de los últimos 7 días en Cardmarket con la de 30. Solo sale en las cartas más caras, y no en las que varían mucho.": "Compares the last 7 days' average on Cardmarket with the 30-day one. Only shown for the most expensive cards, and not for those that vary a lot.",
   "Cómo se calcula": "How it works",
   "Afinando los de las más caras…": "Refining the most expensive ones…",
   "Reintentar": "Try again",

@@ -2,7 +2,7 @@ import * as CFG from "./config.js";
 import { UI, setUI, tr, startI18n } from "./i18n.js?v=180";
 import { shine } from "./holo.js?v=180";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=2";
-import { cash, fillPrices, hasPrice, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank, retry, worth } from "./escaner/precio.js?v=61";
+import { cash, drift, fillPrices, hasPrice, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank, retry, worth } from "./escaner/precio.js?v=62";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, UMAMI = CFG.UMAMI || "", CLOUD_URL = CFG.CLOUD_URL || "", CLOUD_KEY = CFG.CLOUD_KEY || "", GOOGLE_CLIENT_ID = CFG.GOOGLE_CLIENT_ID || "";
 
@@ -3273,7 +3273,7 @@ async function showValue(who) {
 }
 async function valueNow() {
   const o = owner, run = ++valRun, on = () => run === valRun && owner === o && !$("#value").hidden;
-  const [albums] = await Promise.all([o === myId() ? myAlbums : isVisit(o) ? [] : albumsOf(o).catch(() => []), loadOwned(o), cmIds || getData("cm").then(d => { cmIds = d }).catch(() => { }), loadFx()]); if (!on()) return;
+  const [albums] = await Promise.all([o === myId() ? myAlbums : isVisit(o) ? [] : albumsOf(o).catch(() => []), loadOwned(o), cmIds || getData("cm").then(d => { cmIds = d }).catch(() => { }), loadFx(), loadDex().catch(() => { })]); if (!on()) return;
   await Promise.all([...new Set(albums.flatMap(a => a.slots.filter(r => r && MOVED[r.split(":")[0]]).map(r => r.split(":")[0])))].filter(setBy).map(loadSet)); await Promise.all(albums.map(fixSlots));
   const refs = ownedRefs(o).filter(cardOf), can = new Set(); for (const r of refs) if (await hasPrice(priceKey(r))) can.add(r); if (!on()) return;
   const draw = async () => { while (!$("#lb").hidden && on()) await new Promise(ok => setTimeout(ok, 400)); if (on()) renderValue(refs, can, albums) }; // no se mueve nada con una carta abierta
@@ -3308,6 +3308,8 @@ async function loadFx() {
 }
 const vs = { tab: "cards", k: "v", up: false, only: "", n: 50 }; // lo que se ve en la tabla: pestaña, orden, filtro (idioma o «none») y cuántas filas
 let valData = null;
+// en coreano, japonés o chino, el nombre del Pokémon que se entiende va delante y el de la carta, detrás
+const latinName = c => /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(c.nm) && (c.dex || []).map(n => dex?.byN?.[n]?.[UI === "en" ? "en" : "es"]).filter(Boolean).join(" + ") || "";
 function renderValue(refs, can, albums) { valData = { refs, can, albums }; paintValue() }
 function paintValue() {
   $("#subtitle").textContent = "";
@@ -3327,21 +3329,22 @@ function paintValue() {
   const by = new Map(); for (const r of l) { const c = r.split(":")[0]; by.has(c) ? by.get(c).push(r) : by.set(c, [r]) }
   // filas: nombre, debajo, unidades, precio (o media) y valor
   const line = (o, l, v, one) => ({ ...o, n: l.length && one, p: v.v || v.x ? { v: v.v / one, x: v.x / one } : v, v });
-  const rows = vs.tab === "cards" ? l.map(r => { const c = cardOf(r), s = setOf(r), n = rawCount(r); return { ref: r, nm: c.nm, sub: `${flag(langOf(r))} ${esc(s.name)} · ${esc(c.no)}`, n, p: V.get(r), v: sum([r]), est: W.get(r)?.est } })
+  const rows = vs.tab === "cards" ? l.map(r => { const c = cardOf(r), s = setOf(r), n = rawCount(r); const ln = latinName(c), ch = can.has(r) ? drift(priceKey(r)) : null; return { ref: r, nm: ln || c.nm, own: ln && c.nm, ch: ch !== null && Math.abs(ch) >= .005 ? ch : ch && 0, sub: `${flag(langOf(r))} ${esc(s.name)} · ${esc(c.no)}`, n, p: V.get(r), v: sum([r]), est: W.get(r)?.est } })
     : vs.tab === "sets" ? [...by].map(([k, l]) => { const s = setBy(k), v = sum(l); return line({ href: `#/s/${k}${sfx}`, nm: s.name, sub: `${flag(s.lang)} ${l.length}/${s.count}` }, l, v, l.reduce((t, r) => t + rawCount(r), 0)) })
       : albums.filter(a => a.slots.some(Boolean)).map(a => { const all = [...new Set(a.slots.filter(Boolean).map(canon))], l = all.filter(r => V.has(r) && pass(r)); return line({ href: `#/a/${a.id}`, nm: a.name, sub: `${l.length}/${all.length}` }, l, sum(l, () => 1), l.length || 1) });
-  const key = { nm: x => x.nm, n: x => x.n, p: x => rank(x.p), v: x => rank(x.v) }[vs.k]; rows.sort((a, b) => (vs.k === "nm" ? key(a).localeCompare(key(b), "es") : key(b) - key(a)) * (vs.up ? -1 : 1));
+  const key = { nm: x => x.nm, n: x => x.n, p: x => rank(x.p), v: x => rank(x.v), c: x => x.ch }[vs.tab !== "cards" && vs.k === "c" ? "v" : vs.k]; rows.sort((a, b) => vs.k === "c" && vs.tab === "cards" && (a.ch === null || b.ch === null) ? (a.ch === null) - (b.ch === null) || rank(b.v) - rank(a.v) : (vs.k === "nm" ? key(a).localeCompare(key(b), "es") : key(b) - key(a)) * (vs.up ? -1 : 1));
   const th = (k, t, c = "") => `<th class="${c}" aria-sort="${vs.k !== k ? "none" : (k === "nm") !== vs.up ? "ascending" : "descending"}"><button type="button" data-vk="${k}">${t}</button></th>`;
   const thumb = r => { const u = imgUrl(r.split(":")[0], cardOf(r)); return u ? `<img src="${esc(u)}" alt="" loading="lazy">` : `<i></i>` }, two = p => p.v ? cash(p.v, cur, p.v < 1e3 ? 2 : 0) : p.x ? cash(p.x, "USD", 2) : "—";
-  const row = x => `<tr${x.ref ? ` data-val="${esc(x.ref)}"` : ` data-vgo="${x.href}"`}><td class="vn">${x.ref ? `<button type="button">${thumb(x.ref)}<span><b>${esc(x.nm)}</b><small>${x.sub}</small></span></button>` : `<a href="${x.href}"><span><b>${esc(x.nm)}</b><small>${x.sub}</small></span></a>`}</td><td class="vu">${x.n}</td><td class="vp">${x.est && x.p.v ? "≈ " : ""}${two(x.p)}</td><td class="vv"><b>${vs.tab === "cards" ? two(x.v) : txt(x.v)}</b><small>${vs.tab === "cards" ? x.n > 1 ? `${x.n} × ${two(x.p)}` : "" : pct(x.v)}</small></td><td class="vw">${pct(x.v)}</td></tr>`;
+  const chg = x => x.ch === null || x.ch === undefined ? "" : x.ch ? `<span class="${x.ch > 0 ? "vup" : "vdown"}">${x.ch > 0 ? "▲" : "▼"} ${Math.abs(x.ch).toLocaleString(UI, { style: "percent" })}</span>` : `<span>=</span>`, moved = vs.tab === "cards" && rows.some(x => x.ch);
+  const row = x => `<tr${x.ref ? ` data-val="${esc(x.ref)}"` : ` data-vgo="${x.href}"`}><td class="vn">${x.ref ? `<button type="button">${thumb(x.ref)}<span><b>${esc(x.nm)}${x.own ? ` <em>${esc(x.own)}</em>` : ""}</b><small>${x.sub}</small></span></button>` : `<a href="${x.href}"><span><b>${esc(x.nm)}</b><small>${x.sub}</small></span></a>`}</td><td class="vu">${x.n}</td><td class="vp">${x.est && x.p.v ? "≈ " : ""}${two(x.p)}</td><td class="vv"><b>${vs.tab === "cards" ? two(x.v) : txt(x.v)}</b><small>${vs.tab === "cards" ? [x.n > 1 ? `${x.n} × ${two(x.p)}` : "", chg(x)].filter(Boolean).join(" · ") : pct(x.v)}</small></td>${moved ? `<td class="vd">${chg(x) || "—"}</td>` : ""}<td class="vw">${pct(x.v)}</td></tr>`;
   const fact = (t, b, more = "") => `<div><dt>${t}</dt><dd>${b}</dd>${more}</div>`, usd = refs.some(r => W.get(r)?.usd), tabs = [["cards", "Cartas"], ["sets", "Sets"], ...(albums.some(a => a.slots.some(Boolean)) ? [["albums", "Álbumes"]] : [])];
   box.innerHTML = `<div class="vhead"><dl class="vfacts">${fact("Total aprox.", txt(all))}${extra.v || extra.x ? fact("En repetidas", txt(extra)) : ""}${fact("Cartas", refs.length.toLocaleString(UI, { useGrouping: "always" }))}${none.length ? `<div><dt>Sin precio</dt><dd><button type="button" data-vonly="none" aria-pressed="${vs.only === "none"}">${none.length}</button></dd></div>` : ""}</dl>
       ${fx ? `<div class="seg vcur" role="group" aria-label="Moneda">${[["EUR", "€"], ["USD", "$"]].map(([k, t]) => `<button type="button" data-vcur="${k}" aria-pressed="${cur === k}">${t}</button>`).join("")}</div>` : ""}</div>
     ${langs.length > 1 ? `<div class="valloc" aria-hidden="true">${langs.map((x, i) => `<i class="vc${i}${vs.only && vs.only !== x.k ? " off" : ""}" style="flex:${rank(x.v)}"></i>`).join("")}</div><div class="vkeys" role="group" aria-label="Idioma">${langs.map((x, i) => `<button type="button" data-vonly="${x.k}" aria-pressed="${vs.only === x.k}" title="${LANGS[x.k][1]}"><i class="vc${i}"></i><em aria-hidden="true">${flag(x.k)}</em><span>${LANGS[x.k][1]}</span> <b>${pct(x.v)}</b></button>`).join("")}</div>` : ""}
     <div class="vtabs"><div class="seg" role="group" aria-label="Qué se ve">${tabs.map(([k, t]) => `<button type="button" data-vtab="${k}" aria-pressed="${vs.tab === k}">${t}</button>`).join("")}</div>${valBusy ? `<span class="muted small" role="status">${valBusy}</span>` : left.length ? `<span class="muted small">${nCartas(left.length)} por mirar</span> <button class="linkbtn" type="button" data-valagain>Reintentar</button>` : ""}</div>
-    <table class="valtab v-${vs.tab}"><thead><tr>${th("nm", { cards: "Carta", sets: "Set", albums: "Álbum" }[vs.tab])}${th("n", "Copias", "vu")}${th("p", vs.tab === "cards" ? "Precio" : "Media", "vp")}${th("v", "Valor", "vv")}<th class="vw">Peso</th></tr></thead><tbody>${rows.slice(0, vs.n).map(row).join("")}</tbody></table>
+    <table class="valtab v-${vs.tab}"><thead><tr>${th("nm", { cards: "Carta", sets: "Set", albums: "Álbum" }[vs.tab])}${th("n", "Copias", "vu")}${th("p", vs.tab === "cards" ? "Precio" : "Media", "vp")}${moved ? th("v", "Valor", "vv").replace("<button", `<button type="button" class="vm${vs.k === "c" ? vs.up ? " asc" : " desc" : ""}" data-vk="c">Semana</button><button`) + th("c", "Semana", "vd") : th("v", "Valor", "vv")}<th class="vw">Peso</th></tr></thead><tbody>${rows.slice(0, vs.n).map(row).join("")}</tbody></table>
     ${rows.length > vs.n ? `<button class="btn more" type="button" data-vmore>Ver más (${rows.length - vs.n})</button>` : ""}
-    <p class="vfoot muted small">${fx && (usd || cur === "USD") ? `<span>${`1 € = ${fx.r.toLocaleString(UI, { minimumFractionDigits: 4 })} $ · BCE, ${fmtDay(fx.d)}`}</span> · ` : ""}<a href="#/compartir/valor">Cómo se calcula</a></p>`;
+    <p class="vfoot muted small">${fx && (usd || cur === "USD") ? `<span>${`1 € = ${fx.r.toLocaleString(UI, { minimumFractionDigits: 4 })} $ · BCE, ${fmtDay(fx.d)}`}</span> · ` : ""}${moved ? `<span>Semana: media de 7 días frente a la de 30</span> · ` : ""}<a href="#/compartir/valor">Cómo se calcula</a></p>`;
 }
 $("#value").addEventListener("click", e => {
   const b = e.target.closest("[data-vonly],[data-vcur],[data-vtab],[data-vk],[data-vmore],[data-valagain],[data-val],[data-vgo]"); if (!b) return; const d = b.dataset, redo = q => { paintValue(); $(`#value ${q}`)?.focus({ preventScroll: true }) };

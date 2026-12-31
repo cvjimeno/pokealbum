@@ -3,7 +3,7 @@
 // Lo último que se supo se guarda en este dispositivo (pa-precios): vale un día y, si luego no se puede preguntar, hasta 30.
 import { UI } from "../i18n.js?v=180";
 const LS = "pa-precios", DAY = 864e5, OLD = 30 * DAY, MAX = 1500, WAIT = 5000, REST = 30e3;
-let got = {}; try { got = JSON.parse(localStorage.getItem(LS)) || {} } catch { } // {"set:id": [cuándo, euros o 0 si no tiene, hasta, 1 si son dólares]}; con «hasta», las medias no se ponen de acuerdo y se enseña el tramo
+let got = {}; try { got = JSON.parse(localStorage.getItem(LS)) || {} } catch { } // {"set:id": [cuándo, euros o 0 si no tiene, hasta, 1 si son dólares, media de 7 días]}; con «hasta», las medias no se ponen de acuerdo y se enseña el tramo
 const save = () => { try { localStorage.setItem(LS, JSON.stringify(Object.fromEntries(Object.entries(got).sort((a, b) => b[1][0] - a[1][0]).slice(0, MAX)))) } catch { } };
 const known = (k, age) => { const g = got[k]; return Array.isArray(g) && Date.now() - g[0] < age ? g : null };
 const money = (n, d, cur = "EUR") => n.toLocaleString(UI, { style: "currency", currency: cur, currencyDisplay: "narrowSymbol", minimumFractionDigits: d, maximumFractionDigits: d });
@@ -30,7 +30,7 @@ async function ask(k, prod) {
   if (w[2]) { const t = c.pricing?.tcgplayer || {}, usd = ["normal", "holofoil", "unlimited", "unlimited-holofoil"].map(x => t[x]?.marketPrice).find(x => x > 0) || 0; got[k] = [Date.now(), usd, 0, 1]; return save() }
   const all = [c.pricing, ...(c.variants_detailed || []).map(v => v.pricing)].map(x => x?.cardmarket).filter(x => x?.unit === "EUR");
   const p = prod ? all.find(x => x.idProduct === prod) : all[0], eur = +(p?.avg30 || p?.trend) || 0, v = [p?.avg30, p?.avg7, p?.trend].filter(x => x > 0), lo = Math.min(...v), hi = Math.max(...v);
-  got[k] = eur > 0 ? hi >= 1 && hi > lo * LOOSE ? [Date.now(), lo, hi] : [Date.now(), eur] : [Date.now(), 0]; save();
+  got[k] = eur > 0 ? hi >= 1 && hi > lo * LOOSE ? [Date.now(), lo, hi] : [Date.now(), eur, 0, 0, +p.avg7 || 0] : [Date.now(), 0]; save();
 }
 // De una en una y sin prisa (la recién escaneada, antes que las demás); tras un fallo se descansa un rato en vez de insistir con cada carta
 const line = [], busy = new Map(); let on = false, rest = 0;
@@ -65,6 +65,8 @@ export function priceMark(k) { // para la etiqueta de la carta: precio exacto, t
 }
 // Valor de la colección: { eur } o { usd }; est: estimado (solo se sabe el tramo o es muy variable). 0 si se sabe que no tiene precio y null si aún no se ha mirado
 export const worth = k => { const { g, b } = best(k); if (g?.[3]) return g[1] > 0 ? { usd: g[1] } : 0; return g || b !== null ? (g ? g[1] > 0 : b >= 0) ? { eur: priceVal(k), est: !g || g[2] > 0 } : 0 : null };
+// Cuánto cambia la media de esta semana frente a la del mes (0,04 = +4 %). null si no se sabe; tampoco en las de menos de 1 €, donde un céntimo ya parece mucho
+export const drift = k => { const g = known(k, OLD); return g && !g[3] && !g[2] && g[1] >= 1 && g[4] > 0 ? g[4] / g[1] - 1 : null };
 export const retry = () => { rest = 0 }; // lo pide una persona: no se espera al descanso tras un fallo
 export const hasPrice = async k => !!await where(k); // si TCGdex puede tener su precio
 export const cash = (n, cur, d = n < 10 ? 2 : 0) => money(n, d, cur); // sumas: sin céntimos, que son aproximadas

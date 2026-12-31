@@ -122,6 +122,8 @@ Cardmarket tiene la coreana en la ficha de su gemela japonesa, así que se ense�
 - **Moneda** (`pa-moneda`): el cambio es el del BCE, por `api.frankfurter.dev` (sin clave, CORS abierto), una vez al día en `pa-cambio`; se enseña con su fecha. Sin cambio no sale el selector y los dólares van aparte, sin sumarse.
 - `worth()` devuelve 0 si la carta no tiene precio y `null` si no se ha podido mirar: son avisos distintos. `est` marca los estimados, que salen con «≈».
 - **Total de cada día** (`pa-valordia`, `logValue`): solo en el dispositivo y sin gráfica todavía. Euros y dólares sin convertir, para poder elegir moneda después. No se apunta si queda algo sin mirar. Quien ya ha entrado en Valor lo tiene cada día que abra la app (`valueDaily`, a los 20 s).
+- **Semana** (`drift`): media de 7 días frente a la de 30, de la misma respuesta de TCGdex. Solo en las que tienen precio exacto (las más caras), desde 1 € y si no varían mucho.
+- **Evolución con precios antiguos, sin hacer**: valorar las cartas de hoy con los precios de cada día no necesita fechas. Para contar solo lo que se tenía ese día no bastan los datos: `collection.updated_at` es el último cambio, no el alta, y sin cuenta `pa-log` guarda las 1.500 últimas. Haría falta una columna con la fecha de alta.
 - La explicación está en Ajustes, `#valCard` (`#/compartir/valor`): si cambia el cálculo, cámbiala también.
 
 ### Precio en dólares (1.59.0)

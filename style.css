@@ -7,6 +7,7 @@
 /* temas (Ajustes → Tema; pa-theme). El de serie es Arcoíris. Cada uno vale en claro y en oscuro, y también sobre un elemento suelto: así se pintan las muestras.
    --red: el color que marca; --onred: el texto que va encima; --gold/--ongold: el acento del tema (lo activado, avisos y botones; mostaza solo en Clásico, también en --btn); --btn/--onbtn: botón principal, si es otro;
    --dark: menú y barra de arriba; --foil: degradado del progreso, el mismo en barras y anillo y propio de cada tema; --f0: su primer color, para cerrar el anillo; --want: corazones y marcas de wishlist */
+:root{--up:light-dark(#17753a,#5fd08a);--down:light-dark(#b3372b,#ff8f84)}
 :root,[data-theme=arco]{--dark:#1b1c21;--gold:light-dark(#1b1c21,#fff);--ongold:light-dark(#fff,#1b1c21);--red:light-dark(#1d1e24,#fff);--onred:light-dark(#fff,#1b1c21);--btn:var(--red);--onbtn:var(--onred);
   --bg:light-dark(#f5f5f7,#121317);--page:light-dark(#fff,#1a1b20);--ink:light-dark(#1b1c21,#f4f4f6);--mute:light-dark(#61636c,#a5a7b1);
   --pocket:light-dark(#e6e7ea,#2a2c33);--line:light-dark(#d9dade,#3a3c45);--card:light-dark(#fff,#1f2026);
@@ -1261,11 +1262,12 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 .vn>:is(button,a){display:flex;align-items:center;gap:12px;width:100%;min-height:51px;padding:0;border:0;background:none;color:inherit;text-align:left;text-decoration:none}.vn :is(img,i){flex:none;width:28px;height:39px;border-radius:2.5px;object-fit:cover;background:var(--pocket)}
 .vn span{display:block}.vn :is(b,small){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vn b{font-weight:600;line-height:1.3}.vn small{font-size:12.5px;color:var(--mute);line-height:1.3}
 .vu,.vp,td.vw{color:var(--mute)}.vv b{font-weight:600}.vv small{display:none}.valtab .vw{min-width:78px}
+.valtab .vm{display:none}.vd{color:var(--mute)}.valtab .vup{color:var(--up)}.valtab .vdown{color:var(--down)}.vn em{font-style:normal;font-weight:400;font-size:12.5px;color:var(--mute)}
 .vfoot{margin:14px 0 0}.vfoot a{color:inherit;text-underline-offset:3px}
 @media (max-width:599px){
   .vhead{position:relative;align-items:flex-start}.vcur{position:absolute;right:0;top:-46px}
   .vfacts{width:100%;justify-content:space-between}.vfacts>div{padding:0 0 0 12px}.vfacts dt{font-size:12px}.vfacts dd{font-size:16.5px}
   .valloc{margin-top:16px;height:7px}.vkeys{gap:0 14px}.vkeys button{font-size:13px;min-height:36px;gap:5px}.vkeys em{display:inline}.vkeys span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.vkeys button[aria-pressed=true] b{text-decoration:underline;text-underline-offset:4px}
   .vtabs{margin-top:12px;flex-wrap:wrap}.vtabs .seg{width:100%}.vtabs .seg button{flex:1;min-height:36px}
-  .valtab .vu,.valtab .vp,.valtab .vw{display:none}.valtab td{padding-left:12px;height:54px}.vv b,.vv small{display:block;line-height:1.3}.vv small{font-size:12.5px;color:var(--mute)}
+  .valtab .vu,.valtab .vp,.valtab .vw,.valtab .vd{display:none}.valtab th.vv{position:relative}.valtab th.vv .vm.vm{display:block;position:absolute;right:calc(100% + 2px);color:var(--mute);font-weight:500}.valtab th.vv .vm.vm::after{content:none}.valtab th.vv .vm:is(.asc,.desc).vm{color:var(--ink);font-weight:600}.valtab th.vv .vm.asc.vm::after{content:" ↑"}.valtab th.vv .vm.desc.vm::after{content:" ↓"}.valtab td{padding-left:12px;height:54px}.vv b,.vv small{display:block;line-height:1.3}.vv small{font-size:12.5px;color:var(--mute)}
 }
