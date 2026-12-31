@@ -26,7 +26,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=181">
+<link rel="stylesheet" href="style.css?v=182">
 <script>try{const t=JSON.parse(localStorage.getItem("pa-theme"));if(t)document.documentElement.dataset.theme=t}catch{}</script>
 <script>document.documentElement.classList.add("boot")</script>
 </head>
@@ -143,16 +143,16 @@
         <p class="bknote" id="bkNote" hidden></p>
         <!-- primera visita con cuentas (CLOUD): entrar con Google o seguir como invitado. No bloquea nada: el menú y los enlaces funcionan igual -->
         <div class="card" id="askAcc" hidden>
-          <h2>¿Cómo quieres empezar?</h2>
-          <p class="muted">Con Google, tus cartas se guardan en tu cuenta y las ves en cualquier móvil u ordenador. Como invitado, se guardan solo en este navegador.</p>
-          <div class="startrow"><div class="gbtn"></div><button class="btn" id="asGuest" type="button">Entrar como invitado</button></div>
-          <div class="accfoot"><p class="gmsg" role="status"></p><button class="linkbtn galt" type="button" hidden>¿No se abre? Entrar por otra vía</button><p class="muted small">Al entrar con Google confirmas que tienes 16 años o más y que has leído la <a href="privacidad.html">política de privacidad</a>.</p></div>
-        </div>
-        <div class="card welcome" id="welcome">
-          <h2>Añade tu primera carta</h2>
-          <p class="muted">Búscala por su nombre o abre su set y toca las que tienes.</p>
-          <form id="homeQ" class="form"><input id="homeQi" type="search" enterkeyhint="search" placeholder="Gengar, Pikachu 151…" aria-label="Buscar cartas"><button class="btn main" type="submit">Buscar</button></form>
-          <a class="btn camwide" href="escaner/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5V5a2 2 0 0 1 2-2h2.5M16.5 3H19a2 2 0 0 1 2 2v2.5M21 16.5V19a2 2 0 0 1-2 2h-2.5M7.5 21H5a2 2 0 0 1-2-2v-2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="6.6" width="8" height="10.8" rx="1.6"/></svg>Escanear con la cámara</a>
+          <div class="demo" aria-hidden="true">
+            <svg class="hand ha" viewBox="0 0 60 50" aria-hidden="true"><path pathLength="1" d="M54 8C34 3 14 14 12 41"/><path pathLength="1" class="tip" d="M3 29c3 4 6 8 9 13 4-4 8-7 13-9"/></svg><span class="hw">la tienes</span>
+            <div class="demorow" id="demo"><i></i><i class="no"></i><i></i></div>
+            <svg class="hand hb" viewBox="0 0 60 50" aria-hidden="true"><path pathLength="1" d="M54 42C34 47 14 36 12 9"/><path pathLength="1" class="tip" d="M3 21c3-4 6-8 9-13 4 4 8 7 13 9"/></svg><span class="hw">te falta</span>
+          </div>
+          <div class="startcol">
+            <div><div class="gbtn"></div><p>Tus cartas, en todos tus dispositivos</p></div>
+            <div><button class="btn" id="asGuest" type="button">Probar sin cuenta</button><p>Se quedan solo en este navegador</p></div>
+            <div class="accfoot"><p class="gmsg" role="status"></p><button class="linkbtn galt" type="button" hidden>¿No se abre? Entrar por otra vía</button><p class="muted small">Al entrar confirmas tener 16 años · <a href="privacidad.html">Privacidad</a></p></div>
+          </div>
         </div>
         <div class="dash" id="dash"></div>
         <div class="blockh h-alb"><h2 id="hAlb">Mis álbumes</h2><button class="dmore" type="button" id="newAlbum">+ Nuevo álbum</button></div>
@@ -160,7 +160,7 @@
         <div class="blockh h-alb" id="hWl"><h2>Wishlists</h2><button class="dmore" type="button" id="newWl">+ Nueva wishlist</button></div>
         <div class="tiles" id="wlTiles"></div>
         <!-- solo en la primera visita: con cartas, los sets están en su página -->
-        <div id="homeNew" hidden><div class="blockh"><h2>¿En qué idioma son tus cartas?</h2><a class="dmore" id="homeAll" href="#/sets">Ver todos ›</a></div><div class="mflags" id="homeLangs" role="group" aria-label="Idioma de tus cartas"><button type="button" data-lang="ES" aria-pressed="false" title="Español"><i>🇪🇸</i><span>Español</span></button><button type="button" data-lang="EN" aria-pressed="false" title="Inglés"><i>🇬🇧</i><span>Inglés</span></button><button type="button" data-lang="JP" aria-pressed="false" title="Japonés"><i>🇯🇵</i><span>Japonés</span></button><button type="button" data-lang="KR" aria-pressed="false" title="Coreano"><i>🇰🇷</i><span>Coreano</span></button><button type="button" data-lang="CN" aria-pressed="false" title="Chino"><i>🇨🇳</i><span>Chino</span></button></div><div class="tiles sets" id="setTiles"></div><p class="muted small keepnote">Tus cartas se guardan solo en este navegador. <a href="#/compartir/copia">Recuperar una copia</a></p></div>
+        <div id="homeNew" hidden><div class="blockh"><h2>¿En qué idioma son tus cartas?</h2><a class="dmore" id="homeAll" href="#/sets">Ver todos ›</a></div><div class="mflags" id="homeLangs" role="group" aria-label="Idioma de tus cartas"><button type="button" data-lang="ES" aria-pressed="false" title="Español"><i>🇪🇸</i><span>Español</span></button><button type="button" data-lang="EN" aria-pressed="false" title="Inglés"><i>🇬🇧</i><span>Inglés</span></button><button type="button" data-lang="JP" aria-pressed="false" title="Japonés"><i>🇯🇵</i><span>Japonés</span></button><button type="button" data-lang="KR" aria-pressed="false" title="Coreano"><i>🇰🇷</i><span>Coreano</span></button><button type="button" data-lang="CN" aria-pressed="false" title="Chino"><i>🇨🇳</i><span>Chino</span></button></div><p class="handtip" id="homeTip" hidden><svg class="hand hleft" viewBox="0 0 60 60" aria-hidden="true"><path pathLength="1" d="M56 10C36 6 20 20 17 50"/><path pathLength="1" class="tip" d="M5 36c4 5 8 10 12 15 4-5 9-9 15-12"/></svg><span class="hw">1. Abre tu set</span><button class="linkbtn tourx" type="button">Saltar</button></p><div class="tiles sets" id="setTiles"></div><a class="btn camwide" href="escaner/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5V5a2 2 0 0 1 2-2h2.5M16.5 3H19a2 2 0 0 1 2 2v2.5M21 16.5V19a2 2 0 0 1-2 2h-2.5M7.5 21H5a2 2 0 0 1-2-2v-2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="6.6" width="8" height="10.8" rx="1.6"/></svg>O escanéalas con la cámara</a><p class="muted small keepnote" id="keepNote">Tus cartas se guardan solo en este navegador. <a href="#/compartir/copia">Recuperar una copia</a></p></div>
       </section>
 
       <!-- colección visible de alguien: #/@nombre (showPub) -->
@@ -168,7 +168,7 @@
 
       <!-- Qué es: lo leen los buscadores y quien entra por primera vez. Va sin «hidden» para que se lea sin ejecutar la app; la clase boot lo tapa mientras arranca -->
       <section id="about" class="card about">
-        <h2>¿Qué es HoloAlbum?</h2>
+        <details><summary><h2>¿Qué es HoloAlbum?</h2></summary>
         <p>Una app web gratis para llevar tu colección de cartas Pokémon TCG. Es como una carpeta: cada carta tiene su hueco, tocas las que tienes y ves cuáles te faltan.</p>
         <h3>Qué puedes hacer</h3>
         <ul>
@@ -187,6 +187,7 @@
         <h3>¿Se puede instalar?</h3>
         <p>Sí, y la tendrás como una app más. En <a href="#/compartir/instalar">Ajustes</a> tienes los pasos para tu móvil u ordenador.</p>
         <p class="muted small">HoloAlbum es un proyecto personal de <a href="https://carlosvj.com">Carlos VJ</a>. No es una web oficial ni tiene relación con The Pokémon Company, Nintendo, Creatures o GAME FREAK, dueños de los nombres y las imágenes de Pokémon.</p>
+        </details>
       </section>
 
       <!-- Buscador general -->
@@ -382,9 +383,9 @@
           <p class="setgrph"><span id="cloudT">Cuenta</span></p>
           <div class="setlist">
             <div id="accIn">
-              <div class="acctx"><b>No pierdas tus cartas</b><p>Guárdalas en tu cuenta y las tendrás en cualquier móvil u ordenador. Es opcional, y lo que ya has marcado aquí se sube solo.</p></div>
+              <div class="acctx"><b>No pierdas tus cartas</b><p>Con tu cuenta las tienes en cualquier móvil u ordenador.</p></div>
               <div id="accTry"><div class="gbtn" id="gBtn"></div></div>
-              <div class="accfoot"><p class="gmsg" id="accMsg" role="status"></p><button class="linkbtn galt" id="accAlt" type="button" hidden>¿No se abre? Entrar por otra vía</button><p class="muted small">Al entrar con Google confirmas que tienes 16 años o más y que has leído la <a href="privacidad.html">política de privacidad</a>.</p></div>
+              <div class="accfoot"><p class="gmsg" id="accMsg" role="status"></p><button class="linkbtn galt" id="accAlt" type="button" hidden>¿No se abre? Entrar por otra vía</button><p class="muted small">Al entrar confirmas tener 16 años · <a href="privacidad.html">Privacidad</a></p></div>
             </div>
             <div id="accOn" hidden><p class="setrow"><i class="accav" id="accAv" aria-hidden="true" data-notr></i><span><b id="accWho" data-notr></b><small>Tus cartas se guardan en tu cuenta</small></span></p><button class="setrow" id="accSave" type="button">Descargar mis datos</button><button class="setrow" id="accDel" type="button">Borrar mi cuenta</button></div>
           </div>
@@ -523,7 +524,7 @@
             <label>Ilustrador <select id="fIl" aria-label="Ilustrador"></select></label>
           </div>
         </div>
-        <p class="reptip" id="firstTip" hidden><b>Toca las cartas que tienes</b><span>Se guardan solas. Otro toque las quita.</span></p>
+        <p class="handtip" id="firstTip" hidden><span class="hw" id="firstTxt"></span><svg class="hand hdown" viewBox="0 0 60 80" aria-hidden="true"><path pathLength="1" d="M8 6C34 8 48 26 41 68"/><path pathLength="1" class="tip" d="M27 54c5 5 10 10 14 15 3-6 7-12 13-17"/></svg><button class="linkbtn tourx" type="button">Saltar</button></p>
         <p class="reptip" id="repTip" hidden><b>Apuntando repetidas</b><span>Cada toque suma una copia</span><button class="btn" type="button" id="repOff">Salir</button></p>
         <div class="wrap" id="wrap">
           <textarea id="out" readonly aria-label="Lista de faltas"></textarea>
@@ -611,9 +612,9 @@
 <dialog id="folDlg" class="dlg" aria-labelledby="folT">
   <form method="dialog">
     <h2 id="folT">Seguir a <span id="folName" data-notr></span></h2>
-    <p>Entra con Google y tendrás su colección en tu menú. También guardará la tuya, si quieres empezar una.</p>
+    <p>Entra con Google y tendrás su colección en tu menú.</p>
     <div class="gbtn"></div>
-    <div class="accfoot"><p class="gmsg" role="status"></p><button class="linkbtn galt" type="button" hidden>¿No se abre? Entrar por otra vía</button><p class="muted small">Al entrar con Google confirmas que tienes 16 años o más y que has leído la <a href="privacidad.html">política de privacidad</a>.</p></div>
+    <div class="accfoot"><p class="gmsg" role="status"></p><button class="linkbtn galt" type="button" hidden>¿No se abre? Entrar por otra vía</button><p class="muted small">Al entrar confirmas tener 16 años · <a href="privacidad.html">Privacidad</a></p></div>
     <div class="dlgact"><span></span><button class="btn" value="no">Ahora no</button></div>
   </form>
 </dialog>
@@ -683,6 +684,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=181"></script>
+<script type="module" src="app.js?v=182"></script>
 </body>
 </html>
