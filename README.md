@@ -10,7 +10,7 @@ Hecho por [Carlos VJ](https://carlosvj.com).
 
 ## Pruébalo
 
-👉 **https://cvjimeno.github.io/pokealbum/**
+👉 **https://holoalbum.carlosvj.com/**
 
 La web pública funciona en **modo local**: no hay cuentas ni servidor, lo que marques se guarda en tu navegador y nadie más lo ve. En el móvil, «Añadir a pantalla de inicio» para tenerla como app.
 

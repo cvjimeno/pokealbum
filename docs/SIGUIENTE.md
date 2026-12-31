@@ -2,9 +2,9 @@
 
 ## Publicación y dirección (1.93.0)
 
-- `scripts/publicar.py` deja la web en `_site/`. Lo usan Cloudflare Pages (`holoalbum.carlosvj.com`, admite repositorio privado) y, hasta la mudanza, GitHub Pages (`pages.yml`, dirección antigua). Las variables van en cada alojamiento.
+- `scripts/publicar.py` deja la web en `_site/`. Lo usa Cloudflare Pages (`holoalbum.carlosvj.com`, admite repositorio privado), con sus variables. GitHub Pages (`pages.yml`, dirección antigua) solo publica ya la mudanza.
 - En Cloudflare: comando `python3 scripts/publicar.py`, carpeta `_site`. Quita `.html` de las direcciones (redirige), y sin `404.html` devolvería `index.html` con un 200 para cualquier archivo que falte: no borrar `404.html` ni poner `index.html` en el `SHELL` de `sw.js`.
-- Lo guardado en un navegador va por dominio. `mudanza/index.html` es lo único que se publicará en la dirección antigua (`publicar.py mudanza`): pasa las cartas con `#/mudanza?d=…` (copia gzip en base64url) y la app pregunta antes de añadirlas (`takeMove()`). A quien tiene servidor propio lo lleva a `#/conectar`.
+- Lo guardado en un navegador va por dominio. `mudanza/index.html` es lo único que se publica en la dirección antigua (`publicar.py mudanza`): pasa las cartas con `#/mudanza?d=…` (copia gzip en base64url) y la app pregunta antes de añadirlas (`takeMove()`). A quien tiene servidor propio lo lleva a `#/conectar`; en la app instalada del iPhone, que no comparte lo guardado con Safari, da el enlace para pegarlo en Ajustes → Servidor. No lleva `noindex`, para que Google vea el salto.
 - Por dentro sigue siendo «pokealbum» en minúsculas: `app` de las copias de seguridad y `X-Client-Info` (lo comprueba el servidor). No cambiarlo.
 
 ## Estadísticas (Umami, 1.95.0)

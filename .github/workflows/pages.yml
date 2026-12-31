@@ -1,4 +1,6 @@
-# Publica la app en GitHub Pages.
+# La app la publica Cloudflare Pages desde main (holoalbum.carlosvj.com). En este repositorio, GitHub Pages solo sirve
+# ya la dirección antigua: una página que lleva a la nueva y ayuda a pasar las cartas (mudanza/index.html).
+# Para volver a servir aquí la app, deja «MODO» vacío. En una copia del repositorio publica la app, como siempre.
 # La web pública va SIN servidor de Supabase: quien entre usa el modo local (sus cartas en su navegador)
 # y no puede crear cuentas en ningún servidor. Si publicas tu propia copia con tu Supabase, define en
 # Settings → Secrets and variables → Actions → Variables: SUPABASE_URL y SUPABASE_KEY (clave publicable).
@@ -37,7 +39,8 @@ jobs:
           CLOUD_KEY: ${{ vars.CLOUD_KEY }}
           GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
           PRIVACY_EMAIL: ${{ vars.PRIVACY_EMAIL }}
-        run: python3 scripts/publicar.py
+          MODO: ${{ github.repository == 'cvjimeno/pokealbum' && 'mudanza' || '' }}
+        run: python3 scripts/publicar.py $MODO
 
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

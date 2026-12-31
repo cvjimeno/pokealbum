@@ -18,6 +18,8 @@ if sys.argv[1:] == ["mudanza"]:
     for f in ("index.html", "404.html", "escaner/index.html"):
         (OUT / f).parent.mkdir(parents=True, exist_ok=True)
         (OUT / f).write_text(page, encoding="utf-8")
+    for f in ROOT.glob("google*.html"):  # verificación de Search Console
+        shutil.copy(f, OUT)
     shutil.copy(ROOT / "version.json", OUT)  # quien tenga la app abierta verá que hay versión nueva; al recargar, llega a la mudanza
     print("Mudanza lista")
     sys.exit()

@@ -10,7 +10,7 @@ Made by [Carlos VJ](https://carlosvj.com).
 
 ## Try it
 
-👉 **https://cvjimeno.github.io/pokealbum/**
+👉 **https://holoalbum.carlosvj.com/**
 
 The app is available in English and Spanish, and follows your device's language and its light or dark mode.
 
