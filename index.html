@@ -26,7 +26,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=172">
+<link rel="stylesheet" href="style.css?v=173">
 <script>try{const t=JSON.parse(localStorage.getItem("pa-theme"));if(t)document.documentElement.dataset.theme=t}catch{}</script>
 <script>document.documentElement.classList.add("boot")</script>
 </head>
@@ -77,9 +77,10 @@
     </nav>
     <div class="me">
       <button class="ver new" id="ver" type="button" hidden></button>
+      <a class="syncbad" id="syncBad" href="#/compartir" role="status" hidden><i class="syncdot" aria-hidden="true"></i><span></span></a>
       <div class="merow">
-        <a class="setlink" href="#/compartir" data-nav="share"><i class="gear"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M10.2 2h3.6l.5 2.7 1.7.7 2.3-1.6 2.5 2.5-1.6 2.3.7 1.7 2.7.5v3.6l-2.7.5-.7 1.7 1.6 2.3-2.5 2.5-2.3-1.6-1.7.7-.5 2.7h-3.6l-.5-2.7-1.7-.7-2.3 1.6-2.5-2.5 1.6-2.3-.7-1.7L1.4 14v-3.6l2.7-.5.7-1.7-1.6-2.3 2.5-2.5L8 5.4l1.7-.7zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/></svg></i><span><b>Ajustes<i class="syncdot" id="syncDot" role="img"></i></b><small id="syncBad" hidden></small></span></a>
-        <a class="iconbtn cup" href="#/logros" data-nav="awards" aria-label="Logros" title="Logros"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M7 3h10v2h4v3a5 5 0 0 1-4.6 5A5.5 5.5 0 0 1 13.2 15.4V18H17v3H7v-3h3.8v-2.6A5.5 5.5 0 0 1 7.6 13 5 5 0 0 1 3 8V5h4zm0 4H5v1a3 3 0 0 0 2 2.8zm10 0v3.8A3 3 0 0 0 19 8V7z"/></svg></a>
+        <a class="iconbtn gear" href="#/compartir" data-nav="share" aria-label="Ajustes" title="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M10.2 2h3.6l.5 2.7 1.7.7 2.3-1.6 2.5 2.5-1.6 2.3.7 1.7 2.7.5v3.6l-2.7.5-.7 1.7 1.6 2.3-2.5 2.5-2.3-1.6-1.7.7-.5 2.7h-3.6l-.5-2.7-1.7-.7-2.3 1.6-2.5-2.5 1.6-2.3-.7-1.7L1.4 14v-3.6l2.7-.5.7-1.7-1.6-2.3 2.5-2.5L8 5.4l1.7-.7zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/></svg></a>
+        <a class="iconbtn" href="#/logros" data-nav="awards" aria-label="Logros" title="Logros"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M7 3h10v2h4v3a5 5 0 0 1-4.6 5A5.5 5.5 0 0 1 13.2 15.4V18H17v3H7v-3h3.8v-2.6A5.5 5.5 0 0 1 7.6 13 5 5 0 0 1 3 8V5h4zm0 4H5v1a3 3 0 0 0 2 2.8zm10 0v3.8A3 3 0 0 0 19 8V7z"/></svg></a>
       </div>
     </div>
   </aside>
@@ -226,7 +227,7 @@
           <div id="mineTypeBox"><p class="mtlab" aria-hidden="true"><span>Tipo</span><b id="mineTypeNow"></b></p>
             <div class="mtypes" id="mineTypes" role="group" aria-label="Tipo"></div></div>
           <div class="minesel">
-            <label>Nombre o número <input id="mineQ" type="search" enterkeyhint="search" autocomplete="off"></label>
+            <label>Nombre o número <input id="mineQ" type="search" placeholder=" " aria-label="Nombre o número" enterkeyhint="search" autocomplete="off"></label>
             <label>Orden <select id="mineOrd"><option value="set">Por set</option><option value="rar">Más raras primero</option><option value="eur">Más caras primero</option><option value="nm">Nombre</option></select></label>
             <label>Set <select id="mineSet"></select></label>
             <label>Rareza <select id="mineRar"></select></label>
@@ -653,7 +654,8 @@
 
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Carta en grande">
   <button class="lbx" id="lbx" aria-label="Cerrar">×</button>
-  <button class="lbwish" id="lbwish" type="button" aria-pressed="false" aria-label="Wishlist"><i>♡</i><span>Wishlist</span></button>
+  <button class="lbx lbcopy" id="lbcopy" type="button" aria-label="Copiar nombre" title="Copiar nombre"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 5.5v-.1A1.9 1.9 0 0 0 13.6 3.5H5.4a1.9 1.9 0 0 0-1.9 1.9v8.2a1.9 1.9 0 0 0 1.9 1.9h.1"/></svg></button>
+  <button class="lbx lbwish" id="lbwish" type="button" aria-pressed="false" aria-label="Añadir a wishlist" title="Añadir a wishlist"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="add"><path d="M12 20.3 4.6 12.9a4.9 4.9 0 0 1 6.9-6.9l.5.5.5-.5a4.9 4.9 0 0 1 8.2 4.6"/><path d="M18 14v7M14.5 17.5h7"/></g><path class="in" d="M12 20.8 4.3 13.1a5.1 5.1 0 0 1 0-7.2 5.1 5.1 0 0 1 7.2 0l.5.5.5-.5a5.1 5.1 0 0 1 7.2 0 5.1 5.1 0 0 1 0 7.2z"/></svg></button>
   <aside class="lbside l" id="lbL" aria-label="Ilustraciones especiales" hidden></aside>
   <aside class="lbside r" id="lbR" aria-label="Más cartas" hidden></aside>
   <div class="lbimg" id="lbimg"></div>
@@ -670,7 +672,7 @@
     <button id="lbplus" aria-label="Añadir repetida">+</button>
     <button id="lbnext" aria-label="Carta siguiente">›</button>
   </div>
-  <div class="lblinks"><a id="lblink" href="#" target="_blank" rel="noopener">Ver en la web oficial</a><a id="lbcm" href="#" target="_blank" rel="noopener">Buscar en Cardmarket</a><button type="button" id="lbcopy">Copiar nombre</button></div>
+  <div class="lblinks"><a id="lblink" href="#" target="_blank" rel="noopener">Ver en la web oficial</a><a id="lbcm" href="#" target="_blank" rel="noopener">Buscar en Cardmarket</a></div>
 </div>
 <div class="lb" id="cv" hidden role="dialog" aria-modal="true" aria-label="Carta">
   <button class="lbx" id="cvx" aria-label="Cerrar">×</button>
@@ -680,6 +682,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=172"></script>
+<script type="module" src="app.js?v=173"></script>
 </body>
 </html>

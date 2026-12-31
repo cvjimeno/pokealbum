@@ -2,6 +2,16 @@
 
 Historial de versiones de HoloAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.98.0 · 31 dic 2026
+- **Buscar enseña cada ilustración una sola vez**, con su set y las banderas de los idiomas en los que existe. Al tocarla se abre en grande y ahí eliges el idioma. Si ya la tienes en alguno, sale esa.
+- **Una × para borrar** lo escrito en todos los buscadores.
+- **En «Ver en color», las que tienes llevan un borde fino** y un tic más pequeño, para que se vea más la carta.
+- En Repetidas, el número es el de las que te sobran: si tienes 5, pone ×4.
+- La carta en grande lleva el número y la rareza junto al nombre, y debajo el set y el ilustrador. Copiar el nombre y la wishlist son ahora dos iconos, arriba.
+- En el menú, Ajustes y Logros son dos iconos. Ya no hay punto verde: solo sale un aviso si algo no se ha podido guardar.
+- «Ver en color» y el candado tienen siempre su fondo: gris apagados y del color del tema encendidos.
+- Menos texto en toda la app («14/15» en vez de «14 de 15 cartas») y, en el móvil, hasta 4 cartas por fila.
+
 ## 1.97.2 · 29 dic 2026
 - **Las cartas ya no llevan borde añadido.** El dorado de las AR y SAR, el arcoíris de las más raras y el del color del tipo se podían confundir con el borde de la carta de verdad. La rareza se lee al abrirla en grande.
 - En el tema «Verde y dorado», los botones principales son verdes en toda la app, también «Abrir la cámara» del escáner. El dorado queda para el progreso y las wishlists.
