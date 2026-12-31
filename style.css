@@ -1208,6 +1208,10 @@ button.setrow{border:0;background:none}#logout{color:light-dark(#b3261e,#ff8a80)
   .pubcols{grid-template-columns:minmax(0,1fr);gap:18px}.pubcols .dcard{padding:10px 12px}.pubcols .drow{padding:7px 0;grid-template-columns:minmax(0,1fr) auto 42px;font-size:14.5px}.pubcols .drow b{font-size:14.5px}.pubcols .drow small{font-size:12.5px}.pubcta{flex-direction:column;align-items:stretch;text-align:center;gap:16px;padding-top:24px}
 }
 #pubOn>*+*{border-top:1px solid var(--line)}#pubOn>p{margin:0;padding-block:12px}#pubOn>p b{display:block;font-weight:600}#pubOff[hidden]+#pubOn{border-top:0}
+.publ span{min-width:0;overflow-wrap:anywhere;font-size:15px;line-height:1.35}.publ .btn{flex:none;min-height:44px}
+.puburl[hidden]{display:none}.head.athome .headact .kbtn{margin-block:-7px}.pubcols>:only-child{grid-column:1/-1}
+@media (max-width:599px){#pubForm .btn{width:100%}}
+a.ofwho[href]{text-decoration:underline;text-underline-offset:3px;padding-block:12px;margin-block:-12px}
 .setpad{display:grid;gap:14px;padding:18px 16px 16px}.setpad p{margin:0}.puburl{overflow-wrap:anywhere}#pubCard .setpad .form{margin:0}#pubCard .puburl{font-variant-numeric:tabular-nums}
 .folrow a{flex:1;color:inherit;font-weight:600;text-decoration:none;line-height:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.folrow a:hover{text-decoration:underline}
 #folDlg p{line-height:1.45}#folDlg .gbtn{margin:18px 0 12px}#folDlg .accfoot a{color:inherit}

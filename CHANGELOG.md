@@ -2,6 +2,12 @@
 
 Historial de versiones de HoloAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.99.0 · 31 dic 2026
+- **Enseñar tu colección es más fácil**: hay un botón en Inicio, y en Ajustes ves tu enlace y lo copias con un toque.
+- **Enlace más corto**: holoalbum.carlosvj.com/@tunombre. Los que ya tenías siguen funcionando.
+- La página de una colección con pocas cartas queda más limpia, sin huecos vacíos ni cartas repetidas.
+- En un set de otra persona, su nombre lleva a su página.
+
 ## 1.98.2 · 31 dic 2026
 - Los ilustradores llevan una paleta de pintor, en el menú y en cada carta: el pincel parecía un botón de editar.
 
