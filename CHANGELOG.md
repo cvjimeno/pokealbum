@@ -2,6 +2,9 @@
 
 Historial de versiones de HoloAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.101.0 · 31 dic 2026
+- **Avisar de un fallo o dar una idea**: en Ajustes, con o sin cuenta. Lo escribes ahí mismo y llega sin abrir el correo.
+
 ## 1.100.2 · 31 dic 2026
 - «Avisar de un fallo» se retira un momento: volverá como un formulario dentro de la app.
 
