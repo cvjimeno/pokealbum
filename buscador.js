@@ -183,6 +183,7 @@ const pick = (rows, gs, env) => rows.filter(x => gs.every(g => okGroup(g, x, env
 export const queryOf = terms => terms.map((t, i) => (i && t.or ? "o " : "") + (t.neg ? "-" : "") + t.raw).join(" ");
 
 export function search(raw, ix, env, lang = "") {
+  const size = l => env.key ? new Set(l.map(x => env.key(x.ref))).size : l.length; // env.key: la misma ilustración en varios idiomas cuenta una vez
   const rows = lang ? ix.rows.filter(x => x.lang === lang) : ix.rows;
   let { terms } = parse(raw, ix), note = null, gs = groupsOf(terms), hits = pick(rows, gs.filter(g => g[0].kind !== "status"), env);
   // erratas: solo para una palabra que no está en ninguna carta
@@ -199,7 +200,7 @@ export function search(raw, ix, env, lang = "") {
     if (h2.length) { gs = g2; hits = h2; note = { ...note, apart: one.flat().map(t => t.label) } }
   }
   const st = gs.filter(g => g[0].kind === "status"), list = st.length ? pick(hits, st, env) : hits, without = [];
-  if (!list.length && terms.length > 1) for (const t of terms) { if (t.kind === "sort") continue; const rest = terms.filter(y => y !== t), n = pick(rows, groupsOf(rest), env).length; if (n) without.push({ raw: t.raw, q: queryOf(rest), n }) }
+  if (!list.length && terms.length > 1) for (const t of terms) { if (t.kind === "sort") continue; const rest = terms.filter(y => y !== t), n = size(pick(rows, groupsOf(rest), env)); if (n) without.push({ raw: t.raw, q: queryOf(rest), n }) }
   return { terms, hits, list, note, without, status: st.length > 0, sort: terms.find(t => t.kind === "sort")?.sort || "" };
 }
 // primero las que llevan en el nombre lo que se ha escrito; app.js desempata

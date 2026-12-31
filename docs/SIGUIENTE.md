@@ -137,6 +137,7 @@ Las formas regionales, las mega y las Gigamax tienen ficha en `#/dex/<id de Poke
 - «UR» y «HR» significan cosas distintas en inglés y en japonés: esos códigos sacan las dos; «dorada» y «arcoíris» son exactas.
 - Un Pokémon se busca por `dex`, así que solo salen juntos los que están en el nombre de la carta, no los del dibujo de fondo. Las promos de las colecciones especiales no tienen fecha y no salen al buscar por año.
 - Las erratas solo se miran cuando una palabra no está en ninguna carta.
+- **Una ficha por ilustración** (1.98.0): `renderSearch` agrupa con `kin.find` (`loadKin`). Enseña la que tienes o, si no, la del primer idioma de las que coinciden (`sBest`). Contadores y «me faltan» van por ilustración, pero solo entre los idiomas buscados. Tocar una ficha siempre abre la carta y nunca marca, porque el idioma se elige dentro; al cerrar, `searchSync()` cambia la ficha a la versión marcada.
 
 ## Bloqueo, búsqueda y copia (1.25.0)
 - **Bloquear** (`pa-lockall`, uno para todo, solo en ese navegador): `change()` no marca y los álbumes no se organizan. Desde la 1.29.0 el candado y «Ver en color» (`pa-peek`; icono de carta a medio colorear desde la 1.97.1, antes un ojo, clase `peek` en `body`) están en la barra de arriba (móvil) y en el menú lateral (ordenador); `paintToggles()` pinta las dos copias.
@@ -284,4 +285,4 @@ Todo sale de `renderDash()` → `paintDash()`, para la colección que se ve (`ow
 - Cada página pone `<div class="bar"><div class="tools ctl" data-ctl="K">` con su control principal (buscador, pestañas o lista) y un `.viewpop` con las vistas, y después `<div class="morepanel" data-panel="K" hidden>` con los filtros. `app.js` («barra de controles») añade los botones: `[data-view=K]`, `[data-fil=K]` y la X `[data-filx=K]`. Una página nueva con filtros se hace así, sin botones propios.
 - `filCount(K, valores)` pone el número; `FILX[K]` dice qué limpia la X; `viewBtn(K, v)` cambia el icono (grid, table, binder). Los paneles abiertos se guardan en `pa-fil` solo en ordenador; en el móvil empiezan cerrados.
 - `[data-sel=id]`: pestañas que mueven un `<select>` oculto (se conserva lo guardado y los `change` de siempre).
-- Tamaño: `[data-size=set|flow|dex]`. En el móvil, número por fila (`pa-fila`, `--nset`, `--nflow`, `--ndex`); en ordenador S/M/L (`pa-tam`). `body[data-nset]`, etc. llevan el valor para ajustar letras. Logros se queda siempre en 3 por fila.
+- Tamaño: `[data-size=set|flow|dex]`. En el móvil, número por fila, hasta 4 (`pa-fila`, `--nset`, `--nflow`, `--ndex`); en ordenador S/M/L (`pa-tam`). `body[data-nset]`, etc. llevan el valor para ajustar letras. Logros se queda siempre en 3 por fila.

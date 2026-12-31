@@ -23,7 +23,7 @@ Capturas con una colección de ejemplo (no son datos de nadie real):
 | ![151 en vista cuadrícula](docs/img/151-en-progreso.webp) | ![Una carta en grande](docs/img/carta-grande.webp) |
 | 151 en «Cuadrícula», con el mismo set en otros idiomas arriba | La carta en grande: en qué idiomas existe, su precio orientativo y más cartas de ese Pokémon |
 | ![Buscar Eevee en todos los sets](docs/img/buscar.webp) | ![Sets en tabla](docs/img/sets-tabla.webp) |
-| Buscar en todos los sets e idiomas, con «Ver en color» (borde verde: las que tienes) | Los sets en tabla. Los que aún no están en la app se pueden pedir |
+| Buscar en todos los sets e idiomas, con «Ver en color» (tic verde: las que tienes) | Los sets en tabla. Los que aún no están en la app se pueden pedir |
 | ![Un álbum propio de Eevee y sus evoluciones](docs/img/album-propio.webp) | ![Álbum Pokédex](docs/img/album-pokedex.webp) |
 | Un álbum propio, con cartas de varios sets | Álbum Pokédex: qué Pokémon tienes y cuáles te faltan |
 | ![Inicio en modo oscuro](docs/img/inicio-oscuro.webp) | ![151 en modo oscuro](docs/img/151-oscuro.webp) |
