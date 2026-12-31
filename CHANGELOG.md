@@ -2,6 +2,9 @@
 
 Historial de versiones de HoloAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.98.2 · 31 dic 2026
+- Los ilustradores llevan una paleta de pintor, en el menú y en cada carta: el pincel parecía un botón de editar.
+
 ## 1.98.1 · 31 dic 2026
 - **Una sola insignia en la esquina de cada carta**, con los colores de tu tema: un tic centrado si tienes una y ×2, ×5… si tienes varias. Antes eran dos y tapaban más dibujo.
 - El ilustrador lleva el mismo pincel que en el menú.
