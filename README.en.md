@@ -25,7 +25,7 @@ Screenshots use a sample collection (not anyone's real data):
 | ![151 in grid view](docs/img/en/151-en-progreso.webp) | ![A card in large view](docs/img/en/carta-grande.webp) |
 | 151 in "Grid" view, with the same set in other languages at the top | A card in large view: the languages it exists in, its approximate price and more cards of that Pokémon |
 | ![Searching for Eevee across every set](docs/img/en/buscar.webp) | ![Sets as a table](docs/img/en/sets-tabla.webp) |
-| Search across every set and language, with "View in color" on (green tick: the ones you have) | Sets as a table. The ones not in the app yet can be requested |
+| Search across every set and language, with "View in color" on (with a tick: the ones you have) | Sets as a table. The ones not in the app yet can be requested |
 | ![A custom album of Eevee and its evolutions](docs/img/en/album-propio.webp) | ![Pokédex Album](docs/img/en/album-pokedex.webp) |
 | Your own album, with cards from several sets | Pokédex Album: which Pokémon you have and which are missing |
 | ![Home in dark mode](docs/img/en/inicio-oscuro.webp) | ![151 in dark mode](docs/img/en/151-oscuro.webp) |
