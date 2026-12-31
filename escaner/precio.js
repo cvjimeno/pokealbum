@@ -1,7 +1,7 @@
 // Precio orientativo de una carta (escáner y carta en grande): media de 30 días en Cardmarket, pedida a TCGdex en el momento.
 // Es un extra: si no hay conexión, TCGdex falla o la carta no tiene precio, no se enseña nada ni se avisa.
 // Lo último que se supo se guarda en este dispositivo (pa-precios): vale un día y, si luego no se puede preguntar, hasta 30.
-import { UI } from "../i18n.js?v=176";
+import { UI } from "../i18n.js?v=178";
 const LS = "pa-precios", DAY = 864e5, OLD = 30 * DAY, MAX = 1500, WAIT = 5000, REST = 30e3;
 let got = {}; try { got = JSON.parse(localStorage.getItem(LS)) || {} } catch { } // {"set:id": [cuándo, euros o 0 si no tiene, hasta, 1 si son dólares]}; con «hasta», las medias no se ponen de acuerdo y se enseña el tramo
 const save = () => { try { localStorage.setItem(LS, JSON.stringify(Object.fromEntries(Object.entries(got).sort((a, b) => b[1][0] - a[1][0]).slice(0, MAX)))) } catch { } };
@@ -14,7 +14,7 @@ export const priceKR = k => /^\w+kr:/.test(k); // coreana: Cardmarket la tiene e
 export const priceNow = (k, bare) => { const t = text(known(k, OLD)); return t && !bare && priceKR(k) ? t + " (JP)" : t }; // lo que ya se sabe, sin esperar
 
 let map; // sets/tcg.json (mktcg.py): dónde está cada set en TCGdex. Las coreanas apuntan a su gemela japonesa (mktcgkr.mjs); las chinas no están: no tienen precio
-const ids = () => map ||= fetch(new URL("../sets/tcg.json?v=176", import.meta.url)).then(r => r.ok ? r.json() : Promise.reject()).catch(() => { map = null; return {} });
+const ids = () => map ||= fetch(new URL("../sets/tcg.json?v=178", import.meta.url)).then(r => r.ok ? r.json() : Promise.reject()).catch(() => { map = null; return {} });
 const LOOSE = 1.5; // de 30 días, de 7 y tendencia: si la mayor pasa de la menor por esto, no se da una cifra sola
 const API = "https://api.tcgdex.net/v2/";
 async function where(k) { // [idioma, carta, ¿dólares?] en TCGdex. En tcg.json, «$»: solo vale su precio de TCGplayer (el de Cardmarket falta o es el de otra versión)
@@ -63,11 +63,11 @@ export function priceMark(k) { // para la etiqueta de la carta: precio exacto, t
   const lo = STEP[b], hi = STEP[b + 1]; if (!hi) return "> " + money(lo, 0); if (!b) return "< " + money(hi, 2);
   const d = hi > 1 ? 0 : 2, a = money(lo, d); return (UI === "es" ? a.replace(/\s*€/, "") : a) + "–" + money(hi, d);
 }
-// Valor de la colección: { eur } o { usd }, sin mezclarlos; 0 si se sabe que no tiene precio y null si aún no se ha mirado
-export const worth = k => { const { g, b } = best(k); if (g?.[3]) return g[1] > 0 ? { usd: g[1] } : 0; return g || b !== null ? (g ? g[1] > 0 : b >= 0) ? { eur: priceVal(k) } : 0 : null };
+// Valor de la colección: { eur } o { usd }; est: estimado (solo se sabe el tramo o es muy variable). 0 si se sabe que no tiene precio y null si aún no se ha mirado
+export const worth = k => { const { g, b } = best(k); if (g?.[3]) return g[1] > 0 ? { usd: g[1] } : 0; return g || b !== null ? (g ? g[1] > 0 : b >= 0) ? { eur: priceVal(k), est: !g || g[2] > 0 } : 0 : null };
 export const retry = () => { rest = 0 }; // lo pide una persona: no se espera al descanso tras un fallo
 export const hasPrice = async k => !!await where(k); // si TCGdex puede tener su precio
-export const cash = (n, cur) => money(n, n < 10 ? 2 : 0, cur); // sumas: sin céntimos, que son aproximadas
+export const cash = (n, cur, d = n < 10 ? 2 : 0) => money(n, d, cur); // sumas: sin céntimos, que son aproximadas
 // Las que tienen precio y pasan de min, de una lista de cartas. notnull va primero: sin él, una carta sin precio de Cardmarket deja colgada la petición
 async function over(lang, list, min) {
   const r = await fetch(`${API}${lang}/cards?id=eq:${encodeURIComponent(list.join("|"))}&pricing.cardmarket=notnull:&pricing.cardmarket.avg30=gte:${min}`, { signal: AbortSignal.timeout(WAIT * 2), referrerPolicy: "no-referrer" });
