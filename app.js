@@ -1,6 +1,6 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=187";
-import { shine } from "./holo.js?v=187";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=188";
+import { shine } from "./holo.js?v=188";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=2";
 import { cash, drift, fillPrices, hasPrice, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank, retry, worth } from "./escaner/precio.js?v=63";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
@@ -253,7 +253,7 @@ const actFirst = () => { if (!STATS || LS.get("pa-act1", false) || owner !== (us
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.107.0", APP_BUILD = 187;
+const APP_VERSION = "1.108.0", APP_BUILD = 188;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -384,7 +384,7 @@ $("#tabbar").addEventListener("click", e => {
   if (here) { e.preventDefault(); window.scrollTo(0, 0); if (find) { $("#sQ").focus({ preventScroll: true }); $("#sQ").select() } }
   else if (find) focusFind();
 });
-function focusFind() { if (touch.matches && !sq && (!sb || user)) { show("search"); $("#sQ").focus({ preventScroll: true }) } }
+function focusFind() { if (touch.matches && !FIND.q && (!sb || user)) { show("search"); $("#sQ").focus({ preventScroll: true }) } }
 $("#mback").onclick = () => $("#back").click();
 $(".mbrand").onclick = e => { if (/^#?\/?$/.test(location.hash)) { e.preventDefault(); window.scrollTo(0, 0) } }; // Inicio en el móvil: la bola de arriba, siempre visible
 /* ---------- teclado del móvil ---------- */
@@ -404,6 +404,12 @@ document.addEventListener("keydown", e => {
 /* ---------- páginas de cartas (un ilustrador, una rareza, Mis cartas, una wishlist, un Pokémon) y sus listas: los mismos controles en todas ---------- */
 const LUPA = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>';
 const CARDS = { art: ["#artist", "ilSets"], rar: ["#rarity", "rarBody"], mine: ["#mine", "mineGrid"], wl: ["#wlCards", "wlGrid"], vl: ["#vlCards", "vlGrid"], mon: ["#monCards", "dexCards"] }; // página: [caja, dónde van las cartas]
+// «Añadir cartas» a un álbum: el mismo buscador que #/buscar, copiado de ahí (ids con p en vez de s), y además un filtro por set
+{
+  const t = document.createElement("template"); t.innerHTML = $("#search").innerHTML.replace(/\bid="s(?=[A-Z])/g, 'id="p').replace(/"find"/g, '"pick"');
+  t.content.querySelector(".scanbtn").remove(); t.content.querySelector(".minesel").insertAdjacentHTML("beforeend", '<label>Set <select id="pSet"></select></label>');
+  const body = $("#pickBody"); body.before(t.content.querySelector(".bar"), t.content.querySelector(".morepanel")); body.append(t.content);
+}
 for (const [k, [root, body]] of Object.entries(CARDS)) $(root).innerHTML = `
   <div class="bar cbar"><div class="tools ctl" data-ctl="${k}">
     <input type="search" class="cq" enterkeyhint="search" autocomplete="off" placeholder="Buscar carta o número…" aria-label="Buscar carta">
@@ -504,7 +510,7 @@ const FILX = {
   sets: () => { $("#fSerie").value = ""; $("#fSort").value = "date:desc"; $("#fHidden").checked = histWant = false; renderSets() },
   dex: () => { $("#dexCatSel").value = dexCat = "all"; $("#dexThemeSel").value = dexType = dexTheme = ""; $("#dexMine").checked = false; dexShown = 200; renderDex() },
   il: () => listReset("il"), rars: () => listReset("rars"), art: () => cardsReset("art"), rar: () => cardsReset("rar"), mine: () => cardsReset("mine"), wl: () => cardsReset("wl"), vl: () => cardsReset("vl"), mon: () => cardsReset("mon"),
-  find: () => { $("#sLang").value = $("#sHave").value = $("#sOrd").value = ""; $("#sOrd").onchange({ target: $("#sOrd") }) },
+  find: () => findReset(FIND), pick: () => findReset(PICK),
   set: () => { Object.assign(cf, { rar: "", t: "", il: "" }); if (cur.kind === "set") { cf.o = "no"; LS.set("pa-cardord", "no"); view.sec = "all"; view.th = "" } saveView(); renderAlbum() },
 };
 $$("[data-filx]").forEach(b => b.onclick = () => { FILX[b.dataset.filx](); b.previousElementSibling.focus({ preventScroll: true }) });
@@ -692,7 +698,7 @@ function repaint() { // la colección que se ve ha cambiado fuera: se repinta la
   const on = id => !$("#" + id).hidden;
   if (on("home")) showHome(owner); else if (on("sets")) renderSets(); else if (on("artists") && artists) renderList("il"); else if (on("rarities") && rarBy) renderList("rars");
   else if (on("album") && cur?.set?.kind === "special" && !editing) renderAlbum();
-  else { $$("main [data-ref]").forEach(el => paintEl(el)); if (cur) { stats(); filter(); paintMons() } if (on("search")) searchCount() }
+  else { $$("main [data-ref]").forEach(el => paintEl(el)); if (cur) { stats(); filter(); paintMons() } if (on("search")) searchCount(FIND) }
   if (on("scan")) renderScan(); if (on("mine")) { const o = owner; loadOwned(o).then(() => { if (owner === o && on("mine")) renderMine() }) } // los datos de las cartas recién bajadas pueden no estar aún
   for (const id of ["awards", "award"]) if (on(id)) { const o = owner; loadOwned(o).then(() => awReady(id === "award")).catch(() => { }).then(() => { if (owner === o && on(id)) id === "award" ? renderAward() : renderAwards() }) }
   if (on("value")) valueNow();
@@ -2515,7 +2521,11 @@ $("#bkFile").onchange = async e => {
 };
 
 /* ---------- buscador general ---------- */
-let sq = "", sShown = 60, sT = null, sIdx = null;
+// Dos sitios con el mismo buscador: la página Buscar (ids con s) y «Añadir cartas» de un álbum (ids con p). tile: cómo se pinta cada ficha
+const finder = (p, k, tile) => ({ p, k, tile, q: "", shown: 60, t: null, hits: [], tiles: [], status: false, wordSort: "" }); // hits: ilustraciones encontradas, [[la misma en cada idioma], …] · tiles: las que se ven, { k: grupo, refs, html } · status: la búsqueda lleva «me faltan», «repetidas»… · wordSort: orden pedido con palabras
+const FIND = finder("s", "find", t => sTile(t.k, t.refs)), PICK = finder("p", "pick", t => pTile(t));
+const fEl = (F, id) => $("#" + F.p + id);
+let sIdx = null;
 async function searchIndex() {
   if (sIdx) return sIdx;
   await Promise.all([loadAllSets(), loadDex()]);
@@ -2524,10 +2534,9 @@ async function searchIndex() {
 async function showSearch() {
   await useOwner(defOwner()); await fresh(owner); cur = null; show("search");
   setHead(ownerName ? `Colección de ${ownerName}` : "", "Buscar cartas", "En todos los sets e idiomas.", "Buscar cartas", true);
-  if (document.activeElement !== $("#sQ")) { $("#sQ").value = sq; if (!touch.matches || !sq) $("#sQ").focus({ preventScroll: true }) } $("#sInfo").textContent = "Cargando cartas…"; $("#sGrid").innerHTML = "";
-  await Promise.all([searchIndex(), loadKin()]); if (!$("#search").hidden) renderSearch();
+  if (document.activeElement !== $("#sQ")) { $("#sQ").value = FIND.q; if (!touch.matches || !FIND.q) $("#sQ").focus({ preventScroll: true }) } $("#sInfo").textContent = "Cargando cartas…"; $("#sGrid").innerHTML = "";
+  await Promise.all([searchIndex(), loadKin()]); if (!$("#search").hidden) renderSearch(FIND);
 }
-let sHits = [], sTiles = []; // ilustraciones encontradas: [[la misma en cada idioma], …] · las que se ven: { k: grupo, refs, html }
 // una ilustración sale una vez, con su set y las banderas de los idiomas en los que existe; el idioma se elige al abrirla.
 // Se enseña la que tienes o, si no, la del primer idioma de las que coinciden con la búsqueda
 const sBest = refs => [...refs].sort((a, b) => (countOf(b) > 0) - (countOf(a) > 0) || LORDER[langOf(a)] - LORDER[langOf(b)])[0];
@@ -2539,7 +2548,7 @@ function sTile(k, refs) {
 // al cerrar una carta: si has marcado otro idioma, la ficha pasa a ese sin mover las demás
 function searchSync() {
   $$("#sGrid > .pocket").forEach((el, i) => {
-    const t = sTiles[i], html = t && sTile(t.k, t.refs); if (!t || html === t.html) return;
+    const t = FIND.tiles[i], html = t && sTile(t.k, t.refs); if (!t || html === t.html) return;
     t.html = html; el.outerHTML = html; const now = $("#sGrid").children[i]; paintEl(now); lazyImgs(now);
   });
 }
@@ -2598,57 +2607,63 @@ function undoScan() {
   for (const [r, n] of Object.entries(prev)) { const [code, id] = r.split(":"), m = setCounts(code); if (n) m[id] = n; else delete m[id]; paintRef(r); push(code, id) }
   scan = before; scanPut(); saveCounts(); stats(); if (!$("#scan").hidden) renderScan(); renderNav(); $("#toast").classList.remove("on");
 }
-let sStatus = false, sWordSort = ""; // la búsqueda lleva «me faltan», «repetidas»… · orden pedido con palabras
-const searchCount = () => { $("#sInfo").textContent = sStatus ? nCartas(sHits.length) : `${sHits.filter(gHave).length}/${sHits.length}` };
+const searchCount = F => { fEl(F, "Info").textContent = F.status ? nCartas(F.hits.length) : `${F.hits.filter(gHave).length}/${F.hits.length}` };
 // ejemplos de lo que entiende el buscador (buscador.js): salen con la caja vacía y se pueden tocar
 const S_TIPS = UI === "en" ? ["pikachu 2000", "charizard sir", "pikachu zekrom", "eevee family", "legendary gold", "hoenn fire ex", "gengar -vmax", "pikachu, raichu ar", "missing charizard", "arita oldest"]
   : ["pikachu 2000", "charizard sar", "pikachu zekrom", "eevee evoluciones", "legendarios dorada", "hoenn fuego ex", "gengar -vmax", "pikachu, raichu ar", "me faltan charizard", "arita antiguas"];
 const S_WHY = ["Por año. También vale «1999-2003» o «desde 2020».", "Por rareza, con el código inglés o el japonés.", "Pokémon que salen juntos en la misma carta.", "Toda su línea evolutiva.", "Por grupo: iniciales, legendarios, fósiles…",
   "Por región o generación, tipo y mecánica.", "Con un menos delante, lo que no quieres.", "Con una coma, uno u otro.", "Las que te faltan, tienes, repetidas o en wishlist.", "Por ilustrador. «Antiguas», «nuevas» o «raras» las ordena."];
-const setQuery = q => { sq = q; $("#sQ").value = q; sShown = 60; renderSearch() };
-function renderSearch() {
-  if (!sIdx || !kin) return;
-  $("#sOrd").value = sWordSort || LS.get("pa-searchord", ""); filCount("find", [$("#sLang").value, $("#sHave").value, $("#sOrd").value]);
-  const q = sq.trim(), lang = $("#sLang").value, have = $("#sHave").value, empty = q.length < 2 && !/[^\x00-\x7f]/.test(q) || !parse(q, sIdx).terms.length;
-  $("#sTips").hidden = !empty; $("#sTerms").hidden = $("#sNote").hidden = true; $("#sInfo").hidden = empty;
+const setQuery = (F, q) => { F.q = q; fEl(F, "Q").value = q; F.shown = 60; renderSearch(F) };
+const findReset = F => { for (const id of ["Lang", "Have", "Ord", "Set"]) { const e = fEl(F, id); if (e) e.value = "" } fEl(F, "Ord").onchange() };
+// un set concreto («Añadir cartas»): el mismo índice, solo con sus cartas. Las de una colección especial cuentan como las del set del que salen
+const setIdx = code => { const on = new Set(setData[code].cards.map(c => canon(code + ":" + c.id))); return { ...sIdx, rows: sIdx.rows.filter(x => on.has(x.ref)), vocab: null } };
+function renderSearch(F) {
+  if (!sIdx || !kin) return; const $f = id => fEl(F, id);
+  $f("Ord").value = F.wordSort || LS.get("pa-searchord", ""); const inSet = $f("Set")?.value || ""; filCount(F.k, [$f("Lang").value, $f("Have").value, $f("Ord").value, inSet]);
+  const q = F.q.trim(), lang = $f("Lang").value, have = $f("Have").value, idx = inSet ? setIdx(inSet) : sIdx;
+  const empty = F === PICK && (inSet || lang || have) ? false : q.length < 2 && !/[^\x00-\x7f]/.test(q) || !parse(q, sIdx).terms.length; // al añadir a un álbum también se puede hojear un set, o lo que tienes, sin escribir nada
+  $f("Tips").hidden = !empty; $f("Terms").hidden = $f("Note").hidden = true; $f("Info").hidden = empty;
   if (empty) {
-    $("#sTips").innerHTML = `<p class="muted small">Escribe un Pokémon, un entrenador, un ilustrador, un set o un número, y combínalos como quieras. Por ejemplo:</p><ul>${S_TIPS.map((t, i) => `<li><button class="chip" type="button" data-q="${esc(t)}" data-notr>${esc(t)}</button><span class="small">${esc(S_WHY[i])}</span></li>`).join("")}</ul>`;
-    sHits = []; $("#sGrid").hidden = true; $("#sGrid").innerHTML = ""; $("#sMore").hidden = true; return;
+    $f("Tips").innerHTML = `<p class="muted small">Escribe un Pokémon, un entrenador, un ilustrador, un set o un número, y combínalos como quieras. Por ejemplo:</p><ul>${S_TIPS.map((t, i) => `<li><button class="chip" type="button" data-q="${esc(t)}" data-notr>${esc(t)}</button><span class="small">${esc(S_WHY[i])}</span></li>`).join("")}</ul>`;
+    F.hits = []; $f("Grid").hidden = true; $f("Grid").innerHTML = ""; $f("More").hidden = true; return;
   }
-  const r = search(q, sIdx, { count: countOf, wish: ref => wlOf(owner).some(l => l.items.includes(ref)), key: kin.find }, lang); let list = r.list;
-  sStatus = r.status; sWordSort = r.sort; 
+  const r = search(q, idx, { count: countOf, wish: ref => wlOf(owner).some(l => l.items.includes(ref)), key: kin.find }, lang); let list = r.list;
+  F.status = r.status; F.wordSort = r.sort;
   // se cuenta por ilustración: tenerla en cualquiera de los idiomas buscados es tenerla
   const group = l => { const m = new Map(); for (const { ref } of l) { const k = kin.find(ref); m.has(k) ? m.get(k).push(ref) : m.set(k, [ref]) } return m }, hitG = group(r.hits), owned = x => gHave(hitG.get(kin.find(x.ref)));
   if (r.terms.some(t => t.kind === "status" && !t.or && t.label === (t.neg ? "Tengo" : "Me faltan"))) list = list.filter(x => !owned(x));
-  sHits = [...(r.status ? group(list) : hitG).values()];
+  F.hits = [...(r.status ? group(list) : hitG).values()];
   if (have) list = list.filter(x => owned(x) === (have === "have"));
   // qué ha entendido: solo si hay algo más que nombres y números; tocar una etiqueta la quita
   if (r.terms.some(t => !["species", "text", "num"].includes(t.kind) || t.neg || t.or)) {
-    $("#sTerms").hidden = false;
-    $("#sTerms").innerHTML = r.terms.map((t, i) => `${t.or && i ? "<span>o</span>" : ""}<button class="chip" type="button" data-q="${esc(queryOf(r.terms.filter(x => x !== t)))}" aria-label="${esc(`Quitar «${t.raw}» de la búsqueda`)}">${t.neg ? "<i>sin</i> " : ""}<b>${esc(t.label)}</b><span aria-hidden="true">×</span></button>`).join("");
+    $f("Terms").hidden = false;
+    $f("Terms").innerHTML = r.terms.map((t, i) => `${t.or && i ? "<span>o</span>" : ""}<button class="chip" type="button" data-q="${esc(queryOf(r.terms.filter(x => x !== t)))}" aria-label="${esc(`Quitar «${t.raw}» de la búsqueda`)}">${t.neg ? "<i>sin</i> " : ""}<b>${esc(t.label)}</b><span aria-hidden="true">×</span></button>`).join("");
   }
   const say = [];
   for (const [a, b] of r.note?.fix || []) say.push(`<p>${esc(`No encuentro «${a}». Te enseño «${b}».`)}</p>`);
   if (r.note?.apart) say.push(`<p>${esc(`No hay cartas con ${r.note.apart.join(" y ")} a la vez. Estas son las de cada uno.`)}</p>`);
   if (!r.list.length) say.push(`<p>Ninguna carta coincide con esa búsqueda.</p>` + (r.without.length ? `<p class="muted small">Quitando una palabra sí hay:</p><div class="terms">${r.without.map(w => `<button class="chip" type="button" data-q="${esc(w.q)}"><b>${esc(`Sin «${w.raw}»`)}</b> <span>${nCartas(w.n)}</span></button>`).join("")}</div>` : ""));
   if (r.list.length && !list.length) say.push(`<p>${have === "have" ? "No tienes ninguna de estas cartas." : "Las tienes todas."}</p>`);
-  $("#sNote").hidden = !say.length; $("#sNote").innerHTML = say.join(""); $("#sInfo").hidden = !r.list.length;
+  $f("Note").hidden = !say.length; $f("Note").innerHTML = say.join(""); $f("Info").hidden = !r.list.length;
   // por defecto: el Pokémon escrito antes que quien solo lo menciona, luego las que tienes y las más nuevas. Las que no tienen fecha, siempre al final
-  const ord = $("#sOrd").value = sWordSort || LS.get("pa-searchord", ""), k = new Map(list.map(x => [x, ord === "rar" ? rarVal(x.ref) : ord ? 0 : nameRank(r.terms, x) * 2 + (countOf(x.ref) > 0 ? 1 : 0)]));
+  const ord = $f("Ord").value = F.wordSort || LS.get("pa-searchord", ""), k = new Map(list.map(x => [x, ord === "rar" ? rarVal(x.ref) : ord || inSet && !r.terms.length ? 0 : nameRank(r.terms, x) * 2 + (countOf(x.ref) > 0 ? 1 : 0)]));
   list = [...list].sort((a, b) => k.get(b) - k.get(a) || (!a.rel - !b.rel) || (ord === "old" ? a.rel.localeCompare(b.rel) : b.rel.localeCompare(a.rel)));
-  searchCount();
-  $("#sGrid").hidden = !list.length; $("#sGrid").innerHTML = (sTiles = [...group(list)].slice(0, sShown).map(([k, refs]) => ({ k, refs, html: sTile(k, refs) }))).map(t => t.html).join("");
-  const nG = group(list).size; $("#sMore").hidden = nG <= sShown; $("#sMore").textContent = `Ver más (${nG - sShown})`;
-  $$("#sGrid [data-ref]").forEach(el => paintEl(el)); lazyImgs($("#sGrid"));
+  searchCount(F);
+  $f("Grid").hidden = !list.length; $f("Grid").innerHTML = (F.tiles = [...group(list)].slice(0, F.shown).map(([k, refs]) => { const t = { k, refs }; t.html = F.tile(t); return t })).map(t => t.html).join("");
+  const nG = group(list).size; $f("More").hidden = nG <= F.shown; $f("More").textContent = `Ver más (${nG - F.shown})`;
+  $f("Grid").querySelectorAll("[data-ref]").forEach(el => paintEl(el)); lazyImgs($f("Grid"));
 }
-$("#search").addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (b) setQuery(b.dataset.q) });
-$("#sOrd").onchange = e => { // elegir un orden manda sobre el que se escribió con palabras
-  LS.set("pa-searchord", e.target.value); sShown = 60;
-  if (sWordSort) setQuery(queryOf(parse(sq, sIdx).terms.filter(t => t.kind !== "sort"))); else renderSearch();
-};
-$("#sQ").oninput = e => { sq = e.target.value; clearTimeout(sT); sT = setTimeout(() => { sShown = 60; renderSearch() }, 180) };
-$("#sLang").onchange = $("#sHave").onchange = () => { sShown = 60; renderSearch() };
-$("#sMore").onclick = () => { sShown += 120; renderSearch() };
+for (const F of [FIND, PICK]) {
+  const again = () => { F.shown = 60; renderSearch(F) };
+  (F === FIND ? $("#search") : $("#pickBody")).addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (b) setQuery(F, b.dataset.q) });
+  fEl(F, "Ord").onchange = () => { // elegir un orden manda sobre el que se escribió con palabras
+    LS.set("pa-searchord", fEl(F, "Ord").value);
+    if (F.wordSort) setQuery(F, queryOf(parse(F.q, sIdx).terms.filter(t => t.kind !== "sort"))); else again();
+  };
+  fEl(F, "Q").oninput = e => { F.q = e.target.value; clearTimeout(F.t); F.t = setTimeout(again, 180) };
+  for (const id of ["Lang", "Have", "Set"]) if (fEl(F, id)) fEl(F, id).onchange = again;
+  fEl(F, "More").onclick = () => { F.shown += 120; renderSearch(F) };
+}
 
 /* ---------- vista de álbum (set o personalizado) ---------- */
 function pocketHTML(ref, slot) {
@@ -2859,7 +2874,7 @@ function paintMons() {
   const o = owner, here = () => cur?.set?.kind === "dex" && owner === o && !$("#album").hidden; if (!here()) return;
   dexReady(o).then(() => { if (!here()) return; $$("#pages [data-ref]").forEach(el => paintEl(el)); stats(); filter(); if (lbRef) lbRender() });
 }
-function paintRef(ref, fresh) { if (sHits.length && !$("#search").hidden) searchCount(); const k = canon(ref); $$("main [data-ref]").forEach(el => { const r = el.dataset.ref; if (r === ref || canon(r) === k) paintEl(el, fresh) }); if (!isMarks(k.split(":")[0])) paintMons(); if (lbRef && canon(lbRef) === k) lbRender() }
+function paintRef(ref, fresh) { if (FIND.hits.length && !$("#search").hidden) searchCount(FIND); const k = canon(ref); $$("main [data-ref]").forEach(el => { const r = el.dataset.ref; if (r === ref || canon(r) === k) paintEl(el, fresh) }); if (!isMarks(k.split(":")[0])) paintMons(); if (lbRef && canon(lbRef) === k) lbRender() }
 
 let extras = LS.get("pa-extras", {});
 const secOn = (s, x) => !x.opt || (extras[s.code] || []).includes(x.k);
@@ -3006,7 +3021,7 @@ for (const b of $$("#langBtn,.viewwrap>button")) b.onclick = () => { const w = b
 // tocar fuera cierra el desplegable; si se toca una carta, ese toque no la marca
 document.addEventListener("click", e => {
   const w = $(".langwrap.open,.viewwrap.open"); if (!w || w.contains(e.target)) return;
-  popClose(); if (e.target.closest("main :is(.pocket,.tile,.mon-tile,.ilc)")) { e.preventDefault(); e.stopPropagation() }
+  popClose(); if (e.target.closest(":is(main,#pickDlg) :is(.pocket,.tile,.mon-tile,.ilc)")) { e.preventDefault(); e.stopPropagation() }
 }, true);
 document.addEventListener("keydown", e => { const w = e.key === "Escape" && $(".langwrap.open,.viewwrap.open"); if (w) { popClose(); w.querySelector("button").focus({ preventScroll: true }) } });
 $("#q").oninput = e => { view.q = e.target.value; saveView(); filter() };
@@ -3084,34 +3099,81 @@ $("#albumDel").onclick = async () => {
 
 /* ---------- elegir cartas ---------- */
 function setOpts(f) { const o = sets.filter(s => !inPlay(s)); return sets.filter(inPlay).map(f).join("") + (o.length ? `<optgroup label="Antiguos en inglés">${o.map(f).join("")}</optgroup>` : "") }
+let pickIn = new Set(), pickUndo = null; // cartas que ya están en el álbum · la última añadida, para deshacerla
+const pickSay = t => { $("#pickInfo").textContent = t; $("#pickUndo").hidden = !pickUndo };
 async function openPicker(slot) {
-  pickTarget = slot;
-  const sel = $("#pickSet");
-  if (!sel.options.length) sel.innerHTML = setOpts(s => `<option value="${s.code}">${esc(s.name)} · ${flag(s.lang)} ${esc(s.lang)}</option>`);
-  $("#pickQ").value = ""; $("#pickDlg").showModal(); await renderPicker(); $("#pickQ").focus();
+  pickTarget = slot; pickUndo = null; const a = cur.album, per = a.cols * a.rows, body = $("#pickBody");
+  if (!$("#pSet").options.length) $("#pSet").innerHTML = `<option value="">Todos</option>` + setOpts(s => s.kind === "dex" ? "" : `<option value="${s.code}">${esc(s.name)} · ${flag(s.lang)} ${esc(s.lang)}</option>`);
+  pickSay(slot !== null ? `Se pondrá en el hueco ${slot % per + 1} de la hoja ${Math.floor(slot / per) + 1}.` : "Toca las cartas para añadirlas al final del álbum.");
+  PICK.q = $("#pQ").value = ""; PICK.shown = 60; body.scrollTop = 0; $("#pickDlg").showModal(); $("#pQ").focus({ preventScroll: true }); // dentro del toque: si no, iOS no abre el teclado
+  if (!sIdx || !kin) { $("#pInfo").hidden = false; $("#pInfo").textContent = "Cargando cartas…" }
+  try { await Promise.all([searchIndex(), loadKin()]) } catch { $("#pInfo").textContent = "No se pudieron cargar las cartas. Comprueba la conexión y vuelve a abrirlo."; return }
+  if ($("#pickDlg").open) { pickMarks(); renderSearch(PICK) }
 }
-async function renderPicker() {
-  const code = $("#pickSet").value, d = await loadSet(code), q = $("#pickQ").value.trim().toLowerCase(), onlyOwn = $("#pickOwn").checked;
-  const inAlbum = new Set(cur.album.slots.filter(Boolean));
-  const list = d.cards.filter(c => (!q || (c.nm + " " + c.no + " " + (c.sub || "")).toLowerCase().includes(q)) && (!onlyOwn || countOf(code + ":" + c.id)));
-  $("#pickInfo").textContent = pickTarget !== null ? `Se pondrá en el hueco ${pickTarget % (cur.album.cols * cur.album.rows) + 1} de la hoja ${Math.floor(pickTarget / (cur.album.cols * cur.album.rows)) + 1}.` : "Toca las cartas para añadirlas al final del álbum.";
-  $("#pickGrid").innerHTML = list.slice(0, 300).map(c => { const r = code + ":" + c.id, u = imgUrl(code, c), k = COL[c.t] || COL.C; return `<button class="pick${inAlbum.has(r) ? " in" : ""}${countOf(r) ? " have" : ""}" data-r="${esc(r)}" style="--c1:${k[0]};--c2:${k[1]};--tx:${k[2]}">${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : `<span class="ph">${esc(c.nm)}</span>`}<span class="pl">${esc(c.no)} · ${esc(c.nm)}</span></button>` }).join("") || `<p class="muted">Nada coincide.</p>`;
+const pickMarks = () => { pickIn = new Set(cur.album.slots.filter(Boolean).map(canon)) };
+// como en Buscar, una ficha por ilustración; debajo, una bandera por versión para elegir cuál se pone en el álbum
+function pTile(t) {
+  const all = (kin.by[t.k] || t.refs).filter(r => !setOf(r).kind || t.refs.includes(r)).sort((a, b) => LORDER[langOf(a)] - LORDER[langOf(b)]), ref = t.ref ??= sBest(t.refs);
+  const btns = all.length > 1 ? `<div class="ilvers" role="group" aria-label="Idioma de la carta">${all.map(v => `<button type="button" data-alt="${esc(v)}" aria-pressed="${v === ref}" class="${countOf(v) > 0 ? "own" : ""}" title="${esc(setOf(v).name)}" aria-label="${esc(`${LANGS[langOf(v)][1]} · ${setOf(v).name}`)}">${flag(langOf(v))}</button>`).join("")}</div>` : "";
+  return `<div class="ilart">${pocketHTML(ref, -1).replace('<span class="ct', `<span class="from">${all.length > 1 ? "" : flag(langOf(ref)) + " "}${esc(setOf(ref).name)}</span>${pickIn.has(ref) ? '<span class="inalb">✓ En el álbum</span>' : ""}<span class="ct`)}${btns}</div>`;
 }
-$("#pickSet").onchange = renderPicker; $("#pickQ").oninput = renderPicker; $("#pickOwn").onchange = renderPicker;
+function pickPaint(i) { const t = PICK.tiles[i], el = $("#pGrid").children[i], html = pTile(t); if (html === t.html) return; t.html = html; el.outerHTML = html; const now = $("#pGrid").children[i]; paintEl(now.querySelector("[data-ref]")); lazyImgs(now) }
 $("#pickX").onclick = () => $("#pickDlg").close();
 $("#pickDlg").addEventListener("close", () => { if (cur?.kind === "album") renderAlbum() });
-$("#pickGrid").addEventListener("click", e => {
-  const b = e.target.closest("[data-r]"); if (!b) return;
-  const a = cur.album, r = b.dataset.r;
-  let at = pickTarget;
-  if (at === null) at = a.slots.length;
-  a.slots[at] = r; for (let i = 0; i < a.slots.length; i++) a.slots[i] ??= null;
-  pickTarget = null; b.classList.add("in"); saveSoon();
-  const per = a.cols * a.rows; toast(`${cardOf(r)?.nm || "Carta"} → hoja ${Math.floor(at / per) + 1}`, false);
-  $("#pickInfo").textContent = "Toca más cartas para añadirlas al final del álbum.";
+$("#pickBody").addEventListener("touchmove", () => { if (document.activeElement === $("#pQ")) $("#pQ").blur() }, { passive: true }); // al bajar por las cartas, fuera el teclado
+$("#pGrid").addEventListener("click", e => {
+  const el = e.target.closest(".ilart"), i = [...$("#pGrid").children].indexOf(el), t = PICK.tiles[i]; if (!t) return;
+  const v = e.target.closest("[data-alt]"); if (v) { t.ref = v.dataset.alt; pickPaint(i); return [...$("#pGrid").children[i].querySelectorAll("[data-alt]")].find(b => b.dataset.alt === t.ref).focus({ preventScroll: true }) }
+  if (!e.target.closest(".pocket")) return;
+  const a = cur.album, per = a.cols * a.rows, at = pickTarget ?? trimSlots(a.slots).length;
+  pickUndo = { at, was: pickTarget, old: a.slots[at] ?? null, i }; a.slots[at] = t.ref; for (let j = 0; j < a.slots.length; j++) a.slots[j] ??= null;
+  pickTarget = null; saveSoon(); pickMarks(); pickPaint(i); pickSay(`✓ ${cardOf(t.ref)?.nm || "Carta"} → hoja ${Math.floor(at / per) + 1}`);
 });
+$("#pickUndo").onclick = () => {
+  const u = pickUndo; if (!u) return; const a = cur.album; a.slots[u.at] = u.old; a.slots = trimSlots(a.slots); pickTarget = u.was; pickUndo = null; saveSoon(); pickMarks();
+  PICK.tiles.forEach((t, i) => pickPaint(i)); pickSay("Carta quitada del álbum."); $("#pQ").focus({ preventScroll: true });
+};
 
-
+/* ---------- carta en grande: en qué álbumes está ---------- */
+let albGone = {}, albQ = Promise.resolve(), albTouched = false; // huecos de los que se ha quitado, para devolverla a su sitio si se vuelve a marcar
+const albHer = () => owner !== myId() && canEdit && !isVisit(owner) ? albSeen[owner] || [] : []; // los de la otra persona, si puedes cambiar su colección
+const albFind = id => cur?.album?.id === id ? cur.album : [...myAlbums, ...albHer()].find(a => a.id === id);
+const albIn = ref => [...myAlbums, ...albHer()].some(a => a.slots.some(r => r && canon(r) === canon(ref)));
+function lbAlb() {
+  const b = $("#lbalb"), on = albIn(lbRef); b.hidden = isMarks(lbRef.split(":")[0]) || $("#lb").classList.contains("lbview") || !!sb && !user;
+  b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); b.title = tr(on ? "En tus álbumes" : "Añadir a álbum"); b.setAttribute("aria-label", b.title);
+}
+$("#lbalb").onclick = async () => {
+  if (locked) return toast(LOCKMSG, false);
+  albGone = {}; albTouched = false; $("#albPickName").value = $("#albPickErr").textContent = ""; albPickList(); $("#albPick").showModal();
+  // con cuenta, se traen los álbumes por si se han cambiado en otro dispositivo, para no pisarlos
+  if (!sb || !user || cur?.kind === "album") return;
+  const hers = owner !== myId() && canEdit && !isVisit(owner) ? owner : "", [m, h] = await Promise.all([fetchAlbums(myId()), hers && fetchAlbums(hers)]).catch(() => []);
+  if (albTouched || !$("#albPick").open) return;
+  if (m && !m.local) { myAlbums = m.list; albumsLocal = false } if (h && hers === owner) albSeen[hers] = h.list; albPickList();
+};
+function albPickList() {
+  const c = cardOf(lbRef), her = albHer(); if (!c) return; $("#albPickCard").textContent = `${c.nm} ${c.no}`;
+  const row = a => { const n = a.slots.filter(Boolean).length; return `<label class="check"><input type="checkbox" value="${esc(a.id)}"${a.slots.some(r => r && canon(r) === canon(lbRef)) ? " checked" : ""}><span data-notr>${esc(a.name)}</span><small class="muted">${n}</small></label>` };
+  $("#albPickList").innerHTML = her.length ? `<h3>${esc(`Álbumes de ${ownerName}`)}</h3>${her.map(row).join("")}${myAlbums.length ? `<h3>Mis álbumes</h3>` : ""}${myAlbums.map(row).join("")}` : myAlbums.map(row).join("") || `<p class="muted">Todavía no tienes álbumes.</p>`;
+}
+function albSaved(a) {
+  albTouched = homeOld = true; $("#albPickErr").textContent = "";
+  albQ = albQ.then(() => saveAlbum(a)).then(() => renderNav()).catch(e => { $("#albPickErr").textContent = "No se pudo guardar: " + e.message; toast("No se pudo guardar: " + e.message, false) });
+  lbAlb(); if (cur?.album === a && !$("#album").hidden) renderAlbum();
+}
+$("#albPickList").addEventListener("change", e => {
+  const a = albFind(e.target.value), ref = canon(lbRef); if (!a) return;
+  if (e.target.checked) { const back = (albGone[a.id] || []).filter(i => !a.slots[i]); a.slots = trimSlots(a.slots); for (const i of back.length ? back : [a.slots.length]) a.slots[i] = ref; for (let i = 0; i < a.slots.length; i++) a.slots[i] ??= null }
+  else { albGone[a.id] = []; a.slots = trimSlots(a.slots.map((r, i) => r && canon(r) === ref ? (albGone[a.id].push(i), null) : r)) }
+  e.target.parentElement.querySelector("small").textContent = a.slots.filter(Boolean).length; albSaved(a);
+});
+$("#albPickForm").addEventListener("submit", async e => {
+  if (e.submitter?.value === "close") return; e.preventDefault();
+  const i = $("#albPickName"), name = i.value.trim(); if (!name) return; i.value = ""; albTouched = true;
+  try { await albQ; await saveAlbum({ id: "l-" + Date.now().toString(36), user_id: myId(), name, cols: 3, rows: 3, slots: [canon(lbRef)] }, true); homeOld = true; renderNav(); albPickList(); lbAlb() }
+  catch (err) { i.value = name; $("#albPickErr").textContent = "No se pudo guardar: " + err.message }
+});
 
 /* ---------- Pokédex ---------- */
 let dex = null, dexType = "", dexCat = "all", dexShown = 200, dexTheme = "";
@@ -3436,7 +3498,7 @@ function lbRender(fast) {
   const auto = byCards(ref), ro = !canEdit || locked || auto, lk = canEdit && locked && !auto, t = $("#lbtog"); // con el candado puesto, su icono va en el propio botón, que está apagado
   t.innerHTML = `${lk ? '<i aria-hidden="true">🔒</i> ' : ""}<span>${auto ? "✓ Por tus cartas" : n ? "✓ La tengo" : "¡La tengo!"}</span>${n > 1 && !auto ? ` <span>×${n}</span>` : ""}`; t.title = lk ? tr("Bloqueado") : auto ? tr("Se marca solo porque hay cartas suyas") : ""; t.classList.toggle("on", n > 0); t.classList.toggle("lk", lk); t.classList.toggle("auto", auto);
   $("#lbminus").disabled = !n || ro; $("#lbplus").disabled = $("#lbtog").disabled = ro;
-  lbWl(); lbMarket();
+  lbWl(); lbAlb(); lbMarket();
   const a = $("#lblink"); if (c.jp) { a.href = "https://www.pokemon-card.com/card-search/details.php/card/" + c.jp; a.hidden = false } else a.hidden = true;
   lbSync(); lbFlags(); requestAnimationFrame(toastSpot);
 }

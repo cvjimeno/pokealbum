@@ -2,6 +2,11 @@
 
 Historial de versiones de HoloAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.108.0 · 1 ene 2027
+- **Añadir cartas a un álbum con el buscador completo**: busca a la vez en todos los sets, con los mismos filtros, ejemplos y órdenes que la página Buscar. También puedes elegir un set y hojearlo entero.
+- Si una carta existe en varios idiomas, eliges la versión con las banderas de debajo. Si te equivocas, «Deshacer».
+- **Botón de álbum en la carta en grande**, junto al de wishlist: enseña tus álbumes para meterla o sacarla, y puedes crear uno nuevo ahí mismo.
+
 ## 1.107.0 · 1 ene 2027
 - **HoloAlbum estrena dirección: holoalbum.carlosvj.com.** La antigua te lleva a la nueva y te ayuda a pasar tus cartas.
 - Si tenías la app instalada, instálala otra vez desde la dirección nueva, comprueba que están tus cartas y borra el icono antiguo.
