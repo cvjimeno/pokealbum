@@ -26,7 +26,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=190">
+<link rel="stylesheet" href="style.css?v=191">
 <script>try{const t=JSON.parse(localStorage.getItem("pa-theme"));if(t)document.documentElement.dataset.theme=t}catch{}</script>
 <script>document.documentElement.classList.add("boot")</script>
 </head>
@@ -323,49 +323,73 @@
         <div id="newsBody"></div>
       </section>
 
-      <!-- Ajustes -->
+      <!-- Ajustes: la lista (#setnav) y un apartado por fila para lo que pide leer o escribir (#/compartir/<nombre> enseña #p-<nombre>). Una fila con «hidden» apaga su apartado -->
       <section id="share" class="panel" hidden>
-        <!-- cuenta opcional de la web pública (CLOUD en app.js). No sale si config.js no la trae o si el navegador usa otro servidor -->
-        <div class="setgrp" id="cloudCard" role="group" aria-labelledby="cloudT" hidden>
-          <p class="setgrph"><span id="cloudT">Cuenta</span></p>
-          <div class="setlist">
-            <div id="accIn">
+        <div id="setnav">
+          <div class="setgrp" id="accCard" hidden role="group" aria-labelledby="accT">
+            <p class="setgrph"><span id="accT">Cuenta</span><small id="who" data-notr></small></p>
+            <div class="setlist">
+              <!-- cuenta opcional de la web pública (CLOUD en app.js). No sale si config.js no la trae o si el navegador usa otro servidor -->
+              <a class="setrow go" id="cloudCard" href="#/compartir/cuenta" hidden><i class="accav" id="accAv2" aria-hidden="true" data-notr hidden></i><span><b id="accRow"></b><small id="accRowS"></small></span></a>
+              <a class="setrow go own" id="nameCard" href="#/compartir/nombre" hidden>Mi nombre<small id="nameVal" data-notr></small></a>
+              <a class="setrow go own" id="passCard" href="#/compartir/clave" hidden>Contraseña</a>
+              <a class="setrow go own" id="shareCard" href="#/compartir/personas" hidden>Compartir mi colección<small id="shareVal"></small></a>
+              <a class="setrow go" id="pubCard" href="#/compartir/visible" hidden>Enseñar mi colección<small id="pubVal"></small></a>
+              <a class="setrow go" id="folCard" href="#/compartir/sigues" hidden>Sigues a<small id="folVal"></small></a>
+            </div>
+          </div>
+          <div class="setgrp" role="group" aria-labelledby="datT">
+            <p class="setgrph"><span id="datT">Tus datos</span></p>
+            <div class="setlist">
+              <p class="setrow syncrow">Estado<small><i class="syncdot" aria-hidden="true"></i><span id="sync">Cargando…</span></small></p>
+              <a class="setrow go" id="bkCard" href="#/compartir/copia">Copia de seguridad<small id="bkVal"></small></a>
+              <a class="setrow go" id="srvCard" href="#/compartir/servidor">Servidor<small id="srvVal"></small></a>
+            </div>
+          </div>
+          <div class="setgrp" role="group" aria-labelledby="appT">
+            <p class="setgrph"><span id="appT">App</span></p>
+            <div class="setlist">
+              <div class="setpad"><b id="themeT">Tema</b><div class="themes" id="themes" role="radiogroup" aria-labelledby="themeT"></div></div>
+              <label class="setrow">Idioma de la app<select id="uiLang"><option value="es">🇪🇸 Español</option><option value="en">🇬🇧 English</option></select></label>
+              <label class="setrow" id="statCard" hidden><span>No contar mis visitas<small>Estadísticas anónimas, sin cookies</small></span><input type="checkbox" role="switch" class="switch" id="noCount"></label>
+              <a class="setrow go" id="insCard" href="#/compartir/instalar">Instalar la app</a>
+              <button class="setrow" id="verCheck" type="button">Buscar actualización</button>
+            </div>
+          </div>
+          <div class="setgrp" role="group" aria-labelledby="infT">
+            <p class="setgrph"><span id="infT">Ayuda e información</span></p>
+            <div class="setlist">
+              <a class="setrow go" href="#/novedades">Qué hay de nuevo<small><i class="newstag" id="newsNew" hidden>Nuevo</i><span id="verNow"></span></small></a>
+              <a class="setrow go" id="fbCard" href="#/compartir/aviso" hidden>Avisar de un fallo o dar una idea</a>
+              <a class="setrow go" id="valCard" href="#/compartir/valor">Cómo se calcula el valor</a>
+              <a class="setrow go" id="srcCard" href="#/compartir/fuentes">Fuentes de datos e imágenes</a>
+              <a class="setrow go" data-cloud href="privacidad.html" hidden>Política de privacidad</a>
+            </div>
+          </div>
+          <div class="setlist" id="outCard"><button class="setrow" id="logout" type="button">Cerrar sesión</button></div>
+        </div>
+        <div id="setpanes">
+          <div class="setpane" id="p-cuenta" hidden><h2>Cuenta</h2><div class="setlist"><div id="accIn">
               <div class="acctx"><b>No pierdas tus cartas</b><p>Con tu cuenta las tienes en cualquier móvil u ordenador.</p></div>
               <div id="accTry"><div class="gbtn" id="gBtn"></div></div>
               <div class="accfoot"><p class="gmsg" id="accMsg" role="status"></p><button class="linkbtn galt" id="accAlt" type="button" hidden>¿No se abre? Entrar por otra vía</button><p class="muted small">Al entrar confirmas tener 16 años · <a href="privacidad.html">Privacidad</a></p></div>
             </div>
-            <div id="accOn" hidden><p class="setrow"><i class="accav" id="accAv" aria-hidden="true" data-notr></i><span><b id="accWho" data-notr></b><small>Tus cartas se guardan en tu cuenta</small></span></p><button class="setrow" id="accSave" type="button">Descargar mis datos</button><button class="setrow" id="accDel" type="button">Borrar mi cuenta</button></div>
-          </div>
-        </div>
-        <div class="setgrp" id="accCard" role="group" aria-labelledby="accT">
-          <p class="setgrph"><span id="accT">Cuenta</span><small id="who" data-notr></small></p>
-          <div class="setlist">
-            <details id="nameCard"><summary>Mi nombre<small id="nameVal" data-notr></small></summary>
-              <form id="nameForm" class="form"><input id="myName" type="text" maxlength="40" placeholder="Cómo te verán los demás" aria-label="Tu nombre"><button class="btn" type="submit">Guardar</button></form>
-            </details>
-            <details id="passCard"><summary>Contraseña</summary>
-              <p class="muted small">Para entrar desde otro navegador o desde la app del móvil sin esperar al email.</p>
+            <div id="accOn" hidden><p class="setrow"><i class="accav" id="accAv" aria-hidden="true" data-notr></i><span><b id="accWho" data-notr></b><small>Tus cartas se guardan en tu cuenta</small></span></p><button class="setrow" id="accSave" type="button">Descargar mis datos</button><button class="setrow" id="accDel" type="button">Borrar mi cuenta</button></div></div></div>
+          <div class="setpane" id="p-nombre" hidden><h2>Mi nombre</h2><div class="setlist"><div class="setpad"><form id="nameForm" class="form"><input id="myName" type="text" maxlength="40" placeholder="Cómo te verán los demás" aria-label="Tu nombre"><button class="btn" type="submit">Guardar</button></form></div></div></div>
+          <div class="setpane" id="p-clave" hidden><h2>Contraseña</h2><div class="setlist"><div class="setpad"><p class="muted small">Para entrar desde otro navegador o desde la app del móvil sin esperar al email.</p>
               <form id="passForm" class="form">
                 <input type="email" autocomplete="username" id="passUser" hidden>
                 <input id="newPass" type="password" required minlength="6" autocomplete="new-password" placeholder="Nueva contraseña (mín. 6)" aria-label="Nueva contraseña">
                 <button class="btn" type="submit">Guardar contraseña</button>
-              </form>
-            </details>
-            <details id="shareCard"><summary>Compartir mi colección<small id="shareVal"></small></summary>
-              <p class="muted small">La otra persona entra con su email y elige tu colección arriba en el menú.</p>
+              </form></div></div></div>
+          <div class="setpane" id="p-personas" hidden><h2>Compartir mi colección</h2><div class="setlist"><div class="setpad"><p class="muted small">La otra persona entra con su email y elige tu colección arriba en el menú.</p>
               <form id="shareForm" class="form">
                 <input id="shareEmail" type="email" required placeholder="email@ejemplo.com" aria-label="Email con quien compartir">
                 <label class="check"><input type="checkbox" id="shareEdit"> Puede marcar cartas</label>
                 <button class="btn main" type="submit">Compartir</button>
               </form>
-              <ul id="myShares" class="sharelist"></ul>
-            </details>
-          </div>
-        </div>
-        <div class="setgrp" id="pubCard" role="group" aria-labelledby="pubH" hidden>
-          <p class="setgrph"><span id="pubH">Enseñar mi colección</span></p>
-          <div class="setlist">
-            <div id="pubOff" class="setpad">
+              <ul id="myShares" class="sharelist"></ul></div></div></div>
+          <div class="setpane" id="p-visible" hidden><h2>Enseñar mi colección</h2><div class="setlist"><div id="pubOff" class="setpad">
               <div class="acctx"><b>Comparte tus cartas con un enlace</b><p>Quien lo abra ve tus cartas, sin poder cambiarlas. No ve tu correo, tus álbumes ni tus wishlists.</p></div>
               <form id="pubForm" class="form"><input id="pubName" type="text" required maxlength="24" autocomplete="off" placeholder="Tu nombre o apodo" aria-label="Nombre que verán los demás"><button class="btn main" type="submit">Hacerla visible</button></form>
               <p class="muted small puburl" id="pubUrl" data-notr hidden></p><p class="askerr" role="alert"></p><p class="muted small" id="pubBlocked" hidden>Esta colección está oculta por no cumplir las normas. Escríbenos si crees que es un error.</p>
@@ -376,16 +400,15 @@
               <a class="setrow go" id="pubSee" href="#/">Ver cómo queda</a>
               <details><summary>Cambiar el nombre</summary><form id="pubForm2" class="form"><input id="pubName2" type="text" required maxlength="24" autocomplete="off" aria-label="Nombre que verán los demás"><button class="btn" type="submit">Guardar</button></form><p class="muted small puburl" id="pubUrl2" data-notr></p><p class="muted small">Si lo cambias, el enlace que ya has compartido deja de funcionar.</p><p class="askerr" role="alert"></p></details>
               <button class="setrow" id="pubHide" type="button">Dejar de enseñarla</button>
-            </div>
-          </div>
-        </div>
-        <div class="setgrp" id="folCard" role="group" aria-labelledby="folH" hidden><p class="setgrph"><span id="folH">Sigues a</span></p><div class="setlist" id="folList"></div></div>
-        <div class="setgrp" role="group" aria-labelledby="datT">
-          <p class="setgrph"><span id="datT">Tus datos</span></p>
-          <div class="setlist">
-            <p class="setrow syncrow">Estado<small><i class="syncdot" aria-hidden="true"></i><span id="sync">Cargando…</span></small></p>
-            <details id="srvCard"><summary>Servidor<small id="srvVal"></small></summary>
-              <div id="srvLocal">
+            </div></div></div>
+          <div class="setpane" id="p-sigues" hidden><h2>Sigues a</h2><div class="setlist" id="folList"></div></div>
+          <div class="setpane" id="p-copia" hidden><h2>Copia de seguridad</h2><div class="setlist"><div class="setpad"><p class="muted small">Un archivo con tus cartas, álbumes y wishlists, por si borras los datos del navegador o cambias de móvil.</p>
+              <div class="formrow">
+                <button class="btn" id="bkSave" type="button">Guardar copia</button>
+                <label class="btn" id="bkImport">Recuperar copia<input id="bkFile" type="file" accept=".json,application/json"></label>
+              </div>
+              <p class="muted small" id="bkMsg" role="status"></p></div></div></div>
+          <div class="setpane" id="p-servidor" hidden><h2>Servidor</h2><div class="setlist"><div class="setpad"><div id="srvLocal">
                 <p class="muted small">Sirve para ver tus cartas en varios dispositivos y compartirlas. Pega el enlace que copiaste en el otro, o la URL de tu propio Supabase (mira «Móntalo tú» en el README).</p>
                 <form id="srvForm" class="form stack">
                   <input id="srvUrl" type="url" required placeholder="Enlace copiado o URL de Supabase" aria-label="Enlace copiado o URL de Supabase" autocomplete="off">
@@ -399,28 +422,10 @@
                   <button class="btn" id="srvCopy" type="button">Copiar enlace para otro dispositivo</button>
                   <button class="btn" id="srvOff" type="button">Desconectar (modo local)</button>
                 </div>
-              </div>
-            </details>
-            <details id="bkCard"><summary>Copia de seguridad<small id="bkVal"></small></summary>
-              <p class="muted small">Un archivo con tus cartas, álbumes y wishlists, por si borras los datos del navegador o cambias de móvil.</p>
-              <div class="formrow">
-                <button class="btn" id="bkSave" type="button">Guardar copia</button>
-                <label class="btn" id="bkImport">Recuperar copia<input id="bkFile" type="file" accept=".json,application/json"></label>
-              </div>
-              <p class="muted small" id="bkMsg" role="status"></p>
-            </details>
-          </div>
-        </div>
-        <div class="setgrp" role="group" aria-labelledby="appT">
-          <p class="setgrph"><span id="appT">App</span></p>
-          <div class="setlist">
-            <div class="setpad"><b id="themeT">Tema</b><div class="themes" id="themes" role="radiogroup" aria-labelledby="themeT"></div></div>
-            <label class="setrow">Idioma de la app<select id="uiLang"><option value="es">🇪🇸 Español</option><option value="en">🇬🇧 English</option></select></label>
-            <label class="setrow" id="statCard" hidden><span>No contar mis visitas<small>Estadísticas anónimas, sin cookies</small></span><input type="checkbox" role="switch" class="switch" id="noCount"></label>
-            <details id="insCard"><summary>Instalar la app</summary><p class="muted small" id="insTxt"></p><p class="muted small" id="insMove" hidden>La app instalada empieza vacía. Si ya has marcado cartas aquí, guarda antes una <a href="#/compartir/copia">copia de seguridad</a> y recupérala en ella.</p><button class="btn main" id="insBtn" type="button" hidden>Instalar</button></details>
-            <a class="setrow go" data-cloud href="privacidad.html" hidden>Política de privacidad</a>
-            <details id="valCard"><summary>Cómo se calcula el valor</summary>
-              <dl class="srcs">
+              </div></div></div></div>
+          <div class="setpane" id="p-instalar" hidden><h2>Instalar la app</h2><div class="setlist"><div class="setpad"><p class="muted small" id="insTxt"></p><p class="muted small" id="insMove" hidden>La app instalada empieza vacía. Si ya has marcado cartas aquí, guarda antes una <a href="#/compartir/copia">copia de seguridad</a> y recupérala en ella.</p><button class="btn main" id="insBtn" type="button" hidden>Instalar</button></div></div></div>
+          <div class="setpane" id="p-aviso" hidden><h2>Avisar de un fallo o dar una idea</h2><div class="setlist"><div class="setpad"><form id="fbForm"><textarea id="fbMsg" required minlength="3" maxlength="2000" rows="4" placeholder="Qué ha pasado y en qué pantalla, o qué echas en falta" aria-label="Tu mensaje"></textarea><input id="fbWho" type="text" maxlength="120" autocomplete="off" placeholder="Tu correo, si quieres respuesta" aria-label="Cómo responderte, opcional"><button class="btn main" type="submit">Enviar</button></form><p class="muted small">Con el mensaje llegan la versión de la app y tu navegador.</p><p class="small" id="fbSay" role="status"></p></div></div></div>
+          <div class="setpane" id="p-valor" hidden><h2>Cómo se calcula el valor</h2><div class="setlist"><div class="setpad"><dl class="srcs">
                 <dt>De dónde sale el precio</dt><dd>Es la media de 30 días en Cardmarket, en euros. Si una carta inglesa no lo tiene, se usa el de TCGplayer, en dólares, que suele ser más alto.</dd>
                 <dt>Qué se supone</dt><dd>Que la carta está casi nueva y es la versión normal. No distingue las reverse ni las graduadas.</dd>
                 <dt>Las coreanas</dt><dd>Cuentan con el precio de la misma carta en japonés.</dd>
@@ -428,10 +433,8 @@
                 <dt>Semana</dt><dd>Compara la media de los últimos 7 días en Cardmarket con la de 30. Solo sale en las cartas más caras, y no en las que varían mucho.</dd>
                 <dt>Euros y dólares</dt><dd>Se pasan de una moneda a otra con el cambio del Banco Central Europeo. Su fecha sale debajo de la tabla.</dd>
                 <dt>Qué no suma</dt><dd>Las cartas sin precio. En los álbumes, cada carta cuenta una vez.</dd>
-              </dl>
-            </details>
-            <details id="srcCard"><summary>Fuentes de datos e imágenes</summary>
-              <dl class="srcs">
+              </dl></div></div></div>
+          <div class="setpane" id="p-fuentes" hidden><h2>Fuentes de datos e imágenes</h2><div class="setlist"><div class="setpad"><dl class="srcs">
                 <dt>Cartas en inglés y español</dt><dd>pokemontcg.io, TCGdex y Scrydex</dd>
                 <dt>Cartas en japonés</dt><dd>TCGdex, Scrydex y pokemon-card.com</dd>
                 <dt>Cartas en coreano</dt><dd>pokemoncard.co.kr, en parte con los datos de ce-dric/pokecard-kr</dd>
@@ -440,14 +443,8 @@
                 <dt>Lista de sets</dt><dd>pokemontcg.io, TCGdex y Bulbapedia</dd>
                 <dt>Precios</dt><dd>Cardmarket y TCGplayer, a través de TCGdex</dd>
               </dl>
-              <p class="muted small">Las cartas sin ilustración se ven con el color de su tipo. En los sets sin añadir se cuentan las del número impreso, sin las secretas, y no están los mazos ni las promos japonesas.</p>
-            </details>
-            <details id="fbCard" hidden><summary>Avisar de un fallo o dar una idea</summary><form id="fbForm"><textarea id="fbMsg" required minlength="3" maxlength="2000" rows="4" placeholder="Qué ha pasado y en qué pantalla, o qué echas en falta" aria-label="Tu mensaje"></textarea><input id="fbWho" type="text" maxlength="120" autocomplete="off" placeholder="Tu correo, si quieres respuesta" aria-label="Cómo responderte, opcional"><button class="btn main" type="submit">Enviar</button></form><p class="muted small">Con el mensaje llegan la versión de la app y tu navegador.</p><p class="small" id="fbSay" role="status"></p></details>
-            <a class="setrow go" href="#/novedades">Qué hay de nuevo<small><i class="newstag" id="newsNew" hidden>Nuevo</i><span id="verNow"></span></small></a>
-            <button class="setrow" id="verCheck" type="button">Buscar actualización</button>
-          </div>
+              <p class="muted small">Las cartas sin ilustración se ven con el color de su tipo. En los sets sin añadir se cuentan las del número impreso, sin las secretas, y no están los mazos ni las promos japonesas.</p></div></div></div>
         </div>
-        <div class="setlist" id="outCard"><button class="setrow" id="logout" type="button">Cerrar sesión</button></div>
       </section>
 
       <!-- Álbum (set o personalizado) -->
@@ -650,6 +647,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=190"></script>
+<script type="module" src="app.js?v=191"></script>
 </body>
 </html>

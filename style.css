@@ -1093,15 +1093,15 @@ html[lang=es] #newsLang{display:none}
 /* enlace del correo abierto fuera de la app instalada: copiarlo para pegarlo en ella */
 .mailin{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:var(--bg)}.mailin .logincard{display:grid;gap:12px;width:min(440px,100%)}.mailin input{min-height:44px;width:100%;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:16px}
 
-/* ---------- ajustes: lista de filas; lo que pide escribir se abre debajo ---------- */
+/* ---------- ajustes: lista de filas; cada apartado, en otra pantalla o a la derecha de la lista (setPane en app.js) ---------- */
 #share{padding-top:8px}.setgrp{margin-bottom:22px}.setgrph{display:flex;justify-content:space-between;gap:12px;margin:0 0 8px;padding:0 4px;font-size:14px;font-weight:600;color:var(--mute)}.setgrph small{font-size:14px;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.setlist{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}.setlist>*+*{border-top:1px solid var(--line)}
+.setlist{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}.setlist>:not([hidden])~:not([hidden]){border-top:1px solid var(--line)}
 .setrow,.setlist summary{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 16px;font-size:16px;font-weight:500;line-height:1.3;color:var(--ink);text-align:left;text-decoration:none}
 .setlist summary{list-style:none;cursor:pointer;user-select:none;-webkit-user-select:none}.setlist summary::-webkit-details-marker{display:none}
 .setlist summary small{margin-left:auto;font-size:15px;font-weight:400;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 :is(.setlist summary,.setrow.go)::after{content:"";flex:none;width:8px;height:8px;margin-right:3px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .2s}
 .setrow.go::after,.setlist summary:not(:has(small))::after{margin-left:auto}.setlist [open]>summary::after{transform:translateY(-2px) rotate(45deg)}
-.setlist details>:not(summary){margin:0 16px 14px}.setlist details>div>p{margin:0 0 12px}.setlist details p{line-height:1.4}.setlist #bkMsg:empty{display:none}.setlist .sharelist:empty{display:none}
+.setlist details>:not(summary){margin:0 16px 14px}.setlist details p{line-height:1.4}.setlist #bkMsg:empty{display:none}.setlist .sharelist:empty{display:none}
 #fbForm{display:grid;gap:10px;justify-items:start}#fbForm :is(textarea,input){width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:16px}#fbForm textarea{resize:vertical;min-height:104px}#fbForm input{min-height:44px}#fbSay:empty{display:none}
 .setrow>span{flex:1}.setrow #verNow{flex:1 0 auto}#shareVal{flex:none}.setrow span small{display:block;margin-top:1px;font-size:14px;font-weight:400;color:var(--mute)}
 .setrow select{margin-left:auto;border:0;background:none;padding:0 4px;text-align:right;color:var(--mute)}.setrow .linkbtn{min-height:44px;padding:0;font-size:15px;line-height:1.3;text-align:right}
@@ -1163,7 +1163,7 @@ button.setrow{border:0;background:none}#logout{color:light-dark(#b3261e,#ff8a80)
 .keepnote{margin:20px 0 0}
 #homeLangs{margin:0 0 14px}
 @media(max-width:599px){#homeLangs{gap:6px;flex-wrap:nowrap}#homeLangs button{flex:1 1 0;min-width:0;min-height:44px;padding:0}#homeLangs span{display:none}}
-.cnone{text-align:center;padding:48px 0 24px;color:var(--mute)}.cnone p{margin:10px 0 0}#insCard .btn{margin-top:4px}
+.cnone{text-align:center;padding:48px 0 24px;color:var(--mute)}.cnone p{margin:10px 0 0}
 .keepnote a,#insMove a,.about p a{color:inherit;font-weight:600}
 /* cuenta opcional */
 /* color-scheme claro: el marco de Google es claro, y con la página en oscuro el navegador le pone un fondo blanco */
@@ -1173,14 +1173,20 @@ button.setrow{border:0;background:none}#logout{color:light-dark(#b3261e,#ff8a80)
 .bknote .linkbtn{min-height:44px;margin-left:12px;padding:0;color:var(--mute);font-size:14px}
 #accIn{display:grid;gap:16px;padding:18px 16px 14px}#accIn p{margin:0;line-height:1.45}#accIn p a{color:inherit}.acctx b{display:block;margin-bottom:4px;font:700 18px/1.25 Rubik,sans-serif}.acctx p{color:var(--mute);font-size:15px}
 .accfoot{display:grid;gap:8px;justify-items:start}.gmsg:empty{display:none}.gmsg{font-size:15px}.gmsg.bad{color:light-dark(#b3261e,#ff8a80)}.accfoot .linkbtn{min-height:44px;padding:0}.galt+p{font-size:13px}
-@media (min-width:700px){#accIn{grid-template-columns:minmax(0,1fr) 260px;gap:16px 32px;align-items:center;padding:20px 20px 16px}.accfoot{grid-column:1/-1}}
 #accOn p{margin:0;padding-block:12px}#accOn p b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis}.accav{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--gold);color:var(--ongold);font:700 18px/1 Rubik,sans-serif;text-transform:uppercase}#accDel{color:light-dark(#b3261e,#ff8a80)}
-#accOn>*+*{border-top:1px solid var(--line)}#accIn[hidden]+#accOn{border-top:0}
+#accOn>*+*{border-top:1px solid var(--line)}
 .setlist [hidden]{display:none}.dlg .check.keep{white-space:normal;min-height:44px;flex:initial}
 .gear{position:relative;display:grid;flex:none}
 .newstag{font-style:normal;color:var(--ink)}.newstag[hidden]{display:none}
 .setrow.go>small{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:15px;font-weight:400;color:var(--mute)}.setrow.go:has(>small)::after{margin-left:0}
-.setlist>*+button.setrow{border-top:1px solid var(--line)}
+.setrow.go>small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.accrow>span{min-width:0}.accrow b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.accrow{padding-block:10px}
+.setpane[hidden],#accCard[hidden]{display:none}#p-servidor .setpad>div:not([hidden]){display:grid;gap:14px}.setpane .form{margin:0}.setpane .sharelist{margin:0}.setpane .srcs{margin:0;font-size:15px}.setpane .srcs dd:last-child{margin:0}#share p{line-height:1.45}
+@media (max-width:1099px){.setpane h2,#share.sub #setnav,#share:not(.sub) #setpanes{display:none}}
+@media (min-width:1100px){
+  #share{display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);gap:32px;align-items:start;max-width:1040px}
+  #setpanes{position:sticky;top:24px}.setpane h2{margin:0 0 8px;padding:0 4px;font:700 20px/1.3 Rubik,sans-serif}
+  #setnav [aria-current]{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+}
 
 /* ---------- colección visible con enlace (#/@nombre) y «Seguir» ---------- */
 #pub{display:grid;gap:26px;padding-top:26px}#pub>*{margin:0;order:0}
@@ -1207,7 +1213,7 @@ button.setrow{border:0;background:none}#logout{color:light-dark(#b3261e,#ff8a80)
 .puburl[hidden]{display:none}.head.athome .headact .kbtn{margin-block:-7px}.pubcols>:only-child{grid-column:1/-1}
 @media (max-width:599px){#pubForm .btn{width:100%}}
 a.ofwho[href]{text-decoration:underline;text-underline-offset:3px;padding-block:12px;margin-block:-12px}
-.setpad{display:grid;gap:14px;padding:18px 16px 16px}.setpad p{margin:0}.puburl{overflow-wrap:anywhere}#pubCard .setpad .form{margin:0}#pubCard .puburl{font-variant-numeric:tabular-nums}
+.setpad{display:grid;gap:14px;padding:18px 16px 16px}.setpad p{margin:0}.puburl{overflow-wrap:anywhere}#p-visible .puburl{font-variant-numeric:tabular-nums}
 .folrow a{flex:1;color:inherit;font-weight:600;text-decoration:none;line-height:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.folrow a:hover{text-decoration:underline}
 #folDlg p{line-height:1.45}#folDlg .gbtn{margin:18px 0 12px}#folDlg .accfoot a{color:inherit}
 body:has(#pub:not([hidden])) .mbar :is(.peekbtn,.lockbtn){display:none}
