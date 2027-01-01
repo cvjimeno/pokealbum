@@ -1,8 +1,8 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=185";
-import { shine } from "./holo.js?v=185";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=186";
+import { shine } from "./holo.js?v=186";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=2";
-import { fillPrices, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank } from "./escaner/precio.js?v=53";
+import { cash, drift, fillPrices, hasPrice, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank, retry, worth } from "./escaner/precio.js?v=63";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, UMAMI = CFG.UMAMI || "", CLOUD_URL = CFG.CLOUD_URL || "", CLOUD_KEY = CFG.CLOUD_KEY || "", GOOGLE_CLIENT_ID = CFG.GOOGLE_CLIENT_ID || "";
 
@@ -235,7 +235,7 @@ if (STATS && !noCount()) {
 function statPath() {
   if (onPub()) return "/coleccion";
   const h = location.hash.replace(/^#\/?/, "").split(/[?@]/)[0];
-  if (/^(|sets|dex|buscar|cartas|repetidas|nuevas|escaneadas|ilustradores|novedades|logros|rarezas|compartir|historico|pedir)$/.test(h) || /^compartir\/(cuenta|instalar|copia|visible)$/.test(h)) return "/" + h;
+  if (/^(|sets|dex|buscar|cartas|repetidas|nuevas|escaneadas|ilustradores|novedades|logros|valor|rarezas|compartir|historico|pedir)$/.test(h) || /^compartir\/(cuenta|instalar|copia|visible|valor)$/.test(h)) return "/" + h;
   const [k, a] = h.split("/"); if (k === "s") return sets.some(s => s.code === a) ? "/s/" + a : "/otra";
   return /^(a|u|w|dex|il|rarezas|logros)$/.test(k) ? `/${k}/:n` : "/otra";
 }
@@ -253,7 +253,7 @@ const actFirst = () => { if (!STATS || LS.get("pa-act1", false) || owner !== (us
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.105.0", APP_BUILD = 185;
+const APP_VERSION = "1.106.0", APP_BUILD = 186;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -349,7 +349,7 @@ const slim = matchMedia("(max-width:599px)");
 function popClose() { $$(".langwrap.open,.viewwrap.open").forEach(w => { w.classList.remove("open"); w.querySelector("button").setAttribute("aria-expanded", "false") }) }
 function setFind(on) { $("#bar").classList.toggle("finding", on); $("#qBtn").setAttribute("aria-expanded", on) }
 function show(id) {
-  for (const s of ["login", "home", "pub", "sets", "artists", "artist", "rarities", "rarity", "share", "album", "dex", "mon", "search", "scan", "wlist", "vlist", "mine", "awards", "award", "news"]) $("#" + s).hidden = s !== id;
+  for (const s of ["login", "home", "pub", "sets", "artists", "artist", "rarities", "rarity", "share", "album", "dex", "mon", "search", "scan", "wlist", "vlist", "mine", "awards", "award", "value", "news"]) $("#" + s).hidden = s !== id;
   $("#head").hidden = id === "pub"; if (headPub !== (id === "pub")) { headPub = !headPub; watchTitle() }
   $("#about").hidden = true; document.documentElement.classList.remove("boot"); // «Qué es» solo sale en la primera visita (showHome)
   $("#ring").hidden = id !== "album"; $("#headact").innerHTML = ""; $("#langWrap").hidden = true; $("#head").classList.remove("slim"); popClose();
@@ -520,13 +520,13 @@ async function route() {
   navDepth++; closeModals(); trackView(); tipSet = "";
   mineKeep = !linkNav; // al volver o cambiar de pestaña, «Mis cartas» conserva sus filtros; al entrar por un enlace, empieza sin ellos
   if (linkNav) { linkNav = false; requestAnimationFrame(() => window.scrollTo(0, 0)) }
-  $("#back").hidden = $("#mback").hidden = !/^#\/(dex\/|s\/|a\/|u\/|w\/|il\/|rarezas\/.|escaneadas|cartas|repetidas|nuevas|novedades|logros\/)/.test(location.hash);
+  $("#back").hidden = $("#mback").hidden = !/^#\/(dex\/|s\/|a\/|u\/|w\/|il\/|rarezas\/.|escaneadas|cartas|repetidas|nuevas|novedades|valor|logros\/)/.test(location.hash);
   if (onShared()) return showShared();
   if (onPub()) return showPub();
   const vis = visitIn(), at = location.hash; if (vis) { const v = await loadVisit(vis); if (location.hash !== at) return; if (!v) return location.replace("#/@" + vis) }
   if (sb && !user && !vis) return showLogin();
   let h = location.hash.replace(/^#\/?/, "");
-  if (h && !/^(s|a|u|w|sets|historico|compartir|pedir|dex|ilustradores|il|rarezas|buscar|escaneadas|novedades|logros|(cartas|repetidas|nuevas)(@.*)?)(\/|$)/.test(h)) { const [code, who] = h.split("@"); if (sets.some(s => s.code === code)) { location.replace(`#/s/${code}${who ? "@" + who : ""}`); return } h = "" }
+  if (h && !/^(s|a|u|w|sets|historico|compartir|pedir|dex|ilustradores|il|rarezas|buscar|escaneadas|novedades|logros|(cartas|repetidas|nuevas|valor)(@.*)?)(\/|$)/.test(h)) { const [code, who] = h.split("@"); if (sets.some(s => s.code === code)) { location.replace(`#/s/${code}${who ? "@" + who : ""}`); return } h = "" }
   const [kind, arg = ""] = h.split("/");
   editing = false; selSlot = null;
   if (missFor && location.hash !== missFor.h) { view.f = missFor.f; missFor = null }
@@ -534,7 +534,7 @@ async function route() {
   if (kind === "a" && arg) return openAlbum(arg);
   if (kind === "u" && arg) return showHome(arg);
   if (kind === "w" && arg) return showWl(arg);
-  { const [k, who] = kind.split("@"); if (MINE[k]) return showMine(k, who) }
+  { const [k, who] = kind.split("@"); if (MINE[k]) return showMine(k, who); if (k === "valor") return showValue(who) }
   if (kind === "sets") return showSets();
   if (kind === "buscar") return showSearch();
   if (kind === "escaneadas") return showScan();
@@ -639,7 +639,7 @@ function renderNav() {
   $("#viewingBox").hidden = !sharedOwners.length;
   const v = defOwner(); $("#viewing").innerHTML = `<option value="${esc(myId())}">Mía</option>` + sharedOwners.map(o => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join(""); $("#viewing").value = v;
   $("#viewingAva").textContent = (sharedOwners.find(o => o.id === v)?.name || user?.email || "?")[0].toUpperCase();
-  $$("[data-nav]").forEach(a => a.toggleAttribute("aria-current", (a.dataset.nav === "home" && (h === "#/" || h === "#" || h === "")) || (a.dataset.nav === "sets" && h === "#/sets") || (a.dataset.nav === "search" && h === "#/buscar") || (a.dataset.nav === "scan" && h === "#/escaneadas") || (a.dataset.nav === "artists" && /^#\/il/.test(h)) || (a.dataset.nav === "rarity" && h.startsWith("#/rarezas")) || (a.dataset.nav === "awards" && h.startsWith("#/logros")) || (a.dataset.nav === "share" && h.startsWith("#/compartir")) || (a.dataset.nav === "dex" && h.startsWith("#/dex")) || (a.dataset.nav === "dexalbum" && h.startsWith("#/s/dexalbum"))));
+  $$("[data-nav]").forEach(a => a.toggleAttribute("aria-current", (a.dataset.nav === "home" && (h === "#/" || h === "#" || h === "")) || (a.dataset.nav === "sets" && h === "#/sets") || (a.dataset.nav === "search" && h === "#/buscar") || (a.dataset.nav === "scan" && h === "#/escaneadas") || (a.dataset.nav === "artists" && /^#\/il/.test(h)) || (a.dataset.nav === "rarity" && h.startsWith("#/rarezas")) || (a.dataset.nav === "value" && h.startsWith("#/valor")) || (a.dataset.nav === "awards" && h.startsWith("#/logros")) || (a.dataset.nav === "share" && h.startsWith("#/compartir")) || (a.dataset.nav === "dex" && h.startsWith("#/dex")) || (a.dataset.nav === "dexalbum" && h.startsWith("#/s/dexalbum"))));
   $$(".navg").forEach(d => d.classList.toggle("here", !!d.querySelector("[aria-current]"))); // plegado, el título marca que estás dentro
   const code = h.startsWith("#/s/") ? h.slice(4).split("@")[0] : "";
   const tab = h.startsWith("#/@") || h.includes("@v:") ? "" : /^#?\/?$/.test(h) || h.startsWith("#/u/") ? "home" : h === "#/escaneadas" ? "scan" : h === "#/sets" || (code && isRegular(code)) ? "sets" : h === "#/buscar" ? "search" : "menu";
@@ -695,6 +695,7 @@ function repaint() { // la colección que se ve ha cambiado fuera: se repinta la
   else { $$("main [data-ref]").forEach(el => paintEl(el)); if (cur) { stats(); filter(); paintMons() } if (on("search")) searchCount() }
   if (on("scan")) renderScan(); if (on("mine")) { const o = owner; loadOwned(o).then(() => { if (owner === o && on("mine")) renderMine() }) } // los datos de las cartas recién bajadas pueden no estar aún
   for (const id of ["awards", "award"]) if (on(id)) { const o = owner; loadOwned(o).then(() => awReady(id === "award")).catch(() => { }).then(() => { if (owner === o && on(id)) id === "award" ? renderAward() : renderAwards() }) }
+  if (on("value")) valueNow();
   if (lbRef) lbRender(); renderNav();
 }
 const pull = (o = owner) => pulling[o] ??= pullNow(o).finally(() => { delete pulling[o] });
@@ -1033,7 +1034,7 @@ async function loadShared() {
   for (const f of fol.data || []) if (!sharedOwners.some(x => x.id === f.id)) sharedOwners.push({ id: f.id, name: f.name, canEdit: false, follow: f.slug });
   // lo que ya no se puede ver no se queda guardado aquí
   const gone = Object.keys(counts).filter(k => k !== "local" && k !== user.id && !isVisit(k) && !sharedOwners.some(x => x.id === k) && ![...dirty].some(d => d.startsWith(k + ":")));
-  if (gone.length) { const aw = LS.get("pa-logros", {}); for (const k of gone) { delete counts[k]; delete albSeen[k]; delete wlStore[k]; delete aw[k]; if (LS.get("pa-viewing", "") === k) localStorage.removeItem("pa-viewing") } LS.set("pa-logros", aw); saveCounts(); wlSave() }
+  if (gone.length) { const aw = LS.get("pa-logros", {}); const vd = LS.get("pa-valordia", {}); for (const k of gone) { delete vd[k]; delete counts[k]; delete albSeen[k]; delete wlStore[k]; delete aw[k]; if (LS.get("pa-viewing", "") === k) localStorage.removeItem("pa-viewing") } LS.set("pa-logros", aw); LS.set("pa-valordia", vd); saveCounts(); wlSave() }
 }
 async function useOwner(o) {
   owner = o || myId(); ownerName = ""; canEdit = true;
@@ -2076,7 +2077,7 @@ $("#newAlbumSide").onclick = () => openAlbumDlg();
 /* ---------- ajustes ---------- */
 // una fila por cosa, con lo que hay puesto a la derecha; lo que pide escribir o elegir se abre debajo. #/compartir/copia llega con la copia ya abierta
 async function showShare(open) {
-  if ($("#share").hidden || open) $$("#share details").forEach(d => d.open = d.id === { copia: "bkCard", instalar: "insCard", aviso: "fbCard" }[open]);
+  if ($("#share").hidden || open) $$("#share details").forEach(d => d.open = d.id === { copia: "bkCard", instalar: "insCard", aviso: "fbCard", valor: "valCard" }[open]);
   await useOwner(myId()); cur = null; show("share");
   setHead("", "Ajustes", sb || CLOUD ? "" : "Modo local: tus cartas se guardan solo en este navegador.");
   const on = !!(sb && user); accPaint(); accGoogle($("#gBtn"));
@@ -2085,6 +2086,7 @@ async function showShare(open) {
   fbReady().then(on => { if (on && open === "aviso") $("#fbCard").scrollIntoView({ block: "center" }) });
   if (open === "cuenta") $("#cloudCard").scrollIntoView({ block: "center" });
   if (open === "instalar") $("#insCard").scrollIntoView({ block: "center" });
+  if (open === "valor") setTimeout(() => $("#valCard").scrollIntoView({ block: "center" }), 60); // se llega por un enlace, que sube la página después
   if (newVer) $("#verCheck").textContent = `Actualizar a la versión ${newVer}`;
   $("#bkImport").hidden = !!sb && !CLOUD; $("#bkMsg").textContent = "";
   $("#statCard").hidden = !STATS; $("#noCount").checked = LS.get("pa-nocount", false) === true;
@@ -2387,7 +2389,7 @@ async function accWipe() {
   try { await sb?.auth.signOut({ scope: "local" }) } catch { }
   for (const k of Object.keys(counts).filter(own)) delete counts[k]; for (const k of Object.keys(wlStore).filter(own)) delete wlStore[k]; for (const [id, p] of Object.entries(wlOps)) if (own(p.o)) delete wlOps[id];
   setDirty([...dirty].filter(k => !k.startsWith("local:")), false); saveCounts(); wlSave();
-  const aw = LS.get("pa-logros", {}); for (const k of Object.keys(aw).filter(k => own(k) && k !== "v")) delete aw[k]; LS.set("pa-logros", aw);
+  const aw = LS.get("pa-logros", {}); for (const k of Object.keys(aw).filter(k => own(k) && k !== "v")) delete aw[k]; LS.set("pa-logros", aw); const vd = LS.get("pa-valordia", {}); for (const k of Object.keys(vd).filter(own)) delete vd[k]; LS.set("pa-valordia", vd);
   for (const k of ["pa-cache", "pa-viewing", "pa-acc", "pa-merge", "pa-sb", "pa-sb-code-verifier", "pa-sb-user", "pa-email"]) localStorage.removeItem(k);
 }
 async function accOut() {
@@ -3314,6 +3316,102 @@ async function eurAsk(job, refs, alive, draw) {
   await rank(refs.map(r => ({ k: priceKey(r), prod: cmProduct(r) })), mine, show);
   if (eurJob === me) { eurJob = null; note() }
 }
+/* ---------- valor de la colección (#/valor) ---------- */
+// Suma aproximada con los mismos precios de TCGdex: por tramos (rank) y exactos los de las más caras. Lo ya preguntado vale tres días.
+// Los dólares (cartas que solo tienen precio de EE. UU.) se convierten con el cambio del BCE, que se enseña con su fecha; sin cambio van aparte.
+const VAL_AGE = 3 * 864e5, VAL_TOP = 120;
+let valRun = 0, valBusy = "", valFor = ""; // valBusy: lo que se está buscando, para decirlo
+async function showValue(who) {
+  await useOwner(who || defOwner()); await fresh(owner); cur = null; show("value");
+  if (valFor !== owner) { valFor = owner; vs.only = ""; vs.n = 50; $("#value").innerHTML = "" }
+  setHead(ownerName ? `Colección de ${ownerName}` : "Tu colección", "Valor", $("#value").innerHTML ? "" : "Cargando cartas…"); await valueNow();
+}
+async function valueNow() {
+  const o = owner, run = ++valRun, on = () => run === valRun && owner === o && !$("#value").hidden;
+  const [albums] = await Promise.all([o === myId() ? myAlbums : isVisit(o) ? [] : albumsOf(o).catch(() => []), loadOwned(o), cmIds || getData("cm").then(d => { cmIds = d }).catch(() => { }), loadFx(), loadDex().catch(() => { })]); if (!on()) return;
+  await Promise.all([...new Set(albums.flatMap(a => a.slots.filter(r => r && MOVED[r.split(":")[0]]).map(r => r.split(":")[0])))].filter(setBy).map(loadSet)); await Promise.all(albums.map(fixSlots));
+  const refs = ownedRefs(o).filter(cardOf), can = new Set(); for (const r of refs) if (await hasPrice(priceKey(r))) can.add(r); if (!on()) return;
+  const draw = async () => { while (!$("#lb").hidden && on()) await new Promise(ok => setTimeout(ok, 400)); if (on()) renderValue(refs, can, albums) }; // no se mueve nada con una carta abierta
+  valBusy = refs.length ? "Buscando precios…" : ""; await draw();
+  await rank([...can].map(r => ({ k: priceKey(r), prod: cmProduct(r) })), on, () => { valBusy = "Afinando los de las más caras…"; return draw() }, { age: VAL_AGE, top: VAL_TOP, usd: VAL_TOP, prog: x => { const m = $("#value .vbar i"); if (m && on()) m.style.width = x * 100 + "%" } });
+  if (on()) { valBusy = ""; logValue(o, refs, can); await draw() }
+}
+// El total de cada día, para poder enseñar más adelante cómo cambia. Solo en este dispositivo: pa-valordia = { dueño: [[día, euros, dólares, cartas, copias, sin precio]] }.
+// Euros y dólares van sin convertir. Solo se apunta si se ha podido mirar todo; en el mismo día vale lo último
+const dayKeyOf = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function logValue(o, refs, can) {
+  if (isVisit(o) || !refs.length) return;
+  let eur = 0, usd = 0, copies = 0, none = 0; const cent = n => Math.round(n * 100) / 100;
+  for (const r of refs) { const n = rawCount(r, o), w = can.has(r) ? worth(priceKey(r)) : 0; if (w === null) return; copies += n; if (!w) none++; else { eur += (w.eur || 0) * n; usd += (w.usd || 0) * n } }
+  if (none === refs.length) return;
+  const all = LS.get("pa-valordia", {}), d = dayKeyOf(); all[o] = [...(all[o] || []).filter(x => x[0] !== d), [d, cent(eur), cent(usd), refs.length, copies, none]].slice(-1500); LS.set("pa-valordia", all);
+}
+// Quien ya ha entrado alguna vez en Valor tiene el total de cada día que abra la app, aunque no vuelva a entrar. Una vez al día, por detrás
+async function valueDaily() {
+  const o = owner, log = LS.get("pa-valordia", {})[o]; if (!log || log.at(-1)?.[0] === dayKeyOf() || navigator.connection?.saveData) return;
+  const on = () => owner === o && $("#value").hidden && !document.hidden; await loadOwned(o); cmIds ||= await getData("cm").catch(() => null);
+  const refs = ownedRefs(o).filter(cardOf), can = new Set(); for (const r of refs) if (await hasPrice(priceKey(r))) can.add(r);
+  await rank([...can].map(r => ({ k: priceKey(r), prod: cmProduct(r) })), on, () => { }, { age: VAL_AGE, top: VAL_TOP, usd: VAL_TOP }); if (on()) logValue(o, refs, can);
+}
+setTimeout(() => valueDaily().catch(() => { }), 20e3);
+// Cambio del BCE, por frankfurter.dev. Se pide una vez al día; sin él, euros y dólares se quedan cada uno en su moneda
+let fx = LS.get("pa-cambio", null); // { r: dólares por euro, d: fecha del cambio, at: cuándo se pidió }
+async function loadFx() {
+  if (fx && Date.now() - fx.at < 864e5) return;
+  try { const r = await fetch("https://api.frankfurter.dev/v1/latest?base=EUR&symbols=USD", { signal: AbortSignal.timeout(5000), referrerPolicy: "no-referrer" }), x = await r.json(); if (x.rates.USD > 0) LS.set("pa-cambio", fx = { r: x.rates.USD, d: x.date, at: Date.now() }) } catch { }
+  if (fx && Date.now() - fx.at > 30 * 864e5) fx = null;
+}
+const vs = { tab: "cards", k: "v", up: false, only: "", n: 50 }; // lo que se ve en la tabla: pestaña, orden, filtro (idioma o «none») y cuántas filas
+let valData = null;
+// en coreano, japonés o chino, el nombre del Pokémon que se entiende va delante y el de la carta, detrás
+const latinName = c => /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(c.nm) && (c.dex || []).map(n => dex?.byN?.[n]?.[UI === "en" ? "en" : "es"]).filter(Boolean).join(" + ") || "";
+function renderValue(refs, can, albums) { valData = { refs, can, albums }; paintValue() }
+function paintValue() {
+  $("#subtitle").textContent = "";
+  const { refs, can, albums } = valData, box = $("#value"), sfx = owner === defOwner() ? "" : "@" + owner, W = new Map(refs.map(r => [r, can.has(r) ? worth(priceKey(r)) : 0]));
+  const none = refs.filter(r => W.get(r) === 0), left = refs.filter(r => W.get(r) === null), cur = fx && LS.get("pa-moneda", "EUR") === "USD" ? "USD" : "EUR";
+  if (!refs.length) return void (box.innerHTML = `<div class="empty">Todavía no hay cartas.</div>`);
+  if (refs.length === none.length) return void (box.innerHTML = `<div class="empty">Ninguna de estas cartas tiene precio.</div>`);
+  if (refs.length === none.length + left.length || valBusy && left.length > refs.length / 10) return void (/* con media colección sin mirar, el total engañaría */ box.innerHTML = valBusy ? `<p class="muted small" role="status">Buscando precios…</p><div class="meter vbar"><i style="width:0"></i></div>` : `<div class="empty">No se han podido mirar los precios. Comprueba la conexión.<p><button class="btn" type="button" data-valagain>Reintentar</button></p></div>`);
+  // cada precio, en la moneda elegida. Sin cambio, lo que no está en ella va en «x», aparte
+  const val = w => !w ? { v: 0, x: 0 } : w.usd ? cur === "USD" ? { v: w.usd, x: 0 } : fx ? { v: w.usd / fx.r, x: 0 } : { v: 0, x: w.usd } : { v: cur === "USD" ? w.eur * fx.r : w.eur, x: 0 };
+  const V = new Map(refs.map(r => [r, val(W.get(r))])), sum = (l, n = rawCount) => l.reduce((t, r) => { const p = V.get(r); t.v += p.v * n(r); t.x += p.x * n(r); return t }, { v: 0, x: 0 });
+  const rank = p => p.v + p.x / 1.6, txt = p => p.v || p.x ? [p.v ? cash(p.v, cur) : "", p.x ? cash(p.x, "USD") : ""].filter(Boolean).join(" + ") : "—", all = sum(refs), extra = sum(refs, r => rawCount(r) - 1);
+  const pct = p => { const x = rank(p) / rank(all), f = n => n.toLocaleString(UI, { style: "percent", maximumFractionDigits: n < .1 ? 1 : 0 }); return !x ? "—" : x < .001 ? "<" + f(.001) : f(x) };
+  const langs = Object.keys(LANGS).map(k => ({ k, v: sum(refs.filter(r => langOf(r) === k)) })).filter(x => rank(x.v)).sort((a, b) => rank(b.v) - rank(a.v));
+  if (vs.only && vs.only !== "none" && !langs.some(x => x.k === vs.only) || vs.only === "none" && !none.length) vs.only = "";
+  const pass = r => !vs.only || (vs.only === "none" ? W.get(r) === 0 : langOf(r) === vs.only), l = refs.filter(pass);
+  const by = new Map(); for (const r of l) { const c = r.split(":")[0]; by.has(c) ? by.get(c).push(r) : by.set(c, [r]) }
+  // filas: nombre, debajo, unidades, precio (o media) y valor
+  const line = (o, l, v, one) => ({ ...o, n: l.length && one, p: v.v || v.x ? { v: v.v / one, x: v.x / one } : v, v });
+  const rows = vs.tab === "cards" ? l.map(r => { const c = cardOf(r), s = setOf(r), n = rawCount(r); const ln = latinName(c), ch = can.has(r) ? drift(priceKey(r)) : null; return { ref: r, nm: ln || c.nm, own: ln && c.nm, ch: ch !== null && Math.abs(ch) >= .005 ? ch : ch && 0, sub: `${flag(langOf(r))} ${esc(s.name)} · ${esc(c.no)}`, n, p: V.get(r), v: sum([r]), est: W.get(r)?.est } })
+    : vs.tab === "sets" ? [...by].map(([k, l]) => { const s = setBy(k), v = sum(l); return line({ href: `#/s/${k}${sfx}`, nm: s.name, sub: `${flag(s.lang)} ${l.length}/${s.count}` }, l, v, l.reduce((t, r) => t + rawCount(r), 0)) })
+      : albums.filter(a => a.slots.some(Boolean)).map(a => { const all = [...new Set(a.slots.filter(Boolean).map(canon))], l = all.filter(r => V.has(r) && pass(r)); return line({ href: `#/a/${a.id}`, nm: a.name, sub: `${l.length}/${all.length}` }, l, sum(l, () => 1), l.length || 1) });
+  const key = { nm: x => x.nm, n: x => x.n, p: x => rank(x.p), v: x => rank(x.v), c: x => x.ch }[vs.tab !== "cards" && vs.k === "c" ? "v" : vs.k]; rows.sort((a, b) => vs.k === "c" && vs.tab === "cards" && (a.ch === null || b.ch === null) ? (a.ch === null) - (b.ch === null) || rank(b.v) - rank(a.v) : (vs.k === "nm" ? key(a).localeCompare(key(b), "es") : key(b) - key(a)) * (vs.up ? -1 : 1));
+  const th = (k, t, c = "") => `<th class="${c}" aria-sort="${vs.k !== k ? "none" : (k === "nm") !== vs.up ? "ascending" : "descending"}"><button type="button" data-vk="${k}">${t}</button></th>`;
+  const thumb = r => { const u = imgUrl(r.split(":")[0], cardOf(r)); return u ? `<img src="${esc(u)}" alt="" loading="lazy">` : `<i></i>` }, two = p => p.v ? cash(p.v, cur, p.v < 1e3 ? 2 : 0) : p.x ? cash(p.x, "USD", 2) : "—";
+  const chg = x => x.ch === null || x.ch === undefined ? "" : x.ch ? `<span class="${x.ch > 0 ? "vup" : "vdown"}">${x.ch > 0 ? "▲" : "▼"} ${Math.abs(x.ch).toLocaleString(UI, { style: "percent" })}</span>` : `<span>=</span>`, moved = vs.tab === "cards" && rows.some(x => x.ch);
+  const row = x => `<tr${x.ref ? ` data-val="${esc(x.ref)}"` : ` data-vgo="${x.href}"`}><td class="vn">${x.ref ? `<button type="button">${thumb(x.ref)}<span><b>${esc(x.nm)}${x.own ? ` <em>${esc(x.own)}</em>` : ""}</b><small>${x.sub}</small></span></button>` : `<a href="${x.href}"><span><b>${esc(x.nm)}</b><small>${x.sub}</small></span></a>`}</td><td class="vu">${x.n}</td><td class="vp">${x.est && x.p.v ? "≈ " : ""}${two(x.p)}</td><td class="vv"><b>${vs.tab === "cards" ? two(x.v) : txt(x.v)}</b><small>${vs.tab === "cards" ? [x.n > 1 ? `${x.n} × ${two(x.p)}` : "", chg(x)].filter(Boolean).join(" · ") : pct(x.v)}</small></td>${moved ? `<td class="vd">${chg(x) || "—"}</td>` : ""}<td class="vw">${pct(x.v)}</td></tr>`;
+  const fact = (t, b, more = "") => `<div><dt>${t}</dt><dd>${b}</dd>${more}</div>`, usd = refs.some(r => W.get(r)?.usd), tabs = [["cards", "Cartas"], ["sets", "Sets"], ...(albums.some(a => a.slots.some(Boolean)) ? [["albums", "Álbumes"]] : [])];
+  box.innerHTML = `<div class="vhead"><dl class="vfacts">${fact("Total aprox.", txt(all))}${extra.v || extra.x ? fact("En repetidas", txt(extra)) : ""}${fact("Cartas", refs.length.toLocaleString(UI, { useGrouping: "always" }))}${none.length ? `<div><dt>Sin precio</dt><dd><button type="button" data-vonly="none" aria-pressed="${vs.only === "none"}">${none.length}</button></dd></div>` : ""}</dl>
+      ${fx ? `<div class="seg vcur" role="group" aria-label="Moneda">${[["EUR", "€"], ["USD", "$"]].map(([k, t]) => `<button type="button" data-vcur="${k}" aria-pressed="${cur === k}">${t}</button>`).join("")}</div>` : ""}</div>
+    ${langs.length > 1 ? `<div class="valloc" aria-hidden="true">${langs.map((x, i) => `<i class="vc${i}${vs.only && vs.only !== x.k ? " off" : ""}" style="flex:${rank(x.v)}"></i>`).join("")}</div><div class="vkeys" role="group" aria-label="Idioma">${langs.map((x, i) => `<button type="button" data-vonly="${x.k}" aria-pressed="${vs.only === x.k}" title="${LANGS[x.k][1]}"><i class="vc${i}"></i><em aria-hidden="true">${flag(x.k)}</em><span>${LANGS[x.k][1]}</span> <b>${pct(x.v)}</b></button>`).join("")}</div>` : ""}
+    <div class="vtabs"><div class="seg" role="group" aria-label="Qué se ve">${tabs.map(([k, t]) => `<button type="button" data-vtab="${k}" aria-pressed="${vs.tab === k}">${t}</button>`).join("")}</div>${valBusy ? `<span class="muted small" role="status">${valBusy}</span>` : left.length ? `<span class="muted small">${nCartas(left.length)} por mirar</span> <button class="linkbtn" type="button" data-valagain>Reintentar</button>` : ""}</div>
+    <table class="valtab v-${vs.tab}"><thead><tr>${th("nm", { cards: "Carta", sets: "Set", albums: "Álbum" }[vs.tab])}${th("n", "Copias", "vu")}${th("p", vs.tab === "cards" ? "Precio" : "Media", "vp")}${moved ? th("v", "Valor", "vv").replace("<button", `<button type="button" class="vm${vs.k === "c" ? vs.up ? " asc" : " desc" : ""}" data-vk="c">Semana</button><button`) + th("c", "Semana", "vd") : th("v", "Valor", "vv")}<th class="vw">Peso</th></tr></thead><tbody>${rows.slice(0, vs.n).map(row).join("")}</tbody></table>
+    ${rows.length > vs.n ? `<button class="btn more" type="button" data-vmore>Ver más (${rows.length - vs.n})</button>` : ""}
+    <p class="vfoot muted small">${fx && (usd || cur === "USD") ? `<span>${`1 € = ${fx.r.toLocaleString(UI, { minimumFractionDigits: 4 })} $ · BCE, ${fmtDay(fx.d)}`}</span> · ` : ""}${moved ? `<span>Semana: media de 7 días frente a la de 30</span> · ` : ""}<a href="#/compartir/valor">Cómo se calcula</a></p>`;
+}
+$("#value").addEventListener("click", e => {
+  const b = e.target.closest("[data-vonly],[data-vcur],[data-vtab],[data-vk],[data-vmore],[data-valagain],[data-val],[data-vgo]"); if (!b) return; const d = b.dataset, redo = q => { paintValue(); $(`#value ${q}`)?.focus({ preventScroll: true }) };
+  if (d.val) return lbOpen(d.val, $$("#value [data-val]").map(x => x.dataset.val));
+  if (d.vgo) { if (!e.target.closest("a")) { linkNav = true; location.hash = d.vgo } return }
+  if ("valagain" in d) { retry(); return void valueNow() }
+  if (d.vonly) { vs.only = vs.only === d.vonly ? "" : d.vonly; vs.n = 50; if (vs.only === "none") vs.tab = "cards"; return redo(`[data-vonly="${d.vonly}"]`) }
+  if (d.vcur) { LS.set("pa-moneda", d.vcur); return redo(`[data-vcur="${d.vcur}"]`) }
+  if (d.vtab) { vs.tab = d.vtab; vs.n = 50; if (vs.only === "none") vs.only = ""; return redo(`[data-vtab="${d.vtab}"]`) }
+  if (d.vk) { vs.up = vs.k === d.vk && !vs.up; vs.k = d.vk; return redo(`[data-vk="${d.vk}"]`) }
+  if ("vmore" in d) { vs.n += 200; paintValue() }
+});
 let lbEurT; function lbPrice(ref, prod, a) {
   const k = priceKey(ref), put = () => {
     const t = priceNow(k, true), loose = priceLoose(k); if (!t) return;

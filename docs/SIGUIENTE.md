@@ -67,7 +67,7 @@ Al confundir idiomas, casi nunca fallaban las letras: fallaba el encaje. `recogn
 - Simulado con las 176 chinas del 30 aniversario: de 12 idiomas mal a 1, y ese avisa. Sigue flojo inglés/español en ese set (5 de 32), pero avisa. `escaner/z.mjs` compara la versión vieja y la nueva con las mismas fotos.
 - **Logos chinos**: `mklogocn.py`, desde los sobres oficiales.
 
-## Gem Pack chinos y S5a coreano (1.105.0)
+## Gem Pack chinos y S5a coreano (1.106.0)
 - **Gem Pack** (`cbb1c`–`cbb7c`, 宝石包): `mkgem.py` y `mkgemlogo.py` (scripts del proyecto), con datos e imágenes de duanxr/PTCG-CHS-Datasets. El id es lo impreso sin la barra (`0307` = Pokémon 3, versión 7) y `no` lleva un espacio («03 07/07») a propósito: sin él, `totalOf()` del buscador las tomaría por secretas. Las rarezas son los símbolos impresos (`●` a `★★★`, grupos propios en `RGRP`). La fuente traía mal el nombre y el ilustrador del Psyduck del Vol. 7: corregido en `FIX`.
 - Muchos dibujos ya salieron en otros sets, pero no se enlazan: cada versión se juntaría con la misma carta japonesa. El Vol. 8 sale el 15 ene 2027: cuando esté en la fuente, añádelo a `VOLS` e `IDS`.
 - **Escáner**: `addset.mjs` y `mknombre.mjs`; `simset.mjs` mide con fotos simuladas. Las versiones se distinguen por el número del pie; si duda, «Corregir» las enseña todas.
@@ -127,6 +127,17 @@ Cardmarket tiene la coreana en la ficha de su gemela japonesa, así que se ense�
 
 ### Ordenar por precio (1.58.0)
 `rank()` en `escaner/precio.js`, desde `eurAsk()` en `app.js`; solo se pide al elegir ese orden. La lista de TCGdex no trae precios ni sabe ordenar por ellos, pero sí filtrar: `cards?id=eq:a|b|c&pricing.cardmarket=notnull:&pricing.cardmarket.avg30=gte:3` (hasta 100 cartas por petición). Partiendo por la mitad los tramos de `STEP` se coloca un set entero con unas 15-20 peticiones, una detrás de otra; después se pide el precio exacto de las 40 más caras desde 5 €. **`notnull` tiene que ir primero**: sin él, una sola carta sin precio de Cardmarket deja la petición colgada. Los tramos se guardan un día en `pa-tramos`. Los datos del filtro no están documentados por TCGdex: si un día dejan de ir, se queda el orden normal sin avisar.
+
+### Valor de la colección (`#/valor`)
+`showValue` / `valueNow` / `paintValue` en `app.js`, con `worth()` y `rank()` de `precio.js`. Suma precio × copias; vale también para la colección de otra persona.
+- **Diseño** (31 dic 2026): una sola superficie, sin recuadros ni número gigante: cifras en línea, barra de reparto por idioma que también filtra y una tabla (Cartas, Sets, Álbumes) que se ordena por columnas. «Sin precio» enseña cuáles son. En el móvil quedan nombre y valor.
+- **Peticiones**: los tramos salen de unas 60 por cada 1.000 cartas (tres a la vez) y después se pide el precio exacto de hasta 120 desde 5 €. Lo guardado vale tres días (`VAL_AGE`). Los tramos aciertan bien en suma (comparado con 259 precios exactos).
+- **Moneda** (`pa-moneda`): el cambio es el del BCE, por `api.frankfurter.dev` (sin clave, CORS abierto), una vez al día en `pa-cambio`; se enseña con su fecha. Sin cambio no sale el selector y los dólares van aparte, sin sumarse.
+- `worth()` devuelve 0 si la carta no tiene precio y `null` si no se ha podido mirar: son avisos distintos. `est` marca los estimados, que salen con «≈».
+- **Total de cada día** (`pa-valordia`, `logValue`): solo en el dispositivo y sin gráfica todavía. Euros y dólares sin convertir, para poder elegir moneda después. No se apunta si queda algo sin mirar. Quien ya ha entrado en Valor lo tiene cada día que abra la app (`valueDaily`, a los 20 s).
+- **Semana** (`drift`): media de 7 días frente a la de 30, de la misma respuesta de TCGdex. Solo en las que tienen precio exacto (las más caras), desde 1 € y si no varían mucho.
+- **Evolución con precios antiguos, sin hacer**: valorar las cartas de hoy con los precios de cada día no necesita fechas. Para contar solo lo que se tenía ese día no bastan los datos: `collection.updated_at` es el último cambio, no el alta, y sin cuenta `pa-log` guarda las 1.500 últimas. Haría falta una columna con la fecha de alta.
+- La explicación está en Ajustes, `#valCard` (`#/compartir/valor`): si cambia el cálculo, cámbiala también.
 
 ### Precio en dólares (1.59.0)
 TCGdex da mal o no da el precio de Cardmarket de unas 1.150 inglesas (las artes completas de XY llevan el producto de la carta normal). TCGplayer sí separa versiones: en `sets/tcg.json` esas cartas llevan `"$<número>"` y se enseña su `marketPrice` como «≈ 132 $ en EE. UU.» (`priceUS`). Lo pone `precios/tp3.py`, **después de `mktcg.py`**, que las deja en 0; quedan fuera las que se alejan demasiado del dato de Cardmarket. Para ordenar se divide entre `USA` (1,6). Siguen sin precio unas 400: Shiny Vault, promos XY/BW/DP, `mcd21`, `cel25c`…
