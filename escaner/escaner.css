@@ -16,6 +16,9 @@ body[data-s=home] #cam,body[data-s=cam] #intro,body[data-s=home] #empty{display:
 h1{font:800 clamp(26px,4.2vw,40px)/1.08 Rubik,sans-serif;letter-spacing:-.015em;margin:0;text-wrap:balance}
 .lead{color:var(--mute);margin-bottom:6px!important;text-wrap:balance}.fine{font-size:13px;color:var(--mute)}
 #note{padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--gold) 22%,var(--card));font-weight:600;font-size:14px}
+#camhelp{font-size:14px;text-align:left;scroll-margin-bottom:calc(90px + env(safe-area-inset-bottom))}#camhelp summary{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;color:var(--mute);font-weight:600;cursor:pointer;list-style:none}#camhelp summary::-webkit-details-marker{display:none}
+#camhelp summary::before{content:"?";display:grid;place-items:center;width:20px;height:20px;border:1.5px solid;border-radius:50%;font-size:12px;line-height:1}
+#camhelp ol{display:grid;gap:10px;margin:4px 0 8px;padding:0 0 0 22px;line-height:1.45}#camhelp li::marker{font-weight:700}
 
 /* con cartas pendientes, la presentación se acorta para que se vea la lista */
 body:has(#some:not([hidden])) :is(#art,.lead,.fine){display:none}
@@ -73,5 +76,6 @@ p.scanact{margin:8px 0 0;justify-content:center}#empty{margin:4px 0 10px;color:v
   main{padding:32px 24px}
   body:not(:has(#some:not([hidden]))) #intro{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:40px;padding:28px 0;text-align:left}#art{width:300px;margin:auto}.itxt{margin:0}.itxt .btn{justify-self:start;min-width:220px}
   body[data-s=cam] main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}#cam{border-radius:18px;overflow:hidden;position:sticky;top:16px}#stage{width:min(100%,72svh*328/423)}body[data-s=cam] #res{padding:0}
+  #camhelp summary{justify-content:flex-start}
   body[data-s=home] #res{max-width:640px;margin:auto}
 }
