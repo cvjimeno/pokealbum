@@ -2,6 +2,9 @@
 
 Historial de versiones de HoloAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.110.0 · 2 ene 2027
+- **Ayuda para activar la cámara en el escáner**: si está bloqueada, la pantalla enseña los pasos para tu móvil y tu navegador. También los tienes siempre en «¿No se abre la cámara?».
+
 ## 1.109.0 · 1 ene 2027
 - **Añadir cartas a un álbum con el buscador completo**: busca a la vez en todos los sets, con los mismos filtros, ejemplos y órdenes que la página Buscar. También puedes elegir un set y hojearlo entero.
 - Si una carta existe en varios idiomas, eliges la versión con las banderas de debajo. Si te equivocas, «Deshacer».

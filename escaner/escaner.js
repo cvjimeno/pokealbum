@@ -1,9 +1,9 @@
 // Escáner: apunta las cartas en pa-escaner. No toca la colección: se revisan y guardan en la app (#/escaneadas).
 import { CW, CH, GW, guide } from "./core.js?v=6";
 import { comparePhoto, fillPhotos, photoBtn, putPhoto, sharePhoto, tidyPhotos } from "./fotos.js?v=1";
-import { fillPrices, price, priceNow, priceTag } from "./precio.js?v=63";
+import { fillPrices, price, priceNow, priceTag } from "./precio.js?v=64";
 import { area, cells, fits, parseGrid, predict, sheet, shift, toCell, toPage } from "./rejilla.js?v=2";
-import { startI18n } from "../i18n.js?v=189";
+import { startI18n } from "../i18n.js?v=190";
 startI18n();
 const $ = s => document.querySelector(s), LS = "pa-escaner", FLAG = { ES: "🇪🇸 ES", EN: "🇬🇧 EN", JP: "🇯🇵 JP", KR: "🇰🇷 KR", CN: "🇨🇳 CN" };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -228,14 +228,30 @@ async function gridPhoto(b) {
 
 /* ---------- cámara ---------- */
 const V = $("#video"); let stream, run = false, loopId = 0;
+// Ayuda con el permiso: los pasos dependen del móvil y del navegador. Se abre sola, y no se va, cuando la cámara está denegada
+const UA = navigator.userAgent, iOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1), chromeApp = /CriOS/.test(UA) || (/Chrome\//.test(UA) && !/SamsungBrowser|EdgA|OPR\/|; wv\)/.test(UA));
+const AGAIN = "Vuelve aquí y toca «Abrir la cámara». Si sigue igual, cierra HoloAlbum del todo y ábrela otra vez.";
+const STEPS = iOS ? chromeApp ? ["Abre los Ajustes del iPhone → Apps → Chrome y activa «Cámara».", AGAIN]
+    : ["Abre los Ajustes del iPhone → Apps → Safari → Cámara y elige «Preguntar» o «Permitir».", "Si usas Safari, toca también el botón que hay junto a la dirección, busca «Cámara» y elige «Permitir». Puede estar dentro de «···».", AGAIN]
+  : /Android/.test(UA) ? chromeApp ? ["Abre Chrome y toca ⋮ → Configuración → Configuración de sitios → Cámara.", "Si holoalbum.carlosvj.com sale en «Bloqueado», tócalo y elige «Permitir».", "Si no sale, abre los Ajustes del móvil → Aplicaciones → Chrome → Permisos → Cámara y permítela.", AGAIN]
+    : ["Abre los ajustes de tu navegador, busca los permisos de los sitios web y permite la cámara a holoalbum.carlosvj.com.", "Abre los Ajustes del móvil → Aplicaciones → tu navegador → Permisos → Cámara y permítela.", AGAIN]
+  : ["Toca el icono que hay junto a la dirección de la web y permite la cámara.", "Si no sale, mira en los ajustes de privacidad del ordenador que tu navegador pueda usar la cámara.", "Recarga la página y pulsa «Abrir la cámara»."];
+$("#camhelp ol").replaceChildren(...STEPS.map(t => Object.assign(document.createElement("li"), { textContent: t })));
+async function noCam() {
+  try { localStorage.removeItem(LS + "-cam") } catch { }
+  const st = await navigator.permissions?.query({ name: "camera" }).then(p => p.state).catch(() => "");
+  view("home"); $("#camhelp").open = true; // «prompt»: se cerró la pregunta sin contestar, y el navegador puede volver a hacerla
+  say(st === "prompt" ? "Falta tu permiso. Toca otra vez «Abrir la cámara» y elige «Permitir». Si no te pregunta, sigue estos pasos." : "La cámara está bloqueada. Sigue estos pasos para activarla, o usa una foto.");
+  $("#camhelp").scrollIntoView({ block: "nearest" });
+}
 let opening = false; // un segundo toque mientras el navegador pide permiso no abre otra cámara
 async function start() { if (opening) return; opening = true; try { await open1() } finally { opening = false } }
 async function open1() {
   beepUnlock(); held = 0; say("Abriendo la cámara…");
-  if (!navigator.mediaDevices?.getUserMedia) return say("Este navegador no deja usar la cámara. Usa «Usar una foto».", 6000);
+  if (!navigator.mediaDevices?.getUserMedia) return say("Este navegador no deja usar la cámara. Abre HoloAlbum en Chrome o Safari, o usa una foto.");
   let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, ...size(), frameRate: { ideal: 24, max: 30 } } }) }
-  catch (e) { if (e.name === "NotAllowedError") try { localStorage.removeItem(LS + "-cam") } catch { } return say(e.name === "NotAllowedError" ? "Sin permiso para la cámara. Actívalo en los ajustes del navegador o usa una foto." : "No se ha podido abrir la cámara. Puedes usar una foto.", 7000) }
-  view("cam"); try { localStorage.setItem(LS + "-cam", 1) } catch { } live.hidden = false; stream?.getTracks().forEach(t => t.stop()); stream = st;
+  catch (e) { return e.name === "NotAllowedError" ? noCam() : say("No se ha podido abrir la cámara. Puedes usar una foto.", 7000) }
+  $("#camhelp").open = false; view("cam"); try { localStorage.setItem(LS + "-cam", 1) } catch { } live.hidden = false; stream?.getTracks().forEach(t => t.stop()); stream = st;
   if (document.hidden) return pause(OFF); // se ha salido mientras se abría
   st.getVideoTracks()[0].addEventListener("ended", () => { if (stream === st) pause(OFF) });
   V.srcObject = st; await V.play().catch(() => { }); if (stream !== st) return; setupZoom(); held = 0; resume();
