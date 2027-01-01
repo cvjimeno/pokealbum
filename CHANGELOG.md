@@ -2,6 +2,11 @@
 
 Historial de versiones de HoloAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.105.0 · 1 ene 2027
+- **Los Gem Pack chinos, del Vol. 1 al Vol. 7**: 1.175 cartas de los sobres que solo salen en China, incluido el del Psyduck (Vol. 7). Cada versión con distinto brillo es una carta aparte, y las ilustraciones especiales ★★★ van en su propia sección.
+- Matchless Fighters (S5a) en coreano, enlazado con el japonés: las 70 cartas numeradas.
+- El escáner reconoce todas las cartas nuevas.
+
 ## 1.104.0 · 31 dic 2026
 - **Los mismos controles en las wishlists y en la ficha de cada Pokémon**: buscar, filtrar por idioma, tipo, era, set, rareza o ilustrador, ordenar y elegir si las cartas van seguidas o por set. También en una wishlist compartida con un enlace.
 - «Copiar lista» copia lo que se ve, con sus filtros; «Compartir» comparte la wishlist entera.
