@@ -1,8 +1,8 @@
 <!doctype html>
 <!-- Lo único que se publica en la dirección antigua (scripts/publicar.py mudanza). Lo guardado en el navegador no cambia de dirección solo:
      esta página lo lee, lo mete comprimido detrás de la # (no llega a ningún servidor) y la app pregunta antes de añadirlo. No borra nada de aquí. -->
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>PokéAlbum ahora es HoloAlbum</title>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="canonical" href="https://holoalbum.carlosvj.com/">
+<title>HoloAlbum tiene dirección nueva</title>
 <style>
 :root{color-scheme:light dark}*{box-sizing:border-box}
 body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;font:16px/1.5 system-ui,sans-serif;background:light-dark(#f3f2f0,#121110);color:light-dark(#1d1c1a,#f6f1e7)}
@@ -12,7 +12,7 @@ h1{font-size:24px;line-height:1.2;margin:0 0 10px}p{margin:0 0 14px}ol{padding-l
 .b.y{background:#edb431;border-color:#edb431;color:#1d1c1a}small{display:block;margin-top:14px;opacity:.75}[hidden]{display:none!important}
 </style></head>
 <body><main hidden>
-<h1 id="t"></h1><p id="p"></p><ol id="l" hidden></ol><a class="b y" id="go"></a><button class="b" id="save" type="button"></button><small id="s"></small>
+<h1 id="t"></h1><p id="p"></p><ol id="l" hidden></ol><a class="b y" id="go"></a><button class="b" id="copy" type="button" hidden></button><button class="b" id="save" type="button"></button><small id="s"></small>
 </main>
 <script>
 const NEW = "https://holoalbum.carlosvj.com/", get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
@@ -36,17 +36,26 @@ async function pack(s) {
   const to = srv ? `${NEW}#/conectar?u=${encodeURIComponent(srv.url)}&k=${encodeURIComponent(srv.key)}` : NEW + sub + hash;
   if (!srv && !any && !standalone) return location.replace(to);
   let link = to; if (!srv && any) try { link = `${NEW}#/mudanza?d=${await pack(body())}` } catch { link = "" } // navegador viejo: solo con el archivo
-  $("t").textContent = t("PokéAlbum ahora es HoloAlbum", "PokéAlbum is now HoloAlbum");
+  $("t").textContent = t("HoloAlbum tiene dirección nueva", "HoloAlbum has a new address");
   $("p").textContent = srv ? t("Tus cartas están en tu servidor. En la dirección nueva solo tienes que volver a entrar.", "Your cards are on your server. Just sign in again at the new address.") + (pend ? " " + t("Ojo: en este dispositivo hay cambios sin subir. Avisa a quien te lleva el servidor antes de seguir.", "Heads up: this device has changes that were never uploaded. Tell whoever runs your server before you continue.") : "")
     : any ? t(`Se ha mudado a holoalbum.carlosvj.com. Aquí tienes ${cards} cartas distintas: llévatelas.`, `It has moved to holoalbum.carlosvj.com. You have ${cards} different cards here: take them with you.`)
     : t("Se ha mudado a holoalbum.carlosvj.com. Instálala desde allí y borra este icono.", "It has moved to holoalbum.carlosvj.com. Install it from there and delete this icon.");
-  if (standalone && any && !srv) {
+  // en el iPhone, la app instalada guarda lo suyo aparte de Safari: allí hay que conectarla a mano con el enlace
+  const ios = "standalone" in navigator, steps = !standalone ? null : srv ? ios
+      ? en ? ["Copy the connection link.", "Open holoalbum.carlosvj.com in Safari and add it to your Home Screen.", "In the new app: Settings, «Server». Paste the link and sign in.", "Check your cards are there, then delete the old icon."] : ["Copia el enlace de conexión.", "Abre holoalbum.carlosvj.com en Safari y añádela a la pantalla de inicio.", "En la app nueva: Ajustes, «Servidor». Pega el enlace y entra.", "Comprueba que están tus cartas y borra el icono antiguo."]
+      : en ? ["Open HoloAlbum with the button and sign in.", "Check your cards are there and install it: browser menu, «Install app».", "Delete the old icon."] : ["Abre HoloAlbum con el botón y entra.", "Comprueba que están tus cartas e instálala: menú del navegador, «Instalar aplicación».", "Borra el icono antiguo."]
+    : any ? en ? ["Save your backup.", "Open holoalbum.carlosvj.com in your browser and install it.", "In the new app: Settings, «Restore backup»."] : ["Guarda tu copia.", "Abre holoalbum.carlosvj.com en tu navegador e instálala.", "En la app nueva: Ajustes, «Recuperar copia»."] : null;
+  if (steps) {
     $("l").hidden = false;
-    for (const x of en ? ["Save your backup.", "Open holoalbum.carlosvj.com in your browser and install it.", "In the new app: Settings, «Restore backup»."] : ["Guarda tu copia.", "Abre holoalbum.carlosvj.com en tu navegador e instálala.", "En la app nueva: Ajustes, «Recuperar copia»."]) { const li = document.createElement("li"); li.textContent = x; $("l").append(li) }
+    for (const x of steps) { const li = document.createElement("li"); li.textContent = x; $("l").append(li) }
   }
   const only = standalone && any && !srv; // app instalada: guarda sus cartas aparte del navegador, así que vale más el archivo que el enlace
   $("go").textContent = !srv && any && link && !only ? t("Llevar mis cartas", "Take my cards") : t("Abrir HoloAlbum", "Open HoloAlbum"); $("go").href = only ? NEW : link || NEW;
   $("save").textContent = t("Guardar copia en un archivo", "Save a backup file"); $("save").hidden = srv || !any; if (only || !link) { $("save").classList.add("y"); $("go").classList.remove("y"); $("go").before($("save")) }
+  if (srv && standalone && ios) { // el enlace lleva la dirección y la clave publicable del servidor, no la contraseña
+    const c = $("copy"); c.hidden = false; c.textContent = t("Copiar enlace de conexión", "Copy connection link"); c.classList.add("y"); $("go").classList.remove("y"); $("go").before(c);
+    c.onclick = async () => { try { await navigator.clipboard.writeText(link); c.textContent = t("Copiado", "Copied") } catch { prompt(t("Copia este enlace:", "Copy this link:"), link) } };
+  }
   $("save").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([body()], { type: "application/json" })); a.download = "holoalbum-copia.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000) };
   $("s").textContent = srv || any ? t("Aquí no se borra nada: puedes volver si algo falla.", "Nothing is deleted here: you can come back if anything goes wrong.") : "";
   document.querySelector("main").hidden = false;

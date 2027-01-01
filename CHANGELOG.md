@@ -2,6 +2,10 @@
 
 Historial de versiones de HoloAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.107.0 · 1 ene 2027
+- **HoloAlbum estrena dirección: holoalbum.carlosvj.com.** La antigua te lleva a la nueva y te ayuda a pasar tus cartas.
+- Si tenías la app instalada, instálala otra vez desde la dirección nueva, comprueba que están tus cartas y borra el icono antiguo.
+
 ## 1.106.0 · 1 ene 2027
 - **Los Gem Pack chinos, del Vol. 1 al Vol. 7**: 1.175 cartas de los sobres que solo salen en China, incluido el del Psyduck (Vol. 7). Cada versión con distinto brillo es una carta aparte, y las ilustraciones especiales ★★★ van en su propia sección.
 - Matchless Fighters (S5a) en coreano, enlazado con el japonés: las 70 cartas numeradas.
