@@ -2,6 +2,12 @@
 
 Historial de versiones de HoloAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.105.0 · 1 ene 2027
+- **Nuevo apartado Valor, en el menú**: cuánto vale tu colección, en total y por cartas, sets o álbumes, en euros o en dólares. Son precios aproximados; en Ajustes se explica cómo se calculan.
+- **Semana**: cuánto suben o bajan tus cartas más caras.
+- También funciona con las colecciones que te comparten.
+- El total de cada día se guarda en tu dispositivo, para poder enseñar más adelante cómo cambia.
+
 ## 1.104.0 · 31 dic 2026
 - **Los mismos controles en las wishlists y en la ficha de cada Pokémon**: buscar, filtrar por idioma, tipo, era, set, rareza o ilustrador, ordenar y elegir si las cartas van seguidas o por set. También en una wishlist compartida con un enlace.
 - «Copiar lista» copia lo que se ve, con sus filtros; «Compartir» comparte la wishlist entera.
