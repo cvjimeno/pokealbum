@@ -6,6 +6,7 @@ Historial de versiones de HoloAlbum. La versión sigue [semver](https://semver.o
 - **Añadir cartas a un álbum con el buscador completo**: busca a la vez en todos los sets, con los mismos filtros, ejemplos y órdenes que la página Buscar. También puedes elegir un set y hojearlo entero.
 - Si una carta existe en varios idiomas, eliges la versión con las banderas de debajo. Si te equivocas, «Deshacer».
 - **Botón de álbum en la carta en grande**, junto al de wishlist: enseña tus álbumes para meterla o sacarla, y puedes crear uno nuevo ahí mismo.
+- **Avisar de un fallo o dar una idea**: escríbenos desde Ajustes, con o sin cuenta.
 
 ## 1.108.0 · 1 ene 2027
 - **Ya salen las secretas de Blue Sky Stream (S7R)**, en japonés y en coreano: las 23 que faltaban, con las Rayquaza alternativas. No estaban en la app, aunque eligieras ver todas.
