@@ -25,7 +25,7 @@ Screenshots use a sample collection (not anyone's real data):
 | ![151 in grid view](docs/img/en/151-en-progreso.webp) | ![A card in large view](docs/img/en/carta-grande.webp) |
 | 151 in "Grid" view, with the same set in other languages at the top | A card in large view: the languages it exists in, its approximate price and more cards of that Pokémon |
 | ![Searching for Eevee across every set](docs/img/en/buscar.webp) | ![Sets as a table](docs/img/en/sets-tabla.webp) |
-| Search across every set and language, with "View in color" on (green tick: the ones you have) | Sets as a table. The ones not in the app yet can be requested |
+| Search across every set and language, with "View in color" on (with a tick: the ones you have) | Sets as a table. The ones not in the app yet can be requested |
 | ![A custom album of Eevee and its evolutions](docs/img/en/album-propio.webp) | ![Pokédex Album](docs/img/en/album-pokedex.webp) |
 | Your own album, with cards from several sets | Pokédex Album: which Pokémon you have and which are missing |
 | ![Home in dark mode](docs/img/en/inicio-oscuro.webp) | ![151 in dark mode](docs/img/en/151-oscuro.webp) |
@@ -35,7 +35,7 @@ Screenshots use a sample collection (not anyone's real data):
 |---|---|---|---|
 | ![Home on a phone](docs/img/en/movil-inicio.webp) | ![A set on a phone](docs/img/en/movil-set.webp) | ![A large card on a phone](docs/img/en/movil-carta.webp) | ![Search on a phone](docs/img/en/movil-buscar.webp) |
 
-- **246 sets in English, Spanish, Japanese and Korean** (plus two in Chinese: 151 and 30th Celebration): every main English expansion since 1999, and the Japanese ones from 2023 to today. There are also special collections (Amazing, TAG TEAM, Rainbow, BREAK, VMAX…). Each set can be seen as a **binder** (pages from 2×2 to 4×4 pockets) or as a **grid** of large cards in three sizes, with a duplicates mode, a list of missing cards you can copy, and filters by rarity, type and illustrator.
+- **247 sets in English, Spanish, Japanese and Korean** (plus nine in Chinese: 151, 30th Celebration and the seven Gem Packs): every main English expansion since 1999, and the Japanese ones from 2023 to today. There are also special collections (Amazing, TAG TEAM, Rainbow, BREAK, VMAX…). Each set can be seen as a **binder** (pages from 2×2 to 4×4 pockets) or as a **grid** of large cards in three sizes, with a duplicates mode, a list of missing cards you can copy, and filters by rarity, type and illustrator.
 - **Rarities** and **Illustrators**: every card of a rarity or by an artist, grouping the same card across languages.
 - **Large card view**: move through cards with a swipe, the arrow keys, the mouse wheel or the slider, jump to the same artwork in another language, check its approximate price and open it on Cardmarket.
 - **Search** every set and language at once by name, set, number, illustrator, rarity, year, type or region, and combine them ("pikachu 2000", "eevee evolutions", "missing charizard"). It forgives typos.

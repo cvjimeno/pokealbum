@@ -2,6 +2,61 @@
 
 Historial de versiones de HoloAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.106.0 · 1 ene 2027
+- **Los Gem Pack chinos, del Vol. 1 al Vol. 7**: 1.175 cartas de los sobres que solo salen en China, incluido el del Psyduck (Vol. 7). Cada versión con distinto brillo es una carta aparte, y las ilustraciones especiales ★★★ van en su propia sección.
+- Matchless Fighters (S5a) en coreano, enlazado con el japonés: las 70 cartas numeradas.
+- El escáner reconoce todas las cartas nuevas.
+
+## 1.105.0 · 1 ene 2027
+- **Nuevo apartado Valor, en el menú**: cuánto vale tu colección, en total y por cartas, sets o álbumes, en euros o en dólares. Son precios aproximados; en Ajustes se explica cómo se calculan.
+- **Semana**: cuánto suben o bajan tus cartas más caras.
+- También funciona con las colecciones que te comparten.
+- El total de cada día se guarda en tu dispositivo, para poder enseñar más adelante cómo cambia.
+
+## 1.104.0 · 31 dic 2026
+- **Los mismos controles en las wishlists y en la ficha de cada Pokémon**: buscar, filtrar por idioma, tipo, era, set, rareza o ilustrador, ordenar y elegir si las cartas van seguidas o por set. También en una wishlist compartida con un enlace.
+- «Copiar lista» copia lo que se ve, con sus filtros; «Compartir» comparte la wishlist entera.
+- Con seis cartas o menos, los controles no salen.
+- Dentro de un set, el orden por rareza es el mismo que en el resto de la app: antes dependía de cuántas cartas había de cada una.
+
+## 1.103.0 · 31 dic 2026
+- **Los mismos controles en Ilustradores, Rarezas y Mis cartas**: buscar dentro, filtrar por tipo, era, set o rareza, seis formas de ordenar y elegir si las cartas van seguidas o por set.
+- Cada ilustrador tiene un solo total, sin separar las cartas antiguas. La era es un filtro más.
+- Rarezas enseña todas las cartas de la app desde 1999, también en cuadrícula, y tiene su buscador.
+- El idioma se elige siempre con las banderas de arriba, y cada carta lleva las suyas para cambiar de versión.
+
+## 1.102.0 · 31 dic 2026
+- **Empezar es más sencillo.** La primera pantalla enseña con tres cartas de qué va la app y da a elegir entre Google y probar sin cuenta, con una línea para cada opción.
+- **Indicaciones como escritas a mano** para los primeros pasos: abre tu set, toca las que tienes y mantén pulsada para ampliar. Se pueden saltar y solo salen con la colección vacía.
+- «¿Qué es HoloAlbum?» queda plegado, y la tarjeta de Cuenta de Ajustes tiene menos texto.
+
+## 1.101.1 · 31 dic 2026
+- Al elegir la colección de otra persona, el menú ya no deja un borde blanco grueso dentro del recuadro. Tampoco sale en los demás desplegables al usar el ratón o el dedo; con el teclado sigue marcado, y más fino.
+- Los nombres largos caben mejor en ese selector.
+
+## 1.101.0 · 31 dic 2026
+- Preparativos para avisar de fallos y dar ideas desde Ajustes. Se activará más adelante.
+
+## 1.100.2 · 31 dic 2026
+- «Avisar de un fallo» se retira un momento: volverá como un formulario dentro de la app.
+
+## 1.100.1 · 31 dic 2026
+- Sin punto rojo junto a Ajustes: si hay novedades sin leer, pone «Nuevo» dentro, en «Qué hay de nuevo».
+
+## 1.99.0 · 31 dic 2026
+- **Enseñar tu colección es más fácil**: hay un botón en Inicio, y en Ajustes ves tu enlace y lo copias con un toque.
+- **Enlace más corto**: holoalbum.carlosvj.com/@tunombre. Los que ya tenías siguen funcionando.
+- La página de una colección con pocas cartas queda más limpia, sin huecos vacíos ni cartas repetidas.
+- En un set de otra persona, su nombre lleva a su página.
+
+## 1.98.2 · 31 dic 2026
+- Los ilustradores llevan una paleta de pintor, en el menú y en cada carta: el pincel parecía un botón de editar.
+
+## 1.98.1 · 31 dic 2026
+- **Una sola insignia en la esquina de cada carta**, con los colores de tu tema: un tic centrado si tienes una y ×2, ×5… si tienes varias. Antes eran dos y tapaban más dibujo.
+- El ilustrador lleva el mismo pincel que en el menú.
+- Corregido: en Buscar, las banderas de los idiomas que te faltan salían en gris y pisaban el nombre del set.
+
 ## 1.98.0 · 31 dic 2026
 - **Buscar enseña cada ilustración una sola vez**, con su set y las banderas de los idiomas en los que existe. Al tocarla se abre en grande y ahí eliges el idioma. Si ya la tienes en alguno, sale esa.
 - **Una × para borrar** lo escrito en todos los buscadores.

@@ -23,7 +23,7 @@ Capturas con una colección de ejemplo (no son datos de nadie real):
 | ![151 en vista cuadrícula](docs/img/151-en-progreso.webp) | ![Una carta en grande](docs/img/carta-grande.webp) |
 | 151 en «Cuadrícula», con el mismo set en otros idiomas arriba | La carta en grande: en qué idiomas existe, su precio orientativo y más cartas de ese Pokémon |
 | ![Buscar Eevee en todos los sets](docs/img/buscar.webp) | ![Sets en tabla](docs/img/sets-tabla.webp) |
-| Buscar en todos los sets e idiomas, con «Ver en color» (tic verde: las que tienes) | Los sets en tabla. Los que aún no están en la app se pueden pedir |
+| Buscar en todos los sets e idiomas, con «Ver en color» (con un tic: las que tienes) | Los sets en tabla. Los que aún no están en la app se pueden pedir |
 | ![Un álbum propio de Eevee y sus evoluciones](docs/img/album-propio.webp) | ![Álbum Pokédex](docs/img/album-pokedex.webp) |
 | Un álbum propio, con cartas de varios sets | Álbum Pokédex: qué Pokémon tienes y cuáles te faltan |
 | ![Inicio en modo oscuro](docs/img/inicio-oscuro.webp) | ![151 en modo oscuro](docs/img/151-oscuro.webp) |
@@ -33,7 +33,7 @@ Capturas con una colección de ejemplo (no son datos de nadie real):
 |---|---|---|---|
 | ![Inicio en el móvil](docs/img/movil-inicio.webp) | ![Un set en el móvil](docs/img/movil-set.webp) | ![Una carta en grande en el móvil](docs/img/movil-carta.webp) | ![Buscar en el móvil](docs/img/movil-buscar.webp) |
 
-- **246 sets, en inglés, español, japonés y coreano** (y dos en chino: 151 y 30 aniversario): todas las expansiones grandes en inglés desde 1999, y en japonés las de 2023 a hoy. También hay colecciones especiales (Amazing, TAG TEAM, Rainbow, BREAK, VMAX…). Cada set se ve como **carpeta** (hojas de 2×2 a 4×4 bolsillos) o como **cuadrícula** de cartas grandes en tres tamaños, con modo repes, «Copiar faltas» y filtros por rareza, tipo e ilustrador.
+- **247 sets, en inglés, español, japonés y coreano** (y nueve en chino: 151, 30 aniversario y los siete Gem Pack): todas las expansiones grandes en inglés desde 1999, y en japonés las de 2023 a hoy. También hay colecciones especiales (Amazing, TAG TEAM, Rainbow, BREAK, VMAX…). Cada set se ve como **carpeta** (hojas de 2×2 a 4×4 bolsillos) o como **cuadrícula** de cartas grandes en tres tamaños, con modo repes, «Copiar faltas» y filtros por rareza, tipo e ilustrador.
 - **Rarezas** e **Ilustradores**: todas las cartas de una rareza o de un artista, juntando la misma carta en sus distintos idiomas.
 - **La carta en grande**: pasa cartas con el dedo, las flechas, la rueda o la barra, salta a la misma ilustración en otro idioma, mira su precio orientativo y ábrela en Cardmarket.
 - **Buscar** en todos los sets e idiomas a la vez, por nombre, set, número, ilustrador, rareza, año, tipo o región, y combinándolos («pikachu 2000», «eevee evoluciones», «me faltan charizard»). Perdona erratas.

@@ -16,8 +16,15 @@
 ## Estado (13 dic 2026, 1.7.0)
 La web pública (ver «Publicación y dirección») va **sin servidor**: modo local para todos. `config.js` está vacío en el repo y no debe llevar la URL ni la clave de ningún Supabase. Quien tenga servidor propio lo conecta desde «Ajustes → Servidor» (se guarda en su navegador). Para que un servidor sea privado: `supabase/05_privado.sql` (lista `members` + registros cerrados).
 
+## Primeros pasos a mano (1.102.0)
+- Tres indicaciones, una por pantalla: `#homeTip` (abre tu set) y `#firstTip` (toca las que tienes; tras la primera, mantén pulsada). `paintTip()` y `ringIt()` en `app.js`; el óvalo va dentro de lo que señala.
+- Van dentro de la página, no encima, para no tapar nada. La fila se queda hasta salir del set: si desapareciera al marcar, las cartas se moverían bajo el dedo.
+- `pa-tour`: 1 = ya abrió un set, 9 = ya marcó o las saltó. Con cartas en la colección no salen. Con cuenta, se espera a haber traído las cartas (`pulled`).
+- Letra: Caveat Brush, que solo se descarga si hace falta (`handFont`). Color fijo `--pen`, igual en todos los temas.
+- `#askAcc` sustituye a la bienvenida: ejemplo con cartas del 151, Google y sin cuenta. `#welcome` ya no existe.
+
 ## Primera visita y dónde viven las cartas (1.89.0)
-- `#home.fresh`: bienvenida (`#welcome`) y sets nuevos en el idioma elegido (`newTiles`). El idioma se guarda en `pa-setsview.lang`, el mismo filtro de Sets, solo si se toca una bandera o «Ver todos».
+- `#home.fresh`: sets nuevos en el idioma elegido (`newTiles`). El idioma se guarda en `pa-setsview.lang`, el mismo filtro de Sets, solo si se toca una bandera o «Ver todos».
 - `storeNote()` decide el único aviso de Inicio sobre el guardado, solo sin servidor. Motivo: Safari y los navegadores del iPhone borran lo que guarda una web tras 7 días de uso del navegador sin entrar en ella; la app instalada cuenta aparte, pero **no comparte almacén con Safari** (bugs.webkit.org 181849), así que empieza vacía.
 - `INAPP` reconoce por el agente de usuario los navegadores de dentro de otras apps. No reconoce las que abren un Safari integrado (SFSafariViewController), que se presenta igual que Safari.
 - `#/compartir/instalar` abre «Instalar la app» en Ajustes. Si algún día hay cuentas para todos, revisa estos avisos.
@@ -31,12 +38,15 @@ La web pública puede ofrecer cuentas sin dejar de funcionar en modo local. Todo
 - **Entrar**: botón de Google (`signInWithIdToken`) y, si no va, redirección (`signInWithOAuth`, PKCE).
 - **Probar sin publicarlas**: con las variables vacías, `#/probar?u=<url>&k=<clave publicable>&g=<id de Google>` las enciende solo en ese navegador (`pa-cloud`). En la app instalada, pega el enlace en «Ajustes → Servidor».
 - **`vendor/supabase.js`**: supabase-js empaquetada con esbuild (`export { createClient } from "@supabase/supabase-js"`, `--bundle --minify --format=esm --target=es2020`). Al actualizarla, cambia la versión en `SBLIB` (`app.js`) y `LIB` (`sw.js`).
+- **Avisos** (1.101.0): `#fbCard` en Ajustes manda a `send_feedback()` (`supabase/10_avisos.sql`), siempre con la clave publicable, también con cuenta: no se unen a nadie. Desde la app no se pueden leer; se miran en el panel. La fila sale solo si el servidor tiene la función (se pregunta con un mensaje vacío, que no guarda). No enseñar ahí ningún correo: decisión de Carlos.
 - **`privacidad.html`**: si cambia lo que se guarda o quién interviene, cámbiala también (español e inglés).
 
 ### Colección visible y seguir (1.94.0)
 Hace falta `supabase/09_visible.sql`; sin él, Ajustes no enseña nada de esto y el enlace dice que no se pudo cargar. `#/@nombre` (`showPub`) funciona con o sin cuenta: `showcase()` devuelve de una vez el nombre, las cartas y las últimas añadidas, y nunca el correo ni el id. En la app el dueño de una visita es `v:nombre` (`isVisit`): sus cartas solo están en memoria, `saveCounts` no las guarda y los enlaces `#/s/<set>@v:nombre` y `#/cartas@v:nombre` son las páginas de siempre en solo lectura.
 - **Seguir** (`follows`): quien sigue lee las cartas con su cuenta, por una política aparte (`view followed collection`) que no toca la de siempre. Entra en `sharedOwners` con `follow: <nombre>` y `canEdit: false`. Si el dueño la oculta, `loadShared` borra lo que hubiera guardado aquí.
 - Sin cuenta, `pa-follow` (de la pestaña) recuerda a quién seguir después de entrar con Google.
+- **Enlace corto** (1.99.0): en la web publicada se comparte `/@nombre`, y `_redirects` (Cloudflare) lo lleva a `#/@nombre`; si fallara, lo hace `404.html`. Los `#/@nombre` ya compartidos siguen valiendo. En otra dirección (`SHORT` en `app.js`) se comparte el largo.
+- Con pocas cartas (`pubBest` ya las enseña todas) no sale «Últimas añadidas». En Inicio, `#homePub` lleva a tu página o a elegir nombre.
 - No hay buscador de gente ni mensajes, a propósito: obligan a moderar. Un nombre ofensivo se oculta desde el panel con `blocked`.
 
 ## Versión mínima en el servidor (1.44.0)
@@ -53,9 +63,15 @@ La app envía `X-Client-Info: pokealbum/<versión>` y `supabase/07_version_minim
 
 ## Idioma en el escáner (1.67.0)
 Al confundir idiomas, casi nunca fallaban las letras: fallaba el encaje. `recognize()` ajustaba el recuadro a la candidata que más se parecía y comparaba todas con ese recuadro; como cada idioma viene de imágenes recortadas distinto, la buena quedaba corrida unos 2 px y podía perder. Ahora ajusta cada idioma por su cuenta (`idx.langs`, lo pone `worker.js`), empezando por el favorito y dejando los que ya están descartados. Cuesta alrededor de 1,5 veces más por imagen.
-- **`nombre.bin`** (2,3 MB, se baja después, como `pie.bin`): la franja del nombre con más detalle (`NAME` en `core.js`), solo para las cartas que comparten dibujo con una china. Se promedia con el parecido del texto. Lo genera `escaner/mknombre.mjs` (scripts del proyecto): pásalo si entra un set chino o uno con esos mismos dibujos, **siempre que cambien las posiciones de `cartas.json`**, y sube su `?v=`.
+- **`nombre.bin`** (5,4 MB, se baja después, como `pie.bin`): la franja del nombre con más detalle (`NAME` en `core.js`), solo para las cartas que comparten dibujo con una china. Se promedia con el parecido del texto. Lo genera `escaner/mknombre.mjs` (scripts del proyecto): pásalo si entra un set chino o uno con esos mismos dibujos, **siempre que cambien las posiciones de `cartas.json`**, y sube su `?v=`.
 - Simulado con las 176 chinas del 30 aniversario: de 12 idiomas mal a 1, y ese avisa. Sigue flojo inglés/español en ese set (5 de 32), pero avisa. `escaner/z.mjs` compara la versión vieja y la nueva con las mismas fotos.
 - **Logos chinos**: `mklogocn.py`, desde los sobres oficiales.
+
+## Gem Pack chinos y S5a coreano (1.106.0)
+- **Gem Pack** (`cbb1c`–`cbb7c`, 宝石包): `mkgem.py` y `mkgemlogo.py` (scripts del proyecto), con datos e imágenes de duanxr/PTCG-CHS-Datasets. El id es lo impreso sin la barra (`0307` = Pokémon 3, versión 7) y `no` lleva un espacio («03 07/07») a propósito: sin él, `totalOf()` del buscador las tomaría por secretas. Las rarezas son los símbolos impresos (`●` a `★★★`, grupos propios en `RGRP`). La fuente traía mal el nombre y el ilustrador del Psyduck del Vol. 7: corregido en `FIX`.
+- Muchos dibujos ya salieron en otros sets, pero no se enlazan: cada versión se juntaría con la misma carta japonesa. El Vol. 8 sale el 15 ene 2027: cuando esté en la fuente, añádelo a `VOLS` e `IDS`.
+- **Escáner**: `addset.mjs` y `mknombre.mjs`; `simset.mjs` mide con fotos simuladas. Las versiones se distinguen por el número del pie; si duda, «Corregir» las enseña todas.
+- **`s5akr`**: la web oficial coreana solo tiene las 70 numeradas; las secretas (071–096) no tienen ficha ni imagen. Para el escáner, antes `dwadd.py`, que quita la marca de agua. Al pasar `mkrar.py`, las doradas de `s5a` (093–096) cambian a SR: descártalo. `mklinks.py` falla si están los sets chinos sin pareja: pásalo en una copia sin ellos.
 
 ## 30th Celebration en chino (1.65.0)
 `30thc` (chino simplificado) sale de `mk30cn.py` (scripts del proyecto), con datos e imágenes de duanxr/PTCG-CHS-Datasets. Lleva los mismos ids que `m6a`, también en energías y Mew RGB, y `CN_JP` en `app.js` une cada carta con su japonesa (por ahí llega a la inglesa, la española y la coreana). `151c` no está en `CN_JP`: sus secretas llevan otro número. Pasa `mk30cn.py` después de `mklinks.py`, que no conoce `30thc`. La edición en chino tradicional (Taiwán y Hong Kong, M6aF) no está. En el escáner entró con `addset.mjs`.
@@ -69,7 +85,7 @@ Cada set lleva `lang` ("EN"/"JP") en `sets/index.json`; la web muestra la bander
 ## Sets antiguos en inglés (1.49.0)
 `mkold.py` (scripts del proyecto) añade las 103 expansiones inglesas anteriores a 2023 y sus 6 apartados (`sma`, `swsh45sv`, `cel25c`, `swsh9tg`–`swsh11tg`). Después, `mkenjp.py` y `mkcm.py`. Sin gemelo ES ni huellas de escáner.
 - **`old: true`** en `sets/index.json` (también `base1`). `inPlay(s)`: no es antiguo o está fijado con ★. Solo esos cuentan en porcentajes. No uses «tiene cartas» para decidirlo: lo marcado en una colección especial (V, GX, EX…) se guarda en su set antiguo.
-- **Sets**: salen en su era como los demás (1.62.0), con un aviso de que no cuentan. **Rarezas e Ilustradores**: interruptor común `pa-old`. La ficha de un ilustrador (1.59.1) no lo usa: enseña siempre todas, con las antiguas al final; la lista avisa de cuántas hay (`a.old`) y al buscar incluye a los que solo tienen antiguas.
+- **Sets**: salen en su era como los demás (1.62.0), con un aviso de que no cuentan. **Rarezas e Ilustradores** (1.103.0): cuentan todo, sin distinguir antiguos; la era es un filtro.
 - **Rarezas**: `Rainbow` (EN) = `HR` (JP/KR), grupo `HR`; `HR` en inglés sigue siendo la dorada (`UR`). `Secret` son las secretas anteriores a Sol y Luna.
 - **Ids**: los Unown «!» y «?» de `ex10` son `EXC` y `QUE`, para que valgan en enlaces y copias. `cel25c` usa `15_A1`…: hay cuatro cartas con el número 15.
 - **Wishlists**: `nowRefs()` pasa los ids de colección especial al set al leer (servidor, navegador, copias y enlaces compartidos).
@@ -93,7 +109,7 @@ Se piden desde Sets. En `wishes.set_id` va el id de `history.json` (en el idioma
 `artGroups()` empareja EN y JP por set gemelo, ilustrador, Pokémon y clase de rareza (`artRar`): sin la rareza, una dorada se unía con la normal del mismo autor. Los entrenadores coreanos no llevan el número japonés: `mkkrnum.py` (scripts del proyecto) compara las imágenes y pone en la carta coreana `twin`, el número de su gemela. Las japonesas con `solo: 1` tienen una ilustración que no salió en el set inglés gemelo y no se enlazan con él. Al añadir sets KR o JP: `mkrar.py` y después `mkkrnum.py`. Los entrenadores EN↔JP (1.38.0) no tienen Pokémon por el que unirse: `mkenjp.py` compara las imágenes y pone en la japonesa `en`, la referencia de su inglesa (también une VSTAR Universe con la Galería de Galar). Pásalo al final.
 
 ## Novedades (1.52.0)
-`#/novedades` (`showNews`) lee `CHANGELOG.md`, que se publica con la web. Formato que espera: `## x.y.z · fecha` y líneas `- `. **La negrita de la primera línea es el titular** de cada versión: ponle el cambio más importante, corto y entendible solo. Desde la 1.90.0 no hay aviso en Inicio: se abre en Ajustes → «Qué hay de nuevo», y `paintNews()` pone un circulito en el engranaje y en esa fila mientras quede algo sin leer. `pa-ver` guarda la última versión leída; los arreglos (`x.y.1`) no avisan. No se traducen al inglés (`data-notr`).
+`#/novedades` (`showNews`) lee `CHANGELOG.md`, que se publica con la web. Formato que espera: `## x.y.z · fecha` y líneas `- `. **La negrita de la primera línea es el titular** de cada versión: ponle el cambio más importante, corto y entendible solo. Desde la 1.90.0 no hay aviso en Inicio: se abre en Ajustes → «Qué hay de nuevo», y `paintNews()` pone «Nuevo» en esa fila (sin punto en el menú: Carlos no los quiere) mientras quede algo sin leer. `pa-ver` guarda la última versión leída; los arreglos (`x.y.1`) no avisan. No se traducen al inglés (`data-notr`).
 
 ## Menú lateral (1.51.0)
 - Tres zonas: arriba (marca, ojo y candado en ordenador, y de quién es la colección), la lista, que es lo único que se desplaza, y abajo «Ajustes» con un punto de estado (`setSync`: verde, amarillo, rojo; gris sin servidor; texto solo si falla, completo en Ajustes) y el trofeo de Logros (1.83.0).
@@ -111,6 +127,17 @@ Cardmarket tiene la coreana en la ficha de su gemela japonesa, así que se ense�
 
 ### Ordenar por precio (1.58.0)
 `rank()` en `escaner/precio.js`, desde `eurAsk()` en `app.js`; solo se pide al elegir ese orden. La lista de TCGdex no trae precios ni sabe ordenar por ellos, pero sí filtrar: `cards?id=eq:a|b|c&pricing.cardmarket=notnull:&pricing.cardmarket.avg30=gte:3` (hasta 100 cartas por petición). Partiendo por la mitad los tramos de `STEP` se coloca un set entero con unas 15-20 peticiones, una detrás de otra; después se pide el precio exacto de las 40 más caras desde 5 €. **`notnull` tiene que ir primero**: sin él, una sola carta sin precio de Cardmarket deja la petición colgada. Los tramos se guardan un día en `pa-tramos`. Los datos del filtro no están documentados por TCGdex: si un día dejan de ir, se queda el orden normal sin avisar.
+
+### Valor de la colección (`#/valor`)
+`showValue` / `valueNow` / `paintValue` en `app.js`, con `worth()` y `rank()` de `precio.js`. Suma precio × copias; vale también para la colección de otra persona.
+- **Diseño** (31 dic 2026): una sola superficie, sin recuadros ni número gigante: cifras en línea, barra de reparto por idioma que también filtra y una tabla (Cartas, Sets, Álbumes) que se ordena por columnas. «Sin precio» enseña cuáles son. En el móvil quedan nombre y valor.
+- **Peticiones**: los tramos salen de unas 60 por cada 1.000 cartas (tres a la vez) y después se pide el precio exacto de hasta 120 desde 5 €. Lo guardado vale tres días (`VAL_AGE`). Los tramos aciertan bien en suma (comparado con 259 precios exactos).
+- **Moneda** (`pa-moneda`): el cambio es el del BCE, por `api.frankfurter.dev` (sin clave, CORS abierto), una vez al día en `pa-cambio`; se enseña con su fecha. Sin cambio no sale el selector y los dólares van aparte, sin sumarse.
+- `worth()` devuelve 0 si la carta no tiene precio y `null` si no se ha podido mirar: son avisos distintos. `est` marca los estimados, que salen con «≈».
+- **Total de cada día** (`pa-valordia`, `logValue`): solo en el dispositivo y sin gráfica todavía. Euros y dólares sin convertir, para poder elegir moneda después. No se apunta si queda algo sin mirar. Quien ya ha entrado en Valor lo tiene cada día que abra la app (`valueDaily`, a los 20 s).
+- **Semana** (`drift`): media de 7 días frente a la de 30, de la misma respuesta de TCGdex. Solo en las que tienen precio exacto (las más caras), desde 1 € y si no varían mucho.
+- **Evolución con precios antiguos, sin hacer**: valorar las cartas de hoy con los precios de cada día no necesita fechas. Para contar solo lo que se tenía ese día no bastan los datos: `collection.updated_at` es el último cambio, no el alta, y sin cuenta `pa-log` guarda las 1.500 últimas. Haría falta una columna con la fecha de alta.
+- La explicación está en Ajustes, `#valCard` (`#/compartir/valor`): si cambia el cálculo, cámbiala también.
 
 ### Precio en dólares (1.59.0)
 TCGdex da mal o no da el precio de Cardmarket de unas 1.150 inglesas (las artes completas de XY llevan el producto de la carta normal). TCGplayer sí separa versiones: en `sets/tcg.json` esas cartas llevan `"$<número>"` y se enseña su `marketPrice` como «≈ 132 $ en EE. UU.» (`priceUS`). Lo pone `precios/tp3.py`, **después de `mktcg.py`**, que las deja en 0; quedan fuera las que se alejan demasiado del dato de Cardmarket. Para ordenar se divide entre `USA` (1,6). Siguen sin precio unas 400: Shiny Vault, promos XY/BW/DP, `mcd21`, `cel25c`…
@@ -285,4 +312,7 @@ Todo sale de `renderDash()` → `paintDash()`, para la colección que se ve (`ow
 - Cada página pone `<div class="bar"><div class="tools ctl" data-ctl="K">` con su control principal (buscador, pestañas o lista) y un `.viewpop` con las vistas, y después `<div class="morepanel" data-panel="K" hidden>` con los filtros. `app.js` («barra de controles») añade los botones: `[data-view=K]`, `[data-fil=K]` y la X `[data-filx=K]`. Una página nueva con filtros se hace así, sin botones propios.
 - `filCount(K, valores)` pone el número; `FILX[K]` dice qué limpia la X; `viewBtn(K, v)` cambia el icono (grid, table, binder). Los paneles abiertos se guardan en `pa-fil` solo en ordenador; en el móvil empiezan cerrados.
 - `[data-sel=id]`: pestañas que mueven un `<select>` oculto (se conserva lo guardado y los `change` de siempre).
+- **Páginas de cartas** (1.103.0): un ilustrador, una rareza y Mis cartas son la misma pieza, `renderCards(k)` (`art`, `rar`, `mine`), y su HTML sale de la plantilla `CARDS`, al principio de `app.js`. Una página nueva de cartas: añádela ahí, no copies controles. Vista (seguido o por set), «Tengo / Me faltan» y orden se comparten en `pa-cards`; el orden de Mis cartas va en `pa-mineord`. Los demás filtros empiezan vacíos al entrar por un enlace y se conservan al volver. Las listas de ilustradores y de rarezas son `renderList(k)` y `LISTS`.
+- Desde la 1.104.0, también son páginas de `CARDS` una wishlist (`wl`), una wishlist compartida (`vl`) y las cartas de un Pokémon (`mon`; `dex` es la Pokédex). `SOLO`: páginas donde no se juntan idiomas. `KEPT`: las que recuerdan «Tengo / Me faltan» y el orden; en las demás solo duran la visita, para que una wishlist no se abra vacía. Con `POCAS` cartas o menos no hay controles. Un set conserva su barra propia (`#cardf`), porque era, set e idioma no aportan dentro.
+- Sin idioma elegido, cada carta es una ficha con sus versiones (`g`); con idioma, una ficha por versión. Se pintan 240 y «Ver más». «Más caras primero» se apaga con más de 800 cartas, para no abusar de TCGdex.
 - Tamaño: `[data-size=set|flow|dex]`. En el móvil, número por fila, hasta 4 (`pa-fila`, `--nset`, `--nflow`, `--ndex`); en ordenador S/M/L (`pa-tam`). `body[data-nset]`, etc. llevan el valor para ajustar letras. Logros se queda siempre en 3 por fila.
