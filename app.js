@@ -1,8 +1,8 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=190";
-import { shine } from "./holo.js?v=190";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=191";
+import { shine } from "./holo.js?v=191";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=2";
-import { cash, drift, fillPrices, hasPrice, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank, retry, worth } from "./escaner/precio.js?v=64";
+import { cash, drift, fillPrices, hasPrice, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank, retry, worth } from "./escaner/precio.js?v=65";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
 const { SUPABASE_URL, SUPABASE_KEY } = CFG, UMAMI = CFG.UMAMI || "", CLOUD_URL = CFG.CLOUD_URL || "", CLOUD_KEY = CFG.CLOUD_KEY || "", GOOGLE_CLIENT_ID = CFG.GOOGLE_CLIENT_ID || "";
 
@@ -235,7 +235,7 @@ if (STATS && !noCount()) {
 function statPath() {
   if (onPub()) return "/coleccion";
   const h = location.hash.replace(/^#\/?/, "").split(/[?@]/)[0];
-  if (/^(|sets|dex|buscar|cartas|repetidas|nuevas|escaneadas|ilustradores|novedades|logros|valor|rarezas|compartir|historico|pedir)$/.test(h) || /^compartir\/(cuenta|instalar|copia|visible|valor)$/.test(h)) return "/" + h;
+  if (/^(|sets|dex|buscar|cartas|repetidas|nuevas|escaneadas|ilustradores|novedades|logros|valor|rarezas|compartir|historico|pedir)$/.test(h) || /^compartir\/(cuenta|nombre|clave|personas|visible|sigues|copia|servidor|instalar|aviso|valor|fuentes)$/.test(h)) return "/" + h;
   const [k, a] = h.split("/"); if (k === "s") return sets.some(s => s.code === a) ? "/s/" + a : "/otra";
   return /^(a|u|w|dex|il|rarezas|logros)$/.test(k) ? `/${k}/:n` : "/otra";
 }
@@ -253,7 +253,7 @@ const actFirst = () => { if (!STATS || LS.get("pa-act1", false) || owner !== (us
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.110.0", APP_BUILD = 190;
+const APP_VERSION = "1.111.0", APP_BUILD = 191;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -516,7 +516,7 @@ const FILX = {
 $$("[data-filx]").forEach(b => b.onclick = () => { FILX[b.dataset.filx](); b.previousElementSibling.focus({ preventScroll: true }) });
 
 let navDepth = -1;
-function backTarget() { const h = location.hash; return h.startsWith("#/dex/") ? "#/dex" : h.startsWith("#/il/") ? "#/ilustradores" : h.startsWith("#/rarezas/") ? "#/rarezas" : h.startsWith("#/logros/") ? "#/logros" : "#/" }
+function backTarget() { const h = location.hash; return h.startsWith("#/compartir/") ? "#/compartir" : h.startsWith("#/dex/") ? "#/dex" : h.startsWith("#/il/") ? "#/ilustradores" : h.startsWith("#/rarezas/") ? "#/rarezas" : h.startsWith("#/logros/") ? "#/logros" : "#/" }
 $("#back").onclick = () => { if (navDepth > 0) history.back(); else location.hash = backTarget() };
 let linkNav = false, mineKeep = false;
 document.addEventListener("click", e => { const a = e.target.closest('a[href^="#/"]'); if (a && !e.defaultPrevented) linkNav = true });
@@ -547,7 +547,7 @@ async function route() {
   if (kind === "ilustradores") return showArtists();
   if (kind === "il" && arg) return showArtist(decodeURIComponent(arg));
   if (kind === "rarezas") return showRarity(decodeURIComponent(arg));
-  if (kind === "compartir") return showShare(arg);
+  if (kind === "compartir") return showShare();
   if (kind === "novedades") return showNews();
   if (kind === "logros") return showAwards(arg);
   if (kind === "historico" || kind === "pedir") { navDepth--; return location.replace("#/sets") } // desde la 1.62 todo está en Sets
@@ -2081,23 +2081,46 @@ $("#newAlbum").onclick = () => openAlbumDlg();
 $("#newAlbumSide").onclick = () => openAlbumDlg();
 
 /* ---------- ajustes ---------- */
-// una fila por cosa, con lo que hay puesto a la derecha; lo que pide escribir o elegir se abre debajo. #/compartir/copia llega con la copia ya abierta
-async function showShare(open) {
-  if ($("#share").hidden || open) $$("#share details").forEach(d => d.open = d.id === { copia: "bkCard", instalar: "insCard", aviso: "fbCard", valor: "valCard" }[open]);
+// una fila por cosa, con lo que hay puesto a la derecha. Lo que se cambia con un toque va en la fila; lo demás abre su apartado: #/compartir/copia, /cuenta…
+// En pantallas anchas la lista y el apartado se ven a la vez; en las demás, el apartado es otra pantalla, con «Volver»
+const setWide = matchMedia("(min-width:1100px)"), setWait = new Set(); // setWait: filas que aún se están preguntando al servidor
+let setY = 0, setKey = "";
+function setPane() {
+  if ($("#share").hidden) return;
+  const want = location.hash.split("/")[2] || "", wide = setWide.matches, key = a => a.hash.split("/")[2], y = scrollY;
+  const rows = $$('#setnav a[href^="#/compartir/"]').filter(a => !a.hidden && !a.closest(".setgrp").hidden), row = rows.find(a => key(a) === want), wait = !row && setWait.has(want);
+  const on = row ? want : wide && !wait ? key(rows[0]) : "", sub = !!row || wait, was = $("#share").classList.contains("sub"), alone = sub && !wide;
+  $("#share").classList.toggle("sub", sub);
+  $$("#setpanes>.setpane").forEach(p => { p.hidden = p.id !== "p-" + on });
+  rows.forEach(a => wide && key(a) === on ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+  $("#back").hidden = $("#mback").hidden = !alone;
+  setHead("", alone ? $(`#p-${want} h2`).textContent : "Ajustes", sb || CLOUD || alone ? "" : "Modo local: tus cartas se guardan solo en este navegador.");
+  if (alone && !was) setY = y;
+  if (!wide && was && !sub) { const a = rows.find(a => key(a) === setKey); requestAnimationFrame(() => { scrollTo(0, setY); a?.focus({ preventScroll: true }) }) } // al volver, la lista sigue donde estaba
+  if (on !== setKey) { $("#bkMsg").textContent = $("#fbSay").textContent = ""; setKey = on }
+  if (on === "cuenta") accGoogle($("#gBtn")); // el botón de Google mide su hueco: tiene que estar a la vista
+}
+setWide.addEventListener("change", setPane);
+// con la lista al lado, pasar de un apartado a otro no llena el historial ni sube la página
+$("#share").addEventListener("click", e => {
+  const a = e.target.closest('a[href^="#/compartir/"]'); if (!a || !setWide.matches || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault(); if (a.hash !== location.hash) { navDepth--; location.replace(a.hash) }
+});
+async function showShare() {
+  if (!$("#share").hidden) return setPane();
   await useOwner(myId()); cur = null; show("share");
-  setHead("", "Ajustes", sb || CLOUD ? "" : "Modo local: tus cartas se guardan solo en este navegador.");
-  const on = !!(sb && user); accPaint(); accGoogle($("#gBtn"));
+  const on = !!(sb && user), own = on && !CLOUD; accPaint();
+  $("#accCard").hidden = !CLOUD && !on; $("#who").hidden = !!CLOUD; $$("#setnav .own").forEach(a => { a.hidden = !own });
   renderServer(); renderBackup(); renderInstall();
-  paintPubCard().then(() => { if (open === "visible" && !$("#pubCard").hidden) $("#pubCard").scrollIntoView({ block: "center" }) }).catch(() => { });
-  fbReady().then(on => { if (on && open === "aviso") $("#fbCard").scrollIntoView({ block: "center" }) });
-  if (open === "cuenta") $("#cloudCard").scrollIntoView({ block: "center" });
-  if (open === "instalar") $("#insCard").scrollIntoView({ block: "center" });
-  if (open === "valor") setTimeout(() => $("#valCard").scrollIntoView({ block: "center" }), 60); // se llega por un enlace, que sube la página después
   if (newVer) $("#verCheck").textContent = `Actualizar a la versión ${newVer}`;
-  $("#bkImport").hidden = !!sb && !CLOUD; $("#bkMsg").textContent = "";
+  $("#bkImport").hidden = !!sb && !CLOUD;
   $("#statCard").hidden = !STATS; $("#noCount").checked = LS.get("pa-nocount", false) === true;
-  $("#outCard").hidden = !on; $("#accCard").hidden = !on || !!CLOUD; if (on) $("#passUser").value = user.email;
-  if (!on || CLOUD) return;
+  $("#outCard").hidden = !on; if (on) $("#passUser").value = user.email;
+  setY = 0; setKey = ""; $("#share").classList.remove("sub"); if (on) setWait.add("visible").add("sigues"); if (API) setWait.add("aviso");
+  setPane();
+  paintPubCard().catch(() => { }).then(() => { setWait.delete("visible"); setWait.delete("sigues"); setPane() });
+  fbReady().then(() => { setWait.delete("aviso"); setPane() });
+  if (!own) return;
   renderShares();
   const { data: me } = await sb.from("profiles").select("name").eq("id", user.id).maybeSingle();
   $("#myName").value = $("#nameVal").textContent = me?.name || "";
@@ -2263,10 +2286,10 @@ $("#folDlg").addEventListener("close", () => { if (!accBusy) sessionStorage.remo
 /* en Ajustes: hacer visible la mía, y a quién sigo. Si el servidor no tiene 09_visible.sql, no sale nada */
 let pubMine = null;
 async function paintPubCard() {
-  const on = !!(sb && user); $("#pubCard").hidden = $("#folCard").hidden = true; if (!on) return;
+  const on = !!(sb && user); if (!on) { $("#pubCard").hidden = $("#folCard").hidden = true; return }
   const [{ data, error }, { data: n }] = await Promise.all([sb.from("showcases").select("name,slug,visible,blocked").eq("user_id", user.id).maybeSingle(), sb.rpc("followers")]);
   if (error || !user) return; pubMine = data; const vis = !!data?.visible && !data.blocked;
-  $("#pubCard").hidden = false; $("#pubOff").hidden = vis; $("#pubOn").hidden = !vis; $("#pubBlocked").hidden = !data?.blocked;
+  $("#pubCard").hidden = false; $("#pubVal").textContent = vis ? "Visible" : ""; $("#pubOff").hidden = vis; $("#pubOn").hidden = !vis; $("#pubBlocked").hidden = !data?.blocked;
   $("#pubName").value = $("#pubName2").value = data?.name || ""; pubHint();
   if (vis) {
     $("#pubAv").textContent = data.name[0].toUpperCase(); $("#pubWho").textContent = data.name; $("#pubSee").href = "#/@" + data.slug; $("#pubLink").textContent = pubShow(data.slug); $("#pubCopy").textContent = touch.matches && navigator.share ? "Compartir" : "Copiar";
@@ -2275,19 +2298,19 @@ async function paintPubCard() {
   paintFollows();
 }
 function paintFollows() {
-  const l = sharedOwners.filter(x => x.follow); $("#folCard").hidden = !l.length;
+  const l = sharedOwners.filter(x => x.follow); $("#folCard").hidden = !l.length; $("#folVal").textContent = l.length || "";
   $("#folList").innerHTML = l.map(x => `<div class="setrow folrow"><i class="accav" aria-hidden="true" data-notr>${esc(x.name[0].toUpperCase())}</i><a href="#/@${esc(x.follow)}" data-notr>${esc(x.name)}</a><button class="linkbtn" type="button" data-unfollow="${esc(x.id)}">Dejar de seguir</button></div>`).join("");
 }
-$("#folList").addEventListener("click", async e => { const b = e.target.closest("[data-unfollow]"), x = b && sharedOwners.find(y => y.id === b.dataset.unfollow); if (x && await unfollow({ id: x.id, name: x.name, slug: x.follow }, b)) paintFollows() });
-const pubHint = () => { $$("#pubCard .askerr").forEach(e => { e.textContent = "" }); for (const [i, h] of [["#pubName", "#pubUrl"], ["#pubName2", "#pubUrl2"]]) { const s = slugOf($(i).value); $(h).hidden = s.length < 2; $(h).textContent = pubShow(s) } };
+$("#folList").addEventListener("click", async e => { const b = e.target.closest("[data-unfollow]"), x = b && sharedOwners.find(y => y.id === b.dataset.unfollow); if (x && await unfollow({ id: x.id, name: x.name, slug: x.follow }, b)) { paintFollows(); setPane() } });
+const pubHint = () => { $$("#p-visible .askerr").forEach(e => { e.textContent = "" }); for (const [i, h] of [["#pubName", "#pubUrl"], ["#pubName2", "#pubUrl2"]]) { const s = slugOf($(i).value); $(h).hidden = s.length < 2; $(h).textContent = pubShow(s) } };
 $("#pubName").oninput = $("#pubName2").oninput = pubHint;
 async function savePub(input, btn) {
-  const name = input.value.trim().replace(/\s+/g, " "), slug = slugOf(name), say = t => { $$("#pubCard .askerr").forEach(e => { e.textContent = t }) }; say("");
+  const name = input.value.trim().replace(/\s+/g, " "), slug = slugOf(name), say = t => { $$("#p-visible .askerr").forEach(e => { e.textContent = t }) }; say("");
   if (slug.length < 2 || name.length < 2) return say("Pon al menos dos letras o números.");
   if (!/^[\p{L}\p{N}][\p{L}\p{N} ._'-]*$/u.test(name)) return say("Usa solo letras, números, espacios, puntos y guiones.");
   btn.disabled = true; const was = pubMine?.slug, { error } = await sb.from("showcases").upsert({ slug, name, visible: true }, { onConflict: "user_id" }); btn.disabled = false;
   if (error) return say(error.code === "23505" ? "Ese nombre ya está cogido. Prueba con otro." : error.code === "23514" ? "Ese nombre no se puede usar. Prueba con otro." : "No se pudo guardar. Comprueba la conexión.");
-  delete visits[was]; delete visits[slug]; $$("#pubCard details").forEach(d => { d.open = false }); await paintPubCard(); toast(was && was !== slug && pubMine?.visible ? "Nombre cambiado. El enlace de antes ya no funciona." : "Tu colección ya se puede ver con el enlace", false);
+  delete visits[was]; delete visits[slug]; $$("#p-visible details").forEach(d => { d.open = false }); await paintPubCard(); toast(was && was !== slug && pubMine?.visible ? "Nombre cambiado. El enlace de antes ya no funciona." : "Tu colección ya se puede ver con el enlace", false);
 }
 $("#pubForm").onsubmit = e => { e.preventDefault(); savePub($("#pubName"), e.submitter || $("#pubForm button")) };
 $("#pubForm2").onsubmit = e => { e.preventDefault(); savePub($("#pubName2"), e.submitter || $("#pubForm2 button")) };
@@ -2437,7 +2460,8 @@ if (TRY) document.addEventListener("click", e => { if (e.target.closest?.('a[hre
 function accPaint() {
   if (CLOUD) $$("[data-cloud]").forEach(e => { e.hidden = false });
   $("#cloudCard").hidden = !CLOUD; if (!CLOUD) return;
-  $("#accIn").hidden = !!user; $("#accOn").hidden = !user; $("#accWho").textContent = user?.email || ""; $("#accAv").textContent = (user?.email || "")[0] || "";
+  $("#accIn").hidden = !!user; $("#accOn").hidden = !user; $("#accWho").textContent = user?.email || ""; $("#accAv").textContent = $("#accAv2").textContent = (user?.email || "")[0] || "";
+  $("#accAv2").hidden = !user; $("#accRow").textContent = user?.email || "Entrar con Google"; $("#accRowS").textContent = user ? "Tus cartas se guardan en tu cuenta" : "No pierdas tus cartas";
 }
 // el botón de Google va en un marco suyo: que la ventana pierda el foco hacia él es la única señal de que lo han pulsado
 addEventListener("blur", () => setTimeout(() => { if (document.activeElement?.closest(".gbtn")) $$(".galt").forEach(e => { e.hidden = false }) }));

@@ -204,7 +204,7 @@ const EN = {
   // compartir y ajustes
   "Para entrar desde otro navegador o desde la app del móvil sin esperar al email.": "To sign in from another browser or the phone app without waiting for the email.",
   "La otra persona entra con su email y elige tu colección arriba en el menú.": "They sign in with their email and pick your collection at the top of the menu.",
-  "Tus datos": "Your data", "Conectado": "Connected", "Sin conectar": "Not connected", "Sin guardar": "Not saved yet", ", solo en este navegador.": ", in this browser only.",
+  "Tus datos": "Your data", "Ayuda e información": "Help and information", "Entrar con Google": "Sign in with Google", "Visible": "Visible", "Conectado": "Connected", "Sin conectar": "Not connected", "Sin guardar": "Not saved yet", ", solo en este navegador.": ", in this browser only.",
   "Sirve para ver tus cartas en varios dispositivos y compartirlas. Pega el enlace que copiaste en el otro, o la URL de tu propio Supabase (mira «Móntalo tú» en el README).": "Lets you see your cards on several devices and share them. Paste the link you copied on the other one, or the URL of your own Supabase (see «Set it up yourself» in the README).",
   "Un archivo con tus cartas, álbumes y wishlists, por si borras los datos del navegador o cambias de móvil.": "A file with your cards, albums and wishlists, in case you clear your browser data or change phones.",
   "Estadísticas anónimas, sin cookies": "Anonymous statistics, no cookies",

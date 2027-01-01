@@ -2,6 +2,11 @@
 
 Historial de versiones de HoloAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.111.0 · 2 ene 2027
+- **Ajustes, más fácil de recorrer**: al tocar una fila se abre su propia pantalla, con botón de volver, en vez de desplegarse y empujar el resto. En el ordenador, la lista queda a la izquierda y lo que abres, a la derecha.
+- El tema, el idioma y las visitas se siguen cambiando desde la propia lista.
+- Las novedades, los avisos de fallos y las explicaciones van juntos en «Ayuda e información».
+
 ## 1.110.0 · 2 ene 2027
 - **Ayuda para activar la cámara en el escáner**: si está bloqueada, la pantalla enseña los pasos para tu móvil y tu navegador. También los tienes siempre en «¿No se abre la cámara?».
 
