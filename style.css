@@ -281,16 +281,17 @@ p.empty{padding:40px 10px;text-align:center;color:var(--mute)}
 .dlgact span{flex:1}
 .pickhead{display:flex;justify-content:space-between;align-items:center}
 .pickhead h2{margin:0}
-.picktools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.picktools .sfield{flex:1 1 200px}
-.pickgrid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;align-content:start;padding:4px 2px}
-.pick{position:relative;border:0;padding:0;background:transparent;display:grid;gap:4px;text-align:left}
-.pick img,.pick .ph{width:100%;aspect-ratio:63/88;object-fit:cover;border-radius:7px;display:block;box-shadow:0 1px 4px rgba(0,0,0,.2)}
-.pick .ph{display:grid;place-items:center;padding:8px;text-align:center;background:linear-gradient(155deg,var(--c1),var(--c2));color:var(--tx);font:700 13px/1.15 Rubik,sans-serif}
-.pick .pl{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pick:hover img{transform:translateY(-2px);transition:transform .15s}
-.pick.in::after{content:"✓ En el álbum";position:absolute;top:6px;left:6px;right:6px;text-align:center;padding:3px;border-radius:6px;background:rgba(29,26,26,.82);color:#fff;font-size:11px;font-weight:700}
-.pick.have .pl::before{content:"● ";color:#2f9e5a}
+/* el buscador dentro del diálogo: la barra y los filtros quedan quietos y solo se desplazan las cartas */
+#pickDlg .bar{position:relative;top:0;margin:0;padding:0;border:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}#pickDlg .morepanel{margin:0;flex:none}
+.picksay{display:flex;align-items:center;gap:10px;min-height:34px}.picksay p{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.picksay .chip{flex:none;min-height:34px}
+.pickbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -8px;padding:0 8px}.pickbody>:first-child{margin-top:0}
+.pickbody .pocket{cursor:pointer}.pickbody :is(.zoom,.minus){display:none}.pickbody .btn.more{display:flex;margin:22px auto 10px}.pickbody .btn.more[hidden]{display:none}
+.pickbody .ilvers button{height:34px}
+.pickbody :is(#pInfo,#pTips,#pTips p){margin:0}.pickbody #pInfo{padding:6px 0}.pickbody #pGrid{margin-top:0}
+/* para elegir, las cartas salen en color; las que tienes llevan su marca */
+#pGrid .pocket .art{filter:none;opacity:1}#pGrid .pocket.own .ct:not(.hide){display:grid!important}#pGrid .pocket:not(.own):not(.pic) .pk{border:2px solid transparent;background:linear-gradient(155deg,var(--c1),var(--c2))}#pGrid .pocket:not(.own):not(.pic) :is(.no,.nm,.sub){color:var(--tx)}
+.inalb{position:absolute;top:6px;left:5px;right:5px;z-index:3;text-align:center;padding:3px 2px;border-radius:6px;background:rgba(29,26,26,.86);color:#fff;font-size:11px;line-height:1.2;font-weight:700;pointer-events:none}
+@media (max-width:599px){.dlg.wide{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-radius:0;padding:calc(10px + var(--sat)) 14px env(safe-area-inset-bottom);gap:8px;overflow:hidden}#pickDlg .filx{right:-10px}}
 
 /* ---------- vista en grande ---------- */
 .lb{color-scheme:dark;position:fixed;inset:0;z-index:50;background:rgba(10,6,8,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px 12px calc(16px + env(safe-area-inset-bottom));color:#fff}
@@ -801,8 +802,12 @@ body.wanting:not(:has(.lb:not([hidden]))) .toast{bottom:calc(92px + env(safe-are
   body.wanting .view{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
   body.wanting:not(:has(.lb:not([hidden]))) .toast{bottom:calc(140px + env(safe-area-inset-bottom))}
 }
-:is(.lbwish,.lbcopy){display:grid;place-items:center;padding:0;right:68px}.lbcopy{right:124px}.lb:has(#lbwish[hidden]) .lbcopy{right:68px}
-:is(.lbwish,.lbcopy) svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.lbwish .in{display:none;fill:currentColor;stroke:none}
+/* de derecha a izquierda: cerrar, wishlist, álbum y copiar; los que no salen no dejan hueco */
+:is(.lbwish,.lbalb,.lbcopy){display:grid;place-items:center;padding:0;right:68px}:is(.lbwish,.lbalb)[hidden]{display:none}.lbwish:not([hidden])~.lbalb{right:124px}
+.lb:has(#lbwish:not([hidden])) .lbcopy,.lb:has(#lbalb:not([hidden])) .lbcopy{right:124px}.lb:has(#lbwish:not([hidden])):has(#lbalb:not([hidden])) .lbcopy{right:180px}
+.lbalb .in{display:none}.lbalb.on .in{display:inline}.lbalb.on .add{display:none}.lbalb.on{background:var(--gold);border-color:var(--gold);color:var(--ongold)}
+.wlpick h3{margin:10px 0 2px;font-size:14px;color:var(--mute)}#albPickCard{margin:-8px 0 8px}#albPickForm .form input{font-size:16px}#albPickForm .dlgact{margin-top:14px}#albPickList input{accent-color:var(--red)}
+:is(.lbwish,.lbalb,.lbcopy) svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.lbwish .in{display:none;fill:currentColor;stroke:none}
 .lbwish.on{background:var(--want);border-color:var(--want);color:#17151a}.lbwish.on .in{display:inline}.lbwish.on .add{display:none}
 .lbwant .lbbar .main{background:rgba(255,255,255,.14);color:#fff;border:1px solid var(--want)}.lbwant .lbbar .main.on{background:var(--want);color:#17151a}
 .lbwant :is(#lbminus,#lbplus){display:none}

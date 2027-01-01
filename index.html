@@ -26,7 +26,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=188">
+<link rel="stylesheet" href="style.css?v=189">
 <script>try{const t=JSON.parse(localStorage.getItem("pa-theme"));if(t)document.documentElement.dataset.theme=t}catch{}</script>
 <script>document.documentElement.classList.add("boot")</script>
 </head>
@@ -535,13 +535,9 @@
     <h2>Añadir cartas</h2>
     <button class="iconbtn" id="pickX" aria-label="Cerrar">×</button>
   </div>
-  <div class="picktools">
-    <select id="pickSet" aria-label="Set"></select>
-    <input id="pickQ" type="search" enterkeyhint="search" placeholder="Buscar carta…" aria-label="Buscar carta">
-    <label class="check small"><input type="checkbox" id="pickOwn"> Solo las que tengo</label>
-  </div>
-  <p class="muted small" id="pickInfo"></p>
-  <div class="pickgrid" id="pickGrid"></div>
+  <!-- aquí pone app.js el buscador de #search -->
+  <div class="picksay"><p class="muted small" id="pickInfo" role="status"></p><button class="chip" id="pickUndo" type="button" hidden>Deshacer</button></div>
+  <div class="pickbody" id="pickBody"></div>
 </dialog>
 
 <dialog id="wlDlg" class="dlg">
@@ -612,10 +608,22 @@
 
 <div class="wlbar" id="wlbar" role="region" aria-label="Eligiendo cartas para la wishlist" hidden><i aria-hidden="true">♥</i><p><b id="wlbarN"></b><small><span id="wlbarC"></span> · <span>Toca las que quieres</span></small></p><button class="btn main" id="wlDone" type="button">Hecho</button></div>
 
+<dialog id="albPick" class="dlg">
+  <form method="dialog" id="albPickForm">
+    <h2>Añadir a álbum</h2>
+    <p class="muted" id="albPickCard"></p>
+    <div class="wlpick" id="albPickList"></div>
+    <div class="form"><input id="albPickName" maxlength="60" autocomplete="off" placeholder="Nombre de otro álbum" aria-label="Nuevo álbum"><button class="btn" value="new">Crear y añadir</button></div>
+    <p class="muted small" id="albPickErr" role="alert"></p>
+    <div class="dlgact"><span></span><button class="btn main" value="close" formnovalidate>Hecho</button></div>
+  </form>
+</dialog>
+
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Carta en grande">
   <button class="lbx" id="lbx" aria-label="Cerrar">×</button>
   <button class="lbx lbcopy" id="lbcopy" type="button" aria-label="Copiar nombre" title="Copiar nombre"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 5.5v-.1A1.9 1.9 0 0 0 13.6 3.5H5.4a1.9 1.9 0 0 0-1.9 1.9v8.2a1.9 1.9 0 0 0 1.9 1.9h.1"/></svg></button>
   <button class="lbx lbwish" id="lbwish" type="button" aria-pressed="false" aria-label="Añadir a wishlist" title="Añadir a wishlist"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="add"><path d="M12 20.3 4.6 12.9a4.9 4.9 0 0 1 6.9-6.9l.5.5.5-.5a4.9 4.9 0 0 1 8.2 4.6"/><path d="M18 14v7M14.5 17.5h7"/></g><path class="in" d="M12 20.8 4.3 13.1a5.1 5.1 0 0 1 0-7.2 5.1 5.1 0 0 1 7.2 0l.5.5.5-.5a5.1 5.1 0 0 1 7.2 0 5.1 5.1 0 0 1 0 7.2z"/></svg></button>
+  <button class="lbx lbalb" id="lbalb" type="button" aria-pressed="false" aria-label="Añadir a álbum" title="Añadir a álbum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5V6a2.5 2.5 0 0 0-2.5-2.5h-11A2.5 2.5 0 0 0 4 6v12a2.5 2.5 0 0 0 2.5 2.5h5M8.5 3.5v17"/><path class="add" d="M18 14.5v7M14.5 18h7"/><path class="in" d="m14 18 2.8 2.8 5-5.3"/></svg></button>
   <aside class="lbside l" id="lbL" aria-label="Ilustraciones especiales" hidden></aside>
   <aside class="lbside r" id="lbR" aria-label="Más cartas" hidden></aside>
   <div class="lbimg" id="lbimg"></div>
@@ -642,6 +650,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=188"></script>
+<script type="module" src="app.js?v=189"></script>
 </body>
 </html>

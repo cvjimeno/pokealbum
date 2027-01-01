@@ -169,6 +169,9 @@ Las formas regionales, las mega y las Gigamax tienen ficha en `#/dex/<id de Poke
 - Las erratas solo se miran cuando una palabra no está en ninguna carta.
 - **Una ficha por ilustración** (1.98.0): `renderSearch` agrupa con `kin.find` (`loadKin`). Enseña la que tienes o, si no, la del primer idioma de las que coinciden (`sBest`). Contadores y «me faltan» van por ilustración, pero solo entre los idiomas buscados. Tocar una ficha siempre abre la carta y nunca marca, porque el idioma se elige dentro; al cerrar, `searchSync()` cambia la ficha a la versión marcada.
 
+- **Dos sitios, un buscador** (1.109.0): `renderSearch(F)` pinta la página Buscar (`FIND`, ids con `s`) y «Añadir cartas» de un álbum (`PICK`, ids con `p`). El HTML del segundo se copia de `#search` al arrancar: un filtro nuevo se pone allí y sale en los dos. `PICK` tiene además filtro por set (`setIdx`) y, con algún filtro puesto, enseña cartas sin escribir nada. El Álbum Pokédex no sale.
+- **Álbumes desde la carta en grande** (1.109.0): `#lbalb` abre `#albPick`. Añade al final; al desmarcar quita todas las copias y deja el hueco. Viendo a otra persona con permiso para cambiar, salen primero sus álbumes.
+
 ## Bloqueo, búsqueda y copia (1.25.0)
 - **Bloquear** (`pa-lockall`, uno para todo, solo en ese navegador): `change()` no marca y los álbumes no se organizan. Desde la 1.29.0 el candado y «Ver en color» (`pa-peek`; icono de carta a medio colorear desde la 1.97.1, antes un ojo, clase `peek` en `body`) están en la barra de arriba (móvil) y en el menú lateral (ordenador); `paintToggles()` pinta las dos copias.
 - **Barra de arriba** (1.29.0): `watchTitle()` pone `scrolled` en `body` cuando el título de la página queda tapado; solo entonces la barra enseña el nombre de la página.
