@@ -26,7 +26,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=184">
+<link rel="stylesheet" href="style.css?v=185">
 <script>try{const t=JSON.parse(localStorage.getItem("pa-theme"));if(t)document.documentElement.dataset.theme=t}catch{}</script>
 <script>document.documentElement.classList.add("boot")</script>
 </head>
@@ -52,6 +52,7 @@
       <a href="escaner/" data-nav="scan" class="intab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5V5a2 2 0 0 1 2-2h2.5M16.5 3H19a2 2 0 0 1 2 2v2.5M21 16.5V19a2 2 0 0 1-2 2h-2.5M7.5 21H5a2 2 0 0 1-2-2v-2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="6.6" width="8" height="10.8" rx="1.6"/></svg>Escanear cartas</a>
       <a href="#/sets" data-nav="sets" class="intab"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M5 2.2l1.75 1.5L8.5 2.2l1.75 1.5L12 2.2l1.75 1.5 1.75-1.5 1.75 1.5L19 2.2V6H5zM5 7.6h14v14.2l-1.75-1.5-1.75 1.5-1.75-1.5L12 21.8l-1.75-1.5-1.75 1.5-1.75-1.5L5 21.8zM12 10.4a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/></svg>Sets</a>
       <a href="#/dex" data-nav="dex"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M7 2h10a2.5 2.5 0 0 1 2.5 2.5v15A2.5 2.5 0 0 1 17 22H7a2.5 2.5 0 0 1-2.5-2.5v-15A2.5 2.5 0 0 1 7 2zM9.9 4a3.1 3.1 0 1 0 0 6.2 3.1 3.1 0 0 0 0-6.2zM15.6 4.2a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zM7.8 12.2a.8.8 0 0 0-.8.8v5.4a.8.8 0 0 0 .8.8h8.4a.8.8 0 0 0 .8-.8V13a.8.8 0 0 0-.8-.8z"/><circle cx="9.9" cy="7.1" r="1.5"/></svg>Pokédex</a>
+      <a href="#/valor" data-nav="value"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.5 9 11.5l4 4L20.5 8M15 7.5h6v6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Valor</a>
 
       <details class="navg" data-g="albums" open>
         <summary class="navh"><span id="navAlbH">Mis álbumes</span><button class="navadd" id="newAlbumSide" aria-label="Nuevo álbum" title="Nuevo álbum">+</button></summary>
@@ -313,6 +314,9 @@
       <section id="awards" class="dlog" hidden></section>
       <section id="award" class="dlog" hidden></section>
 
+      <!-- Valor de la colección -->
+      <section id="value" hidden></section>
+
       <!-- Novedades de cada versión -->
       <section id="news" hidden>
         <p class="muted small" id="newsLang">Las novedades están en español.</p>
@@ -415,6 +419,17 @@
             <label class="setrow" id="statCard" hidden><span>No contar mis visitas<small>Estadísticas anónimas, sin cookies</small></span><input type="checkbox" role="switch" class="switch" id="noCount"></label>
             <details id="insCard"><summary>Instalar la app</summary><p class="muted small" id="insTxt"></p><p class="muted small" id="insMove" hidden>La app instalada empieza vacía. Si ya has marcado cartas aquí, guarda antes una <a href="#/compartir/copia">copia de seguridad</a> y recupérala en ella.</p><button class="btn main" id="insBtn" type="button" hidden>Instalar</button></details>
             <a class="setrow go" data-cloud href="privacidad.html" hidden>Política de privacidad</a>
+            <details id="valCard"><summary>Cómo se calcula el valor</summary>
+              <dl class="srcs">
+                <dt>De dónde sale el precio</dt><dd>Es la media de 30 días en Cardmarket, en euros. Si una carta inglesa no lo tiene, se usa el de TCGplayer, en dólares, que suele ser más alto.</dd>
+                <dt>Qué se supone</dt><dd>Que la carta está casi nueva y es la versión normal. No distingue las reverse ni las graduadas.</dd>
+                <dt>Las coreanas</dt><dd>Cuentan con el precio de la misma carta en japonés.</dd>
+                <dt>Precios con ≈</dt><dd>Son estimados: de las cartas baratas solo se mira entre qué dos precios están, y otras varían mucho.</dd>
+                <dt>Semana</dt><dd>Compara la media de los últimos 7 días en Cardmarket con la de 30. Solo sale en las cartas más caras, y no en las que varían mucho.</dd>
+                <dt>Euros y dólares</dt><dd>Se pasan de una moneda a otra con el cambio del Banco Central Europeo. Su fecha sale debajo de la tabla.</dd>
+                <dt>Qué no suma</dt><dd>Las cartas sin precio. En los álbumes, cada carta cuenta una vez.</dd>
+              </dl>
+            </details>
             <details id="srcCard"><summary>Fuentes de datos e imágenes</summary>
               <dl class="srcs">
                 <dt>Cartas en inglés y español</dt><dd>pokemontcg.io, TCGdex y Scrydex</dd>
@@ -423,7 +438,7 @@
                 <dt>Cartas en chino</dt><dd>duanxr/PTCG-CHS-Datasets</dd>
                 <dt>Pokédex</dt><dd>PokeAPI</dd>
                 <dt>Lista de sets</dt><dd>pokemontcg.io, TCGdex y Bulbapedia</dd>
-                <dt>Precios</dt><dd>Cardmarket, a través de TCGdex</dd>
+                <dt>Precios</dt><dd>Cardmarket y TCGplayer, a través de TCGdex</dd>
               </dl>
               <p class="muted small">Las cartas sin ilustración se ven con el color de su tipo. En los sets sin añadir se cuentan las del número impreso, sin las secretas, y no están los mazos ni las promos japonesas.</p>
             </details>
@@ -627,6 +642,6 @@
 </div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
-<script type="module" src="app.js?v=184"></script>
+<script type="module" src="app.js?v=185"></script>
 </body>
 </html>
