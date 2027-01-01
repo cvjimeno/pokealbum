@@ -2,6 +2,12 @@
 
 Historial de versiones de HoloAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.108.0 · 1 ene 2027
+- **Ya salen las secretas de Blue Sky Stream (S7R)**, en japonés y en coreano: las 23 que faltaban, con las Rayquaza alternativas. No estaban en la app, aunque eligieras ver todas.
+- Matchless Fighters (S5a) en coreano: sus 26 secretas.
+- Donde no hay imagen coreana oficial se ve la japonesa, y el set lo avisa.
+- El escáner reconoce las nuevas de Blue Sky Stream: todas las japonesas y 12 coreanas.
+
 ## 1.107.0 · 1 ene 2027
 - **HoloAlbum estrena dirección: holoalbum.carlosvj.com.** La antigua te lleva a la nueva y te ayuda a pasar tus cartas.
 - Si tenías la app instalada, instálala otra vez desde la dirección nueva, comprueba que están tus cartas y borra el icono antiguo.

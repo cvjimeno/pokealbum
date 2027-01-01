@@ -67,11 +67,14 @@ Al confundir idiomas, casi nunca fallaban las letras: fallaba el encaje. `recogn
 - Simulado con las 176 chinas del 30 aniversario: de 12 idiomas mal a 1, y ese avisa. Sigue flojo inglés/español en ese set (5 de 32), pero avisa. `escaner/z.mjs` compara la versión vieja y la nueva con las mismas fotos.
 - **Logos chinos**: `mklogocn.py`, desde los sobres oficiales.
 
+## Secretas de S7R y de S5a coreano (1.108.0)
+`mksec7r5a.py` (scripts del proyecto; se puede repetir) añade `s7r` y `s7rkr` 068–090 y `s5akr` 071–096. TCGdex no lista las de S7R, pero Scrydex las tiene (`swsh7r_ja-83`). La web coreana solo tiene imagen de S7R 068–079: las demás coreanas enseñan la japonesa y no entran en el escáner, porque pasarían por japonesas. Los entrenadores de S5a coreano van en otro orden (`twin`). Si se regeneran estos sets con `mkjp.py` o `mkkroff.py`, pásalo después. Todos los sets normales tienen ya sus secretas.
+
 ## Gem Pack chinos y S5a coreano (1.106.0)
 - **Gem Pack** (`cbb1c`–`cbb7c`, 宝石包): `mkgem.py` y `mkgemlogo.py` (scripts del proyecto), con datos e imágenes de duanxr/PTCG-CHS-Datasets. El id es lo impreso sin la barra (`0307` = Pokémon 3, versión 7) y `no` lleva un espacio («03 07/07») a propósito: sin él, `totalOf()` del buscador las tomaría por secretas. Las rarezas son los símbolos impresos (`●` a `★★★`, grupos propios en `RGRP`). La fuente traía mal el nombre y el ilustrador del Psyduck del Vol. 7: corregido en `FIX`.
 - Muchos dibujos ya salieron en otros sets, pero no se enlazan: cada versión se juntaría con la misma carta japonesa. El Vol. 8 sale el 15 ene 2027: cuando esté en la fuente, añádelo a `VOLS` e `IDS`.
 - **Escáner**: `addset.mjs` y `mknombre.mjs`; `simset.mjs` mide con fotos simuladas. Las versiones se distinguen por el número del pie; si duda, «Corregir» las enseña todas.
-- **`s5akr`**: la web oficial coreana solo tiene las 70 numeradas; las secretas (071–096) no tienen ficha ni imagen. Para el escáner, antes `dwadd.py`, que quita la marca de agua. Al pasar `mkrar.py`, las doradas de `s5a` (093–096) cambian a SR: descártalo. `mklinks.py` falla si están los sets chinos sin pareja: pásalo en una copia sin ellos.
+- **`s5akr`**: la web oficial coreana solo tiene las 70 numeradas; las secretas (071–096) no tienen ficha ni imagen (añadidas en la 1.108.0 con la japonesa). Para el escáner, antes `dwadd.py`, que quita la marca de agua. Al pasar `mkrar.py`, las doradas de `s5a` (093–096) cambian a SR: descártalo. `mklinks.py` falla si están los sets chinos sin pareja: pásalo en una copia sin ellos.
 
 ## 30th Celebration en chino (1.65.0)
 `30thc` (chino simplificado) sale de `mk30cn.py` (scripts del proyecto), con datos e imágenes de duanxr/PTCG-CHS-Datasets. Lleva los mismos ids que `m6a`, también en energías y Mew RGB, y `CN_JP` en `app.js` une cada carta con su japonesa (por ahí llega a la inglesa, la española y la coreana). `151c` no está en `CN_JP`: sus secretas llevan otro número. Pasa `mk30cn.py` después de `mklinks.py`, que no conoce `30thc`. La edición en chino tradicional (Taiwán y Hong Kong, M6aF) no está. En el escáner entró con `addset.mjs`.
