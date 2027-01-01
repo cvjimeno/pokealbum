@@ -2,6 +2,11 @@
 
 Historial de versiones de HoloAlbum. La versión sigue [semver](https://semver.org/lang/es/): la de Ajustes es la misma que aparece aquí.
 
+## 1.106.0 · 1 ene 2027
+- **Los Gem Pack chinos, del Vol. 1 al Vol. 7**: 1.175 cartas de los sobres que solo salen en China, incluido el del Psyduck (Vol. 7). Cada versión con distinto brillo es una carta aparte, y las ilustraciones especiales ★★★ van en su propia sección.
+- Matchless Fighters (S5a) en coreano, enlazado con el japonés: las 70 cartas numeradas.
+- El escáner reconoce todas las cartas nuevas.
+
 ## 1.105.0 · 1 ene 2027
 - **Nuevo apartado Valor, en el menú**: cuánto vale tu colección, en total y por cartas, sets o álbumes, en euros o en dólares. Son precios aproximados; en Ajustes se explica cómo se calculan.
 - **Semana**: cuánto suben o bajan tus cartas más caras.

@@ -1,6 +1,6 @@
 import * as CFG from "./config.js";
-import { UI, setUI, tr, startI18n } from "./i18n.js?v=185";
-import { shine } from "./holo.js?v=185";
+import { UI, setUI, tr, startI18n } from "./i18n.js?v=186";
+import { shine } from "./holo.js?v=186";
 import { buildIndex, nameRank, parse, queryOf, search } from "./buscador.js?v=2";
 import { cash, drift, fillPrices, hasPrice, price, priceKR, priceLoose, priceMark, priceNow, priceTag, priceUS, priceVal, rank, retry, worth } from "./escaner/precio.js?v=63";
 import { comparePhoto, fillPhotos, photoBtn, tidyPhotos } from "./escaner/fotos.js?v=1";
@@ -16,7 +16,7 @@ const RGRP = [["C", "C", "Común"], ["U", "U", "Infrecuente"], ["R", "R", "Rara"
   ["S", "S / Shiny", "Shiny rara"], ["SSR", "SSR / Shiny Ultra", "Shiny ultra rara"], ["MA", "MA / MAR", "Mega ataque rara"], ["MUR", "MUR / MHR", "Mega hiper rara"], ["BWR", "BWR", "Black White Rare"], ["FUR", "FUR", "FUR"],
   ["PIKA", "Pikachu 30.º aniversario", "Pikachu 30.º aniversario"], ["Classic", "Classic", "Classic Collection"],
   ...["V", "VMAX", "VSTAR", "Radiant", "Amazing", "GX", "Prism Star", "ex / EX", "BREAK", "Prime", "LEGEND", "LV.X", "Star ★", "Shining"].map(n => [{ "Prism Star": "Prism", "ex / EX": "ex", "Star ★": "Star" }[n] || n, n, n]), ["Secret", "Secreta (antiguas)", "Secreta (antiguas)"], // clases de Rubí y Zafiro a Espada y Escudo
-  ["Secreta", "Secreta", "Secreta"], ["Promo", "Promo", "Promo"], ["Energía", "Energía", "Energía"], ["—", "—", "Sin rareza"]];
+  ["Secreta", "Secreta", "Secreta"], ...["●", "◆", "★", "★★", "★★★"].map(n => [n, n, "Gem Pack"]), ["Promo", "Promo", "Promo"], ["Energía", "Energía", "Energía"], ["—", "—", "Sin rareza"]];
 const RINFO = Object.fromEntries(RGRP.map(([k, s, n], i) => [k, { s, n, i }]));
 const R_EN = { IR: "AR", UR: "SR", SIR: "SAR", HR: "UR", MAR: "MA", MHR: "MUR", Pika: "PIKA", "Shiny Rare": "S", "Shiny Ultra Rare": "SSR",
   // nombres largos de pokemontcg.io (colecciones especiales)
@@ -31,7 +31,7 @@ const RGB30 = /^(me55|me55es|m6a|m6akr)$/;
    - ex, V, GX…: el de su época, en toda la carta. Full art, arcoíris y doradas: relieve fino; las SAR, además, purpurina. McDonald's y Classic, confeti; promos, cosmos
    - en el resto (AR, shiny, ACE, mega ataque…) no hay un patrón documentado: el reparto es nuestro */
 const FOIL_ERA = { "Negro y Blanco": "tinsel", XY: "diagonal", "Sol y Luna": "agua", "Espada y Escudo": "lineas", "Escarlata y Púrpura": "horizontal", "Megaevolución": "horizontal" };
-const FOIL_R = { AR: "diagonal", SR: "relieve", SAR: "purpurina", MA: "agua", PIKA: "estrellas", S: "hielo", SSR: "hielo", ACE: "confeti", UR: "oro", MUR: "oro", HR: "arco", FUR: "arco", Secreta: "arco" };
+const FOIL_R = { AR: "diagonal", SR: "relieve", SAR: "purpurina", MA: "agua", PIKA: "estrellas", S: "hielo", SSR: "hielo", ACE: "confeti", "★★★": "diagonal", UR: "oro", MUR: "oro", HR: "arco", FUR: "arco", Secreta: "arco" };
 const FOIL_WIN = { "Base y Gym": [.11, .118, .89, .516], Neo: [.11, .118, .89, .516], "e-Card, VS y web": [.1, .125, .93, .485], EX: [.075, .104, .925, .47], "Negro y Blanco": [.085, .105, .925, .495], XY: [.08, .105, .92, .495], "Sol y Luna": [.075, .095, .925, .475], "Espada y Escudo": [.075, .1, .925, .48], "Escarlata y Púrpura": [.075, .1, .925, .48], "Megaevolución": [.075, .1, .925, .48] }; // izquierda, arriba, derecha y abajo, de 0 a 1
 const isHolo = (c, s) => !!c?.img && !["C", "U", "BWR", "—", "Energía"].includes(c.rg) && (c.rg !== "R" || ["EN", "ES"].includes(s?.lang) && ["Escarlata y Púrpura", "Megaevolución"].includes(s.series)); // la R normal solo es holo en inglés y español desde Escarlata y Púrpura; Black White Rare no lo es
 function foilOf(ref) { // { k: patrón, win: ventana (sin ella, toda la carta), border, text }
@@ -253,7 +253,7 @@ const actFirst = () => { if (!STATS || LS.get("pa-act1", false) || owner !== (us
 
 /* ---------- arranque ---------- */
 /* ---------- versión: avisa si hay una nueva publicada ---------- */
-const APP_VERSION = "1.105.0", APP_BUILD = 185;
+const APP_VERSION = "1.106.0", APP_BUILD = 186;
 const semver = v => String(v).split(".").map(Number);
 const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) } return false };
 let newVer = 0;
@@ -1771,7 +1771,7 @@ const haveOf = (s, o = owner) => Object.keys(counts[o]?.[s.code] || {}).length;
 const underWay = s => !s.kind && inPlay(s) && (haveOf(s) >= 10 || haveOf(s) / s.count >= .1); // con una o dos cartas sueltas no estás haciendo ese set
 const ownedRefs = (o = owner) => Object.entries(counts[o] || {}).filter(([c]) => setBy(c) && !isMarks(c)).flatMap(([c, m]) => Object.keys(m).map(id => c + ":" + id));
 const loadOwned = (o = owner) => { const need = [...new Set(ownedRefs(o).map(r => r.split(":")[0]))].filter(c => !setData[c]); return (need.length > 8 ? loadAllSets() : Promise.all(need.map(loadSet))).catch(() => { }) };
-const RVAL = { "—": 0, C: 0, U: 0, Promo: 0, Energía: 0, R: 1, Holo: 2, PIKA: 4, Classic: 4, S: 5, SR: 5, LEGEND: 5, AR: 6, MA: 7, SSR: 8, BWR: 8, Secret: 8, Star: 8, Shining: 8, SAR: 9, HR: 9, Secreta: 9, UR: 10, FUR: 11, MUR: 12 };
+const RVAL = { "—": 0, C: 0, U: 0, "●": 1, "◆": 2, "★": 3, "★★": 4, "★★★": 6, Promo: 0, Energía: 0, R: 1, Holo: 2, PIKA: 4, Classic: 4, S: 5, SR: 5, LEGEND: 5, AR: 6, MA: 7, SSR: 8, BWR: 8, Secret: 8, Star: 8, Shining: 8, SAR: 9, HR: 9, Secreta: 9, UR: 10, FUR: 11, MUR: 12 };
 const rarVal = r => RVAL[cardOf(r)?.rg] ?? 3;
 const cardTitle = r => { const c = cardOf(r); return `${c.nm} · ${c.no} · ${setOf(r)?.name || ""}` };
 // sin servidor, cuándo se marcó cada carta se apunta en este navegador
